@@ -1,0 +1,536 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/deploying-agents.83828d60bc6b.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "d1a1960b733f564aed8be2492d0ecde2fabe0e60fec9c8319a4d0ff5907f3566",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.322,
+      "text": "Three places to run the same agent.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.763,
+      "end": 7.442,
+      "text": "Once an agent works on your machine, it needs to run somewhere users can reach.",
+      "paragraph": 1
+    },
+    {
+      "start": 8.255,
+      "end": 18.971,
+      "text": "On Google Cloud an agent built with ADK (Google's open-source agent framework) can run in three main places, and the agent's code barely changes between them:",
+      "paragraph": 1
+    },
+    {
+      "start": 19.482,
+      "end": 25.647,
+      "text": "Agent Runtime (formerly Agent Engine) is a managed runtime built for agents.",
+      "paragraph": 2
+    },
+    {
+      "start": 26.088,
+      "end": 36.816,
+      "text": "You deploy the agent code, and it runs on infrastructure Google manages, next to agent services such as managed sessions, Memory Bank, evaluation and observability.",
+      "paragraph": 2
+    },
+    {
+      "start": 37.42,
+      "end": 44.838,
+      "text": "A session is the record of one conversation (its messages and state), and a session service is where the agent stores them.",
+      "paragraph": 2
+    },
+    {
+      "start": 45.651,
+      "end": 48.646,
+      "text": "Memory Bank keeps long-term memory across sessions.",
+      "paragraph": 2
+    },
+    {
+      "start": 49.157,
+      "end": 55.287,
+      "text": "Cloud Run runs any container on serverless infrastructure that scales with requests, down to zero.",
+      "paragraph": 2
+    },
+    {
+      "start": 55.798,
+      "end": 63.02,
+      "text": "You package the agent behind an HTTP server (ADK provides one) and deploy it like any other service.",
+      "paragraph": 2
+    },
+    {
+      "start": 63.716,
+      "end": 69.533,
+      "text": "GKE (Google Kubernetes Engine) runs your containers on Kubernetes clusters.",
+      "paragraph": 2
+    },
+    {
+      "start": 69.858,
+      "end": 76.243,
+      "text": "It gives you the most control, over nodes, accelerators and networking, and leaves you the most to operate.",
+      "paragraph": 2
+    },
+    {
+      "start": 76.847,
+      "end": 80.516,
+      "text": "These are substitutes: each can host the same agent.",
+      "paragraph": 3
+    },
+    {
+      "start": 81.119,
+      "end": 86.576,
+      "text": "The question is not which is best but which gives you what you need with the least you must run yourself.",
+      "paragraph": 3
+    },
+    {
+      "start": 87.18,
+      "end": 89.56,
+      "text": "That is the decision this lesson teaches.",
+      "paragraph": 3
+    },
+    {
+      "start": 89.943,
+      "end": 97.93,
+      "text": "This lesson uses the Agent Development Kit (ADK), Google's open-source framework for building agents in code, for its examples.",
+      "paragraph": 4
+    },
+    {
+      "start": 98.534,
+      "end": 102.4,
+      "text": "The runtime choice is the same for agents built with other frameworks.",
+      "paragraph": 4
+    },
+    {
+      "start": 103.003,
+      "end": 105.279,
+      "text": "What each one gives you, and what you bring.",
+      "paragraph": 5
+    },
+    {
+      "start": 105.976,
+      "end": 108.309,
+      "text": "Agent Runtime is the most opinionated.",
+      "paragraph": 6
+    },
+    {
+      "start": 108.82,
+      "end": 119.037,
+      "text": "With ADK you deploy with adk deploy agent_engine (the command still uses the old name), and the service provides the server that answers queries.",
+      "paragraph": 6
+    },
+    {
+      "start": 119.64,
+      "end": 132.667,
+      "text": "The agent can use the managed Sessions service for conversation history and Memory Bank for long-term memory, and the runtime connects to Google Cloud's agent evaluation, observability and identity features.",
+      "paragraph": 6
+    },
+    {
+      "start": 133.479,
+      "end": 136.393,
+      "text": "You give up control of the serving stack in exchange.",
+      "paragraph": 6
+    },
+    {
+      "start": 136.718,
+      "end": 142.048,
+      "text": "Choose it when you want an agent in production quickly and have no reason to run the platform yourself.",
+      "paragraph": 6
+    },
+    {
+      "start": 143.162,
+      "end": 152.102,
+      "text": "Cloud Run gives you a container you control: the server, the dependencies, the billing mode and the scaling settings, with no cluster to run.",
+      "paragraph": 7
+    },
+    {
+      "start": 152.613,
+      "end": 161.366,
+      "text": "It fits when the agent sits beside other Cloud Run services, needs a custom HTTP API, or your team already deploys everything this way.",
+      "paragraph": 7
+    },
+    {
+      "start": 161.877,
+      "end": 165.29,
+      "text": "The ADK command is adk deploy cloud_run.",
+      "paragraph": 7
+    },
+    {
+      "start": 165.801,
+      "end": 173.185,
+      "text": "GKE gives you Kubernetes: you choose node types, attach GPUs, set network policy and run sidecars.",
+      "paragraph": 8
+    },
+    {
+      "start": 173.626,
+      "end": 179.338,
+      "text": "ADK's documentation points to GKE when you need more control and for serving open models.",
+      "paragraph": 8
+    },
+    {
+      "start": 179.779,
+      "end": 190.263,
+      "text": "It fits a platform team that already runs GKE, strict compliance rules about the nodes and network, or open-weights models served on your own accelerators next to the agent.",
+      "paragraph": 8
+    },
+    {
+      "start": 190.704,
+      "end": 195.859,
+      "text": "GKE Autopilot hands node management to Google, but you still operate a cluster.",
+      "paragraph": 8
+    },
+    {
+      "start": 196.556,
+      "end": 202.419,
+      "text": "On Cloud Run, and on GKE where you run the server yourself, state is yours to place.",
+      "paragraph": 9
+    },
+    {
+      "start": 203.115,
+      "end": 209.698,
+      "text": "If you deploy an ADK agent to Cloud Run without a session service, it falls back to in-memory sessions.",
+      "paragraph": 9
+    },
+    {
+      "start": 210.209,
+      "end": 223.421,
+      "text": "Cloud Run starts and stops instances as traffic changes and spreads requests across them, so memory on one instance is neither shared nor kept: conversations are lost whenever an instance is recycled.",
+      "paragraph": 9
+    },
+    {
+      "start": 223.932,
+      "end": 234.845,
+      "text": "Point the agent at a persistent session service (a database, or Agent Runtime's managed Sessions) and an artifact store (where the agent keeps files it creates).",
+      "paragraph": 9
+    },
+    {
+      "start": 235.96,
+      "end": 246.989,
+      "text": "Memory Bank, for long-term memory, also works without deploying the agent to Agent Runtime: you create an Agent Runtime instance for it, and the agent can run elsewhere.",
+      "paragraph": 9
+    },
+    {
+      "start": 247.593,
+      "end": 250.797,
+      "text": "That last point means the choice is not all or nothing.",
+      "paragraph": 10
+    },
+    {
+      "start": 251.401,
+      "end": 260.921,
+      "text": "A common hybrid runs the agent on Cloud Run, where the team's other services live, and uses Agent Runtime's managed Sessions and Memory Bank for state.",
+      "paragraph": 10
+    },
+    {
+      "start": 261.618,
+      "end": 262.848,
+      "text": "Three scenarios.",
+      "paragraph": 11
+    },
+    {
+      "start": 263.173,
+      "end": 264.776,
+      "text": "A fast managed launch.",
+      "paragraph": 12
+    },
+    {
+      "start": 265.588,
+      "end": 272.252,
+      "text": "A small team with no platform engineers needs an agent live this month, with conversation history and memory.",
+      "paragraph": 12
+    },
+    {
+      "start": 272.763,
+      "end": 278.336,
+      "text": "Agent Runtime: the state services are managed, and there is no server or cluster to run.",
+      "paragraph": 12
+    },
+    {
+      "start": 278.847,
+      "end": 281.157,
+      "text": "One more service on an existing platform.",
+      "paragraph": 12
+    },
+    {
+      "start": 281.401,
+      "end": 285.383,
+      "text": "A company already ships every API to Cloud Run through one pipeline.",
+      "paragraph": 12
+    },
+    {
+      "start": 285.893,
+      "end": 292.639,
+      "text": "Cloud Run: the agent reuses the pipeline, networking and dashboards, with a persistent session service.",
+      "paragraph": 12
+    },
+    {
+      "start": 293.08,
+      "end": 294.903,
+      "text": "Control the platform must keep.",
+      "paragraph": 12
+    },
+    {
+      "start": 295.286,
+      "end": 301.985,
+      "text": "A regulated firm has to configure and audit its own nodes and serve an open-weights model on its own GPUs.",
+      "paragraph": 12
+    },
+    {
+      "start": 302.589,
+      "end": 306.432,
+      "text": "GKE: no managed runtime gives it that control.",
+      "paragraph": 12
+    },
+    {
+      "start": 307.035,
+      "end": 308.823,
+      "text": "Scaling: three settings.",
+      "paragraph": 13
+    },
+    {
+      "start": 309.264,
+      "end": 312.341,
+      "text": "All three runtimes scale out by adding instances.",
+      "paragraph": 14
+    },
+    {
+      "start": 312.852,
+      "end": 328.711,
+      "text": "On Cloud Run and Agent Runtime you set three settings directly; on GKE the same ideas map to a HorizontalPodAutoscaler's minimum and maximum replicas (you configure autoscaling yourself), and concurrency is whatever your server allows.",
+      "paragraph": 14
+    },
+    {
+      "start": 329.153,
+      "end": 331.869,
+      "text": "Minimum instances keep instances warm.",
+      "paragraph": 15
+    },
+    {
+      "start": 332.311,
+      "end": 339.799,
+      "text": "With zero, the first request after a quiet spell waits for a cold start (a new instance starting the container and loading the agent).",
+      "paragraph": 15
+    },
+    {
+      "start": 340.403,
+      "end": 345.058,
+      "text": "A minimum of one or more avoids that, and you pay for those instances while they wait.",
+      "paragraph": 15
+    },
+    {
+      "start": 345.662,
+      "end": 349.076,
+      "text": "Maximum instances cap how far the service scales out.",
+      "paragraph": 15
+    },
+    {
+      "start": 349.459,
+      "end": 353.418,
+      "text": "That protects your budget and the systems behind the agent from a burst.",
+      "paragraph": 15
+    },
+    {
+      "start": 354.115,
+      "end": 357.632,
+      "text": "Concurrency is how many requests one instance handles at once.",
+      "paragraph": 15
+    },
+    {
+      "start": 358.074,
+      "end": 368.43,
+      "text": "Agents spend most of each request waiting on the model and tools, so an instance can usually serve several at a time; too many, and a memory-hungry agent runs out of memory.",
+      "paragraph": 15
+    },
+    {
+      "start": 368.941,
+      "end": 380.133,
+      "text": "With ADK on Cloud Run you pass these through to gcloud: flags after -- go to gcloud run deploy, and --no-allow-unauthenticated keeps the service private.",
+      "paragraph": 16
+    },
+    {
+      "start": 380.574,
+      "end": 383.418,
+      "text": "Concurrency is left at Cloud Run's default here.",
+      "paragraph": 16
+    },
+    {
+      "start": 383.802,
+      "end": 385.891,
+      "text": "How you set them depends on the load.",
+      "paragraph": 17
+    },
+    {
+      "start": 386.275,
+      "end": 398.279,
+      "text": "For spiky or sporadic traffic, keep the minimum at zero (or one, if cold starts hurt users), size the maximum to what your budget and back-end systems can take, and leave concurrency moderate.",
+      "paragraph": 17
+    },
+    {
+      "start": 398.976,
+      "end": 406.858,
+      "text": "For steady traffic, a warm floor of instances costs little extra because they are busy anyway, and instance-based billing may be cheaper.",
+      "paragraph": 17
+    },
+    {
+      "start": 407.555,
+      "end": 415.879,
+      "text": "Agent Runtime exposes the same three settings on a deployed agent (in Preview at the time of writing), with its own defaults and limits.",
+      "paragraph": 18
+    },
+    {
+      "start": 416.483,
+      "end": 421.348,
+      "text": "Check the current values in the Agent Runtime documentation before you rely on them.",
+      "paragraph": 18
+    },
+    {
+      "start": 422.3,
+      "end": 423.705,
+      "text": "What drives the bill.",
+      "paragraph": 19
+    },
+    {
+      "start": 424.657,
+      "end": 427.536,
+      "text": "A deployed agent has four cost levers:",
+      "paragraph": 20
+    },
+    {
+      "start": 427.919,
+      "end": 428.813,
+      "text": "Model calls.",
+      "paragraph": 21
+    },
+    {
+      "start": 429.51,
+      "end": 435.733,
+      "text": "Often the largest running cost, because every turn of the loop sends the conversation and tool results to the model.",
+      "paragraph": 21
+    },
+    {
+      "start": 436.174,
+      "end": 440.354,
+      "text": "For a low-traffic agent with warm instances, compute can cost more.",
+      "paragraph": 21
+    },
+    {
+      "start": 440.865,
+      "end": 447.053,
+      "text": "Fewer turns, shorter context and a smaller model where it is good enough all lower token spend.",
+      "paragraph": 21
+    },
+    {
+      "start": 447.749,
+      "end": 448.864,
+      "text": "Instance settings.",
+      "paragraph": 21
+    },
+    {
+      "start": 449.305,
+      "end": 456.422,
+      "text": "Minimum instances you pay for while idle, the size of each instance, and a maximum that bounds the worst case.",
+      "paragraph": 21
+    },
+    {
+      "start": 457.119,
+      "end": 457.92,
+      "text": "Billing mode.",
+      "paragraph": 21
+    },
+    {
+      "start": 458.523,
+      "end": 466.929,
+      "text": "On Cloud Run, request-based billing charges only while an instance handles requests, starts or shuts down, which suits spiky traffic.",
+      "paragraph": 21
+    },
+    {
+      "start": 467.626,
+      "end": 473.675,
+      "text": "Instance-based billing charges for the whole life of each instance, which can cost less under steady load.",
+      "paragraph": 21
+    },
+    {
+      "start": 474.185,
+      "end": 475.323,
+      "text": "What you operate.",
+      "paragraph": 21
+    },
+    {
+      "start": 476.02,
+      "end": 482.661,
+      "text": "GKE's node prices can look low, but the cluster, its upgrades and the engineers who run it are part of the cost.",
+      "paragraph": 21
+    },
+    {
+      "start": 483.172,
+      "end": 486.318,
+      "text": "A managed runtime folds that into its price.",
+      "paragraph": 21
+    },
+    {
+      "start": 486.829,
+      "end": 494.352,
+      "text": "So \"GKE is always cheapest\" and \"managed is always most expensive\" are both wrong.",
+      "paragraph": 22
+    },
+    {
+      "start": 494.863,
+      "end": 501.899,
+      "text": "The cheapest runtime is the one whose total cost, including the work you take on, is lowest for this agent's load.",
+      "paragraph": 22
+    },
+    {
+      "start": 502.711,
+      "end": 511.384,
+      "text": "Agent Runtime and Cloud Run both have their own pricing pages, and agent services such as Sessions and Memory Bank are priced separately.",
+      "paragraph": 23
+    },
+    {
+      "start": 511.895,
+      "end": 516.19,
+      "text": "Compare them for your expected traffic rather than relying on a rule of thumb.",
+      "paragraph": 23
+    },
+    {
+      "start": 517.003,
+      "end": 517.699,
+      "text": "Recap.",
+      "paragraph": 24
+    },
+    {
+      "start": 518.512,
+      "end": 522.123,
+      "text": "Agent Runtime, Cloud Run and GKE are substitutes.",
+      "paragraph": 25
+    },
+    {
+      "start": 522.506,
+      "end": 526.523,
+      "text": "Pick the one with the least you must operate that still meets the requirements.",
+      "paragraph": 25
+    },
+    {
+      "start": 527.127,
+      "end": 537.076,
+      "text": "Agent Runtime gives you managed agent services; on Cloud Run and GKE you configure the session and memory services yourself, or use Agent Runtime's.",
+      "paragraph": 25
+    },
+    {
+      "start": 537.68,
+      "end": 547.56,
+      "text": "Minimum instances trade idle cost for no cold starts; maximum instances cap scale-out and spend; concurrency sets requests per instance.",
+      "paragraph": 25
+    },
+    {
+      "start": 548.164,
+      "end": 553.551,
+      "text": "Model calls are often the largest cost, though warm idle compute can be for a quiet agent.",
+      "paragraph": 25
+    },
+    {
+      "start": 553.795,
+      "end": 556.349,
+      "text": "Count the cost of operating a platform too.",
+      "paragraph": 25
+    }
+  ]
+}

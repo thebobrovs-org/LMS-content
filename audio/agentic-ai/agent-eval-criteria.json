@@ -1,0 +1,476 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-eval-criteria.27580efbb774.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "bb812812365868d923de8b8e3c6af17be1b56f62795d1106134a4805459d38ef",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.904,
+      "text": "The check decides what you can see.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.229,
+      "end": 8.313,
+      "text": "The last lesson built a golden dataset: cases with expected trajectories and expected replies.",
+      "paragraph": 1
+    },
+    {
+      "start": 8.754,
+      "end": 13.653,
+      "text": "This lesson's refund path adds a policy check between the lookup and the refund.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.094,
+      "end": 16.428,
+      "text": "Now you choose how to score those cases.",
+      "paragraph": 1
+    },
+    {
+      "start": 16.869,
+      "end": 18.982,
+      "text": "This choice matters more than it looks.",
+      "paragraph": 1
+    },
+    {
+      "start": 19.423,
+      "end": 30.476,
+      "text": "Each criterion can see some failures and is blind to others, and an eval that passes because it measured the wrong thing is worse than no eval at all, because people trust it.",
+      "paragraph": 1
+    },
+    {
+      "start": 31.08,
+      "end": 37.558,
+      "text": "So start every choice with one question: what must be true, and which check can actually see it?",
+      "paragraph": 2
+    },
+    {
+      "start": 38.487,
+      "end": 40.577,
+      "text": "Three ways to match a trajectory.",
+      "paragraph": 3
+    },
+    {
+      "start": 41.076,
+      "end": 49.935,
+      "text": "ADK's tool_trajectory_avg_score compares the tool calls the agent made with the expected ones, turn by turn.",
+      "paragraph": 4
+    },
+    {
+      "start": 50.434,
+      "end": 58.909,
+      "text": "By default, a call matches only when its name and its arguments are equal (the criterion's ignore_args option compares names only).",
+      "paragraph": 4
+    },
+    {
+      "start": 59.722,
+      "end": 63.065,
+      "text": "Then one of three match modes decides whether the turn passes:",
+      "paragraph": 4
+    },
+    {
+      "start": 63.39,
+      "end": 68.963,
+      "text": "EXACT (the default): the same calls in the same order, with nothing extra and nothing missing.",
+      "paragraph": 5
+    },
+    {
+      "start": 69.659,
+      "end": 75.128,
+      "text": "IN_ORDER: every expected call appears in order, and extra calls may appear between them.",
+      "paragraph": 5
+    },
+    {
+      "start": 75.824,
+      "end": 80.77,
+      "text": "ANY_ORDER: every expected call appears, in any order, and extra calls are allowed.",
+      "paragraph": 5
+    },
+    {
+      "start": 81.153,
+      "end": 87.225,
+      "text": "Each turn scores 1.0 or 0.0, and the case's score is the average across its turns.",
+      "paragraph": 6
+    },
+    {
+      "start": 87.922,
+      "end": 94.516,
+      "text": "Try the modes on a refund agent whose expected path is look up the order, check the policy, then refund:",
+      "paragraph": 6
+    },
+    {
+      "start": 95.027,
+      "end": 96.641,
+      "text": "Five things stand out:",
+      "paragraph": 7
+    },
+    {
+      "start": 97.152,
+      "end": 102.875,
+      "text": "An extra, harmless lookup fails EXACT but passes IN_ORDER and ANY_ORDER.",
+      "paragraph": 8
+    },
+    {
+      "start": 103.665,
+      "end": 108.773,
+      "text": "EXACT is strict enough to flag every deviation, including the ones you do not care about.",
+      "paragraph": 8
+    },
+    {
+      "start": 109.458,
+      "end": 113.893,
+      "text": "A harmless swap of the two lookups fails IN_ORDER as well as EXACT.",
+      "paragraph": 8
+    },
+    {
+      "start": 114.485,
+      "end": 117.782,
+      "text": "Only ANY_ORDER passes a reorder, harmless or not.",
+      "paragraph": 8
+    },
+    {
+      "start": 118.166,
+      "end": 120.279,
+      "text": "Refund first passes ANY_ORDER.",
+      "paragraph": 8
+    },
+    {
+      "start": 121.393,
+      "end": 129.369,
+      "text": "If the order of two calls is the point, as \"check the policy before you refund\" is, ANY_ORDER cannot see the failure.",
+      "paragraph": 8
+    },
+    {
+      "start": 129.88,
+      "end": 138.692,
+      "text": "A wrong argument (a $600 refund instead of $60) fails every mode, because that call no longer matches the expected one.",
+      "paragraph": 8
+    },
+    {
+      "start": 139.389,
+      "end": 143.882,
+      "text": "An extra refund after the expected calls passes IN_ORDER and ANY_ORDER.",
+      "paragraph": 8
+    },
+    {
+      "start": 144.323,
+      "end": 154.632,
+      "text": "Both modes allow extra calls whatever those calls do, so an extra $600 refund passes, and so does a refund before the check that is followed by the full expected sequence.",
+      "paragraph": 8
+    },
+    {
+      "start": 155.747,
+      "end": 162.283,
+      "text": "IN_ORDER checks that the expected calls appear in order, not that every refund follows a policy check.",
+      "paragraph": 8
+    },
+    {
+      "start": 162.527,
+      "end": 177.876,
+      "text": "So choose the loosest mode that still fails the runs you care about: EXACT for a fixed, side-effecting sequence; IN_ORDER when order matters but extra read-only calls are fine; ANY_ORDER when only the presence of each call matters.",
+      "paragraph": 9
+    },
+    {
+      "start": 178.317,
+      "end": 190.821,
+      "text": "For a rule about every call of a tool, such as \"every refund follows a policy check\", add a separate deterministic check over all the calls in the run, or use EXACT with the full expected sequence.",
+      "paragraph": 9
+    },
+    {
+      "start": 191.425,
+      "end": 193.758,
+      "text": "Deterministic or model-judged.",
+      "paragraph": 10
+    },
+    {
+      "start": 194.455,
+      "end": 197.357,
+      "text": "ADK's criteria fall into two families.",
+      "paragraph": 11
+    },
+    {
+      "start": 197.868,
+      "end": 203.58,
+      "text": "The rule follows: if there is one right answer you can write down, check it deterministically.",
+      "paragraph": 12
+    },
+    {
+      "start": 204.091,
+      "end": 212.172,
+      "text": "Which tools ran, in what order and with what arguments is recorded in the trajectory, so a trajectory match checks it exactly.",
+      "paragraph": 12
+    },
+    {
+      "start": 212.984,
+      "end": 225.024,
+      "text": "Use a model judge for qualities where there is no single right answer: whether a reply means the same as the reference, whether it is empathetic, whether its claims are supported by the tool results.",
+      "paragraph": 12
+    },
+    {
+      "start": 225.465,
+      "end": 230.284,
+      "text": "A common trap: \"use an LLM judge to check which tools ran, in what order\".",
+      "paragraph": 13
+    },
+    {
+      "start": 230.725,
+      "end": 239.154,
+      "text": "ADK does offer a rubric-based tool-use criterion that judges tool use against rules you write in words, order rules included.",
+      "paragraph": 13
+    },
+    {
+      "start": 239.595,
+      "end": 246.781,
+      "text": "It earns its place when you cannot write the expected trajectory down, for example when arguments vary from run to run.",
+      "paragraph": 13
+    },
+    {
+      "start": 247.385,
+      "end": 258.624,
+      "text": "But when a hard rule such as \"approval before refund\" can be written as an expected trajectory, a judge gives you a probabilistic opinion; a trajectory match gives you a fact.",
+      "paragraph": 13
+    },
+    {
+      "start": 259.135,
+      "end": 261.109,
+      "text": "Some things neither family can see.",
+      "paragraph": 14
+    },
+    {
+      "start": 261.805,
+      "end": 270.78,
+      "text": "The trajectory records tool names and arguments, and a judge reads only what it is given, so neither tells you under whose identity a call ran.",
+      "paragraph": 14
+    },
+    {
+      "start": 271.476,
+      "end": 281.298,
+      "text": "If policy says a tool must run as the agent's own identity, assert that from where the call was authorised and executed: the tool's audit logs or the trace.",
+      "paragraph": 14
+    },
+    {
+      "start": 281.902,
+      "end": 292.467,
+      "text": "For example, the evalset passes, but the trace shows update_payroll ran as a shared service account rather than the agent's own identity, so the identity assertion fails.",
+      "paragraph": 14
+    },
+    {
+      "start": 293.152,
+      "end": 296.008,
+      "text": "A later lesson covers agent identity itself.",
+      "paragraph": 14
+    },
+    {
+      "start": 296.693,
+      "end": 302.22,
+      "text": "ADK eval, the Gen AI evaluation service or a custom metric.",
+      "paragraph": 15
+    },
+    {
+      "start": 303.323,
+      "end": 305.192,
+      "text": "Three tools cover most needs:",
+      "paragraph": 16
+    },
+    {
+      "start": 305.633,
+      "end": 315.316,
+      "text": "ADK evaluation (adk eval, pytest, the web UI) runs your evalsets locally or in CI, with the built-in criteria above.",
+      "paragraph": 17
+    },
+    {
+      "start": 315.908,
+      "end": 321.248,
+      "text": "It is where trajectory matching and response matching live, and it is the natural CI gate.",
+      "paragraph": 17
+    },
+    {
+      "start": 321.689,
+      "end": 331.337,
+      "text": "The Gen AI evaluation service is the managed evaluation in Gemini Enterprise Agent Platform, Google Cloud's platform for building and running models and agents.",
+      "paragraph": 17
+    },
+    {
+      "start": 331.779,
+      "end": 340.962,
+      "text": "It offers rubric-based, computation-based and custom function metrics, and Google describes adaptive rubrics, generated for each prompt.",
+      "paragraph": 17
+    },
+    {
+      "start": 341.658,
+      "end": 344.816,
+      "text": "ADK's safety_v1 criterion calls it to score.",
+      "paragraph": 17
+    },
+    {
+      "start": 345.257,
+      "end": 351.701,
+      "text": "Reach for it when you want managed quality metrics at scale rather than rubrics you write and maintain yourself.",
+      "paragraph": 17
+    },
+    {
+      "start": 352.397,
+      "end": 354.406,
+      "text": "A custom metric is your own function.",
+      "paragraph": 17
+    },
+    {
+      "start": 354.789,
+      "end": 363.287,
+      "text": "In ADK, a custom metric is a Python function that receives the agent's invocations (and the expected ones) and returns a score.",
+      "paragraph": 17
+    },
+    {
+      "start": 363.798,
+      "end": 369.986,
+      "text": "Use one for a check only your domain defines, such as \"the refund amount never exceeds the order total\".",
+      "paragraph": 17
+    },
+    {
+      "start": 370.59,
+      "end": 384.626,
+      "text": "ADK also reports four efficiency criteria on every run: tool_call_count_v1, inference_call_count_v1 (model calls), token_usage_v1 and invocation_duration_v1.",
+      "paragraph": 18
+    },
+    {
+      "start": 385.335,
+      "end": 392.045,
+      "text": "They are always on and informational: they never pass or fail a case, and ADK rejects a threshold on them.",
+      "paragraph": 18
+    },
+    {
+      "start": 392.486,
+      "end": 400.219,
+      "text": "Compare them between runs; a jump in tool calls or tokens for the same cases is an early sign of a loop or a bloated context.",
+      "paragraph": 18
+    },
+    {
+      "start": 400.66,
+      "end": 401.612,
+      "text": "They combine.",
+      "paragraph": 19
+    },
+    {
+      "start": 402.215,
+      "end": 413.175,
+      "text": "A typical setup runs ADK evaluation in CI with trajectory and response checks, a few custom metrics for business rules, and managed rubric metrics for reply quality.",
+      "paragraph": 19
+    },
+    {
+      "start": 414.127,
+      "end": 415.834,
+      "text": "Continuous evaluation.",
+      "paragraph": 20
+    },
+    {
+      "start": 416.438,
+      "end": 419.108,
+      "text": "Evaluation is not a one-off before launch.",
+      "paragraph": 21
+    },
+    {
+      "start": 419.433,
+      "end": 425.122,
+      "text": "It runs before release and after it, and failures flow from production back into the evalset.",
+      "paragraph": 21
+    },
+    {
+      "start": 426.236,
+      "end": 428.651,
+      "text": "Step one change around the loop.",
+      "paragraph": 22
+    },
+    {
+      "start": 429.255,
+      "end": 433.504,
+      "text": "Before a failure turns up in production, predict where it goes next.",
+      "paragraph": 22
+    },
+    {
+      "start": 433.946,
+      "end": 439.449,
+      "text": "The CI gate runs the evalset on every change: a new prompt, a model version, a tool.",
+      "paragraph": 23
+    },
+    {
+      "start": 439.832,
+      "end": 448.772,
+      "text": "Reference-based checks (trajectory and response match) and judged checks both run here, and a regression fails the build before users see it.",
+      "paragraph": 23
+    },
+    {
+      "start": 449.375,
+      "end": 455.459,
+      "text": "A scheduled run repeats the evalset on a schedule, for example daily or weekly, even when nothing was committed.",
+      "paragraph": 23
+    },
+    {
+      "start": 455.97,
+      "end": 467.069,
+      "text": "The documents an agent retrieves, the APIs behind its tools and the users' wording all change without a commit, and a falling score on an unchanged agent is how that drift shows up.",
+      "paragraph": 23
+    },
+    {
+      "start": 467.672,
+      "end": 471.597,
+      "text": "Online monitoring scores a sample of live traces after release.",
+      "paragraph": 23
+    },
+    {
+      "start": 472.107,
+      "end": 482.998,
+      "text": "Live traffic has no expected trajectory or reply, so it uses reference-free checks (rubrics, groundedness, safety) alongside latency, cost and error rates.",
+      "paragraph": 23
+    },
+    {
+      "start": 483.323,
+      "end": 491.218,
+      "text": "The loop closes when a failure found online becomes a new case in the evalset, so the CI gate tests every later change against it.",
+      "paragraph": 23
+    },
+    {
+      "start": 492.332,
+      "end": 493.006,
+      "text": "Recap.",
+      "paragraph": 24
+    },
+    {
+      "start": 493.819,
+      "end": 497.975,
+      "text": "By default, a call matches only with the same name and arguments.",
+      "paragraph": 25
+    },
+    {
+      "start": 498.393,
+      "end": 506.148,
+      "text": "EXACT allows nothing extra, IN_ORDER allows extra calls between, and ANY_ORDER also ignores order.",
+      "paragraph": 25
+    },
+    {
+      "start": 506.648,
+      "end": 510.143,
+      "text": "Choose the loosest mode that still fails the runs you care about.",
+      "paragraph": 25
+    },
+    {
+      "start": 511.222,
+      "end": 520.615,
+      "text": "Check what has one right answer (which tools, what order, what arguments) deterministically; use model judges for meaning, tone and groundedness.",
+      "paragraph": 25
+    },
+    {
+      "start": 521.126,
+      "end": 528.045,
+      "text": "Neither a trajectory match nor a judge sees the identity behind a call; assert it from logs or traces.",
+      "paragraph": 25
+    },
+    {
+      "start": 528.556,
+      "end": 536.335,
+      "text": "Run reference-based checks in a CI gate and reference-free checks online, and turn production failures into new cases.",
+      "paragraph": 25
+    }
+  ]
+}

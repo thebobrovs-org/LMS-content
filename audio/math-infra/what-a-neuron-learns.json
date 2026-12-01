@@ -1,0 +1,458 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/math-infra/what-a-neuron-learns.ffe35e6c391d.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "174c078c7b47ebd08550c1873fb79fe7a7e58602be745a7a9b5e76b18284e806",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.289,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.403,
+      "end": 7.349,
+      "text": "Gradient descent gave you the loop, but \"the model\" was still a black box.",
+      "paragraph": 1
+    },
+    {
+      "start": 7.86,
+      "end": 15.035,
+      "text": "Here's the whole of it: a model is just a big pile of numbers — weights — and the smallest model is a single neuron.",
+      "paragraph": 1
+    },
+    {
+      "start": 15.732,
+      "end": 26.808,
+      "text": "Training nudges those weights (real gradient descent); what they encode is a rule; and stacking neurons into a network, tuned by backprop, is how that rule gets complex.",
+      "paragraph": 1
+    },
+    {
+      "start": 27.76,
+      "end": 39.834,
+      "text": "Once you see that the model is its weights, the operational facts fall out — what a checkpoint saves, why training is so much more memory-hungry than inference, and why the two run on different fleets.",
+      "paragraph": 1
+    },
+    {
+      "start": 40.345,
+      "end": 41.274,
+      "text": "Infra bridge.",
+      "paragraph": 2
+    },
+    {
+      "start": 42.087,
+      "end": 51.246,
+      "text": "You already manage systems that score inputs with weighted rules — a weighted health-check that decides in/out of rotation, a risk score from several signals.",
+      "paragraph": 2
+    },
+    {
+      "start": 51.757,
+      "end": 56.401,
+      "text": "A neuron is exactly that, with one twist: the weights are learned, not hand-tuned.",
+      "paragraph": 2
+    },
+    {
+      "start": 56.912,
+      "end": 59.025,
+      "text": "Training is the process that sets them.",
+      "paragraph": 2
+    },
+    {
+      "start": 59.466,
+      "end": 61.115,
+      "text": "A neuron is a weighted vote.",
+      "paragraph": 3
+    },
+    {
+      "start": 61.393,
+      "end": 76.637,
+      "text": "A neuron takes each input, multiplies it by a learned weight (how much it listens to that input), adds a bias (its baseline), and squashes the result with an activation function — here a sigmoid, which maps anything to a 0–1 score.",
+      "paragraph": 4
+    },
+    {
+      "start": 77.078,
+      "end": 80.817,
+      "text": "Past 0.5 it says one class; below, the other.",
+      "paragraph": 4
+    },
+    {
+      "start": 81.2,
+      "end": 82.628,
+      "text": "That's classification.",
+      "paragraph": 4
+    },
+    {
+      "start": 83.58,
+      "end": 95.724,
+      "text": "Train one for real below — drag nothing, just hit Auto Train and watch gradient descent tune the two weights and the bias until the line cleanly separates \"buy\" from \"walk,\" then predict a new car:",
+      "paragraph": 5
+    },
+    {
+      "start": 96.328,
+      "end": 102.504,
+      "text": "The line it finds is the decision boundary — the rule the neuron learned, drawn in input space.",
+      "paragraph": 6
+    },
+    {
+      "start": 103.201,
+      "end": 106.846,
+      "text": "Nothing was hand-coded; the weights became the rule.",
+      "paragraph": 6
+    },
+    {
+      "start": 107.229,
+      "end": 108.948,
+      "text": "The weights ARE the model.",
+      "paragraph": 7
+    },
+    {
+      "start": 109.157,
+      "end": 111.2,
+      "text": "This is the part worth internalizing.",
+      "paragraph": 8
+    },
+    {
+      "start": 112.013,
+      "end": 117.713,
+      "text": "The three numbers in that sim — w₁, w₂, b — are the entire model.",
+      "paragraph": 8
+    },
+    {
+      "start": 118.317,
+      "end": 120.5,
+      "text": "Training changed nothing else.",
+      "paragraph": 8
+    },
+    {
+      "start": 121.011,
+      "end": 129.369,
+      "text": "Scale the idea up and a real model is the same thing: millions to billions of weights, just a big tensor of numbers (the parameters).",
+      "paragraph": 8
+    },
+    {
+      "start": 130.321,
+      "end": 131.297,
+      "text": "Infra bridge.",
+      "paragraph": 9
+    },
+    {
+      "start": 131.738,
+      "end": 142.395,
+      "text": "\"The weights are the model\" is the fact behind your whole operational picture: a checkpoint is literally a dump of these numbers — that's what you save and restore;.",
+      "paragraph": 9
+    },
+    {
+      "start": 142.837,
+      "end": 153.947,
+      "text": "the weights are the tensor that fills HBM — \"a 70B model\" means 70 billion of them (≈140 GB in bf16 before you've stored a single activation);.",
+      "paragraph": 9
+    },
+    {
+      "start": 154.644,
+      "end": 158.243,
+      "text": "\"loading the model\" = streaming those numbers onto the chips.",
+      "paragraph": 9
+    },
+    {
+      "start": 158.452,
+      "end": 163.107,
+      "text": "The model isn't code plus data — it's this array of learned numbers.",
+      "paragraph": 9
+    },
+    {
+      "start": 163.711,
+      "end": 166.672,
+      "text": "One neuron draws a straight line — that's its ceiling.",
+      "paragraph": 10
+    },
+    {
+      "start": 167.055,
+      "end": 170.573,
+      "text": "A single neuron can only ever carve a straight decision boundary.",
+      "paragraph": 11
+    },
+    {
+      "start": 170.956,
+      "end": 178.363,
+      "text": "Give it data that no straight line can split and it will never get the loss to zero — it's not under-trained, it's under-powered.",
+      "paragraph": 11
+    },
+    {
+      "start": 178.967,
+      "end": 182.264,
+      "text": "The fix isn't more epochs; it's more neurons.",
+      "paragraph": 11
+    },
+    {
+      "start": 183.564,
+      "end": 191.03,
+      "text": "A straight line is what a purely linear rule gives you — and stacking linear rules just yields another straight line.",
+      "paragraph": 11
+    },
+    {
+      "start": 191.633,
+      "end": 200.84,
+      "text": "The activation (the sigmoid squash) makes each neuron nonlinear, and that's what lets a stack of them combine into a bent, curved boundary.",
+      "paragraph": 11
+    },
+    {
+      "start": 201.351,
+      "end": 203.487,
+      "text": "That stack is a neural network.",
+      "paragraph": 11
+    },
+    {
+      "start": 204.091,
+      "end": 206.843,
+      "text": "How a network learns — backpropagation.",
+      "paragraph": 12
+    },
+    {
+      "start": 207.655,
+      "end": 213.53,
+      "text": "Now the real thing: inputs feed a hidden layer of neurons, which feeds the output.",
+      "paragraph": 13
+    },
+    {
+      "start": 214.134,
+      "end": 220.357,
+      "text": "More weights, so a harder question — when the guess is wrong, which weight gets the blame?",
+      "paragraph": 13
+    },
+    {
+      "start": 220.96,
+      "end": 223.05,
+      "text": "The answer is backpropagation.",
+      "paragraph": 13
+    },
+    {
+      "start": 223.747,
+      "end": 239.758,
+      "text": "Run the forward pass, measure the error at the output, then send that error backward: each neuron gets a share of the blame — written δ (\"delta\"), its slice of the error — scaled by how much it contributed (its weight to the output).",
+      "paragraph": 13
+    },
+    {
+      "start": 240.454,
+      "end": 248.047,
+      "text": "Every weight then takes the same downhill step from the last topic — gradient descent, applied to each weight individually.",
+      "paragraph": 13
+    },
+    {
+      "start": 248.651,
+      "end": 259.007,
+      "text": "Walk it one stage at a time — forward, error, the blame (δ) flowing backward, the update — then train it and watch the loss fall:",
+      "paragraph": 14
+    },
+    {
+      "start": 259.517,
+      "end": 267.842,
+      "text": "Notice the connection thickness tracks weight magnitude: training grows the paths that matter and starves the ones that don't.",
+      "paragraph": 15
+    },
+    {
+      "start": 268.353,
+      "end": 271.638,
+      "text": "That's \"what the weights mean,\" made visible.",
+      "paragraph": 15
+    },
+    {
+      "start": 272.939,
+      "end": 274.042,
+      "text": "Infra bridge.",
+      "paragraph": 16
+    },
+    {
+      "start": 274.646,
+      "end": 278.999,
+      "text": "Backprop is the reason training's memory footprint dwarfs inference's.",
+      "paragraph": 16
+    },
+    {
+      "start": 279.51,
+      "end": 290.947,
+      "text": "To send the error backward, the chip must keep the forward activations it computed on the way in — every layer's intermediate tensors stay resident until the backward pass uses them.",
+      "paragraph": 16
+    },
+    {
+      "start": 291.759,
+      "end": 317.661,
+      "text": "Add the optimizer's per-parameter state — Adam, the standard optimizer, keeps two extra numbers per weight (a running average of past gradients and their square), about 8 bytes per parameter in fp32; with an fp32 master copy of the weights plus bf16 weights and gradients, mixed-precision training holds ~16 bytes per parameter — and a training step needs several times the HBM of just running the model.",
+      "paragraph": 16
+    },
+    {
+      "start": 318.265,
+      "end": 322.503,
+      "text": "Inference keeps none of it — one forward pass, then discard.",
+      "paragraph": 16
+    },
+    {
+      "start": 323.2,
+      "end": 338.966,
+      "text": "That gap is why an OOM-free serving config can still OOM the moment you try to train on it — and why a training job that OOMs mid-run rather than at startup points at activations first: their footprint grows with batch size and sequence length, not just model size.",
+      "paragraph": 16
+    },
+    {
+      "start": 339.349,
+      "end": 341.787,
+      "text": "Train once, infer forever.",
+      "paragraph": 17
+    },
+    {
+      "start": 342.6,
+      "end": 345.212,
+      "text": "Two very different jobs share the same network:",
+      "paragraph": 18
+    },
+    {
+      "start": 345.456,
+      "end": 354.303,
+      "text": "Training — the slow loop (forward → backprop → update), millions of steps, holding activations and optimizer state.",
+      "paragraph": 19
+    },
+    {
+      "start": 354.686,
+      "end": 357.078,
+      "text": "Expensive, stateful, long-running.",
+      "paragraph": 19
+    },
+    {
+      "start": 357.403,
+      "end": 359.342,
+      "text": "You do it once (or rarely).",
+      "paragraph": 19
+    },
+    {
+      "start": 359.945,
+      "end": 363.138,
+      "text": "Inference — a single forward pass on new input.",
+      "paragraph": 19
+    },
+    {
+      "start": 363.382,
+      "end": 365.251,
+      "text": "Cheap, stateless, fast.",
+      "paragraph": 19
+    },
+    {
+      "start": 365.46,
+      "end": 366.679,
+      "text": "You do it constantly.",
+      "paragraph": 19
+    },
+    {
+      "start": 366.888,
+      "end": 367.991,
+      "text": "Infra bridge.",
+      "paragraph": 20
+    },
+    {
+      "start": 368.688,
+      "end": 382.376,
+      "text": "This asymmetry is why training and serving run on separate fleets sized differently: training clusters are big, checkpoint-heavy, and tolerant of long jobs; serving fleets are latency-tuned and replicated for throughput.",
+      "paragraph": 20
+    },
+    {
+      "start": 382.98,
+      "end": 398.782,
+      "text": "You pay a huge one-time cost to set the weights, then serve cheap forever — and at scale the serving bill still dominates because you run inference so many more times, so a deployment's cost model should track training and serving spend separately.",
+      "paragraph": 20
+    },
+    {
+      "start": 399.385,
+      "end": 400.976,
+      "text": "Why this matters.",
+      "paragraph": 21
+    },
+    {
+      "start": 401.789,
+      "end": 403.994,
+      "text": "\"The model\" is a pile of weights.",
+      "paragraph": 22
+    },
+    {
+      "start": 404.424,
+      "end": 414.838,
+      "text": "That's what a checkpoint is, what loads onto the chips, and what the parameter count measures — so weights/HBM math (last lesson's What Is a Tensor?)",
+      "paragraph": 22
+    },
+    {
+      "start": 415.349,
+      "end": 416.684,
+      "text": "is how you size it.",
+      "paragraph": 22
+    },
+    {
+      "start": 417.288,
+      "end": 419.958,
+      "text": "Backprop explains the training memory bill.",
+      "paragraph": 22
+    },
+    {
+      "start": 421.073,
+      "end": 432.393,
+      "text": "Stored activations + optimizer state are why training needs multiples of the model's own size in HBM — and why a config that serves fine can't necessarily train.",
+      "paragraph": 22
+    },
+    {
+      "start": 432.996,
+      "end": 436.572,
+      "text": "Train vs infer is a cost split, not a detail.",
+      "paragraph": 22
+    },
+    {
+      "start": 437.014,
+      "end": 445.059,
+      "text": "Different fleets, different sizing, different failure modes — all because one job runs the loop and the other runs a single pass.",
+      "paragraph": 22
+    },
+    {
+      "start": 445.756,
+      "end": 446.627,
+      "text": "Put it together.",
+      "paragraph": 23
+    },
+    {
+      "start": 446.952,
+      "end": 449.576,
+      "text": "Train a neuron, name the rule.",
+      "paragraph": 24
+    },
+    {
+      "start": 450.179,
+      "end": 458.748,
+      "text": "In the first sim, Auto-Train the neuron, then say in one sentence what its decision boundary means and which three numbers are the trained model.",
+      "paragraph": 25
+    },
+    {
+      "start": 459.56,
+      "end": 460.582,
+      "text": "Follow the blame.",
+      "paragraph": 26
+    },
+    {
+      "start": 461.534,
+      "end": 465.354,
+      "text": "In the second sim, step to the backprop stage.",
+      "paragraph": 27
+    },
+    {
+      "start": 465.958,
+      "end": 471.728,
+      "text": "Explain where the δ comes from and why a hidden neuron with a bigger weight to the output gets more of it.",
+      "paragraph": 27
+    },
+    {
+      "start": 472.331,
+      "end": 473.585,
+      "text": "Size the memory.",
+      "paragraph": 28
+    },
+    {
+      "start": 474.537,
+      "end": 486.554,
+      "text": "State why training this same network needs several times the HBM that inference does — name the two things backprop and the optimizer force you to keep resident.",
+      "paragraph": 29
+    }
+  ]
+}

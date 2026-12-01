@@ -1,0 +1,434 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/mcp-tools-and-integrations.9fafb26a7c24.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "9def8ad3a0d3c3206743f81521f3daedbcd7ec009f90e032bdf9055f7c71e64a",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.519,
+      "text": "Why agents need integrations.",
+      "paragraph": 0
+    },
+    {
+      "start": 3.216,
+      "end": 10.077,
+      "text": "An agent is useful only when it acts on real systems: reading orders, querying analytics, booking a pickup.",
+      "paragraph": 1
+    },
+    {
+      "start": 10.588,
+      "end": 14.93,
+      "text": "In topic 3.2 each of those was a Python function inside the agent.",
+      "paragraph": 1
+    },
+    {
+      "start": 15.441,
+      "end": 23.859,
+      "text": "That works for one agent, but every team ends up rewriting the same database and API wrappers, each with its own credentials and its own bugs.",
+      "paragraph": 1
+    },
+    {
+      "start": 24.811,
+      "end": 31.289,
+      "text": "The Model Context Protocol (MCP) is an open standard for offering tools to agents.",
+      "paragraph": 2
+    },
+    {
+      "start": 31.672,
+      "end": 46.08,
+      "text": "An MCP server publishes a set of tools, each with a name, a description and a parameter schema; an MCP client, such as an ADK agent, lists those tools, offers them to the model and calls them when the model proposes one.",
+      "paragraph": 2
+    },
+    {
+      "start": 46.776,
+      "end": 56.192,
+      "text": "The loop from topic 3.1 does not change: the model proposes, the runtime executes, but the execution now happens in the MCP server.",
+      "paragraph": 2
+    },
+    {
+      "start": 56.633,
+      "end": 60.72,
+      "text": "Write the server once, and any MCP-capable agent can use it.",
+      "paragraph": 2
+    },
+    {
+      "start": 61.417,
+      "end": 75.279,
+      "text": "A server can run as a local process the client starts and talks to over standard input and output (the stdio transport), or as a remote service the client reaches over HTTP (the streamable HTTP transport).",
+      "paragraph": 3
+    },
+    {
+      "start": 76.092,
+      "end": 78.495,
+      "text": "Agents in production use remote servers.",
+      "paragraph": 3
+    },
+    {
+      "start": 78.936,
+      "end": 80.84,
+      "text": "Three routes, three owners.",
+      "paragraph": 4
+    },
+    {
+      "start": 81.444,
+      "end": 86.228,
+      "text": "Take the support agent from topic 3.2 and give it three new capabilities.",
+      "paragraph": 5
+    },
+    {
+      "start": 86.831,
+      "end": 95.086,
+      "text": "Access on Google Cloud is controlled by IAM (Identity and Access Management), which grants identities roles that decide who may call what.",
+      "paragraph": 5
+    },
+    {
+      "start": 95.783,
+      "end": 99.486,
+      "text": "The map below draws the three routes, with Agent Registry underneath.",
+      "paragraph": 6
+    },
+    {
+      "start": 99.997,
+      "end": 109.505,
+      "text": "Predict which route leaves your team the least to run for the BigQuery analytics, then click each server to see who hosts it, who updates it and who secures it.",
+      "paragraph": 6
+    },
+    {
+      "start": 110.318,
+      "end": 125.272,
+      "text": "Google Cloud MCP servers are remote MCP servers that run on Google's infrastructure and offer an HTTP endpoint for a Google Cloud service, for example BigQuery, Cloud SQL, Spanner, GKE or Cloud Storage.",
+      "paragraph": 7
+    },
+    {
+      "start": 125.783,
+      "end": 134.27,
+      "text": "You enable the product's API, and access goes through IAM: the caller needs the MCP Tool User role plus the product's own roles.",
+      "paragraph": 7
+    },
+    {
+      "start": 134.781,
+      "end": 142.165,
+      "text": "To keep an agent to read-only tools, an IAM deny policy can block every tool that is not marked read-only.",
+      "paragraph": 7
+    },
+    {
+      "start": 142.768,
+      "end": 150.036,
+      "text": "When a server exists for the service, use it: Google runs and updates it, and you only manage access.",
+      "paragraph": 7
+    },
+    {
+      "start": 150.826,
+      "end": 162.412,
+      "text": "MCP Toolbox for Databases is an open-source MCP server that connects agents to databases (AlloyDB, BigQuery, Cloud SQL, Spanner, PostgreSQL, MySQL and many more).",
+      "paragraph": 8
+    },
+    {
+      "start": 163.004,
+      "end": 169.993,
+      "text": "You describe each tool in a configuration file: the source, a fixed SQL statement and its parameters.",
+      "paragraph": 8
+    },
+    {
+      "start": 170.434,
+      "end": 174.463,
+      "text": "Choose it when the agent needs specific queries against your own tables.",
+      "paragraph": 8
+    },
+    {
+      "start": 175.067,
+      "end": 179.281,
+      "text": "A custom MCP server wraps an internal API that nothing else covers.",
+      "paragraph": 9
+    },
+    {
+      "start": 179.885,
+      "end": 185.109,
+      "text": "Build it with an MCP SDK and host it where agents can reach it over HTTP.",
+      "paragraph": 9
+    },
+    {
+      "start": 185.62,
+      "end": 197.95,
+      "text": "Cloud Run (Google Cloud's serverless container service) supports MCP servers that use streamable HTTP, not stdio, and requires an IAM identity on every request by default.",
+      "paragraph": 9
+    },
+    {
+      "start": 198.647,
+      "end": 207.505,
+      "text": "A common layout runs the agent on Agent Runtime (Google Cloud's managed service for running agents) and the MCP server as a separate Cloud Run service.",
+      "paragraph": 9
+    },
+    {
+      "start": 208.016,
+      "end": 212.579,
+      "text": "Database tools: named queries, never free-form SQL.",
+      "paragraph": 10
+    },
+    {
+      "start": 213.392,
+      "end": 219.382,
+      "text": "The fastest way to connect an agent to a database is one tool that runs any SQL the model writes.",
+      "paragraph": 11
+    },
+    {
+      "start": 219.765,
+      "end": 221.379,
+      "text": "It is also the most dangerous.",
+      "paragraph": 11
+    },
+    {
+      "start": 221.82,
+      "end": 232.56,
+      "text": "The model can read every table the database account can, run an UPDATE that text it retrieved talked it into, (a prompt injection), or return another customer's rows.",
+      "paragraph": 11
+    },
+    {
+      "start": 233.256,
+      "end": 241.824,
+      "text": "MCP Toolbox's own execute-SQL tools carry the warning that they are for developer workflows with a human in the loop, not production agents.",
+      "paragraph": 11
+    },
+    {
+      "start": 242.428,
+      "end": 255.965,
+      "text": "Give the agent named, parameterised queries instead: each tool has a fixed statement, and the model only supplies typed values, which are bound as query parameters, never spliced into the SQL.",
+      "paragraph": 12
+    },
+    {
+      "start": 256.569,
+      "end": 265.358,
+      "text": "Here is the order lookup as an MCP Toolbox configuration (one YAML document per source, auth service and tool):",
+      "paragraph": 12
+    },
+    {
+      "start": 266.473,
+      "end": 268.458,
+      "text": "Three choices make this safe:",
+      "paragraph": 13
+    },
+    {
+      "start": 268.783,
+      "end": 270.002,
+      "text": "A fixed statement.",
+      "paragraph": 14
+    },
+    {
+      "start": 270.443,
+      "end": 273.195,
+      "text": "The agent can run this one SELECT and nothing else.",
+      "paragraph": 14
+    },
+    {
+      "start": 273.52,
+      "end": 276.329,
+      "text": "Add one named tool per action the agent needs.",
+      "paragraph": 14
+    },
+    {
+      "start": 276.504,
+      "end": 278.025,
+      "text": "An authenticated parameter.",
+      "paragraph": 14
+    },
+    {
+      "start": 278.721,
+      "end": 288.868,
+      "text": "customer_id is filled from the caller's verified Google OIDC token (a signed identity token whose sub claim is the user's unique id), not by the model.",
+      "paragraph": 14
+    },
+    {
+      "start": 289.565,
+      "end": 294.894,
+      "text": "A user who types someone else's id into the chat still gets only their own orders.",
+      "paragraph": 14
+    },
+    {
+      "start": 295.497,
+      "end": 297.239,
+      "text": "Secrets from the environment.",
+      "paragraph": 14
+    },
+    {
+      "start": 297.843,
+      "end": 305.029,
+      "text": "The database user and password come from environment variables (in production, a secret manager), never from the file.",
+      "paragraph": 14
+    },
+    {
+      "start": 305.726,
+      "end": 311.844,
+      "text": "Also give the database account only the privileges the tools need, such as read access to the orders table.",
+      "paragraph": 15
+    },
+    {
+      "start": 312.54,
+      "end": 320.876,
+      "text": "An ADK agent loads these tools from a running Toolbox server, and loads a remote MCP server's tools through McpToolset:",
+      "paragraph": 16
+    },
+    {
+      "start": 321.26,
+      "end": 329.468,
+      "text": "tool_filter limits which of a server's tools the model is offered, so it sees only the declarations it needs and cannot call the rest.",
+      "paragraph": 17
+    },
+    {
+      "start": 330.165,
+      "end": 346.721,
+      "text": "It is not access control: because the Cloud Run service requires IAM, the agent's own service identity must be allowed to invoke it (the invoker role) and must also send an identity token with each request, which is what carrier_auth_headers does.",
+      "paragraph": 17
+    },
+    {
+      "start": 347.418,
+      "end": 349.6,
+      "text": "The role alone attaches no token.",
+      "paragraph": 17
+    },
+    {
+      "start": 350.204,
+      "end": 357.24,
+      "text": "This is a different boundary from get_user_id_token above, which carries the end user's identity to Toolbox.",
+      "paragraph": 17
+    },
+    {
+      "start": 358.052,
+      "end": 361.895,
+      "text": "The security lessons later in this path cover agent identities.",
+      "paragraph": 17
+    },
+    {
+      "start": 362.406,
+      "end": 364.345,
+      "text": "Register what agents may use.",
+      "paragraph": 18
+    },
+    {
+      "start": 364.949,
+      "end": 369.535,
+      "text": "Once several teams build MCP servers, nobody can see which agents use what.",
+      "paragraph": 19
+    },
+    {
+      "start": 370.138,
+      "end": 379.171,
+      "text": "Agent Registry is the catalogue: it lists the agents, MCP servers and their tools, and endpoints in your project or organisation.",
+      "paragraph": 19
+    },
+    {
+      "start": 379.774,
+      "end": 383.594,
+      "text": "Google Cloud remote MCP servers are registered automatically..",
+      "paragraph": 20
+    },
+    {
+      "start": 384.105,
+      "end": 395.308,
+      "text": "Custom servers register automatically in some cases: a Cloud Run service deployed with --functional-type=mcp-server, or a GKE workload with the matching label.",
+      "paragraph": 20
+    },
+    {
+      "start": 395.633,
+      "end": 403.61,
+      "text": "Otherwise you register one yourself, with gcloud agent-registry services create and a tool spec file that describes its tools.",
+      "paragraph": 20
+    },
+    {
+      "start": 404.214,
+      "end": 411.365,
+      "text": "The carrier server, deployed to Cloud Run with that flag, appears in the registry with its two tools and no extra step.",
+      "paragraph": 20
+    },
+    {
+      "start": 411.969,
+      "end": 422.464,
+      "text": "Governance: access policies bind agent identities to the registered servers they may use, and Agent Gateway enforces them at runtime on agent traffic routed through it.",
+      "paragraph": 20
+    },
+    {
+      "start": 423.068,
+      "end": 431.172,
+      "text": "Discovery: an ADK agent can look a registered server up and load its tools from the registry, instead of hard-coding a URL.",
+      "paragraph": 20
+    },
+    {
+      "start": 431.613,
+      "end": 439.079,
+      "text": "Search: the registry searches registered agents, A2A skills, standalone skills and MCP servers.",
+      "paragraph": 20
+    },
+    {
+      "start": 439.59,
+      "end": 445.522,
+      "text": "MCP servers are found by keyword over the server's name and description and its tools' names and descriptions.",
+      "paragraph": 20
+    },
+    {
+      "start": 446.126,
+      "end": 457.608,
+      "text": "Standalone skills can also be searched semantically (--search-type=semantic), a mode Google describes as optimised for orchestrator agents finding capabilities by intent.",
+      "paragraph": 20
+    },
+    {
+      "start": 458.56,
+      "end": 461.904,
+      "text": "Search matters because loading every tool does not scale.",
+      "paragraph": 21
+    },
+    {
+      "start": 462.508,
+      "end": 470.554,
+      "text": "Google's architecture guidance calls the problem tool bloat: too many tool definitions in the system prompt, sent with every request.",
+      "paragraph": 21
+    },
+    {
+      "start": 470.995,
+      "end": 478.472,
+      "text": "They dilute the model's attention, so it picks the wrong tool more often, and they add tokens, cost and latency.",
+      "paragraph": 21
+    },
+    {
+      "start": 479.285,
+      "end": 490.674,
+      "text": "Google lists several fixes that can be combined: simpler tools, smaller toolsets split by task, and progressive disclosure, unlocking tools only when they are needed.",
+      "paragraph": 21
+    },
+    {
+      "start": 491.37,
+      "end": 504.524,
+      "text": "One form of progressive disclosure is the search tool pattern: the agent gets a single search tool and loads only the relevant tool schema when a task calls for it, instead of declaring every tool up front.",
+      "paragraph": 21
+    },
+    {
+      "start": 505.035,
+      "end": 508.901,
+      "text": "(Topic 3.8 measures what declarations cost per call.)",
+      "paragraph": 21
+    },
+    {
+      "start": 510.202,
+      "end": 514.126,
+      "text": "Registration does not host, scale or secure the server for you.",
+      "paragraph": 22
+    },
+    {
+      "start": 514.567,
+      "end": 521.916,
+      "text": "It makes the server findable and puts its use under policy, which is what lets a security team answer \"which agents can book pickups?\"",
+      "paragraph": 22
+    },
+    {
+      "start": 522.358,
+      "end": 533.561,
+      "text": "MCP and its Google Cloud integrations move quickly: individual MCP servers, Agent Registry features and the MCP Toolbox configuration format have changed during 2026.",
+      "paragraph": 23
+    },
+    {
+      "start": 534.072,
+      "end": 538.472,
+      "text": "Check each product's current page and launch stage before you rely on a detail.",
+      "paragraph": 23
+    }
+  ]
+}

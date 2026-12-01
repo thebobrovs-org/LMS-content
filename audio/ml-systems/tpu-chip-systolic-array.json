@@ -1,0 +1,476 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/tpu-chip-systolic-array.e6a6ca99c97d.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "9b63133e6b05bec5ff1253cd9db98f44c7619a86acc37003460441e36b1bf561",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.265,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.591,
+      "end": 7.651,
+      "text": "A TPU is, at its core, a machine for one operation: matrix multiply.",
+      "paragraph": 1
+    },
+    {
+      "start": 8.255,
+      "end": 17.973,
+      "text": "A modern transformer spends the vast majority of its FLOPs in matmuls — attention and the MLP blocks — so Google built silicon that does nothing else, very fast.",
+      "paragraph": 1
+    },
+    {
+      "start": 18.576,
+      "end": 21.421,
+      "text": "The trick that makes it fast isn't a faster multiplier.",
+      "paragraph": 1
+    },
+    {
+      "start": 21.63,
+      "end": 30.035,
+      "text": "It's a layout — the systolic array — that reads each input from memory once and reuses it across thousands of multipliers.",
+      "paragraph": 1
+    },
+    {
+      "start": 30.639,
+      "end": 31.707,
+      "text": "Run it yourself.",
+      "paragraph": 2
+    },
+    {
+      "start": 32.659,
+      "end": 45.72,
+      "text": "This lesson has a companion Colab notebook where you measure the data reuse below, watch fp16 overflow where bf16 holds, find the roofline ridge, and trigger the padding trap — in real JAX.",
+      "paragraph": 2
+    },
+    {
+      "start": 46.417,
+      "end": 55.775,
+      "text": "It runs on the default CPU runtime; the closing benchmark also lights up on a free v5e-1 TPU runtime (Runtime → Change runtime type).",
+      "paragraph": 2
+    },
+    {
+      "start": 56.471,
+      "end": 59.42,
+      "text": "The problem: a CPU re-fetches everything.",
+      "paragraph": 3
+    },
+    {
+      "start": 59.931,
+      "end": 70.542,
+      "text": "On a general-purpose CPU (the von Neumann model), every arithmetic step is in principle a round trip: fetch the operands from memory, multiply, write the result back.",
+      "paragraph": 4
+    },
+    {
+      "start": 71.053,
+      "end": 78.1,
+      "text": "Caches soften this, but they only delay the wall — the multiplier is fast; the memory traffic is the bottleneck.",
+      "paragraph": 4
+    },
+    {
+      "start": 78.704,
+      "end": 85.554,
+      "text": "For a 3×3 matmul — 27 multiply-accumulates, two operand reads each — that's about 54 memory reads.",
+      "paragraph": 4
+    },
+    {
+      "start": 86.158,
+      "end": 93.472,
+      "text": "Scale to a 4096×4096 matmul and the chip spends almost all its time waiting on memory, not computing.",
+      "paragraph": 4
+    },
+    {
+      "start": 94.157,
+      "end": 97.954,
+      "text": "The idea: pump once, reuse (why \"systolic\").",
+      "paragraph": 5
+    },
+    {
+      "start": 99.068,
+      "end": 103.271,
+      "text": "The name comes from biology: systole is the heart's contraction.",
+      "paragraph": 6
+    },
+    {
+      "start": 103.712,
+      "end": 106.638,
+      "text": "Data is pumped through a grid of cells in rhythmic beats.",
+      "paragraph": 6
+    },
+    {
+      "start": 107.079,
+      "end": 114.997,
+      "text": "You load the weights into the cells once (a weight-stationary layout); then activations stream in from one edge and march cell to cell.",
+      "paragraph": 6
+    },
+    {
+      "start": 115.694,
+      "end": 124.227,
+      "text": "Each cell does one MAC per beat and hands its data to the neighbour — so a single value fetched from memory feeds a whole row of multipliers before it's discarded.",
+      "paragraph": 6
+    },
+    {
+      "start": 124.738,
+      "end": 126.085,
+      "text": "See it move.",
+      "paragraph": 7
+    },
+    {
+      "start": 126.689,
+      "end": 128.581,
+      "text": "The simulation has two views.",
+      "paragraph": 8
+    },
+    {
+      "start": 129.023,
+      "end": 145.555,
+      "text": "Start on Why: CPU vs TPU and run the comparison: both do the same 27 multiply-accumulates, but watch the memory-read counters diverge — the CPU re-fetches operands ~54 times where the array reads each input once.",
+      "paragraph": 8
+    },
+    {
+      "start": 145.996,
+      "end": 147.866,
+      "text": "Then switch to How: the array.",
+      "paragraph": 9
+    },
+    {
+      "start": 148.365,
+      "end": 155.877,
+      "text": "Weights sit in the cells; activations enter from the left through the incoming queue and flow right; partial sums flow down.",
+      "paragraph": 9
+    },
+    {
+      "start": 156.387,
+      "end": 167.242,
+      "text": "The inputs enter staggered — each row a beat behind the one above — so every activation meets the right partial sum in step; that's why the computing cells form a moving diagonal wavefront.",
+      "paragraph": 9
+    },
+    {
+      "start": 167.753,
+      "end": 172.235,
+      "text": "Pump the clock and watch utilization climb as the wavefront fills the grid:",
+      "paragraph": 9
+    },
+    {
+      "start": 172.745,
+      "end": 179.862,
+      "text": "By the middle cycles, most cells are computing at once — all fed by data that was read from memory a single time.",
+      "paragraph": 10
+    },
+    {
+      "start": 180.269,
+      "end": 184.982,
+      "text": "That concurrency × reuse is the entire source of a TPU's throughput.",
+      "paragraph": 10
+    },
+    {
+      "start": 185.551,
+      "end": 187.896,
+      "text": "CPU vs systolic, in numbers.",
+      "paragraph": 11
+    },
+    {
+      "start": 188.372,
+      "end": 194.967,
+      "text": "For a 3×3 matmul (27 MACs) — illustrative, since exact CPU figures depend on the core:",
+      "paragraph": 12
+    },
+    {
+      "start": 195.268,
+      "end": 205.195,
+      "text": "CPU (von Neumann): ~27+ cycles, ~54 memory reads (two operands × 27 MACs) — sequential, re-fetching operands per op.",
+      "paragraph": 13
+    },
+    {
+      "start": 205.834,
+      "end": 217.606,
+      "text": "Systolic array: ~7 cycles, ~18 reads (9 activations + 9 weights, each read once) — up to 7 MACs in one beat here; a longer stream of inputs would keep all 9 cells busy.",
+      "paragraph": 13
+    },
+    {
+      "start": 218.117,
+      "end": 224.049,
+      "text": "The array doesn't have a faster multiplier — it has more of them running at once on less memory traffic.",
+      "paragraph": 14
+    },
+    {
+      "start": 224.56,
+      "end": 227.102,
+      "text": "This is the MXU inside the TensorCore.",
+      "paragraph": 15
+    },
+    {
+      "start": 227.427,
+      "end": 250.124,
+      "text": "In a real chip, that array is the MXU (Matrix Multiply Unit) — classically a 128×128 grid of MACs (16,384 multipliers) that computes one 128×128 matmul tile per pass — sitting inside each TensorCore (a v5p chip carries several MXUs, plus a vector and scalar unit for the non-matmul work).",
+      "paragraph": 16
+    },
+    {
+      "start": 250.856,
+      "end": 254.374,
+      "text": "Inputs are multiplied in bf16 and accumulated in fp32.",
+      "paragraph": 16
+    },
+    {
+      "start": 254.71,
+      "end": 269.431,
+      "text": "The array is fed from HBM: a TPU v5p chip has ~95 GB of HBM at roughly 2.8 TB/s and delivers about 459 bf16 TFLOP/s — a number you only reach if the MXU stays fed.",
+      "paragraph": 16
+    },
+    {
+      "start": 269.873,
+      "end": 272.624,
+      "text": "Why bf16, and arithmetic intensity.",
+      "paragraph": 17
+    },
+    {
+      "start": 272.833,
+      "end": 275.144,
+      "text": "Keeping the MXU fed is a bandwidth game.",
+      "paragraph": 18
+    },
+    {
+      "start": 275.527,
+      "end": 279.276,
+      "text": "The metric is arithmetic intensity — FLOPs per byte read from memory.",
+      "paragraph": 18
+    },
+    {
+      "start": 279.659,
+      "end": 296.877,
+      "text": "Divide v5p's ~459 TFLOP/s by its ~2.8 TB/s and you get a ridge point of roughly 165 FLOP/byte: feed the MXU fewer FLOPs per byte than that and it sits idle waiting on HBM; more, and it runs compute-bound near peak.",
+      "paragraph": 18
+    },
+    {
+      "start": 297.69,
+      "end": 300.882,
+      "text": "The systolic array's reuse is what pushes you past the ridge.",
+      "paragraph": 18
+    },
+    {
+      "start": 301.033,
+      "end": 302.136,
+      "text": "Two levers help:",
+      "paragraph": 18
+    },
+    {
+      "start": 302.577,
+      "end": 316.162,
+      "text": "bf16 halves the bytes moved versus fp32 while keeping fp32's exponent range — so twice as many numbers fit through the same HBM bandwidth, and the MXU runs at its bf16 rate.",
+      "paragraph": 19
+    },
+    {
+      "start": 316.765,
+      "end": 324.509,
+      "text": "Batching reuses the same stationary weights across many activations, so each weight read pays off over more MACs.",
+      "paragraph": 19
+    },
+    {
+      "start": 325.206,
+      "end": 334.807,
+      "text": "Lower precision goes further still — TPU 8t's native FP4 needs a quarter of bf16's bytes per parameter (half of FP8's).",
+      "paragraph": 19
+    },
+    {
+      "start": 335.249,
+      "end": 341.553,
+      "text": "It's the extreme of this lever: fewer bytes moved per FLOP, so memory-bound work speeds up.",
+      "paragraph": 19
+    },
+    {
+      "start": 342.366,
+      "end": 349.087,
+      "text": "This is the mental model behind everything later in the path: the array is only worth its TFLOPs when you keep it busy.",
+      "paragraph": 20
+    },
+    {
+      "start": 349.784,
+      "end": 355.682,
+      "text": "The utilization metric (MFU) you'll chase in L300 is just \"how full was this array, really?\"",
+      "paragraph": 20
+    },
+    {
+      "start": 356.193,
+      "end": 360.256,
+      "text": "Why bf16, not fp32 — range over precision.",
+      "paragraph": 21
+    },
+    {
+      "start": 360.953,
+      "end": 363.913,
+      "text": "Halving the bytes only helps if the numbers still come out right.",
+      "paragraph": 22
+    },
+    {
+      "start": 364.192,
+      "end": 366.131,
+      "text": "The trick is which bits you drop.",
+      "paragraph": 22
+    },
+    {
+      "start": 366.456,
+      "end": 371.75,
+      "text": "A float is sign + exponent (range) + mantissa (precision).",
+      "paragraph": 22
+    },
+    {
+      "start": 372.342,
+      "end": 380.318,
+      "text": "bf16 keeps fp32's full 8-bit exponent — so the exact same dynamic range — and throws away mantissa bits instead.",
+      "paragraph": 22
+    },
+    {
+      "start": 380.91,
+      "end": 390.524,
+      "text": "The alternative 16-bit format, fp16, does the opposite: more mantissa, but a 5-bit exponent that overflows and underflows at the extremes.",
+      "paragraph": 22
+    },
+    {
+      "start": 391.22,
+      "end": 402.784,
+      "text": "That matters because ML training spans a huge range — tiny gradients near 1e-7 up to activations near 1e5 — and needs the range far more than the last digits of precision.",
+      "paragraph": 23
+    },
+    {
+      "start": 403.294,
+      "end": 407.95,
+      "text": "Drag the value and watch fp16 break where bf16 holds:",
+      "paragraph": 23
+    },
+    {
+      "start": 408.647,
+      "end": 420.21,
+      "text": "So bf16 is the sweet spot: fp32's range, half the memory (→ 2× the arithmetic intensity), and the small rounding error averages out across millions of updates.",
+      "paragraph": 24
+    },
+    {
+      "start": 420.419,
+      "end": 430.706,
+      "text": "And because the MXU multiplies in bf16 but accumulates in fp32, the running sums stay accurate — you get the memory win without the error piling up.",
+      "paragraph": 24
+    },
+    {
+      "start": 431.147,
+      "end": 432.331,
+      "text": "The padding trap.",
+      "paragraph": 25
+    },
+    {
+      "start": 432.61,
+      "end": 449.166,
+      "text": "There's a catch that can turn a compute-bound job into a mysterious OOM: the MXU works in fixed tiles (128×128, or 256×256 on v6e/v7), and the memory system prefers multiples of 8 and 128.",
+      "paragraph": 26
+    },
+    {
+      "start": 449.7,
+      "end": 459.917,
+      "text": "Any dimension that doesn't line up is silently padded with zeros by the XLA compiler — and those zeros are real: they burn compute and on-chip memory for nothing.",
+      "paragraph": 26
+    },
+    {
+      "start": 460.428,
+      "end": 461.066,
+      "text": "Try it.",
+      "paragraph": 27
+    },
+    {
+      "start": 461.392,
+      "end": 475.869,
+      "text": "Raise the batch to cross the ridge into compute-bound, then mis-size the feature dimension (e.g. 4096 → 4097, or pick the 256-tile chip) and watch the padding waste — and the memory footprint — spike:",
+      "paragraph": 27
+    },
+    {
+      "start": 476.566,
+      "end": 479.642,
+      "text": "The takeaway: shapes are not free.",
+      "paragraph": 28
+    },
+    {
+      "start": 480.153,
+      "end": 490.359,
+      "text": "Align batch and feature dimensions to the MXU tile and the memory lanes, or you'll pay for zeros — sometimes with an out-of-memory crash on a job you were certain was compute-bound.",
+      "paragraph": 28
+    },
+    {
+      "start": 490.87,
+      "end": 492.402,
+      "text": "Why it matters for ML.",
+      "paragraph": 29
+    },
+    {
+      "start": 493.215,
+      "end": 501.098,
+      "text": "Transformers are mostly matmul, so the MXU is where your model's compute actually happens — and where your money goes.",
+      "paragraph": 30
+    },
+    {
+      "start": 501.911,
+      "end": 515.042,
+      "text": "As an infrastructure engineer your job is to keep that array fed: pick bf16, size batches and shapes so the matmuls are big and weights are reused, and avoid stalls that leave the wavefront half-empty.",
+      "paragraph": 30
+    },
+    {
+      "start": 515.738,
+      "end": 523.412,
+      "text": "Every higher level of this path — sharding, pipelines, collectives — exists to keep more of these arrays busy at once.",
+      "paragraph": 30
+    },
+    {
+      "start": 524.109,
+      "end": 525.096,
+      "text": "Put it together.",
+      "paragraph": 31
+    },
+    {
+      "start": 525.537,
+      "end": 527.406,
+      "text": "Watch utilization peak.",
+      "paragraph": 32
+    },
+    {
+      "start": 528.01,
+      "end": 533.409,
+      "text": "In the simulation above, pump the clock and note the cycle where utilization is highest.",
+      "paragraph": 33
+    },
+    {
+      "start": 533.92,
+      "end": 537.356,
+      "text": "Those cells are all computing on data read from memory once.",
+      "paragraph": 33
+    },
+    {
+      "start": 537.798,
+      "end": 539.446,
+      "text": "Contrast with the CPU.",
+      "paragraph": 34
+    },
+    {
+      "start": 539.771,
+      "end": 541.536,
+      "text": "Re-read the comparison above.",
+      "paragraph": 35
+    },
+    {
+      "start": 541.977,
+      "end": 551.764,
+      "text": "Say in one sentence why the CPU needs ~54 memory reads where the array needs ~18 — it's about reuse, not multiplier speed.",
+      "paragraph": 35
+    },
+    {
+      "start": 552.147,
+      "end": 553.761,
+      "text": "Reason about keeping it fed.",
+      "paragraph": 36
+    },
+    {
+      "start": 554.202,
+      "end": 563.13,
+      "text": "Explain how bf16 and larger batches raise arithmetic intensity, and why that keeps the MXU compute-bound rather than stalling on HBM.",
+      "paragraph": 37
+    }
+  ]
+}
