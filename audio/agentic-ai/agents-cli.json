@@ -1,0 +1,398 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agents-cli.25fa3e6ca513.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "b7863ada36255e3ee352ea569f9e62e38124465fa426a0af8abc0eb8feb45293",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.705,
+      "text": "What Agents CLI adds to a coding agent.",
+      "paragraph": 0
+    },
+    {
+      "start": 3.402,
+      "end": 8.406,
+      "text": "Topic 2.2 showed how skills give a coding agent know-how for a kind of task.",
+      "paragraph": 1
+    },
+    {
+      "start": 9.102,
+      "end": 13.781,
+      "text": "Agents CLI applies that idea to one job: building agents on Google Cloud.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.222,
+      "end": 23.011,
+      "text": "It is a command-line tool plus a set of skills, and its README is explicit that it is \"a tool for coding agents, not a coding agent itself\".",
+      "paragraph": 1
+    },
+    {
+      "start": 24.311,
+      "end": 39.381,
+      "text": "Setup (uvx comes with the uv Python tool) installs the agents-cli command and seven skills into every coding agent it finds on the machine, such as Antigravity CLI, Claude Code, Codex or Cursor.",
+      "paragraph": 2
+    },
+    {
+      "start": 40.078,
+      "end": 46.881,
+      "text": "The skills tell the coding agent what to do at each phase and which command to run; the commands do the work.",
+      "paragraph": 2
+    },
+    {
+      "start": 47.694,
+      "end": 55.856,
+      "text": "A coding agent without them can still write an agent, but it has to guess the project layout, the evaluation format and the deployment steps.",
+      "paragraph": 2
+    },
+    {
+      "start": 56.552,
+      "end": 63.774,
+      "text": "Agents CLI builds agents with ADK by default, and has templates for LangChain and the Claude Agent SDK.",
+      "paragraph": 3
+    },
+    {
+      "start": 64.47,
+      "end": 70.496,
+      "text": "It does not handle the coding agent's own sign-in; each coding agent authenticates as it always does.",
+      "paragraph": 3
+    },
+    {
+      "start": 70.937,
+      "end": 72.957,
+      "text": "The lifecycle, phase by phase.",
+      "paragraph": 4
+    },
+    {
+      "start": 73.561,
+      "end": 79.969,
+      "text": "Agents CLI splits building an agent into phases, each with a skill, and most with a command.",
+      "paragraph": 5
+    },
+    {
+      "start": 80.666,
+      "end": 86.076,
+      "text": "The google-agents-cli-workflow skill is always active and walks the coding agent through them in order.",
+      "paragraph": 5
+    },
+    {
+      "start": 86.773,
+      "end": 92.659,
+      "text": "The simulation merges Deploy and Publish into one stage, and shows the two loops back to Build.",
+      "paragraph": 6
+    },
+    {
+      "start": 93.17,
+      "end": 97.931,
+      "text": "Step the order-support agent round the loop below, with each phase's skill and command.",
+      "paragraph": 7
+    },
+    {
+      "start": 98.627,
+      "end": 102.238,
+      "text": "First predict where a failed evaluation sends the coding agent.",
+      "paragraph": 7
+    },
+    {
+      "start": 102.679,
+      "end": 112.199,
+      "text": "Here is how that runs for an order-support agent that looks up orders and books carrier pickups, with a developer asking their coding agent to build it in a development project:",
+      "paragraph": 8
+    },
+    {
+      "start": 112.803,
+      "end": 113.453,
+      "text": "Spec.",
+      "paragraph": 9
+    },
+    {
+      "start": 114.754,
+      "end": 124.575,
+      "text": "The workflow skill has the coding agent ask the developer what the agent should do, one question at a time, and write the answers to a spec file before any code exists.",
+      "paragraph": 9
+    },
+    {
+      "start": 125.527,
+      "end": 126.398,
+      "text": "Scaffold.",
+      "paragraph": 9
+    },
+    {
+      "start": 127.002,
+      "end": 140.469,
+      "text": "The coding agent runs agents-cli create order-support -d agent_runtime, which lays out an ADK project set up to deploy to Agent Runtime and records that target in the project's manifest file.",
+      "paragraph": 9
+    },
+    {
+      "start": 141.282,
+      "end": 146.344,
+      "text": "A --prototype flag skips the CI/CD and Terraform files for a quick start.",
+      "paragraph": 9
+    },
+    {
+      "start": 146.669,
+      "end": 147.749,
+      "text": "Build and run.",
+      "paragraph": 9
+    },
+    {
+      "start": 148.446,
+      "end": 156.793,
+      "text": "Guided by the adk-code skill, the coding agent writes the tools, then tries them with agents-cli run \"Where is order 1042?\"",
+      "paragraph": 9
+    },
+    {
+      "start": 156.967,
+      "end": 158.93,
+      "text": "or the local agents-cli playground.",
+      "paragraph": 9
+    },
+    {
+      "start": 159.533,
+      "end": 160.381,
+      "text": "Evaluate.",
+      "paragraph": 9
+    },
+    {
+      "start": 161.078,
+      "end": 171.666,
+      "text": "agents-cli eval run generates the order-support agent's responses to a dataset and grades them against the chosen metrics, some scored by an LLM acting as judge.",
+      "paragraph": 9
+    },
+    {
+      "start": 172.177,
+      "end": 174.859,
+      "text": "Failures send the coding agent back to step 3.",
+      "paragraph": 9
+    },
+    {
+      "start": 175.462,
+      "end": 196.626,
+      "text": "In a Python project the dataset lives in tests/eval/datasets/ (for example basic-dataset.json) in the GenAI Eval SDK's EvaluationDataset format, not ADK's evalset format: the eval commands no longer read.evalset.json files, so a project that has them migrates first.",
+      "paragraph": 9
+    },
+    {
+      "start": 197.323,
+      "end": 204.893,
+      "text": "agents-cli scaffold upgrade detects and converts them, leaving the old folder in place; check the result before deleting it.",
+      "paragraph": 9
+    },
+    {
+      "start": 205.334,
+      "end": 206.855,
+      "text": "Deploy and publish.",
+      "paragraph": 9
+    },
+    {
+      "start": 207.667,
+      "end": 218.976,
+      "text": "The coding agent shows the developer the result of agents-cli deploy --dry-run, and once the developer approves, runs agents-cli deploy, which reads the target from the manifest.",
+      "paragraph": 9
+    },
+    {
+      "start": 219.579,
+      "end": 225.814,
+      "text": "agents-cli publish gemini then registers the deployed agent with Gemini Enterprise so users can reach it.",
+      "paragraph": 9
+    },
+    {
+      "start": 226.766,
+      "end": 227.474,
+      "text": "Observe.",
+      "paragraph": 9
+    },
+    {
+      "start": 227.753,
+      "end": 239.885,
+      "text": "Generated projects send traces to Cloud Trace (Google Cloud's tracing service) by default, and --otel-to-cloud exports a local run or playground's traces and logs to Google Cloud.",
+      "paragraph": 9
+    },
+    {
+      "start": 240.582,
+      "end": 258.194,
+      "text": "Prompt-response logging needs a logs bucket, which the Terraform behind agents-cli infra single-project --apply creates (a bare agents-cli deploy does not), so run it before the first deploy; BigQuery Agent Analytics is opt-in with create --bq-analytics.",
+      "paragraph": 9
+    },
+    {
+      "start": 258.577,
+      "end": 264.881,
+      "text": "The observability skill helps read the results, and what production shows feeds the next round of building.",
+      "paragraph": 9
+    },
+    {
+      "start": 265.578,
+      "end": 275.899,
+      "text": "For local work a Gemini API key from AI Studio is enough: playground, run and eval work with the ADK and LangChain templates without a Google Cloud project.",
+      "paragraph": 10
+    },
+    {
+      "start": 276.34,
+      "end": 282.215,
+      "text": "The Claude Agent SDK template is the exception: it needs Google Cloud credentials even locally.",
+      "paragraph": 10
+    },
+    {
+      "start": 282.656,
+      "end": 287.195,
+      "text": "Deploying needs a project with billing and the permissions the target requires.",
+      "paragraph": 10
+    },
+    {
+      "start": 287.404,
+      "end": 289.134,
+      "text": "Who drives each step.",
+      "paragraph": 11
+    },
+    {
+      "start": 289.831,
+      "end": 304.181,
+      "text": "The CLI's documentation describes two ways to drive it: the coding agent \"reads the skills and picks the right CLI command at the right phase\", or you skip the coding agent, since \"every command works standalone\".",
+      "paragraph": 12
+    },
+    {
+      "start": 304.622,
+      "end": 307.722,
+      "text": "It names no \"agent mode\" or \"human mode\".",
+      "paragraph": 12
+    },
+    {
+      "start": 308.418,
+      "end": 316.638,
+      "text": "This lesson splits the standalone path in two, because a person typing and an unattended pipeline need different flags.",
+      "paragraph": 12
+    },
+    {
+      "start": 317.59,
+      "end": 319.889,
+      "text": "A coding agent drives through the skills.",
+      "paragraph": 13
+    },
+    {
+      "start": 320.272,
+      "end": 330.175,
+      "text": "It asks you the questions a command needs rather than guessing, and it acts within its own permission settings, so you can let it run local commands freely and approve the rest.",
+      "paragraph": 13
+    },
+    {
+      "start": 330.988,
+      "end": 339.405,
+      "text": "A person typing can ask the CLI to prompt for choices: create -i enables \"interactive prompts for human use\".",
+      "paragraph": 13
+    },
+    {
+      "start": 340.102,
+      "end": 345.895,
+      "text": "An unattended pipeline must never stop at a prompt, so it passes every choice as a flag.",
+      "paragraph": 13
+    },
+    {
+      "start": 346.487,
+      "end": 350.319,
+      "text": "create --yes skips prompts and uses defaults.",
+      "paragraph": 13
+    },
+    {
+      "start": 350.922,
+      "end": 363.566,
+      "text": "deploy takes --project explicitly, since without it the deploy reads the project from gcloud and \"stops to ask you to confirm it\", and -d when there is no manifest to read the target from.",
+      "paragraph": 13
+    },
+    {
+      "start": 364.262,
+      "end": 375.802,
+      "text": "The pipeline gates on exit codes: with thresholds set in the eval config, eval run exits 1 when a metric misses one, and the run also fails if any case errors.",
+      "paragraph": 13
+    },
+    {
+      "start": 376.615,
+      "end": 388.201,
+      "text": "Once the order-support project, with its manifest and an eval config that sets thresholds, is committed, a nightly job with the agents-cli command installed runs from the project folder:",
+      "paragraph": 14
+    },
+    {
+      "start": 388.584,
+      "end": 401.831,
+      "text": "The first line matters: a plain Bash script carries on after a failed command, so without set -e (or chaining the commands with &&) the deploy would run even after the evaluation failed.",
+      "paragraph": 15
+    },
+    {
+      "start": 402.272,
+      "end": 416.97,
+      "text": "The runner also needs credentials: a Google Cloud identity for the deploy (for example a service account through workload identity federation), and a Gemini API key or Google Cloud credentials for metrics that an LLM judges.",
+      "paragraph": 16
+    },
+    {
+      "start": 417.783,
+      "end": 420.581,
+      "text": "Choose the driver by what a mistake would cost.",
+      "paragraph": 17
+    },
+    {
+      "start": 421.185,
+      "end": 430.6,
+      "text": "Let the coding agent drive the inner loop of scaffolding, building, running and evaluating in a development project, where every step is cheap to redo.",
+      "paragraph": 17
+    },
+    {
+      "start": 431.204,
+      "end": 437.833,
+      "text": "Put repeatable steps that need no judgement, such as a nightly evaluation and staging deploy, in a pipeline.",
+      "paragraph": 17
+    },
+    {
+      "start": 438.436,
+      "end": 445.135,
+      "text": "Keep a person approving steps that change shared resources, such as a deploy to production or publishing to users.",
+      "paragraph": 18
+    },
+    {
+      "start": 445.739,
+      "end": 458.161,
+      "text": "agents-cli deploy --dry-run runs the pre-flight and read-only Google Cloud checks without deploying, and exits non-zero if a check fails, which gives that person evidence before they approve.",
+      "paragraph": 18
+    },
+    {
+      "start": 458.858,
+      "end": 465.661,
+      "text": "Commands, flags and skills in this lesson are as documented in November 2026 and change often.",
+      "paragraph": 19
+    },
+    {
+      "start": 466.358,
+      "end": 467.031,
+      "text": "Recap.",
+      "paragraph": 20
+    },
+    {
+      "start": 467.472,
+      "end": 474.972,
+      "text": "Agents CLI is a command-line tool plus seven skills that a coding agent uses; it is not a coding agent itself.",
+      "paragraph": 21
+    },
+    {
+      "start": 475.669,
+      "end": 484.435,
+      "text": "Each lifecycle phase pairs a skill with, mostly, a command: create, run and playground, eval run, deploy and publish gemini.",
+      "paragraph": 21
+    },
+    {
+      "start": 485.247,
+      "end": 490.065,
+      "text": "Tracing to Cloud Trace is built in, and the observability skill helps read it.",
+      "paragraph": 21
+    },
+    {
+      "start": 490.669,
+      "end": 499.4,
+      "text": "A coding agent drives through the skills, a person can use -i prompts, and a pipeline passes every choice as flags and gates on exit codes.",
+      "paragraph": 21
+    },
+    {
+      "start": 499.911,
+      "end": 509.21,
+      "text": "Let the coding agent drive cheap, local steps; keep a person approving deploys and publishing to shared resources, with deploy --dry-run as evidence.",
+      "paragraph": 21
+    }
+  ]
+}

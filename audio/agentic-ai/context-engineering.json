@@ -1,0 +1,920 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/context-engineering.3df2ccde3b43.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "afd39f05f339260863dcd1fed024854d25d3fe35d5874df3ea90e9e930139a2d",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.683,
+      "text": "Context is a budget.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.009,
+      "end": 8.034,
+      "text": "Every model call an agent makes carries a context: everything the model sees in that one call.",
+      "paragraph": 1
+    },
+    {
+      "start": 8.278,
+      "end": 10.298,
+      "text": "At low traffic you can ignore it.",
+      "paragraph": 1
+    },
+    {
+      "start": 10.507,
+      "end": 12.608,
+      "text": "At scale, it decides three things:",
+      "paragraph": 1
+    },
+    {
+      "start": 12.992,
+      "end": 13.711,
+      "text": "Cost.",
+      "paragraph": 2
+    },
+    {
+      "start": 14.153,
+      "end": 18.89,
+      "text": "Input tokens are billed on every call, and an agent makes several calls per turn.",
+      "paragraph": 2
+    },
+    {
+      "start": 19.401,
+      "end": 20.12,
+      "text": "Latency.",
+      "paragraph": 2
+    },
+    {
+      "start": 20.562,
+      "end": 24.277,
+      "text": "More tokens take longer to process before the first output token.",
+      "paragraph": 2
+    },
+    {
+      "start": 24.881,
+      "end": 25.554,
+      "text": "Quality.",
+      "paragraph": 2
+    },
+    {
+      "start": 26.158,
+      "end": 35.225,
+      "text": "Material the model does not need still competes for its attention: an extra tool is one more wrong choice, an old turn is one more thing to misread.",
+      "paragraph": 2
+    },
+    {
+      "start": 35.608,
+      "end": 40.008,
+      "text": "So treat context as a budget, and spend it on what the current step needs.",
+      "paragraph": 3
+    },
+    {
+      "start": 40.333,
+      "end": 41.935,
+      "text": "Break a turn into its parts.",
+      "paragraph": 4
+    },
+    {
+      "start": 42.748,
+      "end": 53.116,
+      "text": "On each call an ADK agent sends the model these parts, in roughly this order: the parts that stay the same on every call first, then the parts that change.",
+      "paragraph": 5
+    },
+    {
+      "start": 53.812,
+      "end": 56.111,
+      "text": "To find the largest part, measure it.",
+      "paragraph": 6
+    },
+    {
+      "start": 56.622,
+      "end": 63.913,
+      "text": "Each model response carries usage metadata, a set of token counts for that call, including the prompt's total.",
+      "paragraph": 6
+    },
+    {
+      "start": 64.609,
+      "end": 72.249,
+      "text": "The Gemini API's count_tokens call counts any piece on its own, such as the instructions, the declarations or the retrieved chunks.",
+      "paragraph": 6
+    },
+    {
+      "start": 72.76,
+      "end": 77.833,
+      "text": "Measure on real long sessions, because history is small at turn 2 and dominant at turn 20.",
+      "paragraph": 6
+    },
+    {
+      "start": 78.53,
+      "end": 81.467,
+      "text": "Take a support agent at ten times its launch traffic.",
+      "paragraph": 7
+    },
+    {
+      "start": 81.746,
+      "end": 94.053,
+      "text": "Two MCP servers have been connected (MCP, the Model Context Protocol, is the standard way to plug a server's ready-made tools into an agent), so it now has 40 tools, and its conversations run long.",
+      "paragraph": 7
+    },
+    {
+      "start": 94.494,
+      "end": 98.139,
+      "text": "A turn late in a long session looks like this (illustrative numbers):",
+      "paragraph": 7
+    },
+    {
+      "start": 98.418,
+      "end": 100.601,
+      "text": "instructions 3,000 tokens.",
+      "paragraph": 8
+    },
+    {
+      "start": 100.926,
+      "end": 105.477,
+      "text": "tool declarations 10,000 (40 tools at about 250 each).",
+      "paragraph": 8
+    },
+    {
+      "start": 105.918,
+      "end": 107.764,
+      "text": "history 18,000.",
+      "paragraph": 8
+    },
+    {
+      "start": 107.973,
+      "end": 109.807,
+      "text": "preloaded memory 6,000.",
+      "paragraph": 8
+    },
+    {
+      "start": 110.248,
+      "end": 114.648,
+      "text": "retrieved chunks 10,000 (ten chunks of about 1,000 tokens).",
+      "paragraph": 8
+    },
+    {
+      "start": 115.031,
+      "end": 120.952,
+      "text": "That is 47,000 tokens before the user's message, and history is the largest part.",
+      "paragraph": 9
+    },
+    {
+      "start": 121.649,
+      "end": 123.634,
+      "text": "Cut each part with the right technique.",
+      "paragraph": 10
+    },
+    {
+      "start": 123.959,
+      "end": 127.825,
+      "text": "Predict first: after the cuts, you cache the prefix.",
+      "paragraph": 11
+    },
+    {
+      "start": 128.522,
+      "end": 130.995,
+      "text": "How many tokens does the model still read?",
+      "paragraph": 11
+    },
+    {
+      "start": 131.436,
+      "end": 141.421,
+      "text": "Then step through the same late turn in Context budget explorer: each cut shrinks one component, and each subsection below explains one step.",
+      "paragraph": 11
+    },
+    {
+      "start": 142.024,
+      "end": 146.041,
+      "text": "Tool declarations: expose only what the step needs.",
+      "paragraph": 12
+    },
+    {
+      "start": 146.552,
+      "end": 157.86,
+      "text": "Every declaration is in front of the model on every call, so 40 tools mean 40 candidates for each choice, many with similar names, and about 10,000 tokens of declarations.",
+      "paragraph": 13
+    },
+    {
+      "start": 158.557,
+      "end": 162.598,
+      "text": "Give each agent, or each step, only the tools it needs:",
+      "paragraph": 13
+    },
+    {
+      "start": 162.923,
+      "end": 164.212,
+      "text": "Filter a toolset.",
+      "paragraph": 14
+    },
+    {
+      "start": 164.653,
+      "end": 170.574,
+      "text": "An ADK McpToolset connects to one MCP server and exposes its tools to the agent.",
+      "paragraph": 14
+    },
+    {
+      "start": 171.085,
+      "end": 179.815,
+      "text": "It takes a tool_filter list, and ADK's security and scoping guidance is to always supply one, so the model sees only the necessary actions.",
+      "paragraph": 14
+    },
+    {
+      "start": 180.326,
+      "end": 181.557,
+      "text": "Split by task.",
+      "paragraph": 14
+    },
+    {
+      "start": 181.94,
+      "end": 189.893,
+      "text": "A coordinator delegates to sub-agents (topic 3.2), each with a short instruction and the handful of tools its task needs.",
+      "paragraph": 14
+    },
+    {
+      "start": 190.59,
+      "end": 198.948,
+      "text": "With the other server filtered the same way, the agent sees 8 tools instead of 40, and the declarations drop to about 2,000 tokens.",
+      "paragraph": 15
+    },
+    {
+      "start": 199.645,
+      "end": 207.981,
+      "text": "A model with a larger context window does not help here: it fits all 40 declarations, and all 40 choices are still in front of the model.",
+      "paragraph": 15
+    },
+    {
+      "start": 208.794,
+      "end": 210.686,
+      "text": "History: compact it.",
+      "paragraph": 16
+    },
+    {
+      "start": 211.383,
+      "end": 222.749,
+      "text": "ADK records a session as events: each user message, model reply, tool call and tool result is one event, and one user turn with everything it triggers is one invocation.",
+      "paragraph": 17
+    },
+    {
+      "start": 223.562,
+      "end": 228.949,
+      "text": "History compaction summarises older events and keeps the most recent ones as they were.",
+      "paragraph": 17
+    },
+    {
+      "start": 229.553,
+      "end": 243.066,
+      "text": "In ADK you set an EventsCompactionConfig on the App, ADK's top-level object that wraps the root agent together with app-wide settings such as compaction and caching, and the runner compacts the session's events for you.",
+      "paragraph": 17
+    },
+    {
+      "start": 243.508,
+      "end": 253.898,
+      "text": "Token-based compaction triggers once a model call's prompt reaches a threshold, and keeps the last few events raw; a sliding window instead compacts every few invocations.",
+      "paragraph": 17
+    },
+    {
+      "start": 254.34,
+      "end": 263.547,
+      "text": "The threshold counts the whole prompt, so set it above the fixed part (instructions, tools, memory and retrieval), or every call compacts.",
+      "paragraph": 18
+    },
+    {
+      "start": 264.243,
+      "end": 272.858,
+      "text": "Pass the App to the runner, Runner(app=app, session_service=...); compaction runs only through the App.",
+      "paragraph": 18
+    },
+    {
+      "start": 273.032,
+      "end": 274.797,
+      "text": "A summary can drop a detail.",
+      "paragraph": 19
+    },
+    {
+      "start": 275.122,
+      "end": 289.333,
+      "text": "Facts the agent will need again, such as an order id, belong in session state: key-value pairs stored on the session for the whole conversation, which compaction does not summarise (topic 3.3 covers state in full).",
+      "paragraph": 19
+    },
+    {
+      "start": 289.936,
+      "end": 304.936,
+      "text": "A tool writes a key, for example tool_context.state[\"order_id\"] = order_id, and an optional placeholder such as {order_id?} in the agent's instruction puts the value back in front of the model on every call.",
+      "paragraph": 19
+    },
+    {
+      "start": 305.378,
+      "end": 305.807,
+      "text": "The?",
+      "paragraph": 19
+    },
+    {
+      "start": 306.086,
+      "end": 308.803,
+      "text": "makes it render empty until the key is set.",
+      "paragraph": 19
+    },
+    {
+      "start": 309.406,
+      "end": 315.699,
+      "text": "Put placeholders at the end of the instruction, so the fixed text before them stays the same on every call.",
+      "paragraph": 19
+    },
+    {
+      "start": 316.395,
+      "end": 325.208,
+      "text": "With ADK's explicit caching (below), a change to a placeholder's value means a new cache wherever the placeholder sits.",
+      "paragraph": 19
+    },
+    {
+      "start": 325.649,
+      "end": 327.808,
+      "text": "Memory: recall it on demand.",
+      "paragraph": 20
+    },
+    {
+      "start": 328.621,
+      "end": 336.086,
+      "text": "Long-term memory is a store, searchable across sessions, that ADK's memory service fills from past conversations.",
+      "paragraph": 21
+    },
+    {
+      "start": 336.527,
+      "end": 340.417,
+      "text": "It is separate from session state, which lasts for one session.",
+      "paragraph": 21
+    },
+    {
+      "start": 341.02,
+      "end": 343.911,
+      "text": "ADK offers two ways to bring memory into a turn.",
+      "paragraph": 21
+    },
+    {
+      "start": 344.515,
+      "end": 354.128,
+      "text": "The preload_memory tool searches memory with the turn's user message before every model call and adds the results, so what it adds changes from turn to turn.",
+      "paragraph": 21
+    },
+    {
+      "start": 354.639,
+      "end": 359.956,
+      "text": "The load_memory tool lets the model search memory only when it judges a turn needs it.",
+      "paragraph": 21
+    },
+    {
+      "start": 360.467,
+      "end": 370.615,
+      "text": "If most turns are about the current order, preloading spends memory tokens on every call for nothing; load_memory fetches them only on the turns that ask.",
+      "paragraph": 21
+    },
+    {
+      "start": 371.311,
+      "end": 373.877,
+      "text": "Fetching less often is not the whole story.",
+      "paragraph": 22
+    },
+    {
+      "start": 374.318,
+      "end": 387.414,
+      "text": "Preloaded memory is added to each call and not kept, but a load_memory result is an ordinary tool result, so it stays in the history and rides along on later calls until compaction summarises it.",
+      "paragraph": 22
+    },
+    {
+      "start": 388.111,
+      "end": 398.571,
+      "text": "Count both the newly fetched tokens and the recalled tokens still in history, and measure prompt totals over several turns rather than inferring them from how often the tool is called.",
+      "paragraph": 22
+    },
+    {
+      "start": 399.175,
+      "end": 412.585,
+      "text": "In the example, assume one turn in four recalls memory and compaction summarises each recall within a turn or so: memory then costs about 1,500 tokens per late turn instead of 6,000.",
+      "paragraph": 22
+    },
+    {
+      "start": 413.281,
+      "end": 416.613,
+      "text": "That is an assumption to check with measurements, not a rule.",
+      "paragraph": 22
+    },
+    {
+      "start": 417.055,
+      "end": 420.282,
+      "text": "Retrieved content: pass fewer, better chunks.",
+      "paragraph": 23
+    },
+    {
+      "start": 420.793,
+      "end": 431.521,
+      "text": "Retrieval splits documents into chunks, finds the k chunks that best match the query (the top-k), and adds them to every call that answers from retrieved content.",
+      "paragraph": 24
+    },
+    {
+      "start": 432.217,
+      "end": 436.78,
+      "text": "A reranker rescores those candidates for relevance so you can pass fewer of them.",
+      "paragraph": 24
+    },
+    {
+      "start": 437.477,
+      "end": 444.919,
+      "text": "Reranking plus a smaller top-k (topic 3.4 goes deeper) usually keeps the right evidence in fewer tokens.",
+      "paragraph": 24
+    },
+    {
+      "start": 445.429,
+      "end": 447.403,
+      "text": "Retrieve only on the steps that need it.",
+      "paragraph": 24
+    },
+    {
+      "start": 448.006,
+      "end": 451.919,
+      "text": "Images, video and PDFs: send by reference, cap the tokens.",
+      "paragraph": 25
+    },
+    {
+      "start": 452.36,
+      "end": 455.866,
+      "text": "Media raises two separate problems, with two separate fixes.",
+      "paragraph": 26
+    },
+    {
+      "start": 456.25,
+      "end": 457.933,
+      "text": "Payload size and reuse.",
+      "paragraph": 27
+    },
+    {
+      "start": 458.142,
+      "end": 471.319,
+      "text": "Inline bytes travel inside every request that carries them, and requests have a size limit (the Gemini API documents 100 MB per request inline, 50 MB for PDFs; check your endpoint's limit).",
+      "paragraph": 27
+    },
+    {
+      "start": 472.015,
+      "end": 478.401,
+      "text": "For a large file, or one used on many calls, pass a Cloud Storage URI (gs://...)",
+      "paragraph": 27
+    },
+    {
+      "start": 478.726,
+      "end": 486.655,
+      "text": "instead: Agent Platform accepts one directly, and the Gemini Developer API takes it once registered through its Files API.",
+      "paragraph": 27
+    },
+    {
+      "start": 487.352,
+      "end": 492.634,
+      "text": "The request then carries a reference, and the bytes are not uploaded again on each call.",
+      "paragraph": 27
+    },
+    {
+      "start": 493.145,
+      "end": 493.9,
+      "text": "Tokens.",
+      "paragraph": 27
+    },
+    {
+      "start": 494.713,
+      "end": 499.078,
+      "text": "A referenced file still costs tokens every time it is in the context.",
+      "paragraph": 27
+    },
+    {
+      "start": 499.461,
+      "end": 514.716,
+      "text": "The media_resolution setting caps how many tokens each image or video frame may use, and the visual tokens of each PDF page; text extracted natively from a PDF counts on top, so a text-heavy PDF costs more than its visual budget even at low.",
+      "paragraph": 27
+    },
+    {
+      "start": 515.076,
+      "end": 526.314,
+      "text": "For Gemini 3 and later images, low is 280 tokens, medium 560, high 1,120 (also the default) and ultra_high 2,240.",
+      "paragraph": 27
+    },
+    {
+      "start": 526.883,
+      "end": 531.306,
+      "text": "Video frames use 70 tokens at low or medium and 280 at high.",
+      "paragraph": 27
+    },
+    {
+      "start": 531.875,
+      "end": 539.526,
+      "text": "Lower it when the task does not need fine detail, such as classifying a photo, and raise it for small text in a scanned document.",
+      "paragraph": 27
+    },
+    {
+      "start": 540.223,
+      "end": 543.81,
+      "text": "Context caching: cheaper, not smaller.",
+      "paragraph": 28
+    },
+    {
+      "start": 544.414,
+      "end": 546.864,
+      "text": "The model reads a request from front to back.",
+      "paragraph": 29
+    },
+    {
+      "start": 547.467,
+      "end": 558.195,
+      "text": "The parts that are the same on every call (instructions and tool declarations) form its front, or prefix; history, memory, retrieved chunks and the new message come after it.",
+      "paragraph": 29
+    },
+    {
+      "start": 558.891,
+      "end": 564.545,
+      "text": "Context caching reuses the processing of a prefix that repeats across calls.",
+      "paragraph": 30
+    },
+    {
+      "start": 564.928,
+      "end": 567.703,
+      "text": "It cuts the cost and latency of that prefix.",
+      "paragraph": 30
+    },
+    {
+      "start": 568.086,
+      "end": 577.804,
+      "text": "It does not cut the context: the cached tokens still form part of the input context, still count in the context window, and are still in front of the model.",
+      "paragraph": 30
+    },
+    {
+      "start": 577.881,
+      "end": 582.943,
+      "text": "Implicit caching is on by default for Gemini 2.5 and newer models.",
+      "paragraph": 31
+    },
+    {
+      "start": 583.384,
+      "end": 596.294,
+      "text": "It applies when a request's prefix matches an earlier one and is above a model-specific minimum (2,048 tokens on Gemini 2.5 models, 4,096 on several newer ones).",
+      "paragraph": 31
+    },
+    {
+      "start": 596.991,
+      "end": 603.063,
+      "text": "Put large, common content at the start of the prompt and changing content, such as the date, after it.",
+      "paragraph": 31
+    },
+    {
+      "start": 603.667,
+      "end": 612.177,
+      "text": "ADK's context caching is configured on the App with a ContextCacheConfig (min_tokens, ttl_seconds, cache_intervals).",
+      "paragraph": 31
+    },
+    {
+      "start": 612.874,
+      "end": 621.86,
+      "text": "ADK then creates and refreshes cache entries itself, with a lifetime and a reuse count you set, instead of relying on automatic matching.",
+      "paragraph": 31
+    },
+    {
+      "start": 622.557,
+      "end": 627.072,
+      "text": "The class is experimental, and explicit caches are not available on every model.",
+      "paragraph": 31
+    },
+    {
+      "start": 627.456,
+      "end": 640.993,
+      "text": "The response's usage metadata reports how many tokens came from the cache (cached_content_token_count in the Gemini API's usage_metadata), so check that count, not the input total.",
+      "paragraph": 31
+    },
+    {
+      "start": 641.945,
+      "end": 651.813,
+      "text": "On the published price lists, cached input tokens bill at a fraction of the standard input rate (for Gemini 3.5 Flash, a tenth).",
+      "paragraph": 32
+    },
+    {
+      "start": 652.51,
+      "end": 660.822,
+      "text": "Explicit caches, such as those ADK's ContextCacheConfig creates, also bill storage for each hour they live.",
+      "paragraph": 32
+    },
+    {
+      "start": 661.263,
+      "end": 665.048,
+      "text": "Rates vary by model, so check the current pricing page for yours.",
+      "paragraph": 32
+    },
+    {
+      "start": 665.489,
+      "end": 669.913,
+      "text": "Caching pairs with the cuts above: it makes a lean, stable prefix cheap.",
+      "paragraph": 33
+    },
+    {
+      "start": 670.238,
+      "end": 671.944,
+      "text": "It is not a substitute for them.",
+      "paragraph": 33
+    },
+    {
+      "start": 672.223,
+      "end": 674.301,
+      "text": "Prove every change with an evalset.",
+      "paragraph": 34
+    },
+    {
+      "start": 674.626,
+      "end": 683.879,
+      "text": "A context change can save tokens and quietly break an answer: a filter drops a tool a rare request needs, or a summary drops a detail.",
+      "paragraph": 35
+    },
+    {
+      "start": 684.39,
+      "end": 688.384,
+      "text": "Token counts show the saving; only evaluation shows the cost.",
+      "paragraph": 35
+    },
+    {
+      "start": 688.987,
+      "end": 691.251,
+      "text": "An evalset is a fixed set of cases.",
+      "paragraph": 36
+    },
+    {
+      "start": 691.762,
+      "end": 699.61,
+      "text": "Each case is a conversation that records the user's input, the tool calls you expect (with arguments) and a reference reply.",
+      "paragraph": 36
+    },
+    {
+      "start": 700.423,
+      "end": 703.592,
+      "text": "ADK runs the agent on every case and scores it:",
+      "paragraph": 36
+    },
+    {
+      "start": 703.976,
+      "end": 709.804,
+      "text": "tool_trajectory_avg_score checks that the agent made the expected tool calls.",
+      "paragraph": 37
+    },
+    {
+      "start": 710.315,
+      "end": 713.473,
+      "text": "Default threshold 1.0, an exact match.",
+      "paragraph": 37
+    },
+    {
+      "start": 714.587,
+      "end": 718.558,
+      "text": "response_match_score checks how close the reply is to the reference.",
+      "paragraph": 37
+    },
+    {
+      "start": 719.069,
+      "end": 721.031,
+      "text": "Default threshold 0.8.",
+      "paragraph": 37
+    },
+    {
+      "start": 721.542,
+      "end": 729.134,
+      "text": "Each criterion scores a case from 0 to 1, averaged over its turns, and a case passes when its score reaches the threshold.",
+      "paragraph": 38
+    },
+    {
+      "start": 729.576,
+      "end": 733.627,
+      "text": "The same run also reports efficiency values that never pass or fail a case.",
+      "paragraph": 39
+    },
+    {
+      "start": 734.011,
+      "end": 743.601,
+      "text": "One of them, token_usage_v1, gives the average tokens per invocation, with a breakdown that includes input, cached and output tokens.",
+      "paragraph": 39
+    },
+    {
+      "start": 744.297,
+      "end": 747.316,
+      "text": "So one run measures both the quality and the saving.",
+      "paragraph": 39
+    },
+    {
+      "start": 747.92,
+      "end": 750.694,
+      "text": "Topics 4.2 and 4.4 go deeper.",
+      "paragraph": 39
+    },
+    {
+      "start": 751.02,
+      "end": 752.494,
+      "text": "The loop for each change:",
+      "paragraph": 40
+    },
+    {
+      "start": 752.877,
+      "end": 757.324,
+      "text": "Run the evalset on the current agent and record the scores and token_usage_v1.",
+      "paragraph": 41
+    },
+    {
+      "start": 757.707,
+      "end": 760.482,
+      "text": "Make one change, such as the tool filter.",
+      "paragraph": 41
+    },
+    {
+      "start": 760.923,
+      "end": 763.849,
+      "text": "Run the same evalset again with adk eval.",
+      "paragraph": 41
+    },
+    {
+      "start": 764.174,
+      "end": 767.042,
+      "text": "Ship only if the scores hold and the tokens fell.",
+      "paragraph": 41
+    },
+    {
+      "start": 767.425,
+      "end": 774.112,
+      "text": "If a score drops, look at which cases failed: they usually share a cause, such as a missing tool.",
+      "paragraph": 41
+    },
+    {
+      "start": 774.809,
+      "end": 778.199,
+      "text": "Here is a ready-made evalset for the support agent.",
+      "paragraph": 42
+    },
+    {
+      "start": 778.582,
+      "end": 792.885,
+      "text": "It has three cases: a refund status check, a warranty question that needs the tool a careless filter drops, and a conversation whose last turn needs the order id from the first, which catches compaction that loses it.",
+      "paragraph": 42
+    },
+    {
+      "start": 793.396,
+      "end": 802.986,
+      "text": "Once the state fix is in, get_order stores the id in session state; before it, the id survives only if the compaction summary happens to keep it.",
+      "paragraph": 42
+    },
+    {
+      "start": 803.59,
+      "end": 807.572,
+      "text": "The replies and tool results in these cases depend on your own test data.",
+      "paragraph": 43
+    },
+    {
+      "start": 808.013,
+      "end": 812.541,
+      "text": "Point the tools at a fixed test store so the expected replies stay true from run to run.",
+      "paragraph": 43
+    },
+    {
+      "start": 812.983,
+      "end": 818.544,
+      "text": "A real evalset needs many more cases; this one is sized to catch the changes in this lesson.",
+      "paragraph": 43
+    },
+    {
+      "start": 819.356,
+      "end": 832.221,
+      "text": "In the file, user_content is the input, intermediate_data.tool_uses the expected tool calls, final_response the reference reply, and session_input the session's starting state.",
+      "paragraph": 44
+    },
+    {
+      "start": 832.824,
+      "end": 835.32,
+      "text": "Two settings make the run test what you changed.",
+      "paragraph": 45
+    },
+    {
+      "start": 835.761,
+      "end": 843.598,
+      "text": "First, expose the App as app in your agent module: adk eval uses the App's compaction and caching settings only then.",
+      "paragraph": 45
+    },
+    {
+      "start": 844.109,
+      "end": 851.296,
+      "text": "Second, the third case has only three turns, so with the production settings above compaction never reaches its first turn.",
+      "paragraph": 45
+    },
+    {
+      "start": 851.993,
+      "end": 863.312,
+      "text": "In a test copy of the App, set a threshold and retention that are low on purpose, such as token_threshold=2000 and event_retention_size=2.",
+      "paragraph": 45
+    },
+    {
+      "start": 864.009,
+      "end": 870.267,
+      "text": "That is below the agent's fixed prompt, so every call compacts and turn 1 is summarised before turn 3 runs.",
+      "paragraph": 45
+    },
+    {
+      "start": 870.708,
+      "end": 879.868,
+      "text": "Check the first reply's prompt_token_count to confirm the prompt is above the threshold, or nothing is compacted and the case passes without testing anything.",
+      "paragraph": 45
+    },
+    {
+      "start": 880.472,
+      "end": 885.825,
+      "text": "The first argument is the agent's folder; the second is the evalset file, saved inside it.",
+      "paragraph": 46
+    },
+    {
+      "start": 886.266,
+      "end": 898.48,
+      "text": "Here is what the loop might show for this lesson's changes (illustrative results; token figures come from long real sessions, and the failures from the evalset with the test settings above):",
+      "paragraph": 46
+    },
+    {
+      "start": 899.432,
+      "end": 902.857,
+      "text": "Try it: cut the budget without losing the evidence.",
+      "paragraph": 47
+    },
+    {
+      "start": 903.298,
+      "end": 910.682,
+      "text": "The simulation below packs the same late turn, 47,000 tokens, into a backpack, one block per component.",
+      "paragraph": 48
+    },
+    {
+      "start": 911.286,
+      "end": 923.801,
+      "text": "Three gems ride inside: the evidence each evalset case needs (the check_warranty declaration, order id C9012 in the history, and the return-policy fact in retrieved chunk 7).",
+      "paragraph": 48
+    },
+    {
+      "start": 924.614,
+      "end": 929.478,
+      "text": "A cut that drops a gem sends it to the \"lost\" tray, and its case fails.",
+      "paragraph": 48
+    },
+    {
+      "start": 929.989,
+      "end": 935.725,
+      "text": "Predict first: if you compact the history and change nothing else, which case breaks?",
+      "paragraph": 48
+    },
+    {
+      "start": 936.328,
+      "end": 943.503,
+      "text": "Then find a set of cuts that brings the turn under the goal line, about 21,000 tokens, with all three gems still in the bag.",
+      "paragraph": 49
+    },
+    {
+      "start": 943.945,
+      "end": 948.577,
+      "text": "Turn on caching last and watch what changes on the receipt, and what does not.",
+      "paragraph": 49
+    },
+    {
+      "start": 949.088,
+      "end": 958.144,
+      "text": "Explain it: when long_session_recall failed, which removed item caused it, and why does session state fix one of its causes but not the other?",
+      "paragraph": 50
+    },
+    {
+      "start": 958.84,
+      "end": 959.525,
+      "text": "Recap.",
+      "paragraph": 51
+    },
+    {
+      "start": 960.129,
+      "end": 965.481,
+      "text": "Context is a per-call budget: it drives cost, latency and quality.",
+      "paragraph": 52
+    },
+    {
+      "start": 965.992,
+      "end": 970.567,
+      "text": "Measure tokens by component on long sessions, and cut the largest first.",
+      "paragraph": 52
+    },
+    {
+      "start": 971.078,
+      "end": 978.752,
+      "text": "Filter tools, compact history (keep needed facts in state), recall memory on demand, and pass fewer, better chunks.",
+      "paragraph": 52
+    },
+    {
+      "start": 979.355,
+      "end": 983.941,
+      "text": "Caching makes a stable prefix cheaper; it does not make the context smaller.",
+      "paragraph": 52
+    },
+    {
+      "start": 984.383,
+      "end": 988.783,
+      "text": "Run the same evalset before and after each change, one change at a time.",
+      "paragraph": 52
+    }
+  ]
+}

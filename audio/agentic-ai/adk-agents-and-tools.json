@@ -1,0 +1,392 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/adk-agents-and-tools.9b275f2de2f0.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "d9aa02310000c18799793864186e250c2e3ca410c4fd7b3fd5beab5b7f97c5af",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.264,
+      "text": "Where does each behaviour live?",
+      "paragraph": 0
+    },
+    {
+      "start": 2.961,
+      "end": 5.329,
+      "text": "Your online store wants a support agent.",
+      "paragraph": 1
+    },
+    {
+      "start": 5.573,
+      "end": 14.141,
+      "text": "It must look up orders, hand returns to a specialist, refuse returns over $100 without a person, and never show a full account number.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.954,
+      "end": 21.131,
+      "text": "In the agent loop lesson you traced a request through model calls and tool calls; now you build that agent.",
+      "paragraph": 1
+    },
+    {
+      "start": 21.734,
+      "end": 35.968,
+      "text": "Google's Agent Development Kit (ADK) is an open-source framework for agents in code (Python, TypeScript, Go, Java and Kotlin; the examples here are Python), and it is the base of the custom-agent work in this path.",
+      "paragraph": 1
+    },
+    {
+      "start": 36.92,
+      "end": 38.592,
+      "text": "Building one takes a few lines.",
+      "paragraph": 2
+    },
+    {
+      "start": 38.975,
+      "end": 41.715,
+      "text": "The design question is where each behaviour belongs:",
+      "paragraph": 2
+    },
+    {
+      "start": 42.098,
+      "end": 45.755,
+      "text": "The instruction for goals, tone and when to use what.",
+      "paragraph": 3
+    },
+    {
+      "start": 46.138,
+      "end": 49.575,
+      "text": "The model reads it, so it guides; it does not enforce.",
+      "paragraph": 3
+    },
+    {
+      "start": 50.179,
+      "end": 54.056,
+      "text": "A tool for anything that reads live data or changes a system.",
+      "paragraph": 3
+    },
+    {
+      "start": 54.753,
+      "end": 67.512,
+      "text": "Another agent for a specialist job, attached either as a sub-agent (it takes over the conversation) or as an AgentTool (the parent calls it like a function and gets its answer back).",
+      "paragraph": 3
+    },
+    {
+      "start": 68.116,
+      "end": 79.738,
+      "text": "A callback, a function ADK runs at a fixed point in the loop, for checks and edits that must happen every time, because callbacks are your code, not the model's judgement.",
+      "paragraph": 3
+    },
+    {
+      "start": 80.248,
+      "end": 86.274,
+      "text": "Before you open a part, guess which one would guarantee that a reply never shows a full account number.",
+      "paragraph": 4
+    },
+    {
+      "start": 86.785,
+      "end": 91.324,
+      "text": "Then click each part of the agent to see its field, an example and when it runs.",
+      "paragraph": 4
+    },
+    {
+      "start": 91.928,
+      "end": 94.215,
+      "text": "Build a support agent in five steps.",
+      "paragraph": 5
+    },
+    {
+      "start": 94.494,
+      "end": 95.829,
+      "text": "Define the agent.",
+      "paragraph": 6
+    },
+    {
+      "start": 96.212,
+      "end": 99.857,
+      "text": "An LlmAgent (aliased Agent) needs a name.",
+      "paragraph": 7
+    },
+    {
+      "start": 100.368,
+      "end": 108.797,
+      "text": "In practice you also give it a model, an instruction and a description; the description is what other agents read when deciding whether to route work to it.",
+      "paragraph": 7
+    },
+    {
+      "start": 109.494,
+      "end": 118.596,
+      "text": "The agent ADK starts from is the root agent; an app has one, and ADK's tools look for it under the name root_agent.",
+      "paragraph": 7
+    },
+    {
+      "start": 119.292,
+      "end": 120.627,
+      "text": "Add a function tool.",
+      "paragraph": 8
+    },
+    {
+      "start": 121.069,
+      "end": 126.34,
+      "text": "Pass a plain Python function in tools, and ADK wraps it as a function tool.",
+      "paragraph": 9
+    },
+    {
+      "start": 126.781,
+      "end": 140.619,
+      "text": "It builds the declaration the model sees from the function's name, docstring, parameters and type hints, so give the function a descriptive name and write the docstring for the model, as in the agent loop lesson.",
+      "paragraph": 9
+    },
+    {
+      "start": 141.571,
+      "end": 148.236,
+      "text": "Return a dictionary with a status key, which the ADK docs recommend so the model can tell success from failure.",
+      "paragraph": 9
+    },
+    {
+      "start": 148.839,
+      "end": 158.441,
+      "text": "ADK also offers built-in tools, such as Google Search and code execution, which are Gemini API features run by the Gemini service rather than your code.",
+      "paragraph": 10
+    },
+    {
+      "start": 159.045,
+      "end": 172.187,
+      "text": "Some of them (Code Execution, Google Search, and Agent Search, Google's managed enterprise search from topic 3.4) can only be used on their own in one agent, and built-in tools cannot be used inside a sub-agent.",
+      "paragraph": 10
+    },
+    {
+      "start": 172.884,
+      "end": 183.136,
+      "text": "The documented workaround is to give each one its own agent and attach that agent to the main one as an AgentTool, not a sub-agent (see \"Sub-agent or AgentTool\" below).",
+      "paragraph": 10
+    },
+    {
+      "start": 183.948,
+      "end": 191.785,
+      "text": "ADK Python can also lift the limit for the two search tools with bypass_multi_tools_limit=True.",
+      "paragraph": 10
+    },
+    {
+      "start": 192.388,
+      "end": 193.979,
+      "text": "Add a specialist agent.",
+      "paragraph": 11
+    },
+    {
+      "start": 194.42,
+      "end": 196.777,
+      "text": "Returns are handled by a separate specialist.",
+      "paragraph": 12
+    },
+    {
+      "start": 197.16,
+      "end": 201.978,
+      "text": "Give it its own instruction and a specific description, then list it in sub_agents.",
+      "paragraph": 12
+    },
+    {
+      "start": 202.675,
+      "end": 211.557,
+      "text": "ADK gives the parent a way to transfer control (transfer_to_agent), and the parent's model decides when, from the sub-agent descriptions.",
+      "paragraph": 12
+    },
+    {
+      "start": 212.067,
+      "end": 214.459,
+      "text": "Block a disallowed argument with a callback.",
+      "paragraph": 13
+    },
+    {
+      "start": 214.842,
+      "end": 217.257,
+      "text": "Returns over $100 need a person.",
+      "paragraph": 14
+    },
+    {
+      "start": 217.698,
+      "end": 220.171,
+      "text": "Put that rule in a before-tool callback.",
+      "paragraph": 14
+    },
+    {
+      "start": 220.612,
+      "end": 234.056,
+      "text": "It runs after the model proposes the call and before the tool executes; returning a dictionary skips the tool and sends that dictionary back as the result, while returning None lets the tool run.",
+      "paragraph": 14
+    },
+    {
+      "start": 234.869,
+      "end": 236.564,
+      "text": "Run it with adk web.",
+      "paragraph": 15
+    },
+    {
+      "start": 236.715,
+      "end": 256.719,
+      "text": "Install ADK (pip install google-adk), put the code in agent.py inside an agent folder with an init.py and a.env file holding your model credentials (a Gemini API key, or your Google Cloud project and location), then run adk web from the folder above it.",
+      "paragraph": 16
+    },
+    {
+      "start": 257.416,
+      "end": 266.553,
+      "text": "The browser UI lets you chat with the agent and inspect each event: model calls, tool calls, transfers and the effect of any callback that changed a result.",
+      "paragraph": 16
+    },
+    {
+      "start": 267.157,
+      "end": 276.874,
+      "text": "adk web creates a Runner for you; in your own application code a Runner is the object that drives the loop for an agent, as in the agent loop lesson's snippet.",
+      "paragraph": 16
+    },
+    {
+      "start": 277.385,
+      "end": 280.45,
+      "text": "The ADK Python quickstart walks through the setup.",
+      "paragraph": 16
+    },
+    {
+      "start": 281.147,
+      "end": 293.511,
+      "text": "Lab: Google's codelab ADK: From basics to multi-tool agents builds an agent with several function tools end to end; it does not cover sub-agents or callbacks, which the steps above add.",
+      "paragraph": 17
+    },
+    {
+      "start": 294.022,
+      "end": 296.274,
+      "text": "Build one yourself before moving on.",
+      "paragraph": 17
+    },
+    {
+      "start": 297.389,
+      "end": 301.034,
+      "text": "Sub-agent or AgentTool: who keeps control?",
+      "paragraph": 18
+    },
+    {
+      "start": 301.545,
+      "end": 303.577,
+      "text": "Both attach one agent to another.",
+      "paragraph": 19
+    },
+    {
+      "start": 304.018,
+      "end": 305.759,
+      "text": "The difference is control.",
+      "paragraph": 19
+    },
+    {
+      "start": 306.27,
+      "end": 308.267,
+      "text": "A sub-agent receives control.",
+      "paragraph": 20
+    },
+    {
+      "start": 308.65,
+      "end": 319.25,
+      "text": "When the parent's model transfers to it, the sub-agent answers the user, and in ADK's default (chat) mode it keeps answering until control is transferred again.",
+      "paragraph": 20
+    },
+    {
+      "start": 319.854,
+      "end": 324.777,
+      "text": "Use it when the specialist should own the conversation for a while, such as a returns flow.",
+      "paragraph": 20
+    },
+    {
+      "start": 325.218,
+      "end": 329.212,
+      "text": "An AgentTool wraps an agent so the parent calls it like a function.",
+      "paragraph": 20
+    },
+    {
+      "start": 329.816,
+      "end": 336.039,
+      "text": "The wrapped agent's answer comes back to the parent, which stays in charge and, by default, writes the reply.",
+      "paragraph": 20
+    },
+    {
+      "start": 336.851,
+      "end": 343.214,
+      "text": "Use it when the parent needs a result to fold into its own work, such as a conversion or a lookup that needs reasoning.",
+      "paragraph": 20
+    },
+    {
+      "start": 344.026,
+      "end": 345.721,
+      "text": "Each choice has a cost.",
+      "paragraph": 21
+    },
+    {
+      "start": 346.418,
+      "end": 354.522,
+      "text": "An AgentTool keeps the parent in the middle of every exchange: one more model call to read the specialist's answer and relay it.",
+      "paragraph": 21
+    },
+    {
+      "start": 354.905,
+      "end": 360.013,
+      "text": "A sub-agent saves that, but the parent gives up the conversation until control comes back.",
+      "paragraph": 21
+    },
+    {
+      "start": 360.826,
+      "end": 375.49,
+      "text": "ADK 2.0 adds other sub-agent modes in Python and Go: a task sub-agent returns to the parent automatically when its task is done, and a single_turn sub-agent returns at once with its result and never talks to the user.",
+      "paragraph": 22
+    },
+    {
+      "start": 376.186,
+      "end": 380.389,
+      "text": "This lesson uses chat, the default mode for a sub-agent.",
+      "paragraph": 22
+    },
+    {
+      "start": 381.341,
+      "end": 384.603,
+      "text": "Callbacks: where deterministic checks live.",
+      "paragraph": 23
+    },
+    {
+      "start": 385.044,
+      "end": 394.054,
+      "text": "A callback runs at one of three before/after pairs of points in an LlmAgent's loop (Python adds error callbacks for failed model and tool calls):",
+      "paragraph": 24
+    },
+    {
+      "start": 394.866,
+      "end": 398.489,
+      "text": "Returning None lets the step proceed unchanged.",
+      "paragraph": 25
+    },
+    {
+      "start": 399,
+      "end": 406.558,
+      "text": "In Python, only None does: an empty dictionary from a before-tool callback counts as a result, and the tool is skipped.",
+      "paragraph": 25
+    },
+    {
+      "start": 407.069,
+      "end": 414.092,
+      "text": "An after-model callback, for example, can mask 16-digit account numbers in each model response, whatever the model wrote:",
+      "paragraph": 26
+    },
+    {
+      "start": 414.534,
+      "end": 427.386,
+      "text": "A real masker must match every format your numbers come in (spaces, dashes, other lengths), and with streaming responses it must handle numbers split across chunks, for example by masking the final text.",
+      "paragraph": 27
+    },
+    {
+      "start": 427.897,
+      "end": 437.185,
+      "text": "That makes callbacks the place for anything that must hold every time: argument checks, policy limits, masking data in a response, caching, logging.",
+      "paragraph": 28
+    },
+    {
+      "start": 437.695,
+      "end": 444.801,
+      "text": "The instruction can say the same thing, and it is worth saying there so the model behaves well, but only the callback guarantees it.",
+      "paragraph": 28
+    }
+  ]
+}

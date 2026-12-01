@@ -1,0 +1,290 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/tpu-evolution-bottlenecks.94ae39f09ece.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "ce392ff9bd8fc543f8dc8d4fc9c92053e856d51f8f52f40896a2e142948788ee",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.625,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.577,
+      "end": 7.465,
+      "text": "TPU history isn't trivia — it's the story of chasing the bottleneck.",
+      "paragraph": 1
+    },
+    {
+      "start": 8.278,
+      "end": 13.677,
+      "text": "Every generation introduced a feature specifically to fix whatever broke the previous one at scale.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.06,
+      "end": 18.39,
+      "text": "The chain runs compute → memory → thermal → network → workload.",
+      "paragraph": 1
+    },
+    {
+      "start": 19.69,
+      "end": 22.964,
+      "text": "Learn the chain and the modern Pod stops looking arbitrary.",
+      "paragraph": 1
+    },
+    {
+      "start": 23.173,
+      "end": 24.056,
+      "text": "Step through it.",
+      "paragraph": 2
+    },
+    {
+      "start": 24.381,
+      "end": 28.015,
+      "text": "Click each generation and read the wall it hit and the fix it shipped:",
+      "paragraph": 3
+    },
+    {
+      "start": 28.456,
+      "end": 32.02,
+      "text": "V1 → V2: from inference to training.",
+      "paragraph": 4
+    },
+    {
+      "start": 32.717,
+      "end": 39.939,
+      "text": "V1 was a pure internal inference accelerator — a matmul ASIC to make Google's own models cheap to serve.",
+      "paragraph": 5
+    },
+    {
+      "start": 40.635,
+      "end": 46.301,
+      "text": "V2 moved to training by adding distributed shared memory, creating the first multi-chip Pods.",
+      "paragraph": 5
+    },
+    {
+      "start": 46.742,
+      "end": 52.802,
+      "text": "V2 sets the baseline (1×/chip, 1×/pod) that every later jump is measured against.",
+      "paragraph": 5
+    },
+    {
+      "start": 53.406,
+      "end": 57.063,
+      "text": "V3 → V4: heat, then the network.",
+      "paragraph": 6
+    },
+    {
+      "start": 57.574,
+      "end": 65.678,
+      "text": "As performance density climbed, air cooling failed → V3 introduced liquid cooling (≈3×/chip, 12×/pod).",
+      "paragraph": 7
+    },
+    {
+      "start": 66.281,
+      "end": 78.472,
+      "text": "Then Pods grew so large that static copper wiring couldn't keep them reliable → V4 became optically reconfigurable with OCS, reaching ≈6.6×/chip, 100×/pod.",
+      "paragraph": 7
+    },
+    {
+      "start": 79.145,
+      "end": 87.527,
+      "text": "OCS wasn't just for reliability — it was the only way to physically wire a 100×-pod without the network failing, and it routes around dead chips.",
+      "paragraph": 7
+    },
+    {
+      "start": 88.015,
+      "end": 91.475,
+      "text": "Megascale: v5p, Trillium, Ironwood.",
+      "paragraph": 8
+    },
+    {
+      "start": 91.962,
+      "end": 98.418,
+      "text": "The naming tells the story: TPUs are v{gen}{variant} — e = efficiency, p = performance.",
+      "paragraph": 9
+    },
+    {
+      "start": 98.917,
+      "end": 103.979,
+      "text": "v5p (the performance variant) hit 21×/chip, 750×/pod.",
+      "paragraph": 9
+    },
+    {
+      "start": 104.35,
+      "end": 109.47,
+      "text": "Trillium (v6e) delivered ≈100× the performance of V2 at much better cost-efficiency.",
+      "paragraph": 9
+    },
+    {
+      "start": 110.19,
+      "end": 124.586,
+      "text": "Ironwood (v7 / TPU7x) pushed Pod scale to 9,216 chips — it ships in two pod sizes (256 and 9,216), so cite 9,216 only for the megascale config.",
+      "paragraph": 9
+    },
+    {
+      "start": 124.981,
+      "end": 126.397,
+      "text": "The numbers, side by side.",
+      "paragraph": 10
+    },
+    {
+      "start": 126.792,
+      "end": 129.834,
+      "text": "The \"chasing the bottleneck\" story is written straight into the spec sheet.",
+      "paragraph": 11
+    },
+    {
+      "start": 130.112,
+      "end": 146.076,
+      "text": "Read it left to right (oldest to newest) and watch every lever move at once — more chips per pod, larger and faster HBM, wider interconnect, and steadily lower-precision math (bf16 → FP8 → FP4) to wring more compute from each watt.",
+      "paragraph": 11
+    },
+    {
+      "start": 146.54,
+      "end": 154.424,
+      "text": "(Trillium = v6e, Ironwood = v7; the 8th gen splits into 8t training and 8i inference.)",
+      "paragraph": 11
+    },
+    {
+      "start": 155.167,
+      "end": 165.128,
+      "text": "\"Peak compute\" is each chip's headline precision, and that precision keeps falling — bf16 → FP8 → FP4 — which is itself a way of chasing the bottleneck.",
+      "paragraph": 12
+    },
+    {
+      "start": 165.686,
+      "end": 171.955,
+      "text": "For reference, v5p also reaches 918 Int8 and Trillium 1,836 Int8.",
+      "paragraph": 12
+    },
+    {
+      "start": 172.361,
+      "end": 182.88,
+      "text": "† TPU 8i runs the Boardfly topology, so its per-pod chip count isn't quoted like the torus pods (≈1,150 chips by HBM-per-pod math).",
+      "paragraph": 12
+    },
+    {
+      "start": 183.483,
+      "end": 188.986,
+      "text": "Sources: Google Cloud TPU docs and the Ironwood and 8th-generation announcements.",
+      "paragraph": 12
+    },
+    {
+      "start": 189.59,
+      "end": 191.97,
+      "text": "The 8th generation: the workload split.",
+      "paragraph": 13
+    },
+    {
+      "start": 192.574,
+      "end": 199.923,
+      "text": "By the 8th gen, the designers hit a new kind of wall — training and serving bottlenecks had diverged too far for a single chip.",
+      "paragraph": 14
+    },
+    {
+      "start": 200.364,
+      "end": 219.684,
+      "text": "Pre-training is bound by embedding lookups (random-access token-ID → vector table reads — the gather that SparseCores exist to accelerate) and raw throughput; serving is bound by KV-cache memory (the per-request attention buffer that grows with sequence length) and low-latency collective aggregation.",
+      "paragraph": 14
+    },
+    {
+      "start": 220.287,
+      "end": 224.676,
+      "text": "So the silicon split, and the naming switched from e/p to t/i:",
+      "paragraph": 14
+    },
+    {
+      "start": 225.117,
+      "end": 229.204,
+      "text": "TPU 8t — training (SparseCore, 3D torus).",
+      "paragraph": 15
+    },
+    {
+      "start": 229.796,
+      "end": 235.381,
+      "text": "TPU 8i — inference (CAE replacing the SparseCores, Boardfly network).",
+      "paragraph": 15
+    },
+    {
+      "start": 236.066,
+      "end": 241.684,
+      "text": "That split is the loudest proof of the whole path's thesis: the box is tailored to the workload.",
+      "paragraph": 16
+    },
+    {
+      "start": 242.126,
+      "end": 243.298,
+      "text": "Why this matters.",
+      "paragraph": 17
+    },
+    {
+      "start": 244.111,
+      "end": 255.024,
+      "text": "Every feature you'll use in the rest of this path — liquid-cooled racks, OCS-reconfigured slices, the 8t/8i choice — exists because something broke at scale.",
+      "paragraph": 18
+    },
+    {
+      "start": 255.721,
+      "end": 263.976,
+      "text": "Knowing which bottleneck each one solved turns a spec sheet into a predictive model: when you hit a new wall, you'll know what kind of fix to look for.",
+      "paragraph": 18
+    },
+    {
+      "start": 264.417,
+      "end": 265.45,
+      "text": "Put it together.",
+      "paragraph": 19
+    },
+    {
+      "start": 265.776,
+      "end": 268.156,
+      "text": "Name the bottleneck OCS fixed.",
+      "paragraph": 20
+    },
+    {
+      "start": 268.481,
+      "end": 270.303,
+      "text": "Step the timeline to V4.",
+      "paragraph": 21
+    },
+    {
+      "start": 270.687,
+      "end": 279.266,
+      "text": "In one sentence, say what broke at V3→V4 scale and why OCS — not just faster chips — was the fix.",
+      "paragraph": 21
+    },
+    {
+      "start": 279.916,
+      "end": 281.286,
+      "text": "Explain the baseline.",
+      "paragraph": 22
+    },
+    {
+      "start": 281.774,
+      "end": 285.582,
+      "text": "Why is V2 the \"1×\" baseline rather than V1?",
+      "paragraph": 23
+    },
+    {
+      "start": 285.988,
+      "end": 288.705,
+      "text": "(Hint: what changed about what the chip was for.)",
+      "paragraph": 23
+    },
+    {
+      "start": 289.471,
+      "end": 291.619,
+      "text": "Justify the 8th-gen split.",
+      "paragraph": 24
+    },
+    {
+      "start": 292.037,
+      "end": 300.373,
+      "text": "Explain, from bottlenecks, why one chip couldn't serve both training and inference — and which 8th-gen chip you'd pick to pre-train vs to serve.",
+      "paragraph": 25
+    }
+  ]
+}

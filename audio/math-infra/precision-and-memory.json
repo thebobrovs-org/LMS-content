@@ -1,0 +1,392 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/math-infra/precision-and-memory.9cd6584a9391.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "b35435e6212d32dd038c156d52c8e9b6c2b816d1c50710a05d272903a9623a46",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.324,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.927,
+      "end": 9.404,
+      "text": "Every infra engineer meets bf16, fp16, fp4 and assumes the ML team is being fashionable.",
+      "paragraph": 1
+    },
+    {
+      "start": 9.787,
+      "end": 13.781,
+      "text": "They're not — this is the most systems-y decision in the whole stack.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.733,
+      "end": 17.415,
+      "text": "A number's byte width is a throughput lever.",
+      "paragraph": 1
+    },
+    {
+      "start": 17.926,
+      "end": 29.478,
+      "text": "Halve the bytes a value occupies and you halve the traffic it puts on the memory bus, which doubles its arithmetic intensity and keeps the expensive matrix unit fed instead of starved.",
+      "paragraph": 1
+    },
+    {
+      "start": 30.174,
+      "end": 36.072,
+      "text": "The price is range and precision — and getting that wrong makes a training run silently blow up.",
+      "paragraph": 1
+    },
+    {
+      "start": 36.675,
+      "end": 40.855,
+      "text": "This is the first number you reason about when you size memory or pick a config.",
+      "paragraph": 1
+    },
+    {
+      "start": 41.238,
+      "end": 42.26,
+      "text": "Run it yourself.",
+      "paragraph": 2
+    },
+    {
+      "start": 42.956,
+      "end": 57.945,
+      "text": "A five-cell Colab notebook casts a number into each format and shows the byte width, the 1e5 → fp16 inf vs bf16 holds overflow, bf16's coarser rounding, and fp4's tiny world — in real Python.",
+      "paragraph": 2
+    },
+    {
+      "start": 58.549,
+      "end": 62.682,
+      "text": "Runs on CPU (just numpy + ml_dtypes), no GPU.",
+      "paragraph": 2
+    },
+    {
+      "start": 63.135,
+      "end": 64.969,
+      "text": "A float is range plus precision.",
+      "paragraph": 3
+    },
+    {
+      "start": 65.41,
+      "end": 68.011,
+      "text": "A floating-point number splits its bits into two jobs:",
+      "paragraph": 4
+    },
+    {
+      "start": 68.336,
+      "end": 75.894,
+      "text": "the exponent sets the dynamic range — how big or how small the value can get before it overflows to inf or underflows to 0;.",
+      "paragraph": 5
+    },
+    {
+      "start": 76.498,
+      "end": 81.223,
+      "text": "the mantissa sets the precision — how finely it can tell nearby values apart.",
+      "paragraph": 5
+    },
+    {
+      "start": 81.665,
+      "end": 82.605,
+      "text": "Infra bridge.",
+      "paragraph": 6
+    },
+    {
+      "start": 83.418,
+      "end": 91.138,
+      "text": "This is a wire-format choice, nothing more — like picking int32 vs int64, or a compact serialization.",
+      "paragraph": 6
+    },
+    {
+      "start": 91.579,
+      "end": 95.469,
+      "text": "You're deciding how many bytes each number costs and what you give up to shrink it.",
+      "paragraph": 6
+    },
+    {
+      "start": 95.98,
+      "end": 100.078,
+      "text": "Two knobs: reach (exponent) and resolution (mantissa).",
+      "paragraph": 6
+    },
+    {
+      "start": 100.717,
+      "end": 103.12,
+      "text": "bf16: range over precision.",
+      "paragraph": 7
+    },
+    {
+      "start": 103.515,
+      "end": 110.992,
+      "text": "fp32 spends 4 bytes: an 8-bit exponent (huge range) and a 23-bit mantissa (fine precision).",
+      "paragraph": 8
+    },
+    {
+      "start": 111.537,
+      "end": 118.549,
+      "text": "bf16 keeps the full 8-bit exponent — the same reach as fp32 — and throws away mantissa bits to fit in 2 bytes.",
+      "paragraph": 8
+    },
+    {
+      "start": 118.828,
+      "end": 130.81,
+      "text": "The other 16-bit float, fp16, makes the opposite bet: more mantissa, but only a 5-bit exponent, so it overflows to inf past ~65,504.",
+      "paragraph": 8
+    },
+    {
+      "start": 131.506,
+      "end": 149.629,
+      "text": "Why training picks range: the values in a model span a huge dynamic range — tiny gradients (the per-step correction signals) near 1e-7 up to activations (the intermediate values flowing through the model) near 1e5 — and only an 8-bit exponent covers both.",
+      "paragraph": 9
+    },
+    {
+      "start": 150.442,
+      "end": 164.084,
+      "text": "The coarser bf16 precision averages out over millions of updates (rounding is random noise that cancels); lost range does not — one overflow to inf poisons everything downstream, and the run diverges.",
+      "paragraph": 9
+    },
+    {
+      "start": 164.781,
+      "end": 172.025,
+      "text": "Drag a value and watch fp16 break where bf16 holds, and how little fp4 can represent at all:",
+      "paragraph": 10
+    },
+    {
+      "start": 172.141,
+      "end": 173.012,
+      "text": "Infra bridge.",
+      "paragraph": 11
+    },
+    {
+      "start": 173.453,
+      "end": 181.336,
+      "text": "Overflow is the numeric version of an integer wrapping: blow past the format's range and you get inf/NaN, and the run is dead.",
+      "paragraph": 11
+    },
+    {
+      "start": 182.288,
+      "end": 189.672,
+      "text": "bf16 vs fp16 is choosing a format with the reach your data needs over one with finer resolution it doesn't.",
+      "paragraph": 11
+    },
+    {
+      "start": 190.485,
+      "end": 193.759,
+      "text": "Why fewer bytes = a faster chip.",
+      "paragraph": 12
+    },
+    {
+      "start": 194.269,
+      "end": 198.6,
+      "text": "Smaller isn't just cheaper to store — it's the lever that keeps the chip busy.",
+      "paragraph": 13
+    },
+    {
+      "start": 199.111,
+      "end": 210.826,
+      "text": "The matrix unit can do far more math per second than HBM can deliver bytes, so the real question is arithmetic intensity = FLOPs (floating-point math ops) ÷ bytes moved.",
+      "paragraph": 13
+    },
+    {
+      "start": 211.267,
+      "end": 225.222,
+      "text": "Halve the bytes per number and you roughly double the intensity for the same math — pushing the workload from memory-bound (the matrix unit idling, waiting on the bus) toward compute-bound (the matrix unit saturated, which is what you paid for).",
+      "paragraph": 13
+    },
+    {
+      "start": 225.826,
+      "end": 231.677,
+      "text": "That's the roofline: below the ridge you're starved on bandwidth, above it you're saturating compute.",
+      "paragraph": 14
+    },
+    {
+      "start": 232.281,
+      "end": 235.439,
+      "text": "Lower precision is one of the main levers that gets you over it.",
+      "paragraph": 14
+    },
+    {
+      "start": 235.95,
+      "end": 240.687,
+      "text": "Same value slider, now read off how byte width moves the workload across the ridge:",
+      "paragraph": 14
+    },
+    {
+      "start": 241.012,
+      "end": 241.836,
+      "text": "Infra bridge.",
+      "paragraph": 15
+    },
+    {
+      "start": 242.277,
+      "end": 246.921,
+      "text": "Compute-bound = CPU pegged, you're using the hardware you're paying for.",
+      "paragraph": 15
+    },
+    {
+      "start": 247.432,
+      "end": 252.819,
+      "text": "Memory-bound = waiting on the bus, expensive silicon idling.",
+      "paragraph": 15
+    },
+    {
+      "start": 253.261,
+      "end": 259.17,
+      "text": "Precision is a knob that moves you between the two — exactly the kind of saturation trade you already tune.",
+      "paragraph": 15
+    },
+    {
+      "start": 259.774,
+      "end": 261.561,
+      "text": "fp4 and where this is going.",
+      "paragraph": 16
+    },
+    {
+      "start": 261.945,
+      "end": 264.835,
+      "text": "The trend only goes one way: fewer bytes.",
+      "paragraph": 17
+    },
+    {
+      "start": 265.428,
+      "end": 277.188,
+      "text": "fp4 (the OCP E2M1 variant — 1 sign, 2 exponent, 1 mantissa) is arriving on the newest accelerators and runs at ~¼ bf16's bytes, roughly doubling throughput.",
+      "paragraph": 17
+    },
+    {
+      "start": 277.873,
+      "end": 290.262,
+      "text": "The catch the sim makes obvious: with one mantissa bit and a ~0.5–6 range, fp4 rounds or overflows almost everything raw — so in practice values are scaled into range first.",
+      "paragraph": 17
+    },
+    {
+      "start": 290.773,
+      "end": 296.194,
+      "text": "It's a throughput bet you take where you can afford the resolution loss (inference, parts of training).",
+      "paragraph": 17
+    },
+    {
+      "start": 296.635,
+      "end": 313.992,
+      "text": "One detail that ties it together: the matrix unit multiplies in low precision but accumulates partial sums in fp32 — a matmul builds each output by adding up a long string of products, and keeping that running sum in fp32 means the rounding doesn't pile up.",
+      "paragraph": 18
+    },
+    {
+      "start": 314.375,
+      "end": 317.939,
+      "text": "You get the bandwidth win on the inputs without the running sum drifting.",
+      "paragraph": 18
+    },
+    {
+      "start": 318.113,
+      "end": 319.402,
+      "text": "Why this matters.",
+      "paragraph": 19
+    },
+    {
+      "start": 319.913,
+      "end": 322.978,
+      "text": "Every memory and throughput decision you'll make starts here.",
+      "paragraph": 20
+    },
+    {
+      "start": 323.582,
+      "end": 333.973,
+      "text": "Picking the precision sets your HBM footprint (bf16 halves a checkpoint vs fp32) and your effective bandwidth (fewer bytes = more intensity).",
+      "paragraph": 20
+    },
+    {
+      "start": 334.484,
+      "end": 339.267,
+      "text": "Reading a roofline tells you whether to reach for lower precision or a bigger batch.",
+      "paragraph": 20
+    },
+    {
+      "start": 339.871,
+      "end": 345.234,
+      "text": "And when a run dies in NaNs, \"did someone push it into fp16 and overflow?\"",
+      "paragraph": 20
+    },
+    {
+      "start": 345.362,
+      "end": 347.115,
+      "text": "is a real first question.",
+      "paragraph": 20
+    },
+    {
+      "start": 347.719,
+      "end": 356.519,
+      "text": "The engineer who treats number formats as ML trivia guesses; the one who sees them as a byte-width-vs-range trade can size and debug the system.",
+      "paragraph": 20
+    },
+    {
+      "start": 357.03,
+      "end": 358.133,
+      "text": "Where's the dial?",
+      "paragraph": 21
+    },
+    {
+      "start": 358.644,
+      "end": 377.823,
+      "text": "Precision is usually the ML team's training-config flag — you'll see bf16/fp16/fp8 in the run config rather than flip it yourself — and arithmetic intensity isn't on a standard Grafana board; you read it off the roofline and the profiler's MFU, not a scraped metric.",
+      "paragraph": 21
+    },
+    {
+      "start": 378.334,
+      "end": 388.644,
+      "text": "Your job isn't to set the dial — it's to recognize the trade, size the memory it implies, and spot the failure mode (the inf/NaN overflow) when it shows up.",
+      "paragraph": 21
+    },
+    {
+      "start": 389.085,
+      "end": 390.06,
+      "text": "Put it together.",
+      "paragraph": 22
+    },
+    {
+      "start": 390.269,
+      "end": 393.346,
+      "text": "Break fp16, keep bf16.",
+      "paragraph": 23
+    },
+    {
+      "start": 393.938,
+      "end": 398.918,
+      "text": "In the format explorer, push the value to a big activation (1e5).",
+      "paragraph": 24
+    },
+    {
+      "start": 399.348,
+      "end": 405.42,
+      "text": "Which formats overflow, and which holds — and say in one sentence why, from the exponent bits.",
+      "paragraph": 24
+    },
+    {
+      "start": 406.093,
+      "end": 407.893,
+      "text": "Move the workload across the ridge.",
+      "paragraph": 25
+    },
+    {
+      "start": 408.694,
+      "end": 419.643,
+      "text": "In the intensity calculator, switch the precision from fp32 to bf16 and read what happens to arithmetic intensity and to the memory-bound vs compute-bound verdict.",
+      "paragraph": 26
+    },
+    {
+      "start": 420.246,
+      "end": 421.477,
+      "text": "Place fp4.",
+      "paragraph": 27
+    },
+    {
+      "start": 421.802,
+      "end": 430.498,
+      "text": "Explain why fp4 needs values scaled into range before it's usable, and what you're buying in return — in bytes and throughput.",
+      "paragraph": 28
+    }
+  ]
+}

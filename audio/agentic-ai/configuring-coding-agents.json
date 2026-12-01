@@ -1,0 +1,512 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/configuring-coding-agents.0f4651ad2899.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "1fed8df9966a6369283c2c32d9983039c0ebc71c0205385640150544bd02c480",
+  "cues": [
+    {
+      "start": 0,
+      "end": 3.297,
+      "text": "Context and tools decide what a coding agent can do.",
+      "paragraph": 0
+    },
+    {
+      "start": 3.68,
+      "end": 13.444,
+      "text": "A coding agent is an agent whose job is software work: it reads your code, runs commands, edits files and calls tools, in a loop, until the task is done.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.048,
+      "end": 17.171,
+      "text": "That loop is what separates it from a chat assistant.",
+      "paragraph": 2
+    },
+    {
+      "start": 17.682,
+      "end": 24.009,
+      "text": "A chat assistant answers in text: it suggests code, and you copy it, run it and report back what broke.",
+      "paragraph": 2
+    },
+    {
+      "start": 24.613,
+      "end": 26.935,
+      "text": "A coding agent does those steps itself:",
+      "paragraph": 2
+    },
+    {
+      "start": 27.26,
+      "end": 30.603,
+      "text": "Read the code, tests and docs the task touches.",
+      "paragraph": 3
+    },
+    {
+      "start": 30.986,
+      "end": 32.019,
+      "text": "Plan the change.",
+      "paragraph": 3
+    },
+    {
+      "start": 32.344,
+      "end": 33.482,
+      "text": "Change the files.",
+      "paragraph": 3
+    },
+    {
+      "start": 33.761,
+      "end": 40.855,
+      "text": "Verify: run the tests, the linter or the build, read the result and go round again until the check passes.",
+      "paragraph": 3
+    },
+    {
+      "start": 41.807,
+      "end": 50.224,
+      "text": "Verification makes the biggest difference, because it is how the agent finds its own mistakes, and the step a chat assistant leaves to you.",
+      "paragraph": 4
+    },
+    {
+      "start": 51.524,
+      "end": 55.216,
+      "text": "Two things decide how useful and how safe a coding agent is.",
+      "paragraph": 5
+    },
+    {
+      "start": 55.657,
+      "end": 56.435,
+      "text": "Context.",
+      "paragraph": 6
+    },
+    {
+      "start": 56.551,
+      "end": 60.022,
+      "text": "Without your team's conventions and procedures, the agent guesses.",
+      "paragraph": 6
+    },
+    {
+      "start": 60.405,
+      "end": 62.46,
+      "text": "With them, it does the work your way.",
+      "paragraph": 6
+    },
+    {
+      "start": 62.971,
+      "end": 63.714,
+      "text": "Tools.",
+      "paragraph": 6
+    },
+    {
+      "start": 64.039,
+      "end": 66.93,
+      "text": "Without the right tools, it cannot reach your systems.",
+      "paragraph": 6
+    },
+    {
+      "start": 67.255,
+      "end": 71.411,
+      "text": "With too many, it can do things the task never needed, some of them damaging.",
+      "paragraph": 6
+    },
+    {
+      "start": 72.108,
+      "end": 81.617,
+      "text": "Coding agents such as Antigravity (Google's agentic development environment) and Claude Code (Anthropic's) handle both the same way.",
+      "paragraph": 7
+    },
+    {
+      "start": 82.035,
+      "end": 86.133,
+      "text": "An MCP (Model Context Protocol) server gives the agent tools.",
+      "paragraph": 7
+    },
+    {
+      "start": 86.551,
+      "end": 88.06,
+      "text": "A skill gives it know-how.",
+      "paragraph": 7
+    },
+    {
+      "start": 88.478,
+      "end": 99.008,
+      "text": "A project instructions file (AGENTS.md or GEMINI.md in Antigravity, CLAUDE.md in Claude Code) holds the few facts it needs on every task.",
+      "paragraph": 7
+    },
+    {
+      "start": 99.217,
+      "end": 106.52,
+      "text": "Antigravity has three main surfaces besides its editor integrations, and the choice depends on who drives the agent and where:",
+      "paragraph": 8
+    },
+    {
+      "start": 107.124,
+      "end": 117.654,
+      "text": "Antigravity also offers a standalone Antigravity IDE and editor extensions (for VS Code, JetBrains and others) for developers who want to stay in an editor.",
+      "paragraph": 9
+    },
+    {
+      "start": 118.258,
+      "end": 121.984,
+      "text": "Add an MCP server, with only the tools the task needs.",
+      "paragraph": 10
+    },
+    {
+      "start": 122.797,
+      "end": 128.741,
+      "text": "The Model Context Protocol (MCP) is an open standard for offering tools to agents.",
+      "paragraph": 11
+    },
+    {
+      "start": 129.182,
+      "end": 137.46,
+      "text": "An MCP server publishes tools, each with a name, a description and typed parameters; the coding agent is the client that lists and calls them.",
+      "paragraph": 11
+    },
+    {
+      "start": 137.971,
+      "end": 141.651,
+      "text": "Google Cloud runs remote MCP servers for its own services.",
+      "paragraph": 11
+    },
+    {
+      "start": 142.093,
+      "end": 158.626,
+      "text": "The one for BigQuery is at https://bigquery.googleapis.com/mcp, and its tools include list_dataset_ids, get_table_info, execute_sql_readonly and execute_sql, the one tool that can change data.",
+      "paragraph": 11
+    },
+    {
+      "start": 159.647,
+      "end": 162.933,
+      "text": "Say the team wants the agent to look up schemas while it writes queries.",
+      "paragraph": 12
+    },
+    {
+      "start": 163.479,
+      "end": 172.558,
+      "text": "In Antigravity, a workspace's MCP servers go in.agents/mcp_config.json, which you can commit so the whole team gets them:",
+      "paragraph": 12
+    },
+    {
+      "start": 173.069,
+      "end": 179.698,
+      "text": "serverUrl points at a server over the web (Streamable HTTP, MCP's standard way to reach a remote server).",
+      "paragraph": 13
+    },
+    {
+      "start": 180.511,
+      "end": 194.165,
+      "text": "authProviderType: \"google_credentials\" attaches your Application Default Credentials (ADC: the Google sign-in that gcloud auth application-default login saves on your machine, so tools can act as you).",
+      "paragraph": 13
+    },
+    {
+      "start": 195.117,
+      "end": 202.628,
+      "text": "enabledTools is an allowlist: every other tool on the server, including execute_sql, is hidden from the agent.",
+      "paragraph": 13
+    },
+    {
+      "start": 203.325,
+      "end": 216.537,
+      "text": "In Claude Code, a project's MCP servers go in.mcp.json at the project root, which you commit to share them, and Claude Code asks each developer to approve them before first use.",
+      "paragraph": 14
+    },
+    {
+      "start": 217.141,
+      "end": 227.729,
+      "text": "Google's MCP servers accept a bearer token, so a headersHelper command can fetch one from each developer's own gcloud sign-in every time Claude Code connects:",
+      "paragraph": 14
+    },
+    {
+      "start": 228.844,
+      "end": 234.265,
+      "text": "Here gcp-mcp-headers is a short script you write and put on each developer's PATH.",
+      "paragraph": 15
+    },
+    {
+      "start": 234.707,
+      "end": 241.591,
+      "text": "It prints the request headers as JSON, with a token from the same Application Default Credentials Antigravity uses:",
+      "paragraph": 15
+    },
+    {
+      "start": 242.102,
+      "end": 255.57,
+      "text": "To check the setup, run claude mcp list, which should show bigquery as connected (approve it first by starting claude in the project), then ask the agent for something read-only, such as listing the datasets in your project.",
+      "paragraph": 16
+    },
+    {
+      "start": 256.383,
+      "end": 271.719,
+      "text": "Claude Code has no allowlist field in this file, so to keep a tool away from the agent, add a deny rule such as mcpbigqueryexecute_sql to the permissions in Claude Code's settings; a denied tool is removed from the agent's context.",
+      "paragraph": 16
+    },
+    {
+      "start": 272.323,
+      "end": 293.709,
+      "text": "The caller also needs permission on the Google Cloud side, through Identity and Access Management (IAM), Google Cloud's system of roles and permissions: the MCP Tool User role (roles/mcp.toolUser) to call a Google Cloud MCP server's tools, plus the product's own roles, such as BigQuery Data Viewer and BigQuery Job User.",
+      "paragraph": 17
+    },
+    {
+      "start": 294.312,
+      "end": 299.606,
+      "text": "With only those two BigQuery roles, even execute_sql cannot change data.",
+      "paragraph": 17
+    },
+    {
+      "start": 300.558,
+      "end": 307.756,
+      "text": "Roles add up, though: a developer who also holds Editor or BigQuery Data Editor can still change data through it.",
+      "paragraph": 17
+    },
+    {
+      "start": 308.139,
+      "end": 313.027,
+      "text": "Hiding a tool in the agent is a convenience; IAM is what the server enforces.",
+      "paragraph": 17
+    },
+    {
+      "start": 313.41,
+      "end": 316.046,
+      "text": "Expose the fewest tools the task needs.",
+      "paragraph": 18
+    },
+    {
+      "start": 316.429,
+      "end": 324.475,
+      "text": "Every tool is a way in for an attacker: the agent can call it by mistake, or because text it read in a file or web page told it to.",
+      "paragraph": 18
+    },
+    {
+      "start": 325.288,
+      "end": 330.303,
+      "text": "Every tool is also one more option the model has to weigh before it picks the right one.",
+      "paragraph": 18
+    },
+    {
+      "start": 330.907,
+      "end": 333.531,
+      "text": "Write a skill that loads only when relevant.",
+      "paragraph": 19
+    },
+    {
+      "start": 333.775,
+      "end": 336.63,
+      "text": "A skill is a folder with a SKILL.md file.",
+      "paragraph": 20
+    },
+    {
+      "start": 337.072,
+      "end": 346.232,
+      "text": "Its frontmatter (a short YAML header between --- lines, as in the example below) holds a name and a description; its body holds the instructions.",
+      "paragraph": 20
+    },
+    {
+      "start": 346.928,
+      "end": 357.006,
+      "text": "Antigravity reads workspace skills from.agents/skills/, and Claude Code from.claude/skills/; both follow the same SKILL.md format.",
+      "paragraph": 20
+    },
+    {
+      "start": 357.819,
+      "end": 361.801,
+      "text": "The agent loads a skill in steps, which is called progressive disclosure:",
+      "paragraph": 21
+    },
+    {
+      "start": 362.312,
+      "end": 375.025,
+      "text": "Every turn: the name and description of every skill (unless it is set to manual-only) are in the agent's context window, the text the model sees on each turn, so the agent knows what it could use.",
+      "paragraph": 22
+    },
+    {
+      "start": 375.837,
+      "end": 384.893,
+      "text": "When a task matches the description, or someone types /bigquery-cost-review, the agent reads the full SKILL.md.",
+      "paragraph": 22
+    },
+    {
+      "start": 385.59,
+      "end": 392.486,
+      "text": "Only if the body points to them, it reads the other files, such as pricing-rules.md.",
+      "paragraph": 22
+    },
+    {
+      "start": 393.183,
+      "end": 399.15,
+      "text": "Scripts are meant to be run rather than read, so normally only their output enters the context.",
+      "paragraph": 22
+    },
+    {
+      "start": 399.661,
+      "end": 402.366,
+      "text": "Follow one cost review through the skill below.",
+      "paragraph": 23
+    },
+    {
+      "start": 402.61,
+      "end": 407.857,
+      "text": "Before you step it, predict what of the skill's script enters the agent's context.",
+      "paragraph": 23
+    },
+    {
+      "start": 408.241,
+      "end": 419.432,
+      "text": "So a team can keep dozens of skills at little cost (the listing has a budget, so keep descriptions short), as long as each description says plainly what the skill does and when to use it.",
+      "paragraph": 24
+    },
+    {
+      "start": 419.873,
+      "end": 423.345,
+      "text": "A vague description is the usual reason a good skill never gets used.",
+      "paragraph": 24
+    },
+    {
+      "start": 424.041,
+      "end": 426.619,
+      "text": "Run the agent against your Google Cloud project.",
+      "paragraph": 25
+    },
+    {
+      "start": 427.13,
+      "end": 432.958,
+      "text": "Enterprises want coding-agent traffic to run under their own cloud account, terms, billing and controls.",
+      "paragraph": 26
+    },
+    {
+      "start": 433.341,
+      "end": 435.512,
+      "text": "Both agents in this lesson can do that.",
+      "paragraph": 26
+    },
+    {
+      "start": 436.023,
+      "end": 438.287,
+      "text": "Claude Code through Agent Platform.",
+      "paragraph": 27
+    },
+    {
+      "start": 438.891,
+      "end": 446.577,
+      "text": "Claude models are offered in Agent Platform's Model Garden, so Claude Code can call them in your project instead of Anthropic's API:",
+      "paragraph": 27
+    },
+    {
+      "start": 447.877,
+      "end": 455.574,
+      "text": "Enable the Agent Platform API: gcloud services enable aiplatform.googleapis.com.",
+      "paragraph": 28
+    },
+    {
+      "start": 456.016,
+      "end": 459.034,
+      "text": "Request access to the Claude models you want in Model Garden.",
+      "paragraph": 28
+    },
+    {
+      "start": 459.545,
+      "end": 464.328,
+      "text": "Give developers the roles/aiplatform.user role, which allows model calls.",
+      "paragraph": 28
+    },
+    {
+      "start": 464.932,
+      "end": 468.334,
+      "text": "A dedicated project keeps cost tracking and access simple.",
+      "paragraph": 28
+    },
+    {
+      "start": 469.03,
+      "end": 482.092,
+      "text": "Point Claude Code at the project, with the login wizard (choose Google Vertex AI; Vertex AI is Agent Platform's former name, which Claude Code's settings still use) or with environment variables:",
+      "paragraph": 28
+    },
+    {
+      "start": 483.044,
+      "end": 491.763,
+      "text": "CLOUD_ML_REGION is the region that serves the model; global lets Google choose, though some models need a regional endpoint, so check Model Garden.",
+      "paragraph": 29
+    },
+    {
+      "start": 492.575,
+      "end": 498.125,
+      "text": "Claude Code authenticates with standard Google credentials, such as Application Default Credentials.",
+      "paragraph": 30
+    },
+    {
+      "start": 498.566,
+      "end": 505.474,
+      "text": "For a team rollout, pin specific model versions in Claude Code's settings, so everyone moves to a new model when you choose.",
+      "paragraph": 30
+    },
+    {
+      "start": 506.077,
+      "end": 508.017,
+      "text": "Antigravity with a business account.",
+      "paragraph": 31
+    },
+    {
+      "start": 508.713,
+      "end": 517.27,
+      "text": "Developers sign in with a business account and choose Continue with Google Cloud, then pick the Google Cloud project linked to the company's licence.",
+      "paragraph": 31
+    },
+    {
+      "start": 517.711,
+      "end": 523.922,
+      "text": "Sessions then run under the Google Cloud Terms of Service, and model interactions are logged to that project.",
+      "paragraph": 31
+    },
+    {
+      "start": 524.363,
+      "end": 530.784,
+      "text": "On the enterprise tier Antigravity offers Gemini models and, if an administrator opts in, Claude models.",
+      "paragraph": 31
+    },
+    {
+      "start": 531.225,
+      "end": 540.025,
+      "text": "Coding-agent products change quickly: file names, settings and model lists in this lesson are as documented in November 2026.",
+      "paragraph": 32
+    },
+    {
+      "start": 540.629,
+      "end": 548.605,
+      "text": "The ideas (built-in tools plus more through MCP, know-how through skills, the fewest tools the task needs) carry over.",
+      "paragraph": 32
+    },
+    {
+      "start": 549.302,
+      "end": 549.975,
+      "text": "Recap.",
+      "paragraph": 33
+    },
+    {
+      "start": 550.416,
+      "end": 559.704,
+      "text": "An MCP server gives a coding agent tools; a skill gives it know-how; the project instructions file holds the few facts needed on every task.",
+      "paragraph": 34
+    },
+    {
+      "start": 559.983,
+      "end": 572.277,
+      "text": "Expose only the tools the task needs: enabledTools in Antigravity, a deny rule in Claude Code, and IAM roles on the Google Cloud side, which is what the server enforces.",
+      "paragraph": 34
+    },
+    {
+      "start": 573.229,
+      "end": 582.784,
+      "text": "A skill loads in steps: its name and description on every turn, SKILL.md when a task matches, other files only when the body points to them.",
+      "paragraph": 34
+    },
+    {
+      "start": 583.295,
+      "end": 585.594,
+      "text": "A clear description is what gets it used.",
+      "paragraph": 34
+    },
+    {
+      "start": 586.546,
+      "end": 601.999,
+      "text": "Claude Code runs through Agent Platform once the API, model access, the roles/aiplatform.user role and its Vertex settings are in place; Antigravity runs under your Google Cloud terms with a business-account sign-in.",
+      "paragraph": 34
+    }
+  ]
+}

@@ -1,0 +1,440 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/jax-xla-stack.b13db9a3d275.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "3edc95836357d6b825d5bbe003550f03f72c6945be60467889f2a637f192dcd1",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.265,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.776,
+      "end": 6.908,
+      "text": "L100 ended at \"your code runs on the host and dispatches to the chip.\"",
+      "paragraph": 1
+    },
+    {
+      "start": 7.419,
+      "end": 9.915,
+      "text": "That's the black box this level pries open.",
+      "paragraph": 1
+    },
+    {
+      "start": 10.728,
+      "end": 22.222,
+      "text": "Between your model.py and the MXU sits a compiler — and once you can read what it did, you can explain every millisecond and catch an out-of-memory error before training starts.",
+      "paragraph": 1
+    },
+    {
+      "start": 22.826,
+      "end": 25.101,
+      "text": "The level's mandate: no black boxes.",
+      "paragraph": 1
+    },
+    {
+      "start": 25.426,
+      "end": 26.274,
+      "text": "Run it yourself.",
+      "paragraph": 2
+    },
+    {
+      "start": 27.226,
+      "end": 47.09,
+      "text": "This lesson has a companion Colab notebook where you trace a layer into StableHLO, watch XLA's cost model report fewer bytes once it fuses, reproduce the explorer's 9 → 3 HBM trips, and use AOT lowering to catch an OOM before spending a slice — in real JAX.",
+      "paragraph": 2
+    },
+    {
+      "start": 47.903,
+      "end": 57.562,
+      "text": "It runs on the default CPU runtime; the closing benchmark also lights up on a free v5e-1 TPU runtime (Runtime → Change runtime type).",
+      "paragraph": 2
+    },
+    {
+      "start": 58.862,
+      "end": 60.035,
+      "text": "The compile path.",
+      "paragraph": 3
+    },
+    {
+      "start": 60.476,
+      "end": 62.438,
+      "text": "You write NumPy-like Python.",
+      "paragraph": 4
+    },
+    {
+      "start": 62.763,
+      "end": 64.598,
+      "text": "The TPU runs machine code.",
+      "paragraph": 4
+    },
+    {
+      "start": 64.981,
+      "end": 65.759,
+      "text": "Here's the bridge:",
+      "paragraph": 4
+    },
+    {
+      "start": 65.805,
+      "end": 67.883,
+      "text": "Trace — on the host CPU.",
+      "paragraph": 5
+    },
+    {
+      "start": 68.835,
+      "end": 82.652,
+      "text": "When you first call a jax.jit-decorated function, JAX runs it once on the host VM — burning host CPU and RAM, with the TPU sitting idle — using abstract values to freeze your dynamic Python into a static graph.",
+      "paragraph": 5
+    },
+    {
+      "start": 83.464,
+      "end": 98.417,
+      "text": "This step exists because of a hardware mismatch: ordinary Python is dynamic and allocates memory on the fly, but a TPU is rigid — it needs strict, pre-allocated HBM layouts before it will accept any work.",
+      "paragraph": 5
+    },
+    {
+      "start": 99.021,
+      "end": 105.546,
+      "text": "Tracing freezes every tensor shape so XLA can compute exactly how many bytes of HBM to reserve.",
+      "paragraph": 5
+    },
+    {
+      "start": 105.987,
+      "end": 113.487,
+      "text": "(Change an input shape and it re-traces and recompiles — the classic \"why did my step suddenly get slow?\").",
+      "paragraph": 5
+    },
+    {
+      "start": 114.439,
+      "end": 116.61,
+      "text": "Lower to StableHLO.",
+      "paragraph": 5
+    },
+    {
+      "start": 117.562,
+      "end": 126.258,
+      "text": "Lowering is compiler-speak for translating a program down one rung toward the hardware (think source → IR → machine code).",
+      "paragraph": 5
+    },
+    {
+      "start": 127.071,
+      "end": 137.566,
+      "text": "The trace first becomes a jaxpr — JAX's own internal op-list IR — which is then lowered to StableHLO, a portable, hardware-neutral IR.",
+      "paragraph": 5
+    },
+    {
+      "start": 138.17,
+      "end": 143.812,
+      "text": "(That's the Python → jaxpr → StableHLO pipeline you'll step through in the simulation below.)",
+      "paragraph": 5
+    },
+    {
+      "start": 144.509,
+      "end": 147.411,
+      "text": "Compile with XLA — also on the host.",
+      "paragraph": 5
+    },
+    {
+      "start": 148.015,
+      "end": 158.929,
+      "text": "XLA optimizes the StableHLO — most importantly it fuses ops — and emits an executable for your target (TPU, GPU, or CPU — the same program).",
+      "paragraph": 5
+    },
+    {
+      "start": 159.742,
+      "end": 170.423,
+      "text": "This compile also runs on the host's CPU and RAM; the TPU chip stays completely idle until XLA finishes and ships the binary over PCIe.",
+      "paragraph": 5
+    },
+    {
+      "start": 171.12,
+      "end": 178.98,
+      "text": "(That's exactly why a compilation cache is worth so much on multi-host jobs — you don't want every host paying the same compile.)",
+      "paragraph": 5
+    },
+    {
+      "start": 179.491,
+      "end": 181.371,
+      "text": "You never hand-write a kernel.",
+      "paragraph": 6
+    },
+    {
+      "start": 181.65,
+      "end": 185.725,
+      "text": "You shape the Python; XLA writes the silicon's code.",
+      "paragraph": 6
+    },
+    {
+      "start": 186.166,
+      "end": 189.336,
+      "text": "Fusion: the optimization that matters most.",
+      "paragraph": 7
+    },
+    {
+      "start": 189.847,
+      "end": 199.123,
+      "text": "A transformer layer is a matmul followed by a chain of cheap elementwise ops — bias, an activation like GELU, scale.",
+      "paragraph": 8
+    },
+    {
+      "start": 199.634,
+      "end": 207.68,
+      "text": "Run them naively and every op re-reads its input from HBM and writes its output back — a round-trip per op.",
+      "paragraph": 8
+    },
+    {
+      "start": 208.376,
+      "end": 222.541,
+      "text": "Fusion merges the chain into one kernel: the matmul reads its inputs once, the elementwise work rides along in its epilogue (the tail end of the matmul kernel) on-chip, and only the final result is written back.",
+      "paragraph": 8
+    },
+    {
+      "start": 223.655,
+      "end": 226.534,
+      "text": "Infra engineers: skip the calculus.",
+      "paragraph": 9
+    },
+    {
+      "start": 227.347,
+      "end": 231.782,
+      "text": "You don't need to know what a GELU computes — only its systems profile.",
+      "paragraph": 9
+    },
+    {
+      "start": 232.293,
+      "end": 244.414,
+      "text": "Bias, GELU and scale are element-wise ops: one cheap arithmetic operation per element, but each one reads the entire tensor from HBM and writes the entire tensor back.",
+      "paragraph": 9
+    },
+    {
+      "start": 245.227,
+      "end": 253.458,
+      "text": "That's almost no compute per byte moved — so on their own they're pure memory-bandwidth traffic, and they stall the chip waiting on HBM.",
+      "paragraph": 9
+    },
+    {
+      "start": 254.155,
+      "end": 261.051,
+      "text": "Unfused, this trivial math becomes the bottleneck; fused, the bytes never leave the chip and the stall disappears.",
+      "paragraph": 9
+    },
+    {
+      "start": 261.492,
+      "end": 267.727,
+      "text": "Same FLOPs, far fewer bytes — exactly the arithmetic intensity lever from the systolic-array lesson.",
+      "paragraph": 10
+    },
+    {
+      "start": 268.423,
+      "end": 278.431,
+      "text": "(The ridge is the roofline crossover point: below it you're memory-bound — starved on HBM bandwidth; above it compute-bound — saturating the MXU.)",
+      "paragraph": 10
+    },
+    {
+      "start": 279.128,
+      "end": 291.794,
+      "text": "Walk the compiler pipeline, then run the race: the fused kernel makes fewer HBM trips, so it spends less time stalled on memory — that shorter wall-clock per step is throughput you can measure.",
+      "paragraph": 10
+    },
+    {
+      "start": 292.177,
+      "end": 296.264,
+      "text": "Watch the chain cross the v5p ridge from memory- to compute-bound:",
+      "paragraph": 10
+    },
+    {
+      "start": 296.647,
+      "end": 302.731,
+      "text": "That's the whole game restated in compiler terms: keep the MXU fed by not wasting trips to HBM.",
+      "paragraph": 11
+    },
+    {
+      "start": 303.172,
+      "end": 305.366,
+      "text": "Fusion is XLA doing it for you.",
+      "paragraph": 11
+    },
+    {
+      "start": 305.645,
+      "end": 309.824,
+      "text": "JIT vs AOT — and catching OOM before you spend a slice.",
+      "paragraph": 12
+    },
+    {
+      "start": 310.265,
+      "end": 312.146,
+      "text": "Same compiler, two timings:",
+      "paragraph": 13
+    },
+    {
+      "start": 312.355,
+      "end": 317.266,
+      "text": "JIT (jax.jit) compiles on the first call and caches the result.",
+      "paragraph": 14
+    },
+    {
+      "start": 317.649,
+      "end": 323.698,
+      "text": "Convenient, but you only find out what it compiled to (and whether it fits in HBM) when that first call runs.",
+      "paragraph": 14
+    },
+    {
+      "start": 324.081,
+      "end": 325.892,
+      "text": "Both modes compile on the host.",
+      "paragraph": 14
+    },
+    {
+      "start": 326.403,
+      "end": 334.634,
+      "text": "AOT (jax.jit(f).lower(args).compile()) compiles ahead of time, without running.",
+      "paragraph": 14
+    },
+    {
+      "start": 335.586,
+      "end": 349.658,
+      "text": "The payoff: the compiled object carries a memory analysis you can read — so you can discover that a batch size or sharding choice will OOM a v5p slice at compile time, before a single step burns real (and scarce) capacity.",
+      "paragraph": 14
+    },
+    {
+      "start": 350.354,
+      "end": 361.558,
+      "text": "On multi-host jobs, a compilation cache lets every host reuse one compile instead of all of them paying the cost — a real startup-time win you'll meet again in the next lessons.",
+      "paragraph": 15
+    },
+    {
+      "start": 361.767,
+      "end": 363.323,
+      "text": "Where this sits in the stack.",
+      "paragraph": 16
+    },
+    {
+      "start": 364.438,
+      "end": 368.013,
+      "text": "The compiler is the floor; everything above it is libraries.",
+      "paragraph": 17
+    },
+    {
+      "start": 368.397,
+      "end": 373.796,
+      "text": "The vertical layering is your model code → JAX → StableHLO → XLA → TPU.",
+      "paragraph": 17
+    },
+    {
+      "start": 374.237,
+      "end": 382.259,
+      "text": "Flax and Optax aren't rungs in that stack — they're sibling libraries on top of JAX (one builds the model, the other the optimizer):",
+      "paragraph": 17
+    },
+    {
+      "start": 382.77,
+      "end": 388.134,
+      "text": "JAX — the numerics and transforms (jit, grad, vmap) everything else builds on.",
+      "paragraph": 18
+    },
+    {
+      "start": 388.947,
+      "end": 397.422,
+      "text": "Flax NNX — the model/module system (which Flax API the model is built in is the modeling team's call, not the operator's).",
+      "paragraph": 18
+    },
+    {
+      "start": 398.119,
+      "end": 405.561,
+      "text": "NNX is the recommended API for new code; Linen is the older one that still powers frameworks like MaxText, so you'll read both.",
+      "paragraph": 18
+    },
+    {
+      "start": 405.944,
+      "end": 410.693,
+      "text": "(Either way it's XLA/JAX-first — not \"TPUs are for TensorFlow.\").",
+      "paragraph": 18
+    },
+    {
+      "start": 411.134,
+      "end": 413.467,
+      "text": "Optax — composable optimizers.",
+      "paragraph": 18
+    },
+    {
+      "start": 413.746,
+      "end": 418.414,
+      "text": "Orbax and Grain — checkpointing and data loading (the next lesson's stars).",
+      "paragraph": 18
+    },
+    {
+      "start": 418.797,
+      "end": 419.969,
+      "text": "Why this matters.",
+      "paragraph": 19
+    },
+    {
+      "start": 420.294,
+      "end": 431.08,
+      "text": "Every later skill — SPMD sharding, fixing a starved input pipeline, debugging a megascale run — assumes you can look at what the compiler produced and reason about it.",
+      "paragraph": 20
+    },
+    {
+      "start": 431.521,
+      "end": 437.79,
+      "text": "The engineer who treats XLA as magic guesses; the one who reads the HLO and the memory analysis knows.",
+      "paragraph": 20
+    },
+    {
+      "start": 438.115,
+      "end": 440.623,
+      "text": "That's the difference this level is built to create.",
+      "paragraph": 20
+    },
+    {
+      "start": 440.739,
+      "end": 441.575,
+      "text": "Put it together.",
+      "paragraph": 21
+    },
+    {
+      "start": 441.691,
+      "end": 443.247,
+      "text": "Watch fusion move the needle.",
+      "paragraph": 22
+    },
+    {
+      "start": 443.688,
+      "end": 448.565,
+      "text": "In the explorer, walk the compile pipeline (step or auto), then run the race.",
+      "paragraph": 23
+    },
+    {
+      "start": 449.076,
+      "end": 457.644,
+      "text": "Read off the HBM round-trips and the arithmetic intensity for each side, and say in one sentence why the bound flipped from memory to compute.",
+      "paragraph": 23
+    },
+    {
+      "start": 458.456,
+      "end": 460.14,
+      "text": "Place the AOT win.",
+      "paragraph": 24
+    },
+    {
+      "start": 460.418,
+      "end": 471.669,
+      "text": "Explain when you'd reach for.lower(args).compile() instead of a plain jax.jit call — and the one thing it lets you check before you spend a slice.",
+      "paragraph": 25
+    },
+    {
+      "start": 472.481,
+      "end": 473.422,
+      "text": "Name the stack.",
+      "paragraph": 26
+    },
+    {
+      "start": 473.747,
+      "end": 492.218,
+      "text": "List the vertical layers from your model code to the silicon (your model → JAX → StableHLO → XLA → TPU), say which one fuses your ops, then name the two sibling libraries on top of JAX (Flax NNX, Optax) — they sit beside each other, not as rungs in that stack.",
+      "paragraph": 27
+    }
+  ]
+}

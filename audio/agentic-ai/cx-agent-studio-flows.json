@@ -1,0 +1,554 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/cx-agent-studio-flows.1faa7510f9cd.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "24efee367c869f085e80af9594549ac25d658af0be0511b2016d4f6edd35cd90",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.473,
+      "text": "Two ways to steer a customer conversation.",
+      "paragraph": 0
+    },
+    {
+      "start": 3.425,
+      "end": 11.564,
+      "text": "CX Agent Studio, part of Gemini Enterprise for Customer Experience, builds customer-facing agents for chat and voice.",
+      "paragraph": 1
+    },
+    {
+      "start": 12.005,
+      "end": 14.721,
+      "text": "It gives you two ways to control what the agent does:",
+      "paragraph": 1
+    },
+    {
+      "start": 15.162,
+      "end": 17.031,
+      "text": "Instruction-based agents.",
+      "paragraph": 2
+    },
+    {
+      "start": 17.415,
+      "end": 26.261,
+      "text": "You write instructions; the model reads them each turn and decides what to say and which tools or other agents (sub-agents) to use.",
+      "paragraph": 2
+    },
+    {
+      "start": 26.958,
+      "end": 32.833,
+      "text": "This handles open conversation well, and it is where working out what the customer wants belongs.",
+      "paragraph": 2
+    },
+    {
+      "start": 33.274,
+      "end": 35.608,
+      "text": "Flows (flow-based agents).",
+      "paragraph": 2
+    },
+    {
+      "start": 36.119,
+      "end": 41.889,
+      "text": "A flow is a state machine built in Dialogflow CX and imported into CX Agent Studio.",
+      "paragraph": 2
+    },
+    {
+      "start": 42.4,
+      "end": 48.6,
+      "text": "The conversation moves from page to page by rules you wrote, so the same inputs always take the same path.",
+      "paragraph": 2
+    },
+    {
+      "start": 49.041,
+      "end": 51.967,
+      "text": "An instruction-based agent acts as the steering layer.",
+      "paragraph": 3
+    },
+    {
+      "start": 52.35,
+      "end": 70.798,
+      "text": "It hands the conversation to a flow when a fixed procedure is needed, passing values in as session parameters (named values the conversation remembers, such as balance_due), and takes over again when the flow reaches its end (END_SESSION), receiving the flow's output parameters.",
+      "paragraph": 3
+    },
+    {
+      "start": 71.611,
+      "end": 77.404,
+      "text": "To the agent the flow is a black box: everything goes in and out through those parameters.",
+      "paragraph": 3
+    },
+    {
+      "start": 78.356,
+      "end": 89.038,
+      "text": "Google's guidance is to use flows for highly deterministic logic: collecting and validating data in a fixed order, or authenticating a customer on session parameters.",
+      "paragraph": 4
+    },
+    {
+      "start": 89.549,
+      "end": 97.35,
+      "text": "Use the model for understanding what the customer wants, and callbacks (small pieces of code) for fixed, canned replies.",
+      "paragraph": 4
+    },
+    {
+      "start": 97.954,
+      "end": 100.09,
+      "text": "See the difference on one call below.",
+      "paragraph": 5
+    },
+    {
+      "start": 100.694,
+      "end": 111.375,
+      "text": "Before you step through it, predict which design is sure to stop after the third wrong answer, then watch what each does when the customer goes off script, and how the flow counts each attempt.",
+      "paragraph": 5
+    },
+    {
+      "start": 112.071,
+      "end": 117.83,
+      "text": "Explain it: both designs carry the same rule, \"allow two retries\".",
+      "paragraph": 6
+    },
+    {
+      "start": 118.526,
+      "end": 127.269,
+      "text": "In the flow, what makes the third wrong answer end the verification on every run, and what would you have to change for it to allow a fourth?",
+      "paragraph": 6
+    },
+    {
+      "start": 128.383,
+      "end": 131.75,
+      "text": "In the instruction-based agent, what applies the limit?",
+      "paragraph": 6
+    },
+    {
+      "start": 132.075,
+      "end": 132.957,
+      "text": "Put it together.",
+      "paragraph": 7
+    },
+    {
+      "start": 133.132,
+      "end": 134.803,
+      "text": "Find what enforces the limit.",
+      "paragraph": 8
+    },
+    {
+      "start": 135.5,
+      "end": 138.983,
+      "text": "In One call, two ways to steer it, step to Try 3.",
+      "paragraph": 9
+    },
+    {
+      "start": 139.494,
+      "end": 147.633,
+      "text": "Name the route that fires and the condition that makes it fire, then say which box on the instruction side would have to apply the same limit.",
+      "paragraph": 9
+    },
+    {
+      "start": 148.236,
+      "end": 149.804,
+      "text": "Apply it to a SIM swap.",
+      "paragraph": 10
+    },
+    {
+      "start": 150.315,
+      "end": 158.198,
+      "text": "A mobile operator's SIM swap collects the account number, then a one-time code sent by text, and stops after three failed codes.",
+      "paragraph": 11
+    },
+    {
+      "start": 158.523,
+      "end": 164.711,
+      "text": "Sketch it as flow pages: the pages in order, the retry route and its condition, and the stop route.",
+      "paragraph": 11
+    },
+    {
+      "start": 165.222,
+      "end": 166.197,
+      "text": "Split the call.",
+      "paragraph": 12
+    },
+    {
+      "start": 167.312,
+      "end": 170.318,
+      "text": "The same customer also asks why the bill went up.",
+      "paragraph": 13
+    },
+    {
+      "start": 170.76,
+      "end": 178.921,
+      "text": "Say which part stays with the instruction-based agent, which part goes to the flow, and which session parameters the agent passes in and gets back.",
+      "paragraph": 13
+    },
+    {
+      "start": 179.362,
+      "end": 182.567,
+      "text": "Inside a flow: pages, routes and handlers.",
+      "paragraph": 14
+    },
+    {
+      "start": 183.077,
+      "end": 186.375,
+      "text": "A flow models one topic, such as taking a payment.",
+      "paragraph": 15
+    },
+    {
+      "start": 186.816,
+      "end": 191.356,
+      "text": "Its states are pages, and exactly one page is current at any moment.",
+      "paragraph": 15
+    },
+    {
+      "start": 191.867,
+      "end": 196.244,
+      "text": "Every flow has a start page, which becomes current when the flow starts.",
+      "paragraph": 15
+    },
+    {
+      "start": 196.754,
+      "end": 201.816,
+      "text": "Each page carries state handlers, the rules that decide what happens next:",
+      "paragraph": 16
+    },
+    {
+      "start": 202.42,
+      "end": 207.168,
+      "text": "A transition route has an intent requirement, a condition requirement, or both.",
+      "paragraph": 17
+    },
+    {
+      "start": 207.493,
+      "end": 222.423,
+      "text": "An intent is a named category of what a customer means, such as confirm.yes, recognised from example phrases; a condition is an expression over parameters, such as $session.params.balance_due > 0.",
+      "paragraph": 17
+    },
+    {
+      "start": 222.934,
+      "end": 231.583,
+      "text": "A route's fulfillment (the reply or actions it runs) can answer the customer, and its transition target moves the conversation to another page.",
+      "paragraph": 17
+    },
+    {
+      "start": 232.187,
+      "end": 234.312,
+      "text": "An event handler responds to an event.",
+      "paragraph": 17
+    },
+    {
+      "start": 234.823,
+      "end": 244.564,
+      "text": "The common ones are sys.no-match-default (the input matched no intent in scope) and sys.no-input-default (the customer said nothing).",
+      "paragraph": 17
+    },
+    {
+      "start": 245.26,
+      "end": 254.374,
+      "text": "Every flow has no-match and no-input handlers, created with it and impossible to delete, so the agent always has a fallback reply.",
+      "paragraph": 17
+    },
+    {
+      "start": 255.071,
+      "end": 259.32,
+      "text": "Routes and handlers can be attached to a page, or to the flow as a whole.",
+      "paragraph": 18
+    },
+    {
+      "start": 259.924,
+      "end": 262.594,
+      "text": "Scope: which handlers count right now.",
+      "paragraph": 19
+    },
+    {
+      "start": 263.406,
+      "end": 265.763,
+      "text": "Only handlers in scope are evaluated:",
+      "paragraph": 20
+    },
+    {
+      "start": 266.204,
+      "end": 269.072,
+      "text": "the current page's own routes and event handlers;.",
+      "paragraph": 21
+    },
+    {
+      "start": 269.513,
+      "end": 271.174,
+      "text": "the flow's event handlers;.",
+      "paragraph": 21
+    },
+    {
+      "start": 271.557,
+      "end": 280.125,
+      "text": "the flow's routes, but with a catch: on the start page all of them are in scope, while on any other page only those with an intent requirement are.",
+      "paragraph": 21
+    },
+    {
+      "start": 280.636,
+      "end": 282.412,
+      "text": "That catch is easy to miss.",
+      "paragraph": 22
+    },
+    {
+      "start": 282.795,
+      "end": 290.608,
+      "text": "A flow-level route with only a condition (balance_due > 0, say) acts only while the start page is current.",
+      "paragraph": 22
+    },
+    {
+      "start": 291.119,
+      "end": 295.786,
+      "text": "Once the customer is on another page, it can be true and still never fire.",
+      "paragraph": 22
+    },
+    {
+      "start": 296.901,
+      "end": 298.631,
+      "text": "Order: who wins.",
+      "paragraph": 23
+    },
+    {
+      "start": 299.443,
+      "end": 304.041,
+      "text": "After a customer turn, the in-scope handlers are evaluated in three phases:",
+      "paragraph": 24
+    },
+    {
+      "start": 304.483,
+      "end": 308.511,
+      "text": "Routes with an intent: the page's, then the flow's, in the order listed.",
+      "paragraph": 25
+    },
+    {
+      "start": 308.952,
+      "end": 314.107,
+      "text": "Routes with only a condition: the page's, then the flow's (start page only).",
+      "paragraph": 25
+    },
+    {
+      "start": 314.804,
+      "end": 322.757,
+      "text": "Event handlers for any event raised: those on a parameter the page is collecting from the customer, then the page's, then the flow's.",
+      "paragraph": 25
+    },
+    {
+      "start": 323.198,
+      "end": 326.519,
+      "text": "A handler with a transition target ends the evaluation.",
+      "paragraph": 26
+    },
+    {
+      "start": 326.902,
+      "end": 330.907,
+      "text": "One without a target adds its reply and evaluation continues.",
+      "paragraph": 26
+    },
+    {
+      "start": 331.418,
+      "end": 342.064,
+      "text": "An intent is consumed by the first route that matches it, and so is an event; a condition is not consumed, so several condition routes can each run if none of them transitions.",
+      "paragraph": 26
+    },
+    {
+      "start": 342.505,
+      "end": 348.74,
+      "text": "Try it below on a flow that takes a payment, with balance_due set to 120.",
+      "paragraph": 27
+    },
+    {
+      "start": 349.251,
+      "end": 359.665,
+      "text": "Its flow-level routes are the condition route balance_due > 0, which sends the customer to Collect amount, and an agent.handoff intent route to a person.",
+      "paragraph": 27
+    },
+    {
+      "start": 360.617,
+      "end": 369.22,
+      "text": "Step from the start page through three customer turns, and before the second, predict what happens on Confirm payment when the reply matches nothing.",
+      "paragraph": 27
+    },
+    {
+      "start": 369.824,
+      "end": 375.362,
+      "text": "On the start page the condition route fires, because every flow-level route is in scope there.",
+      "paragraph": 28
+    },
+    {
+      "start": 375.873,
+      "end": 385.8,
+      "text": "On Confirm payment the same route is still true but out of scope, so the no-match event falls to the page's own handler, and the flow's no-match handler is never reached.",
+      "paragraph": 28
+    },
+    {
+      "start": 386.612,
+      "end": 394.368,
+      "text": "Asking for a person still works from that page, because flow routes with an intent stay in scope everywhere and are checked first.",
+      "paragraph": 28
+    },
+    {
+      "start": 394.878,
+      "end": 403.005,
+      "text": "To predict a turn, write down three things: the current page, the parameter values, and the matched intent or the event raised.",
+      "paragraph": 29
+    },
+    {
+      "start": 403.702,
+      "end": 407.754,
+      "text": "Then walk the phases in order and stop at the first handler with a transition.",
+      "paragraph": 29
+    },
+    {
+      "start": 408.357,
+      "end": 410.203,
+      "text": "Choosing what goes in a flow.",
+      "paragraph": 30
+    },
+    {
+      "start": 411.016,
+      "end": 423.369,
+      "text": "Card verification is the classic case for a flow: ask for the date of birth, then the last four digits, check each against the record, allow two retries, and do it the same way every time.",
+      "paragraph": 31
+    },
+    {
+      "start": 423.88,
+      "end": 426.678,
+      "text": "A flow guarantees that order and that count.",
+      "paragraph": 31
+    },
+    {
+      "start": 427.281,
+      "end": 437.986,
+      "text": "Working out why the customer called, answering follow-up questions and choosing the next step stay with the instruction-based agent, which calls the verification flow when it needs it.",
+      "paragraph": 31
+    },
+    {
+      "start": 438.682,
+      "end": 440.145,
+      "text": "Writing instructions.",
+      "paragraph": 32
+    },
+    {
+      "start": 441.097,
+      "end": 443.849,
+      "text": "Instructions steer the instruction-based agents.",
+      "paragraph": 33
+    },
+    {
+      "start": 444.29,
+      "end": 455.227,
+      "text": "You can write them as plain text, but Google suggests an XML structure, which can help the model follow them, and the console's Restructure instructions button converts plain text into it:",
+      "paragraph": 33
+    },
+    {
+      "start": 455.401,
+      "end": 472.456,
+      "text": ": the agent's core job.: its personality, tone and behaviour, with a inside.: rules it must follow.: the conversation as elements, each a series of elements with a (what starts the step) and an (what to do).: few-shot examples.",
+      "paragraph": 34
+    },
+    {
+      "start": 473.153,
+      "end": 483.672,
+      "text": "The task flow is how you give step-by-step guidance: each step says when it applies and what to do, so the model works through the task in order rather than guessing.",
+      "paragraph": 35
+    },
+    {
+      "start": 484.368,
+      "end": 491.543,
+      "text": "In this example, Card verification is the verification flow from above, imported as a flow-based agent.",
+      "paragraph": 35
+    },
+    {
+      "start": 492.054,
+      "end": 499.763,
+      "text": "The handover itself is driven by the description you give the flow when you import it, which tells the parent agent when to transfer control.",
+      "paragraph": 35
+    },
+    {
+      "start": 500.46,
+      "end": 516.992,
+      "text": "Instructions reference the agent's resources by name: {@TOOL: name} for a tool added to the agent, {@AGENT: name} for another agent, and a variable's name in braces, such as {customer_name}, for a value the conversation holds.",
+      "paragraph": 36
+    },
+    {
+      "start": 517.596,
+      "end": 521.508,
+      "text": "Google recommends writing instructions in English for the best understanding.",
+      "paragraph": 36
+    },
+    {
+      "start": 522.112,
+      "end": 531.83,
+      "text": "Few-shot examples are sample exchanges inside, each with a user turn, a model turn and, where a tool is used, the tool call and its output.",
+      "paragraph": 37
+    },
+    {
+      "start": 532.527,
+      "end": 535.22,
+      "text": "Google's advice is to use them strategically:",
+      "paragraph": 37
+    },
+    {
+      "start": 535.603,
+      "end": 541.466,
+      "text": "Start with clear instructions, and add examples only if instructions alone fail.",
+      "paragraph": 38
+    },
+    {
+      "start": 541.907,
+      "end": 549.628,
+      "text": "Use them for a failure the model keeps repeating, a strict output format, or a decision too subtle for if-then rules.",
+      "paragraph": 38
+    },
+    {
+      "start": 550.069,
+      "end": 550.952,
+      "text": "Use few.",
+      "paragraph": 38
+    },
+    {
+      "start": 551.462,
+      "end": 558.951,
+      "text": "Too many and the agent overfits, copying the examples instead of reasoning; they show a pattern, they aren't a lookup table.",
+      "paragraph": 38
+    },
+    {
+      "start": 559.462,
+      "end": 562.538,
+      "text": "Test the agent, and let Gemini find issues.",
+      "paragraph": 39
+    },
+    {
+      "start": 563.049,
+      "end": 580.232,
+      "text": "CX Agent Studio tests an agent with test cases of three kinds: golden cases replay an ideal conversation as a regression check, scenario cases simulate conversations from a user goal, and simulation cases give a simulated user an ordered list of goals.",
+      "paragraph": 40
+    },
+    {
+      "start": 580.673,
+      "end": 583.831,
+      "text": "An evaluation run plays them and scores the results.",
+      "paragraph": 40
+    },
+    {
+      "start": 584.272,
+      "end": 591.447,
+      "text": "To get help with failures, select test cases, choose Run selected, and tick Find issues with AI.",
+      "paragraph": 41
+    },
+    {
+      "start": 592.26,
+      "end": 607.237,
+      "text": "After the run, AI-based suggestions appear on the results page, along with a downloadable loss report that summarises how the agent performed and where to improve it; Ask Gemini opens a helper that starts from that report.",
+      "paragraph": 41
+    },
+    {
+      "start": 608.352,
+      "end": 612.288,
+      "text": "Google recommends a run count of 3 or more for useful suggestions.",
+      "paragraph": 41
+    },
+    {
+      "start": 612.729,
+      "end": 618.533,
+      "text": "The feature is in Preview and, at the time of writing, supports agent applications with a single agent.",
+      "paragraph": 41
+    }
+  ]
+}

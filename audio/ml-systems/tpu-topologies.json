@@ -1,0 +1,338 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/tpu-topologies.00cbf4f8ebe0.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "9b8e69425154806c6c48131677e8aaec9870e222f8b541dfcf76c49971bf9531",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.219,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.916,
+      "end": 13.839,
+      "text": "A TPU Pod wires chips into a torus over ICI (Inter-Chip Interconnect) — the grid wraps at its edges so there are no \"ends,\" keeping any two chips a short hop apart.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.443,
+      "end": 18.622,
+      "text": "You rent a slice of that torus and choose its shape to match how you split your model.",
+      "paragraph": 1
+    },
+    {
+      "start": 19.133,
+      "end": 34.041,
+      "text": "The shape varies by generation (a TPU v5p Pod is 8,960 chips in a 3D torus), and it's a real performance lever — because shape sets the network diameter, which sets how fast your collectives run.",
+      "paragraph": 1
+    },
+    {
+      "start": 34.737,
+      "end": 37.315,
+      "text": "The shapes, across generations.",
+      "paragraph": 2
+    },
+    {
+      "start": 37.825,
+      "end": 46.614,
+      "text": "v{gen}{variant} names the chip, not the network: e = efficiency, p = performance (the 8th gen renamed these to t/i, training/inference).",
+      "paragraph": 3
+    },
+    {
+      "start": 47.218,
+      "end": 51.851,
+      "text": "The topology spans generations, and each new shape broke a scaling wall:",
+      "paragraph": 3
+    },
+    {
+      "start": 52.164,
+      "end": 58.306,
+      "text": "2D torus — v5e / v6e (Trillium): cheapest to wire, fine for smaller pods.",
+      "paragraph": 4
+    },
+    {
+      "start": 58.805,
+      "end": 69.776,
+      "text": "3D torus — v4 / v5p / 8t: half the diameter of a 2D torus at the same chip count; v4 added OCS to reconfigure it and route around dead chips.",
+      "paragraph": 4
+    },
+    {
+      "start": 70.276,
+      "end": 83.418,
+      "text": "Boardfly — 8i: an optical hierarchy that cuts diameter ~56% (≈7 hops across 1,024 chips vs 16 on a 3D torus), for low-latency inference collectives.",
+      "paragraph": 4
+    },
+    {
+      "start": 83.778,
+      "end": 87.598,
+      "text": "Compare their network diameter (worst-case hops) at the same chip count:",
+      "paragraph": 5
+    },
+    {
+      "start": 87.911,
+      "end": 89.862,
+      "text": "The twisted torus is a free win.",
+      "paragraph": 6
+    },
+    {
+      "start": 90.036,
+      "end": 107.834,
+      "text": "Twisting an asymmetric slice (e.g. 4×4×8) so it becomes effectively symmetric raises bisection bandwidth by up to ~70% over a plain torus — a big lever for global all-to-all and all-reduce traffic, at no extra hardware.",
+      "paragraph": 6
+    },
+    {
+      "start": 108.531,
+      "end": 110.922,
+      "text": "One distinction infra engineers conflate.",
+      "paragraph": 7
+    },
+    {
+      "start": 111.306,
+      "end": 116.193,
+      "text": "Single-host slice — one TPU VM (small slices fit on one host).",
+      "paragraph": 8
+    },
+    {
+      "start": 117.145,
+      "end": 124.019,
+      "text": "Multi-host slice — several TPU VMs whose chips are wired together by ICI (still inside one Pod).",
+      "paragraph": 8
+    },
+    {
+      "start": 124.53,
+      "end": 128.384,
+      "text": "Multislice — several slices joined over the slower DCN.",
+      "paragraph": 8
+    },
+    {
+      "start": 129.081,
+      "end": 134.456,
+      "text": "ICI is a physical chip-to-chip link; crossing slices drops you onto the DCN.",
+      "paragraph": 9
+    },
+    {
+      "start": 135.06,
+      "end": 137.974,
+      "text": "Knowing which one your traffic rides is the whole game.",
+      "paragraph": 9
+    },
+    {
+      "start": 138.415,
+      "end": 143.663,
+      "text": "The hierarchy: chip → host → cube → slice → pod → Multislice.",
+      "paragraph": 10
+    },
+    {
+      "start": 144.255,
+      "end": 152.707,
+      "text": "Scaling on a TPU isn't one jump from \"a chip\" to \"a supercomputer\" — it's a ladder, and each rung is bound by a different tier of network.",
+      "paragraph": 11
+    },
+    {
+      "start": 153.311,
+      "end": 154.147,
+      "text": "Step through it:",
+      "paragraph": 11
+    },
+    {
+      "start": 154.576,
+      "end": 159.58,
+      "text": "The thing to notice: every rung up to a pod is still one ICI torus.",
+      "paragraph": 12
+    },
+    {
+      "start": 160.068,
+      "end": 168.334,
+      "text": "Only Multislice crosses pods, and that hop runs over the slower DCN — which is why where a boundary falls matters so much for performance.",
+      "paragraph": 12
+    },
+    {
+      "start": 168.822,
+      "end": 170.772,
+      "text": "The 3D torus, up close.",
+      "paragraph": 13
+    },
+    {
+      "start": 171.352,
+      "end": 176.472,
+      "text": "Inside a slice, each chip has six ICI links — ±X, ±Y, ±Z.",
+      "paragraph": 14
+    },
+    {
+      "start": 176.855,
+      "end": 184.344,
+      "text": "At the edges the links wrap around to the opposite face, turning a 4×4×4 grid into a torus with no boundary.",
+      "paragraph": 14
+    },
+    {
+      "start": 185.458,
+      "end": 191.577,
+      "text": "That wrap is what keeps the network diameter (worst-case hop count) low even as the slice grows.",
+      "paragraph": 14
+    },
+    {
+      "start": 191.96,
+      "end": 198.032,
+      "text": "Click a chip to light up its six neighbours, and toggle the wrap-around links to watch the edge chips close the loop:",
+      "paragraph": 15
+    },
+    {
+      "start": 198.543,
+      "end": 200.413,
+      "text": "Low diameter is the whole point.",
+      "paragraph": 16
+    },
+    {
+      "start": 200.923,
+      "end": 210.931,
+      "text": "On a ring of N chips the farthest message travels N/2 hops; wrap a grid into a torus in 3D and the worst case grows like the cube root of the chip count instead.",
+      "paragraph": 16
+    },
+    {
+      "start": 211.627,
+      "end": 217.235,
+      "text": "That's why collective operations (all-reduce, all-gather) stay fast at pod scale.",
+      "paragraph": 16
+    },
+    {
+      "start": 217.839,
+      "end": 219.859,
+      "text": "Slice shape is a real lever.",
+      "paragraph": 17
+    },
+    {
+      "start": 220.137,
+      "end": 224.131,
+      "text": "Two slices with the same chip count can train at very different speeds.",
+      "paragraph": 18
+    },
+    {
+      "start": 224.828,
+      "end": 232.281,
+      "text": "A 4×4×32 slice has one long axis — great for a ring all-reduce across a data-parallel group.",
+      "paragraph": 18
+    },
+    {
+      "start": 232.525,
+      "end": 239.514,
+      "text": "An 8×8×8 slice is balanced — better when you need high bandwidth in every direction for tensor parallelism.",
+      "paragraph": 18
+    },
+    {
+      "start": 240.327,
+      "end": 244.321,
+      "text": "Picking the shape is part of designing the run, not an afterthought.",
+      "paragraph": 18
+    },
+    {
+      "start": 245.017,
+      "end": 246.829,
+      "text": "Why this matters for ML.",
+      "paragraph": 19
+    },
+    {
+      "start": 247.641,
+      "end": 251.206,
+      "text": "The three ways to split a model map onto the torus axes:",
+      "paragraph": 20
+    },
+    {
+      "start": 251.716,
+      "end": 262.688,
+      "text": "Data parallelism (DP) replicates the model and all-reduces gradients — it rides a torus ring happily, so it can stretch across a long axis.",
+      "paragraph": 21
+    },
+    {
+      "start": 263.478,
+      "end": 272.464,
+      "text": "Tensor parallelism (TP) splits a single matmul and is bandwidth-hungry, so it wants the tightest, highest-bandwidth ICI axis.",
+      "paragraph": 21
+    },
+    {
+      "start": 273.056,
+      "end": 286.489,
+      "text": "Pipeline parallelism (PP) splits layers into stages; its traffic is smaller and more tolerant, so it can span looser links — even across a Multislice DCN boundary in large runs.",
+      "paragraph": 21
+    },
+    {
+      "start": 287.093,
+      "end": 290.738,
+      "text": "Get the mapping right and the interconnect disappears into the background.",
+      "paragraph": 22
+    },
+    {
+      "start": 291.121,
+      "end": 297.82,
+      "text": "Get it wrong — e.g. tensor-parallel traffic forced across the DCN — and the chips sit idle waiting on the network.",
+      "paragraph": 22
+    },
+    {
+      "start": 298.331,
+      "end": 299.643,
+      "text": "Inspect it in code.",
+      "paragraph": 23
+    },
+    {
+      "start": 300.084,
+      "end": 311.311,
+      "text": "On a real v5p-128 slice, JAX reports all 64 chips and their coordinates in the ICI mesh — the same 4×4×4 torus the simulation draws.",
+      "paragraph": 24
+    },
+    {
+      "start": 311.59,
+      "end": 318.672,
+      "text": "(v5p slice names count TensorCores, two per chip, so v5p-128 is 64 chips.)",
+      "paragraph": 24
+    },
+    {
+      "start": 319.369,
+      "end": 323.572,
+      "text": "The coords are exactly the axes you clicked through above — wrap-around and all.",
+      "paragraph": 25
+    },
+    {
+      "start": 323.723,
+      "end": 324.582,
+      "text": "Put it together.",
+      "paragraph": 26
+    },
+    {
+      "start": 324.826,
+      "end": 327.45,
+      "text": "Trace one chip's six ICI neighbours.",
+      "paragraph": 27
+    },
+    {
+      "start": 327.96,
+      "end": 336.192,
+      "text": "In the 3D-torus simulation above, click a chip and confirm it has six neighbours — including the wrap-around links that close the torus at the edges.",
+      "paragraph": 28
+    },
+    {
+      "start": 336.889,
+      "end": 339.605,
+      "text": "Walk the hierarchy from chip to Multislice.",
+      "paragraph": 29
+    },
+    {
+      "start": 339.988,
+      "end": 347.837,
+      "text": "Step through the scale hierarchy until you reach Multislice, and note exactly where ICI ends and the slower DCN takes over.",
+      "paragraph": 30
+    },
+    {
+      "start": 348.278,
+      "end": 350.925,
+      "text": "Choose a slice shape for a data-parallel run.",
+      "paragraph": 31
+    },
+    {
+      "start": 351.436,
+      "end": 362.512,
+      "text": "Decide which axis you'd map a ring all-reduce onto, and why a long axis (e.g. 4×4×32) suits data parallelism better than a balanced 8×8×8.",
+      "paragraph": 32
+    }
+  ]
+}

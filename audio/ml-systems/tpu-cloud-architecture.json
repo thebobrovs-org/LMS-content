@@ -1,0 +1,290 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/tpu-cloud-architecture.7c0eba23bff2.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "d9edeefe16277db167e6c6b741001ea819a4145ba73dd02d758d67cd0a219619",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.219,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.916,
+      "end": 5.968,
+      "text": "You've seen what a TPU is — the chip, the MXU, the pod.",
+      "paragraph": 1
+    },
+    {
+      "start": 6.293,
+      "end": 8.29,
+      "text": "But you never rent a bare chip.",
+      "paragraph": 1
+    },
+    {
+      "start": 8.8,
+      "end": 18.611,
+      "text": "TPUs are delivered as host + chip VM units you consume through one of a few paths, and you shape jobs as single-, multi-, or sub-host.",
+      "paragraph": 1
+    },
+    {
+      "start": 19.122,
+      "end": 24.335,
+      "text": "This is the zoom-out: where TPUs sit in Google Cloud, and how you actually reach them.",
+      "paragraph": 1
+    },
+    {
+      "start": 24.997,
+      "end": 27.377,
+      "text": "The unit: a TPU VM.",
+      "paragraph": 2
+    },
+    {
+      "start": 27.864,
+      "end": 31.521,
+      "text": "A TPU VM is a host VM with attached TPU chips.",
+      "paragraph": 3
+    },
+    {
+      "start": 31.939,
+      "end": 43.514,
+      "text": "You don't get the silicon directly — you get the host, SSH in, run your JAX or PyTorch-XLA program, and it dispatches the heavy compute to the chips (no per-operation network hop).",
+      "paragraph": 3
+    },
+    {
+      "start": 44.466,
+      "end": 49.505,
+      "text": "Everything below is just how you get and orchestrate these host+chip units.",
+      "paragraph": 3
+    },
+    {
+      "start": 50.317,
+      "end": 51.803,
+      "text": "Three ways to consume them.",
+      "paragraph": 4
+    },
+    {
+      "start": 52.128,
+      "end": 57.155,
+      "text": "The same TPU VM can be reached three ways, trading control for convenience.",
+      "paragraph": 5
+    },
+    {
+      "start": 57.597,
+      "end": 66.305,
+      "text": "Pick a path below and watch the stack shift between \"you manage it\" and \"managed for you\" — and notice storage and networking are always there underneath:",
+      "paragraph": 5
+    },
+    {
+      "start": 66.746,
+      "end": 74.559,
+      "text": "Direct TPU VM — request the VM (gcloud / Queued Resources), SSH in, run your code.",
+      "paragraph": 6
+    },
+    {
+      "start": 75.163,
+      "end": 77.229,
+      "text": "Full control, you manage everything.",
+      "paragraph": 6
+    },
+    {
+      "start": 77.74,
+      "end": 79.702,
+      "text": "Best for research and custom stacks.",
+      "paragraph": 6
+    },
+    {
+      "start": 80.515,
+      "end": 91.835,
+      "text": "GKE — package your job in a container; GKE provisions, scales, heals, and gang-schedules the TPU nodes (this is the XPK → Kueue path you'll meet in the next lesson).",
+      "paragraph": 6
+    },
+    {
+      "start": 92.648,
+      "end": 96.015,
+      "text": "The orchestrated path for production training and serving at scale.",
+      "paragraph": 6
+    },
+    {
+      "start": 96.398,
+      "end": 106.824,
+      "text": "Vertex AI / Agent Platform — hand Google a job spec; it runs fully managed training, tuning, and serving (Vertex is folding into the Gemini Agent Platform).",
+      "paragraph": 6
+    },
+    {
+      "start": 107.52,
+      "end": 109.668,
+      "text": "The least ops, the least control.",
+      "paragraph": 6
+    },
+    {
+      "start": 110.179,
+      "end": 114.684,
+      "text": "No matter the path, underneath it's the same TPU VM architecture.",
+      "paragraph": 7
+    },
+    {
+      "start": 115.125,
+      "end": 118.84,
+      "text": "Workload shape: single-, multi-, sub-host.",
+      "paragraph": 8
+    },
+    {
+      "start": 119.339,
+      "end": 122.904,
+      "text": "A second axis is how many hosts and chips one job uses:",
+      "paragraph": 9
+    },
+    {
+      "start": 123.322,
+      "end": 125.62,
+      "text": "Single-host — one TPU VM.",
+      "paragraph": 10
+    },
+    {
+      "start": 126.12,
+      "end": 128.221,
+      "text": "Small slices fit on a single host.",
+      "paragraph": 10
+    },
+    {
+      "start": 128.337,
+      "end": 129.045,
+      "text": "Simplest.",
+      "paragraph": 10
+    },
+    {
+      "start": 129.545,
+      "end": 139.413,
+      "text": "Multi-host — a slice that spans several TPU VMs, their chips wired together by ICI inside one pod; the host processes rendezvous over the DCN.",
+      "paragraph": 10
+    },
+    {
+      "start": 139.797,
+      "end": 142.049,
+      "text": "Essential for large, distributed training.",
+      "paragraph": 10
+    },
+    {
+      "start": 142.49,
+      "end": 150.374,
+      "text": "Sub-host — use only a portion of a host's chips (e.g. 1 of 4) — granular control and cost optimization for small jobs.",
+      "paragraph": 10
+    },
+    {
+      "start": 151.07,
+      "end": 156.318,
+      "text": "(Join several slices over the DCN and you're back to Multislice from the topology lesson.)",
+      "paragraph": 11
+    },
+    {
+      "start": 157.618,
+      "end": 159.29,
+      "text": "The rest of the cloud stack.",
+      "paragraph": 12
+    },
+    {
+      "start": 160.242,
+      "end": 169.345,
+      "text": "The TPU VM is the centerpiece, but it never runs alone — a few Google Cloud pieces are always in the picture (we go deep on these later; here's the map):",
+      "paragraph": 13
+    },
+    {
+      "start": 170.041,
+      "end": 172.038,
+      "text": "Storage feeds the chips.",
+      "paragraph": 14
+    },
+    {
+      "start": 172.735,
+      "end": 181.21,
+      "text": "A slice with no fast disk just starves — input pipelines read from GCS, Hyperdisk ML, Filestore, or Managed Lustre.",
+      "paragraph": 14
+    },
+    {
+      "start": 181.907,
+      "end": 192.623,
+      "text": "Networking — the VPC / DCN carries host-to-host traffic for multi-host jobs and checkpointing (the firewall/MTU detail is a next-lesson trap).",
+      "paragraph": 14
+    },
+    {
+      "start": 193.319,
+      "end": 195.955,
+      "text": "IAM, monitoring, logging wrap all of it.",
+      "paragraph": 14
+    },
+    {
+      "start": 196.198,
+      "end": 197.29,
+      "text": "Why this matters.",
+      "paragraph": 15
+    },
+    {
+      "start": 197.406,
+      "end": 199.484,
+      "text": "This is the map the mechanics hang on.",
+      "paragraph": 16
+    },
+    {
+      "start": 200.18,
+      "end": 211.523,
+      "text": "The next lesson — provisioning — is all about getting these host+chip units (XPK → Kueue → DWS) and paying for them (the capacity modes).",
+      "paragraph": 16
+    },
+    {
+      "start": 212.22,
+      "end": 221.833,
+      "text": "It only makes sense once you see the landscape: a TPU VM as the unit, a path to consume it, a shape for the job, and the storage + network around it.",
+      "paragraph": 16
+    },
+    {
+      "start": 222.344,
+      "end": 223.308,
+      "text": "Put it together.",
+      "paragraph": 17
+    },
+    {
+      "start": 223.517,
+      "end": 224.445,
+      "text": "Place the unit.",
+      "paragraph": 18
+    },
+    {
+      "start": 225.049,
+      "end": 233.908,
+      "text": "In the explorer, switch to Direct TPU VM and name, in one sentence, exactly what you'd have root access to — and what you would not.",
+      "paragraph": 19
+    },
+    {
+      "start": 234.605,
+      "end": 235.464,
+      "text": "Pick a path.",
+      "paragraph": 20
+    },
+    {
+      "start": 235.58,
+      "end": 243.08,
+      "text": "For (a) a custom research run and (b) managed production serving with minimal ops, name the path you'd choose and the one thing you trade away.",
+      "paragraph": 21
+    },
+    {
+      "start": 243.463,
+      "end": 244.357,
+      "text": "Shape the job.",
+      "paragraph": 22
+    },
+    {
+      "start": 244.508,
+      "end": 246.934,
+      "text": "Toggle single → multi → sub-host.",
+      "paragraph": 23
+    },
+    {
+      "start": 247.317,
+      "end": 252.449,
+      "text": "Say which one a 2,000-chip training run needs, and which network binds its chips.",
+      "paragraph": 23
+    }
+  ]
+}

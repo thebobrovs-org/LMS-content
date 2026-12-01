@@ -1,0 +1,266 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/tpu-ocs.4754e71a781d.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "6ef5b82956784502684c72748ceee65287787b41f9846625f0bcf6a3cd1b02aa",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.428,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.241,
+      "end": 8.371,
+      "text": "You met the OCS in the evolution story — V4's answer to pods too big for static copper.",
+      "paragraph": 1
+    },
+    {
+      "start": 9.067,
+      "end": 15.836,
+      "text": "Here's the part that sounds like science fiction: a TPU pod rewires itself by tilting microscopic mirrors.",
+      "paragraph": 1
+    },
+    {
+      "start": 16.277,
+      "end": 20.364,
+      "text": "The network is light, and topology is just the current mirror configuration.",
+      "paragraph": 1
+    },
+    {
+      "start": 20.874,
+      "end": 22.79,
+      "text": "Two views of the same photons.",
+      "paragraph": 2
+    },
+    {
+      "start": 23.231,
+      "end": 35.456,
+      "text": "The explorer below shows both panes at once: on the left, the logical topology software sees; on the right, the Palomar OCS — a matrix of MEMS mirrors — that photons see.",
+      "paragraph": 3
+    },
+    {
+      "start": 35.839,
+      "end": 37.709,
+      "text": "The same pulse is drawn in both.",
+      "paragraph": 3
+    },
+    {
+      "start": 38.661,
+      "end": 40.298,
+      "text": "Walk the five operations:",
+      "paragraph": 3
+    },
+    {
+      "start": 40.541,
+      "end": 46.625,
+      "text": "Global ring — a photon leaves a cube face, bounces off one mirror, lands at the next cube.",
+      "paragraph": 4
+    },
+    {
+      "start": 46.95,
+      "end": 48.541,
+      "text": "The switch never reads the data.",
+      "paragraph": 4
+    },
+    {
+      "start": 49.145,
+      "end": 53.719,
+      "text": "Pod slicing — re-tilt the mirrors and one supercomputer becomes two.",
+      "paragraph": 4
+    },
+    {
+      "start": 54.23,
+      "end": 60,
+      "text": "The slices share zero optical links: isolation enforced by physics, not QoS.",
+      "paragraph": 4
+    },
+    {
+      "start": 60.441,
+      "end": 63.959,
+      "text": "Cross-rack jobs — logical neighbors ≠ physical neighbors.",
+      "paragraph": 4
+    },
+    {
+      "start": 64.47,
+      "end": 69.079,
+      "text": "Any healthy cubes, anywhere on the floor, can be warped into a contiguous slice.",
+      "paragraph": 4
+    },
+    {
+      "start": 69.59,
+      "end": 79.331,
+      "text": "Spare-cube repair — when a cube dies, drop 2 circuits, raise 2 to the hot spare: 4 mirror moves and the job keeps its torus shape.",
+      "paragraph": 4
+    },
+    {
+      "start": 79.934,
+      "end": 85.263,
+      "text": "Topology shuffle — every press is a new network, born purely from mirror angles.",
+      "paragraph": 4
+    },
+    {
+      "start": 85.96,
+      "end": 88.99,
+      "text": "Circuits are set per job, never per packet.",
+      "paragraph": 4
+    },
+    {
+      "start": 89.431,
+      "end": 92.682,
+      "text": "Keeping the beam locked: the two-color trick.",
+      "paragraph": 5
+    },
+    {
+      "start": 93.634,
+      "end": 104.233,
+      "text": "A fair question: how does a tilted mirror reliably hit a fiber thousands of mirror-widths away — and hold it for a week-long job, through vibration and thermal drift?",
+      "paragraph": 6
+    },
+    {
+      "start": 105.046,
+      "end": 107.159,
+      "text": "Apollo's answer is a second color.",
+      "paragraph": 6
+    },
+    {
+      "start": 108.111,
+      "end": 121.59,
+      "text": "The data rides O-band signal light; alongside it, an 850 nm monitor beam is injected and read by a camera, merged and split by a dichroic mirror (one that reflects one wavelength and passes the other).",
+      "paragraph": 6
+    },
+    {
+      "start": 122.194,
+      "end": 130.379,
+      "text": "The camera sees exactly where each beam lands, and a control loop nudges the MEMS mirrors back on target — closed-loop alignment.",
+      "paragraph": 6
+    },
+    {
+      "start": 131.679,
+      "end": 140.41,
+      "text": "That servo is what makes an all-optical switch reliable enough to anchor a 4,096-chip pod with no packets to retransmit.",
+      "paragraph": 6
+    },
+    {
+      "start": 141.107,
+      "end": 142.697,
+      "text": "Why the cube is the unit.",
+      "paragraph": 7
+    },
+    {
+      "start": 143.208,
+      "end": 149.605,
+      "text": "Inside a 4×4×4 cube, all 64 chips are hard-wired electrically — that never changes.",
+      "paragraph": 8
+    },
+    {
+      "start": 150.209,
+      "end": 154.69,
+      "text": "Only the cube's 48 optical in/out pairs rise to the OCS layer.",
+      "paragraph": 8
+    },
+    {
+      "start": 155.015,
+      "end": 161.25,
+      "text": "So everything the OCS does — slicing, healing, reshaping — happens at cube granularity.",
+      "paragraph": 8
+    },
+    {
+      "start": 162.063,
+      "end": 173.963,
+      "text": "(The explorer shows 8 of 64 cubes and 1 of 6 link dimensions; the real pod runs that picture six times in parallel, which is how it builds full — even twisted — 3D toruses.)",
+      "paragraph": 8
+    },
+    {
+      "start": 174.567,
+      "end": 176.599,
+      "text": "What it costs, what it buys.",
+      "paragraph": 9
+    },
+    {
+      "start": 177.411,
+      "end": 189.23,
+      "text": "The entire OCS layer is under 5% of system cost and ~3% of power (per the TPU v4 paper) — and in exchange the pod gains slicing, fault-healing, and per-job topology.",
+      "paragraph": 10
+    },
+    {
+      "start": 189.613,
+      "end": 201.467,
+      "text": "That's why the evolution lesson called OCS the only way to physically wire a 100×-pod: a static harness of this size would fail constantly; mirrors route around death in milliseconds.",
+      "paragraph": 10
+    },
+    {
+      "start": 201.978,
+      "end": 203.069,
+      "text": "Why this matters.",
+      "paragraph": 11
+    },
+    {
+      "start": 203.766,
+      "end": 217.42,
+      "text": "Every idea later in the path leans on this: slices of arbitrary shape (topologies), schedulers that build them from whatever's healthy (provisioning), and Multislice jobs that treat pods as LEGO.",
+      "paragraph": 12
+    },
+    {
+      "start": 218.116,
+      "end": 222.458,
+      "text": "Once you've seen that topology is software, none of those feel arbitrary.",
+      "paragraph": 12
+    },
+    {
+      "start": 222.505,
+      "end": 223.364,
+      "text": "Put it together.",
+      "paragraph": 13
+    },
+    {
+      "start": 223.457,
+      "end": 224.455,
+      "text": "Slice the pod.",
+      "paragraph": 14
+    },
+    {
+      "start": 225.152,
+      "end": 232.628,
+      "text": "Switch to pod slicing and explain in one sentence why Job A physically cannot slow down Job B — without mentioning QoS.",
+      "paragraph": 15
+    },
+    {
+      "start": 233.07,
+      "end": 234.207,
+      "text": "Predict the repair.",
+      "paragraph": 16
+    },
+    {
+      "start": 234.904,
+      "end": 240.035,
+      "text": "Before pressing run the failure: how many mirrors must move to splice the spare in?",
+      "paragraph": 17
+    },
+    {
+      "start": 240.732,
+      "end": 244.134,
+      "text": "Run it and check your prediction against the mirrors moved telemetry.",
+      "paragraph": 17
+    },
+    {
+      "start": 244.738,
+      "end": 246.061,
+      "text": "Shuffle and reflect.",
+      "paragraph": 18
+    },
+    {
+      "start": 246.665,
+      "end": 248.801,
+      "text": "Press topology shuffle a few times.",
+      "paragraph": 19
+    },
+    {
+      "start": 249.404,
+      "end": 256.626,
+      "text": "Why is \"the network reconfigures in milliseconds\" fast enough for training jobs but useless for packet switching?",
+      "paragraph": 19
+    }
+  ]
+}

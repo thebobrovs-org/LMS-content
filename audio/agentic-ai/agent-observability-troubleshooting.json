@@ -1,0 +1,410 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-observability-troubleshooting.c2079657c8aa.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "27985450fecc1614ee9d0759df5079650ebdeed39ec22d1a0300a27a76df9486",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.032,
+      "text": "You cannot fix what you cannot see.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.415,
+      "end": 7.012,
+      "text": "A user complains that the travel agent took almost fourteen seconds to move a flight.",
+      "paragraph": 1
+    },
+    {
+      "start": 7.338,
+      "end": 10.948,
+      "text": "Your uptime dashboard is green, and the error rate is flat.",
+      "paragraph": 1
+    },
+    {
+      "start": 11.459,
+      "end": 23.278,
+      "text": "Nothing in the usual service metrics says what went wrong, because the failure is inside the agent's loop: what it asked the model, which tools it called, how many times and how long each took.",
+      "paragraph": 1
+    },
+    {
+      "start": 24.09,
+      "end": 27.26,
+      "text": "Agents fail in ways ordinary services do not.",
+      "paragraph": 2
+    },
+    {
+      "start": 27.701,
+      "end": 30.685,
+      "text": "They loop, calling the same tool again and again.",
+      "paragraph": 2
+    },
+    {
+      "start": 31.068,
+      "end": 32.868,
+      "text": "They wait on a slow tool.",
+      "paragraph": 2
+    },
+    {
+      "start": 33.042,
+      "end": 37.106,
+      "text": "They drift, getting worse as the model, the prompts or the data change.",
+      "paragraph": 2
+    },
+    {
+      "start": 37.547,
+      "end": 40.809,
+      "text": "They hallucinate, stating things no tool returned.",
+      "paragraph": 2
+    },
+    {
+      "start": 41.053,
+      "end": 45.999,
+      "text": "And they cost more than expected, because every turn of the loop sends tokens.",
+      "paragraph": 2
+    },
+    {
+      "start": 46.603,
+      "end": 50.596,
+      "text": "Each of these leaves a different mark, and you find it in a trace.",
+      "paragraph": 2
+    },
+    {
+      "start": 51.038,
+      "end": 53.127,
+      "text": "Traces, metrics and logs.",
+      "paragraph": 3
+    },
+    {
+      "start": 53.824,
+      "end": 68.592,
+      "text": "When telemetry is enabled, ADK records three kinds, using the OpenTelemetry conventions for generative AI, and can export them to Google Cloud (Cloud Trace, Cloud Monitoring and Cloud Logging) or to any OpenTelemetry backend.",
+      "paragraph": 4
+    },
+    {
+      "start": 68.87,
+      "end": 77.995,
+      "text": "(Support varies by language: Python emits all three; Kotlin emits traces and metrics but no log records; the metrics docs do not cover Go.)",
+      "paragraph": 4
+    },
+    {
+      "start": 78.692,
+      "end": 80.643,
+      "text": "A trace follows one request.",
+      "paragraph": 5
+    },
+    {
+      "start": 80.886,
+      "end": 93.379,
+      "text": "It is a tree of spans: an invoke_agent span for the whole turn, with child spans for each model call (generate_content) and each tool call (execute_tool).",
+      "paragraph": 5
+    },
+    {
+      "start": 93.982,
+      "end": 96.537,
+      "text": "The length of each span shows where the time went.",
+      "paragraph": 5
+    },
+    {
+      "start": 96.862,
+      "end": 107.148,
+      "text": "Metrics aggregate across many requests: turn duration, tool duration per tool, model calls and tool calls per turn, and token usage per model call.",
+      "paragraph": 5
+    },
+    {
+      "start": 107.531,
+      "end": 110.631,
+      "text": "They show trends and outliers that a single trace cannot.",
+      "paragraph": 5
+    },
+    {
+      "start": 111.015,
+      "end": 113.116,
+      "text": "Logs record what happened in detail.",
+      "paragraph": 5
+    },
+    {
+      "start": 113.499,
+      "end": 125.725,
+      "text": "By default ADK leaves prompt content out of its logs, for security; you can turn content capture on (for logs, and optionally for spans) when you need it, at the cost of storing what users said.",
+      "paragraph": 5
+    },
+    {
+      "start": 126.677,
+      "end": 132.726,
+      "text": "Use metrics to see that something changed, traces to see where in the loop, and logs for the detail.",
+      "paragraph": 6
+    },
+    {
+      "start": 133.236,
+      "end": 134.223,
+      "text": "Reading a trace.",
+      "paragraph": 7
+    },
+    {
+      "start": 135.036,
+      "end": 137.358,
+      "text": "Here is the trace of that slow turn.",
+      "paragraph": 8
+    },
+    {
+      "start": 137.869,
+      "end": 141.665,
+      "text": "Predict which single fix gets closest to the 4 second target.",
+      "paragraph": 9
+    },
+    {
+      "start": 141.909,
+      "end": 146.797,
+      "text": "Then click the spans you blame, pick a fix for each, and watch the turn total recompute.",
+      "paragraph": 9
+    },
+    {
+      "start": 147.307,
+      "end": 148.712,
+      "text": "Read it in two passes.",
+      "paragraph": 10
+    },
+    {
+      "start": 148.84,
+      "end": 150.384,
+      "text": "Find the longest spans.",
+      "paragraph": 11
+    },
+    {
+      "start": 151.336,
+      "end": 155.783,
+      "text": "get_fare_rules takes 6.6 of the 13.6 seconds.",
+      "paragraph": 11
+    },
+    {
+      "start": 156.108,
+      "end": 159.568,
+      "text": "That is a slow downstream API, not the agent's reasoning.",
+      "paragraph": 11
+    },
+    {
+      "start": 159.846,
+      "end": 162.319,
+      "text": "Making the model faster would barely move the total.",
+      "paragraph": 11
+    },
+    {
+      "start": 163.271,
+      "end": 164.432,
+      "text": "Look for repeats.",
+      "paragraph": 11
+    },
+    {
+      "start": 164.873,
+      "end": 169.692,
+      "text": "search_flights runs four times with the same arguments, each followed by a model call.",
+      "paragraph": 11
+    },
+    {
+      "start": 170.202,
+      "end": 174.66,
+      "text": "The model is not learning anything new between calls: it is a reasoning loop.",
+      "paragraph": 11
+    },
+    {
+      "start": 175.264,
+      "end": 183.124,
+      "text": "The three repeat searches and the model calls that re-issued them add about 3.6 seconds and three extra model calls.",
+      "paragraph": 11
+    },
+    {
+      "start": 183.635,
+      "end": 185.829,
+      "text": "Each finding has its own fix, below.",
+      "paragraph": 12
+    },
+    {
+      "start": 186.108,
+      "end": 188.116,
+      "text": "Neither shows up in an uptime check.",
+      "paragraph": 12
+    },
+    {
+      "start": 188.557,
+      "end": 190.508,
+      "text": "Symptom, signal, fix.",
+      "paragraph": 13
+    },
+    {
+      "start": 191.112,
+      "end": 193.097,
+      "text": "Two rules sit behind this table.",
+      "paragraph": 14
+    },
+    {
+      "start": 193.701,
+      "end": 195.837,
+      "text": "A timeout is not a loop fix.",
+      "paragraph": 15
+    },
+    {
+      "start": 196.441,
+      "end": 202.605,
+      "text": "If the agent repeats the same call, more time buys more repeats, more tokens and a later failure.",
+      "paragraph": 15
+    },
+    {
+      "start": 203.418,
+      "end": 215.91,
+      "text": "Fix why it repeats: make the tool's result unambiguous (an empty search should say \"no flights found\", not return nothing), tell the model when to stop, and keep a hard cap as a safety net.",
+      "paragraph": 15
+    },
+    {
+      "start": 216.514,
+      "end": 227.358,
+      "text": "ADK's RunConfig has max_llm_calls, which caps the model calls in one run (500 by default), so a runaway loop ends instead of running up a bill.",
+      "paragraph": 15
+    },
+    {
+      "start": 227.868,
+      "end": 231.212,
+      "text": "Drift needs evaluation, not uptime checks.",
+      "paragraph": 16
+    },
+    {
+      "start": 231.909,
+      "end": 235.844,
+      "text": "A drifting agent stays up and fast; only its answers get worse.",
+      "paragraph": 16
+    },
+    {
+      "start": 236.228,
+      "end": 240.476,
+      "text": "You catch it by scoring answers, not by checking that the service responds.",
+      "paragraph": 16
+    },
+    {
+      "start": 241.289,
+      "end": 242.578,
+      "text": "Two habits do that.",
+      "paragraph": 16
+    },
+    {
+      "start": 243.019,
+      "end": 253.944,
+      "text": "First, score a sample of live responses with the quality checks from the agent quality lesson (correct, grounded, safe), so a fall in quality shows up as a falling score.",
+      "paragraph": 16
+    },
+    {
+      "start": 254.548,
+      "end": 264.823,
+      "text": "Second, re-run your offline evaluation dataset on every model, prompt or tool change, so a change that breaks known cases is caught before release.",
+      "paragraph": 16
+    },
+    {
+      "start": 265.426,
+      "end": 270.314,
+      "text": "A pinned model version keeps the model from changing under you between evaluations.",
+      "paragraph": 16
+    },
+    {
+      "start": 270.755,
+      "end": 272.102,
+      "text": "Fixing the slow turn.",
+      "paragraph": 17
+    },
+    {
+      "start": 272.218,
+      "end": 273.24,
+      "text": "Back to the trace.",
+      "paragraph": 18
+    },
+    {
+      "start": 273.844,
+      "end": 276.247,
+      "text": "Two fixes, one for each finding:",
+      "paragraph": 18
+    },
+    {
+      "start": 276.491,
+      "end": 277.872,
+      "text": "The loop (A).",
+      "paragraph": 19
+    },
+    {
+      "start": 278.685,
+      "end": 287.195,
+      "text": "The traces show search_flights returning an empty list when no Friday flight matches the fare class, and the model searching again in the hope of a different answer.",
+      "paragraph": 19
+    },
+    {
+      "start": 287.891,
+      "end": 298.433,
+      "text": "Change the tool to return an explicit result (\"no flights match; try another fare class or date\") and add an instruction to ask the user when a search finds nothing.",
+      "paragraph": 19
+    },
+    {
+      "start": 299.385,
+      "end": 300.848,
+      "text": "Keep the run cap.",
+      "paragraph": 19
+    },
+    {
+      "start": 301.661,
+      "end": 303.403,
+      "text": "The slow tool (B).",
+      "paragraph": 19
+    },
+    {
+      "start": 304.215,
+      "end": 307.106,
+      "text": "get_fare_rules calls a slow partner API.",
+      "paragraph": 19
+    },
+    {
+      "start": 307.617,
+      "end": 322.106,
+      "text": "Fare rules change rarely, so cache them for each fare class, and fetch them in parallel with the search rather than after it (instruct the model to request both tools in one response, or have the search tool fetch the rules itself).",
+      "paragraph": 19
+    },
+    {
+      "start": 322.71,
+      "end": 333.937,
+      "text": "Then confirm the fix: re-run the offline evaluation dataset (a new case for \"no matching flights\" belongs there now), and watch the tool-duration and calls-per-turn metrics after release.",
+      "paragraph": 20
+    },
+    {
+      "start": 334.378,
+      "end": 335.005,
+      "text": "Recap.",
+      "paragraph": 21
+    },
+    {
+      "start": 335.214,
+      "end": 337.28,
+      "text": "Trace every model and tool call.",
+      "paragraph": 22
+    },
+    {
+      "start": 337.721,
+      "end": 343.921,
+      "text": "A trace shows where the time went and what repeated; metrics show trends; logs give detail.",
+      "paragraph": 22
+    },
+    {
+      "start": 344.362,
+      "end": 348.855,
+      "text": "Read a trace in two passes: the longest spans, then repeated calls.",
+      "paragraph": 22
+    },
+    {
+      "start": 349.366,
+      "end": 354.741,
+      "text": "Fix loops with clearer tool results, stop instructions and a call cap, not a longer timeout.",
+      "paragraph": 22
+    },
+    {
+      "start": 355.066,
+      "end": 361.719,
+      "text": "Catch drift by scoring answers, live and offline; uptime checks stay green while quality falls.",
+      "paragraph": 22
+    }
+  ]
+}

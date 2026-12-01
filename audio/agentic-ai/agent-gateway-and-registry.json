@@ -1,0 +1,272 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-gateway-and-registry.6dc08bb43f1d.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "a87d99e556cebfdee4b24fdc5c46c36ee049c597cdda0e1dcc723ae761198d35",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.159,
+      "text": "One agent is easy; fifty are not.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.763,
+      "end": 6.362,
+      "text": "With one agent, you can read its code to see which tools it calls.",
+      "paragraph": 1
+    },
+    {
+      "start": 6.966,
+      "end": 14.745,
+      "text": "With fifty agents, built by different teams, calling MCP servers, internal endpoints and each other, nobody can.",
+      "paragraph": 1
+    },
+    {
+      "start": 15.441,
+      "end": 21.676,
+      "text": "Two questions become hard to answer: what is allowed to exist, and what is actually happening.",
+      "paragraph": 1
+    },
+    {
+      "start": 22.79,
+      "end": 28.525,
+      "text": "The last lesson answered who is calling: each agent has its own identity and narrow roles.",
+      "paragraph": 2
+    },
+    {
+      "start": 28.909,
+      "end": 32.298,
+      "text": "This lesson adds the other two pieces of runtime governance.",
+      "paragraph": 2
+    },
+    {
+      "start": 32.74,
+      "end": 35.793,
+      "text": "Follow one invoice agent's two calls through the gateway.",
+      "paragraph": 3
+    },
+    {
+      "start": 36.118,
+      "end": 41.9,
+      "text": "Before the second call, to pdf-tools-online, predict what happens to it, then step on to check.",
+      "paragraph": 3
+    },
+    {
+      "start": 42.504,
+      "end": 44.826,
+      "text": "Agent Registry: what exists.",
+      "paragraph": 4
+    },
+    {
+      "start": 45.522,
+      "end": 60.882,
+      "text": "Agent Registry assigns distinct identifiers and identities to registered agents, MCP servers, endpoints and skills, so that you can discover capabilities, enforce access policies and route runtime traffic.",
+      "paragraph": 5
+    },
+    {
+      "start": 61.579,
+      "end": 64.516,
+      "text": "It is the catalogue the rest of governance refers to.",
+      "paragraph": 5
+    },
+    {
+      "start": 65.329,
+      "end": 70.577,
+      "text": "A team looking for an existing invoice agent searches the registry before building a new one.",
+      "paragraph": 5
+    },
+    {
+      "start": 71.087,
+      "end": 74.431,
+      "text": "Each entry has two kinds of identifier, for two jobs:",
+      "paragraph": 6
+    },
+    {
+      "start": 75.035,
+      "end": 84.195,
+      "text": "A registry URN, such as urn:agent:… or urn:mcp:…, which identifies the entry across the registry.",
+      "paragraph": 7
+    },
+    {
+      "start": 85.495,
+      "end": 90.685,
+      "text": "A resource name, such as projects/…/locations/…/agents/…, for governance.",
+      "paragraph": 7
+    },
+    {
+      "start": 91.382,
+      "end": 95.689,
+      "text": "Policy bindings and gateway route rules use resource names.",
+      "paragraph": 7
+    },
+    {
+      "start": 96.386,
+      "end": 106.15,
+      "text": "The registry's documentation is explicit: registry URNs cannot be used in IAM policy bindings, authorisation headers or gateway route rules.",
+      "paragraph": 7
+    },
+    {
+      "start": 106.846,
+      "end": 112.291,
+      "text": "If you register only what you approve, the registry becomes your list of approved targets.",
+      "paragraph": 8
+    },
+    {
+      "start": 113.406,
+      "end": 121.185,
+      "text": "Agents running on Google Cloud get a managed workload identity in SPIFFE format: the agent identity from the last lesson.",
+      "paragraph": 9
+    },
+    {
+      "start": 121.998,
+      "end": 124.773,
+      "text": "Agent Gateway: what may happen now.",
+      "paragraph": 10
+    },
+    {
+      "start": 125.214,
+      "end": 129.347,
+      "text": "Agent Gateway is where policy on agent traffic is enforced and observed.",
+      "paragraph": 11
+    },
+    {
+      "start": 129.788,
+      "end": 143.291,
+      "text": "It sits on agent traffic, including calls to MCP servers, and centralises access policies, mTLS (mutual TLS, where both sides present certificates) and MCP security.",
+      "paragraph": 11
+    },
+    {
+      "start": 143.732,
+      "end": 145.287,
+      "text": "For each call it can:",
+      "paragraph": 11
+    },
+    {
+      "start": 145.531,
+      "end": 146.53,
+      "text": "Know the caller.",
+      "paragraph": 12
+    },
+    {
+      "start": 147.226,
+      "end": 150.605,
+      "text": "For traffic out of the agent, that is the agent's identity.",
+      "paragraph": 12
+    },
+    {
+      "start": 151.116,
+      "end": 168.496,
+      "text": "For traffic into it, from a client, the gateway authenticates the user's credentials: for agents on Cloud Run it does so through Identity-Aware Proxy (IAP), announced as an early preview, and Agent Runtime and Gemini Enterprise offer IAP access policies.",
+      "paragraph": 12
+    },
+    {
+      "start": 169.1,
+      "end": 174.731,
+      "text": "Apply access policy: is this target approved in the registry, and may this agent call it?",
+      "paragraph": 12
+    },
+    {
+      "start": 175.242,
+      "end": 177.726,
+      "text": "Policies name targets by their resource names.",
+      "paragraph": 12
+    },
+    {
+      "start": 177.9,
+      "end": 182.184,
+      "text": "Screen content, with Model Armor templates configured on the gateway.",
+      "paragraph": 12
+    },
+    {
+      "start": 182.695,
+      "end": 191.031,
+      "text": "They can screen traffic into the agent and traffic out of it, to MCP servers, models and other agents, within limits the next lesson covers.",
+      "paragraph": 12
+    },
+    {
+      "start": 191.473,
+      "end": 194.514,
+      "text": "Record what happened, so the traffic can be monitored.",
+      "paragraph": 12
+    },
+    {
+      "start": 194.955,
+      "end": 205.184,
+      "text": "Because it is on the path, the gateway gives you one place to enforce rules and one place to see every call, instead of trusting each team to build both into each agent.",
+      "paragraph": 13
+    },
+    {
+      "start": 205.88,
+      "end": 207.262,
+      "text": "Putting the three together.",
+      "paragraph": 14
+    },
+    {
+      "start": 207.645,
+      "end": 209.491,
+      "text": "Design governance in that order.",
+      "paragraph": 15
+    },
+    {
+      "start": 209.874,
+      "end": 211.976,
+      "text": "Give every agent its own identity.",
+      "paragraph": 15
+    },
+    {
+      "start": 212.22,
+      "end": 216.306,
+      "text": "Register every agent, MCP server and endpoint you approve.",
+      "paragraph": 15
+    },
+    {
+      "start": 216.747,
+      "end": 223.33,
+      "text": "Then route agent traffic through the gateway with policies that name the caller's identity and the target's resource name.",
+      "paragraph": 15
+    },
+    {
+      "start": 224.631,
+      "end": 235.974,
+      "text": "If all of the agent's outbound traffic goes through the gateway, and its policy allows only the targets you registered, a call to an unreviewed server fails and the attempt is logged.",
+      "paragraph": 15
+    },
+    {
+      "start": 236.415,
+      "end": 240.978,
+      "text": "Traffic that goes around the gateway is not covered, so routing is part of the design.",
+      "paragraph": 15
+    },
+    {
+      "start": 241.791,
+      "end": 242.522,
+      "text": "Recap.",
+      "paragraph": 16
+    },
+    {
+      "start": 242.847,
+      "end": 250.115,
+      "text": "Identity answers who is calling, the registry what exists, and the gateway whether a call may happen now, and what happened.",
+      "paragraph": 17
+    },
+    {
+      "start": 251.415,
+      "end": 256.303,
+      "text": "Agent Registry catalogues agents, MCP servers, endpoints and skills.",
+      "paragraph": 17
+    },
+    {
+      "start": 256.814,
+      "end": 260.622,
+      "text": "Policies and route rules use resource names, never URNs.",
+      "paragraph": 17
+    },
+    {
+      "start": 261.063,
+      "end": 269.445,
+      "text": "Agent Gateway enforces access policies on agent traffic that passes through it, can screen it with Model Armor, and records it, in one place.",
+      "paragraph": 17
+    }
+  ]
+}

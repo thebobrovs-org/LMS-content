@@ -1,0 +1,386 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/multi-agent-orchestration.08915e10f6a0.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "29678a4fb7689459300bd60a032cb316da987f6e4e8898d6f5832de84446300f",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.032,
+      "text": "More agents is not the goal.",
+      "paragraph": 0
+    },
+    {
+      "start": 3.146,
+      "end": 15.012,
+      "text": "Splitting a task across several agents helps when the parts are distinct: each agent gets a short instruction and only the tools it needs, independent parts can run at once, and one part can check another.",
+      "paragraph": 1
+    },
+    {
+      "start": 15.708,
+      "end": 20.863,
+      "text": "It hurts when the split adds model calls, latency and places for results to get lost.",
+      "paragraph": 1
+    },
+    {
+      "start": 21.246,
+      "end": 24.904,
+      "text": "The question to answer first is: do you know the order of the steps?",
+      "paragraph": 2
+    },
+    {
+      "start": 25.507,
+      "end": 33.008,
+      "text": "If you do, wire it up deterministically: the workflow runs the steps in the order you wrote, with no model deciding what comes next.",
+      "paragraph": 3
+    },
+    {
+      "start": 33.449,
+      "end": 36.607,
+      "text": "That is cheaper, faster, testable and repeatable.",
+      "paragraph": 3
+    },
+    {
+      "start": 37.303,
+      "end": 49.575,
+      "text": "If you do not, because the next step depends on what the user says, let a model route: a coordinator agent delegates to specialist sub-agents by their descriptions (topic 3.2).",
+      "paragraph": 3
+    },
+    {
+      "start": 50.085,
+      "end": 55.333,
+      "text": "A common failure is an LLM router in front of steps that always run in the same order.",
+      "paragraph": 4
+    },
+    {
+      "start": 55.844,
+      "end": 60.326,
+      "text": "Each request then pays for routing calls and sometimes takes the wrong path.",
+      "paragraph": 4
+    },
+    {
+      "start": 60.767,
+      "end": 61.638,
+      "text": "The patterns.",
+      "paragraph": 5
+    },
+    {
+      "start": 62.149,
+      "end": 82.059,
+      "text": "All the agents in one run share the session state, a key-value store for the conversation: one agent writes a key (in ADK, an LlmAgent with an output_key saves its final response under that key) and later agents read it, for example through a {key} placeholder in their instruction.",
+      "paragraph": 6
+    },
+    {
+      "start": 82.663,
+      "end": 84.938,
+      "text": "Graphs: branches and back-edges.",
+      "paragraph": 7
+    },
+    {
+      "start": 85.542,
+      "end": 91.173,
+      "text": "A graph workflow is a set of nodes (agents or plain functions) joined by edges.",
+      "paragraph": 8
+    },
+    {
+      "start": 91.684,
+      "end": 94.041,
+      "text": "A plain edge always runs the next node.",
+      "paragraph": 8
+    },
+    {
+      "start": 94.645,
+      "end": 106.649,
+      "text": "A router is a node whose code returns a route name, such as BUG or BILLING, and a routed edge is taken only when that name is returned, so one router can send work down different branches.",
+      "paragraph": 8
+    },
+    {
+      "start": 107.95,
+      "end": 117.528,
+      "text": "A back-edge is a routed edge that points to an earlier node, which is how a graph loops: the router returns RETRY to go round again and DONE to leave.",
+      "paragraph": 8
+    },
+    {
+      "start": 118.039,
+      "end": 121.359,
+      "text": "Sequential, parallel and loop are special cases of a graph.",
+      "paragraph": 9
+    },
+    {
+      "start": 122.172,
+      "end": 134.316,
+      "text": "In ADK 2.0 you express all of them as graph workflows; the older SequentialAgent, ParallelAgent and LoopAgent classes still run in Python but are deprecated and scheduled for removal.",
+      "paragraph": 9
+    },
+    {
+      "start": 135.012,
+      "end": 136.661,
+      "text": "Agent design patterns.",
+      "paragraph": 10
+    },
+    {
+      "start": 137.172,
+      "end": 139.656,
+      "text": "The table above says how agents are wired.",
+      "paragraph": 11
+    },
+    {
+      "start": 140.098,
+      "end": 144.103,
+      "text": "A design pattern says what job each agent does inside that wiring.",
+      "paragraph": 11
+    },
+    {
+      "start": 144.544,
+      "end": 151.777,
+      "text": "Google's exam guide asks you to apply agent design patterns without naming any, so the three below are this path's framing.",
+      "paragraph": 11
+    },
+    {
+      "start": 152.381,
+      "end": 171.364,
+      "text": "Google's architecture guide to agent design patterns uses its own names: it calls generator–critic review and critique (or iterative refinement), and has no planning pattern; its nearest are hierarchical task decomposition and human-in-the-loop, which together cover plan-then-execute.",
+      "paragraph": 11
+    },
+    {
+      "start": 172.479,
+      "end": 179.038,
+      "text": "Generator–critic is the loop in this lesson's last section, so it needs the same exit and cap.",
+      "paragraph": 12
+    },
+    {
+      "start": 180.153,
+      "end": 187.873,
+      "text": "In plan-then-execute the gate sits between planning and acting: an approval that comes after the steps have run approves nothing.",
+      "paragraph": 12
+    },
+    {
+      "start": 188.825,
+      "end": 191.078,
+      "text": "Run the refund task three ways.",
+      "paragraph": 13
+    },
+    {
+      "start": 191.519,
+      "end": 194.235,
+      "text": "The simulation prepares a refund decision.",
+      "paragraph": 14
+    },
+    {
+      "start": 194.677,
+      "end": 200.911,
+      "text": "An order agent loads the order; a fraud check and a policy check assess it; a summary agent decides.",
+      "paragraph": 14
+    },
+    {
+      "start": 201.422,
+      "end": 210.001,
+      "text": "Run it as a sequential workflow, then as a parallel one, then try the parallel run with both checks writing the same state key.",
+      "paragraph": 14
+    },
+    {
+      "start": 210.512,
+      "end": 220.032,
+      "text": "Finally switch to a loop, where a writer drafts the refund note and a reviewer approves or rejects it, and turn the reviewer's ability to end the loop off.",
+      "paragraph": 14
+    },
+    {
+      "start": 220.729,
+      "end": 221.994,
+      "text": "What you should see:",
+      "paragraph": 15
+    },
+    {
+      "start": 222.505,
+      "end": 224.386,
+      "text": "Parallel is faster.",
+      "paragraph": 16
+    },
+    {
+      "start": 224.827,
+      "end": 230.899,
+      "text": "The two checks do not depend on each other, so running them at once cuts the run from 8 to 6 seconds.",
+      "paragraph": 16
+    },
+    {
+      "start": 231.34,
+      "end": 233.256,
+      "text": "A shared key loses a result.",
+      "paragraph": 16
+    },
+    {
+      "start": 233.767,
+      "end": 240.872,
+      "text": "When both checks write check_result, the policy check finishes first and the fraud check overwrites it a second later.",
+      "paragraph": 16
+    },
+    {
+      "start": 241.197,
+      "end": 251.773,
+      "text": "The summary sees only \"low risk\", cannot confirm the return window and hands the refund to a person: the run finished faster, without the result it needed.",
+      "paragraph": 16
+    },
+    {
+      "start": 252.725,
+      "end": 255.245,
+      "text": "A loop without an exit runs to its cap.",
+      "paragraph": 16
+    },
+    {
+      "start": 255.849,
+      "end": 261.99,
+      "text": "With the reviewer unable to end the loop, the writer keeps drafting after approval until the cap stops it.",
+      "paragraph": 16
+    },
+    {
+      "start": 262.687,
+      "end": 267.552,
+      "text": "With the exit on but a cap of 1 or 2, the loop stops before the note is approved.",
+      "paragraph": 16
+    },
+    {
+      "start": 268.249,
+      "end": 270.454,
+      "text": "Parallel branches and shared state.",
+      "paragraph": 17
+    },
+    {
+      "start": 270.896,
+      "end": 273.798,
+      "text": "Parallel branches run against the same session state.",
+      "paragraph": 18
+    },
+    {
+      "start": 274.309,
+      "end": 275.969,
+      "text": "Two rules keep them safe:",
+      "paragraph": 18
+    },
+    {
+      "start": 276.41,
+      "end": 290.052,
+      "text": "Each branch writes its own key, such as fraud_result and policy_result, or returns its output to a join node, which passes the collected outputs to the next step keyed by the name of each node that feeds it.",
+      "paragraph": 19
+    },
+    {
+      "start": 290.656,
+      "end": 293.372,
+      "text": "No branch reads a key another branch is writing.",
+      "paragraph": 19
+    },
+    {
+      "start": 293.755,
+      "end": 298.608,
+      "text": "If B needs A's result, B depends on A, and they belong in sequence.",
+      "paragraph": 19
+    },
+    {
+      "start": 299.212,
+      "end": 305.47,
+      "text": "Here is the refund workflow as an ADK 2.0 graph, with the two checks fanned out and joined:",
+      "paragraph": 20
+    },
+    {
+      "start": 305.911,
+      "end": 313.4,
+      "text": "The two rows that start at START fan out, so the checks run at once; join_checks waits for both before summary_agent runs.",
+      "paragraph": 21
+    },
+    {
+      "start": 314.003,
+      "end": 317.138,
+      "text": "(Here the order is assumed to be in state already as order.)",
+      "paragraph": 21
+    },
+    {
+      "start": 317.835,
+      "end": 320.157,
+      "text": "Every loop needs an exit and a cap.",
+      "paragraph": 22
+    },
+    {
+      "start": 320.331,
+      "end": 325.451,
+      "text": "A loop repeats work until it is good enough, such as a writer and a reviewer taking turns.",
+      "paragraph": 23
+    },
+    {
+      "start": 326.148,
+      "end": 328.098,
+      "text": "It needs two ways to stop:",
+      "paragraph": 23
+    },
+    {
+      "start": 328.795,
+      "end": 331.047,
+      "text": "An exit condition for success.",
+      "paragraph": 24
+    },
+    {
+      "start": 331.744,
+      "end": 347.568,
+      "text": "In a LoopAgent, a sub-agent ends the loop by escalating, which signals the parent workflow to stop: a tool sets tool_context.actions.escalate = True, and the built-in exit_loop tool does exactly that.",
+      "paragraph": 24
+    },
+    {
+      "start": 348.253,
+      "end": 353.303,
+      "text": "In a graph, a router returns a DONE route instead of the back-edge's RETRY route.",
+      "paragraph": 24
+    },
+    {
+      "start": 353.907,
+      "end": 355.637,
+      "text": "A cap for failure.",
+      "paragraph": 24
+    },
+    {
+      "start": 356.24,
+      "end": 363.613,
+      "text": "In Python, a LoopAgent's max_iterations defaults to none, so without an escalation it never stops on its own.",
+      "paragraph": 24
+    },
+    {
+      "start": 364.217,
+      "end": 369.476,
+      "text": "A graph cycle is not bounded automatically either: count attempts in state and route out at the cap.",
+      "paragraph": 24
+    },
+    {
+      "start": 370.173,
+      "end": 373.516,
+      "text": "Here is the review loop as a graph, with both stops in the router.",
+      "paragraph": 25
+    },
+    {
+      "start": 374.027,
+      "end": 383.385,
+      "text": "The router accepts only an exact verdict: a substring test such as \"APPROVED\" in node_input would also match \"NOT APPROVED\" and send a rejected note.",
+      "paragraph": 25
+    },
+    {
+      "start": 383.826,
+      "end": 389.236,
+      "text": "Treat anything that is not exactly APPROVED, including a malformed reply, as a rejection.",
+      "paragraph": 25
+    },
+    {
+      "start": 389.933,
+      "end": 403.679,
+      "text": "ADK's run-level limit on model calls (max_llm_calls in the run configuration, topic 3.1) is a last-resort backstop, not a loop design: by the time it fires, the loop has already spent its budget.",
+      "paragraph": 26
+    },
+    {
+      "start": 404.376,
+      "end": 417.542,
+      "text": "ADK's workflow APIs changed in 2.0: graph workflows replaced the template agents in Python, and some details, such as using a Workflow as an LlmAgent's sub-agent, are still settling.",
+      "paragraph": 27
+    },
+    {
+      "start": 418.354,
+      "end": 421.675,
+      "text": "The patterns in this lesson hold whichever API you use.",
+      "paragraph": 27
+    }
+  ]
+}

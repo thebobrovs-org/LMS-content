@@ -1,0 +1,626 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/rag-pipelines.61e28758a83e.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "1ebb4092831b7ce71b36c75983d164f142fabd245e4eefe7031bcb1a2ba59288",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.496,
+      "text": "Why retrieval decides the answer.",
+      "paragraph": 0
+    },
+    {
+      "start": 3.1,
+      "end": 18.739,
+      "text": "Retrieval-augmented generation (RAG) gives a model content it was never trained on: before the model answers, the system finds the most relevant passages in your documents (the corpus) and places them in the model's context.",
+      "paragraph": 1
+    },
+    {
+      "start": 19.435,
+      "end": 31.138,
+      "text": "In an agent, retrieval is usually one tool (topic 3.2): the model proposes a search, the runtime runs it, and the passages come back as the tool result.",
+      "paragraph": 1
+    },
+    {
+      "start": 31.835,
+      "end": 34.273,
+      "text": "The model can only be as right as what it reads.",
+      "paragraph": 2
+    },
+    {
+      "start": 35.225,
+      "end": 42.121,
+      "text": "If retrieval misses the passage that holds the answer, the best model in the world answers \"I don't know\" or guesses.",
+      "paragraph": 2
+    },
+    {
+      "start": 42.818,
+      "end": 47.462,
+      "text": "If retrieval delivers an outdated passage, the model faithfully repeats it.",
+      "paragraph": 2
+    },
+    {
+      "start": 48.158,
+      "end": 54.242,
+      "text": "Retrieval quality caps answer quality, so most RAG problems are fixed in the pipeline, not in the prompt.",
+      "paragraph": 2
+    },
+    {
+      "start": 54.625,
+      "end": 57.214,
+      "text": "The six stages, and the decision at each.",
+      "paragraph": 3
+    },
+    {
+      "start": 57.91,
+      "end": 61.324,
+      "text": "Retrieval finds passages by meaning, not by keywords.",
+      "paragraph": 4
+    },
+    {
+      "start": 62.02,
+      "end": 74.419,
+      "text": "Each chunk and each question is turned into a vector, and closeness between two vectors is a similarity score: chunks that mean nearly the same thing as the question score high, even when they share no words with it.",
+      "paragraph": 4
+    },
+    {
+      "start": 75.023,
+      "end": 79.586,
+      "text": "The first four stages run ahead of time, when documents are added or change.",
+      "paragraph": 5
+    },
+    {
+      "start": 79.969,
+      "end": 81.862,
+      "text": "The last two run on every question.",
+      "paragraph": 5
+    },
+    {
+      "start": 82.373,
+      "end": 85.066,
+      "text": "Three knobs that decide what the model sees.",
+      "paragraph": 6
+    },
+    {
+      "start": 85.449,
+      "end": 86.436,
+      "text": "Chunk size.",
+      "paragraph": 7
+    },
+    {
+      "start": 86.877,
+      "end": 91.312,
+      "text": "Small chunks match a question precisely but can cut a rule off from its exception.",
+      "paragraph": 7
+    },
+    {
+      "start": 91.754,
+      "end": 97.954,
+      "text": "Large chunks keep context together but mix in unrelated text, which weakens the match and spends tokens.",
+      "paragraph": 7
+    },
+    {
+      "start": 98.464,
+      "end": 108.31,
+      "text": "RAG Engine, for example, defaults to 1,024-token chunks with a 256-token overlap, so neighbouring chunks share text across the cut.",
+      "paragraph": 7
+    },
+    {
+      "start": 108.913,
+      "end": 109.691,
+      "text": "Top-k.",
+      "paragraph": 8
+    },
+    {
+      "start": 109.935,
+      "end": 111.955,
+      "text": "How many retrieved chunks reach the model.",
+      "paragraph": 8
+    },
+    {
+      "start": 112.338,
+      "end": 115.148,
+      "text": "Too few and the answer can miss a second relevant chunk.",
+      "paragraph": 8
+    },
+    {
+      "start": 115.589,
+      "end": 121.568,
+      "text": "Too many and near-misses crowd the context, compete with the right chunk and cost tokens on every call.",
+      "paragraph": 8
+    },
+    {
+      "start": 122.172,
+      "end": 123.042,
+      "text": "Reranking.",
+      "paragraph": 9
+    },
+    {
+      "start": 123.855,
+      "end": 126.444,
+      "text": "Vector similarity is fast but rough.",
+      "paragraph": 9
+    },
+    {
+      "start": 127.048,
+      "end": 138.983,
+      "text": "A reranker takes a wider set of candidates (say, the top 20) and rescores each one against the question with a stronger relevance model, so the few chunks that reach the model are the most relevant ones.",
+      "paragraph": 9
+    },
+    {
+      "start": 139.587,
+      "end": 152.845,
+      "text": "RAG Engine offers two: the ranking API, a dedicated reranker that responds in under 100 ms, and an LLM reranker that asks Gemini to judge relevance and takes one to two seconds.",
+      "paragraph": 9
+    },
+    {
+      "start": 153.937,
+      "end": 161.622,
+      "text": "Reranking measures relevance, not truth: an outdated passage that answers the question exactly still ranks first.",
+      "paragraph": 9
+    },
+    {
+      "start": 162.226,
+      "end": 163.306,
+      "text": "Hybrid search.",
+      "paragraph": 10
+    },
+    {
+      "start": 164.002,
+      "end": 175.96,
+      "text": "Vector similarity matches meaning, so it can miss an exact token such as a product code, an error number or a rare name; keyword search finds those tokens but misses paraphrases.",
+      "paragraph": 10
+    },
+    {
+      "start": 176.773,
+      "end": 180.349,
+      "text": "Hybrid search runs both and merges the two ranked lists.",
+      "paragraph": 10
+    },
+    {
+      "start": 181.046,
+      "end": 205.845,
+      "text": "Agent Retrieval (formerly Vector Search 2.0) merges them with Reciprocal Rank Fusion (RRF): each result scores by its rank in each list rather than by its raw score, so the scores of two different methods never have to be compared, and a weight (an alpha from 1.0, purely semantic, to 0.0, purely keyword) leans the blend toward one side.",
+      "paragraph": 10
+    },
+    {
+      "start": 206.657,
+      "end": 214.39,
+      "text": "The fused list can then go to the Agent Platform ranking API, the dedicated reranker described above, for reranking.",
+      "paragraph": 10
+    },
+    {
+      "start": 214.993,
+      "end": 217.664,
+      "text": "Try it: a stale policy in the corpus.",
+      "paragraph": 11
+    },
+    {
+      "start": 217.989,
+      "end": 221.298,
+      "text": "Two numbers tell you whether retrieval found the right material.",
+      "paragraph": 12
+    },
+    {
+      "start": 221.808,
+      "end": 224.653,
+      "text": "Call the chunks a correct answer needs the relevant ones.",
+      "paragraph": 12
+    },
+    {
+      "start": 225.094,
+      "end": 227.741,
+      "text": "Then, for the top-k chunks that reach the model:",
+      "paragraph": 12
+    },
+    {
+      "start": 228.252,
+      "end": 233.685,
+      "text": "Precision@k is the share of those k chunks that are relevant: how clean the catch is.",
+      "paragraph": 13
+    },
+    {
+      "start": 234.8,
+      "end": 240.698,
+      "text": "Recall@k is the share of all relevant chunks that made the top k: how complete it is.",
+      "paragraph": 13
+    },
+    {
+      "start": 241.139,
+      "end": 250.776,
+      "text": "Both are standard information-retrieval measures, and they pull against each other: a bigger k can only keep or raise recall, and usually lowers precision.",
+      "paragraph": 14
+    },
+    {
+      "start": 251.217,
+      "end": 263.465,
+      "text": "In Grounded but wrong: the right catch, the corpus is a pond and every chunk is a fish, ranked by how similar its meaning is to one question: \"How many days do I have to return an item?\"",
+      "paragraph": 15
+    },
+    {
+      "start": 264.162,
+      "end": 276.503,
+      "text": "Two versions of the same policy swim there: a 2024 FAQ (60 days, now superseded) and the current 2026 policy (30 days, with a final-sale exception).",
+      "paragraph": 15
+    },
+    {
+      "start": 277.455,
+      "end": 285.489,
+      "text": "The net is your top-k, the bucket is what the model reads, and the precision and recall meters are drawn as the fish you caught.",
+      "paragraph": 15
+    },
+    {
+      "start": 286.442,
+      "end": 293.303,
+      "text": "An answer drawn from the retrieved chunks is called grounded; the question is whether grounded also means right.",
+      "paragraph": 15
+    },
+    {
+      "start": 293.744,
+      "end": 301.918,
+      "text": "Before you cast, predict: the default net catches the top 3 medium chunks, and the current 30-day policy is among them.",
+      "paragraph": 16
+    },
+    {
+      "start": 302.359,
+      "end": 303.949,
+      "text": "What will the agent answer?",
+      "paragraph": 16
+    },
+    {
+      "start": 304.274,
+      "end": 305.516,
+      "text": "What you should see:",
+      "paragraph": 17
+    },
+    {
+      "start": 306.213,
+      "end": 308.697,
+      "text": "The default answer is grounded but wrong.",
+      "paragraph": 18
+    },
+    {
+      "start": 309.139,
+      "end": 313.806,
+      "text": "Recall is 1 of 1: the 2026 policy is in the bucket.",
+      "paragraph": 18
+    },
+    {
+      "start": 314.317,
+      "end": 325.648,
+      "text": "But precision is 1 of 3, and the 2024 FAQ ranks first, because it is about exactly this question and similarity measures meaning, not which version is current.",
+      "paragraph": 18
+    },
+    {
+      "start": 326.031,
+      "end": 330.408,
+      "text": "The model reads it first, cites it faithfully and says 60 days.",
+      "paragraph": 18
+    },
+    {
+      "start": 331.011,
+      "end": 332.637,
+      "text": "Reranking does not save you.",
+      "paragraph": 18
+    },
+    {
+      "start": 333.449,
+      "end": 340.38,
+      "text": "The old FAQ answers the question just as directly as the new policy, so a reranker keeps it on top.",
+      "paragraph": 18
+    },
+    {
+      "start": 340.764,
+      "end": 342.772,
+      "text": "A bigger net does not save you either.",
+      "paragraph": 18
+    },
+    {
+      "start": 343.585,
+      "end": 349.448,
+      "text": "Raising top-k adds chunks and tokens to every call, but the old FAQ still ranks first.",
+      "paragraph": 18
+    },
+    {
+      "start": 349.959,
+      "end": 351.909,
+      "text": "The metadata filter fixes it.",
+      "paragraph": 18
+    },
+    {
+      "start": 352.513,
+      "end": 362.416,
+      "text": "Throw superseded documents back before the search and the 2026 policy is the first one the model reads: 30 days, except final-sale items.",
+      "paragraph": 18
+    },
+    {
+      "start": 362.927,
+      "end": 369.382,
+      "text": "Precision can stay low; in this exercise the off-topic chunks left in the net only cost tokens.",
+      "paragraph": 18
+    },
+    {
+      "start": 370.079,
+      "end": 371.844,
+      "text": "Chunk size moves recall.",
+      "paragraph": 18
+    },
+    {
+      "start": 372.227,
+      "end": 377.95,
+      "text": "With small chunks, the final-sale rule sits in its own chunk, so there are two relevant chunks.",
+      "paragraph": 18
+    },
+    {
+      "start": 378.391,
+      "end": 384.812,
+      "text": "At top 3 without reranking it misses the net: recall is 1 of 2 and the answer is right but incomplete.",
+      "paragraph": 18
+    },
+    {
+      "start": 385.253,
+      "end": 386.913,
+      "text": "Reranking lifts it back in.",
+      "paragraph": 18
+    },
+    {
+      "start": 387.517,
+      "end": 396.166,
+      "text": "Explain it: at the default setting recall was perfect, so why was the answer wrong, and why did the filter fix it when a bigger net did not?",
+      "paragraph": 19
+    },
+    {
+      "start": 397.118,
+      "end": 398.233,
+      "text": "Put it together.",
+      "paragraph": 20
+    },
+    {
+      "start": 398.442,
+      "end": 400.88,
+      "text": "See high recall ground a wrong answer.",
+      "paragraph": 21
+    },
+    {
+      "start": 401.391,
+      "end": 408.648,
+      "text": "In Grounded but wrong: the right catch, keep medium chunks and a net of top 3, choose a prediction and cast.",
+      "paragraph": 22
+    },
+    {
+      "start": 409.089,
+      "end": 412.456,
+      "text": "Read the two meters and name the fish the model reads first.",
+      "paragraph": 22
+    },
+    {
+      "start": 412.897,
+      "end": 415.149,
+      "text": "Try a bigger net and a reranker.",
+      "paragraph": 23
+    },
+    {
+      "start": 415.532,
+      "end": 419.236,
+      "text": "Raise the net to top 6, then turn on Rerank the catch.",
+      "paragraph": 24
+    },
+    {
+      "start": 419.561,
+      "end": 423.102,
+      "text": "Check whether the answer changes and which fish stays first.",
+      "paragraph": 24
+    },
+    {
+      "start": 423.485,
+      "end": 425.703,
+      "text": "Fix it at the source, then complete it.",
+      "paragraph": 25
+    },
+    {
+      "start": 426.144,
+      "end": 432.332,
+      "text": "Turn on Throw back superseded fish, then switch to small chunks and watch recall drop to 1 of 2.",
+      "paragraph": 26
+    },
+    {
+      "start": 433.145,
+      "end": 437.29,
+      "text": "Use Rerank the catch to bring the final-sale rule back into the net.",
+      "paragraph": 26
+    },
+    {
+      "start": 437.673,
+      "end": 438.997,
+      "text": "Grounded but wrong.",
+      "paragraph": 27
+    },
+    {
+      "start": 439.38,
+      "end": 444.581,
+      "text": "A grounded answer is one the model drew from retrieved sources rather than from its training.",
+      "paragraph": 28
+    },
+    {
+      "start": 444.964,
+      "end": 446.88,
+      "text": "Grounded is not the same as correct.",
+      "paragraph": 28
+    },
+    {
+      "start": 447.321,
+      "end": 456.191,
+      "text": "When the source is stale, superseded or simply wrong, a faithful model repeats it, often with a citation that makes the error look trustworthy.",
+      "paragraph": 28
+    },
+    {
+      "start": 456.888,
+      "end": 465.003,
+      "text": "Recognise it by the pattern: the answer quotes a passage that really exists in your corpus, and that passage is out of date.",
+      "paragraph": 29
+    },
+    {
+      "start": 465.699,
+      "end": 471.725,
+      "text": "An answer with facts that appear in no document is a different failure, a model inventing content.",
+      "paragraph": 29
+    },
+    {
+      "start": 472.538,
+      "end": 475.301,
+      "text": "Fix it where it starts, in the data:",
+      "paragraph": 30
+    },
+    {
+      "start": 475.626,
+      "end": 481.768,
+      "text": "Remove or archive superseded documents, and make re-ingestion part of publishing a new version.",
+      "paragraph": 31
+    },
+    {
+      "start": 482.278,
+      "end": 492.309,
+      "text": "Add metadata such as status (current or superseded), effective_date or region when documents are ingested, and store it with each vector when they are indexed.",
+      "paragraph": 31
+    },
+    {
+      "start": 493.261,
+      "end": 498.37,
+      "text": "Filter retrieval on that metadata, so only current documents are searched.",
+      "paragraph": 31
+    },
+    {
+      "start": 499.322,
+      "end": 510.967,
+      "text": "RAG Engine's metadata filter is in Preview at the time of writing: v1beta1 API only, not in serverless mode, and it needs a metadata schema on the corpus.",
+      "paragraph": 31
+    },
+    {
+      "start": 511.477,
+      "end": 524.817,
+      "text": "An instruction such as \"prefer the newest document\" is a weak patch: the model can only follow it if both versions are retrieved and each chunk shows its date, and it does nothing to stop retrieval from feeding the old one.",
+      "paragraph": 32
+    },
+    {
+      "start": 526.118,
+      "end": 527.302,
+      "text": "Choosing a backend.",
+      "paragraph": 33
+    },
+    {
+      "start": 527.813,
+      "end": 532.003,
+      "text": "Google Cloud offers three backends, from most managed to most control.",
+      "paragraph": 34
+    },
+    {
+      "start": 532.445,
+      "end": 538.215,
+      "text": "Each lane below is one backend, and each step runs one lane through every pipeline stage.",
+      "paragraph": 35
+    },
+    {
+      "start": 538.911,
+      "end": 544.809,
+      "text": "Before you step, predict which lane lets you chunk the documents yourself while Google runs the index.",
+      "paragraph": 35
+    },
+    {
+      "start": 545.622,
+      "end": 551.102,
+      "text": "Agent Search (formerly Vertex AI Search) is an out-of-the-box RAG system.",
+      "paragraph": 36
+    },
+    {
+      "start": 551.218,
+      "end": 559.867,
+      "text": "It handles parsing, chunking, embedding and indexing over your websites and documents, and its generated summaries come with citations and links.",
+      "paragraph": 36
+    },
+    {
+      "start": 560.68,
+      "end": 561.493,
+      "text": "Start here.",
+      "paragraph": 36
+    },
+    {
+      "start": 562.096,
+      "end": 569.167,
+      "text": "RAG Engine is Agent Platform's managed RAG pipeline, built around a corpus you import files into.",
+      "paragraph": 36
+    },
+    {
+      "start": 569.608,
+      "end": 584.051,
+      "text": "You configure the pipeline: chunk size and overlap, the embedding model, the vector database (its managed default, Vector Search, Feature Store, or third-party vector databases such as Pinecone or Weaviate), top-k and reranking.",
+      "paragraph": 36
+    },
+    {
+      "start": 584.562,
+      "end": 587.662,
+      "text": "Vector Search is a vector database you query directly.",
+      "paragraph": 36
+    },
+    {
+      "start": 588.045,
+      "end": 592.201,
+      "text": "You supply the embeddings and build ingestion, chunking and ranking yourself.",
+      "paragraph": 36
+    },
+    {
+      "start": 592.898,
+      "end": 610.661,
+      "text": "Agent Retrieval (formerly Vector Search 2.0) sits a little closer to managed: it stores your documents with their vectors, can generate the embeddings with built-in models or take yours, and offers hybrid search and reranking, while you still prepare and chunk the documents you load and write the query.",
+      "paragraph": 36
+    },
+    {
+      "start": 611.265,
+      "end": 620.971,
+      "text": "Choose either when you need direct control of how vectors are stored and queried; custom embeddings alone are not a reason, since Agent Search accepts them too.",
+      "paragraph": 36
+    },
+    {
+      "start": 621.574,
+      "end": 625.545,
+      "text": "Each lane down buys control and costs engineering time.",
+      "paragraph": 37
+    },
+    {
+      "start": 626.056,
+      "end": 629.818,
+      "text": "Move down only for a need the lane above it cannot meet.",
+      "paragraph": 37
+    },
+    {
+      "start": 629.891,
+      "end": 636.358,
+      "text": "A retrieval call to RAG Engine with a reranker looks like this (Python, Vertex AI SDK):",
+      "paragraph": 38
+    },
+    {
+      "start": 636.799,
+      "end": 640.584,
+      "text": "Pass only the first few reranked chunks to the model.",
+      "paragraph": 39
+    },
+    {
+      "start": 641.536,
+      "end": 648.13,
+      "text": "In an agent, the same retrieval sits behind a tool, so the model decides when to search and the runtime runs it.",
+      "paragraph": 40
+    },
+    {
+      "start": 648.943,
+      "end": 664.942,
+      "text": "Product names in this area changed in 2026: Vertex AI Search was renamed Agent Search on 22 April, Vector Search 2.0 was called Agent Retrieval by mid-May, and RAG Engine now runs on Gemini Enterprise Agent Platform.",
+      "paragraph": 41
+    },
+    {
+      "start": 665.267,
+      "end": 670.387,
+      "text": "Some current pages, older documentation and practice questions still use the former names.",
+      "paragraph": 41
+    }
+  ]
+}

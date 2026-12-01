@@ -1,0 +1,338 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/why-tpus.96db4c9f83c1.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "c8175fc705b6a1f15ec65adb58f5072cbe5d165018cbc4cf800f305d9edb791e",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.312,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.753,
+      "end": 8.533,
+      "text": "A TPU is a chip Google built to do one thing fast: the matrix math at the heart of neural networks.",
+      "paragraph": 1
+    },
+    {
+      "start": 8.975,
+      "end": 19.679,
+      "text": "You never touch the chip directly — you SSH into a host VM that's wired to it, run your JAX or PyTorch code there, and it dispatches the heavy work to the TPU.",
+      "paragraph": 1
+    },
+    {
+      "start": 20.491,
+      "end": 22.419,
+      "text": "Why build special hardware at all?",
+      "paragraph": 2
+    },
+    {
+      "start": 23.022,
+      "end": 29.512,
+      "text": "Modern AI — both training and inference — is dominated by matrix multiply at enormous scale.",
+      "paragraph": 3
+    },
+    {
+      "start": 30.209,
+      "end": 38.092,
+      "text": "A general-purpose CPU spends most of its time shuttling operands in and out of memory rather than computing (the memory wall).",
+      "paragraph": 3
+    },
+    {
+      "start": 38.696,
+      "end": 44.71,
+      "text": "GPUs help, but Google went further and built an ASIC tuned for exactly this workload.",
+      "paragraph": 3
+    },
+    {
+      "start": 45.314,
+      "end": 52.93,
+      "text": "The payoff is more matmul throughput per watt and per dollar — which, at the scale of a flagship model, is the whole game.",
+      "paragraph": 3
+    },
+    {
+      "start": 53.626,
+      "end": 57.295,
+      "text": "You'll see how it wins in the next topic (the systolic array).",
+      "paragraph": 4
+    },
+    {
+      "start": 57.806,
+      "end": 63.17,
+      "text": "Here, the goal is the mental model: what a TPU is, and how you reach it.",
+      "paragraph": 4
+    },
+    {
+      "start": 63.611,
+      "end": 65.016,
+      "text": "What a TPU is.",
+      "paragraph": 5
+    },
+    {
+      "start": 65.527,
+      "end": 73.781,
+      "text": "A TPU is an ASIC — an application-specific integrated circuit — purpose-built for ML, so it cannot run general-purpose code.",
+      "paragraph": 6
+    },
+    {
+      "start": 74.327,
+      "end": 76.498,
+      "text": "Its compute core is the TensorCore:",
+      "paragraph": 6
+    },
+    {
+      "start": 76.649,
+      "end": 88.143,
+      "text": "the MXU (a systolic array — 128×128, so 16,384 multiply-accumulates per cycle; bf16 in, fp32 out) where matmuls run,.",
+      "paragraph": 7
+    },
+    {
+      "start": 88.468,
+      "end": 93.251,
+      "text": "a vector unit for activations, softmax, and elementwise math, and.",
+      "paragraph": 7
+    },
+    {
+      "start": 93.495,
+      "end": 96.223,
+      "text": "a scalar unit for control flow and addressing.",
+      "paragraph": 7
+    },
+    {
+      "start": 97.036,
+      "end": 101.25,
+      "text": "Memory is HBM, and chips talk to their neighbours over ICI.",
+      "paragraph": 8
+    },
+    {
+      "start": 101.692,
+      "end": 108.298,
+      "text": "Use the interactive cutaway below to click each part and read what it does — you'll come back to it in the exercises:",
+      "paragraph": 8
+    },
+    {
+      "start": 108.623,
+      "end": 111.526,
+      "text": "How you actually use one: the TPU VM.",
+      "paragraph": 9
+    },
+    {
+      "start": 112.036,
+      "end": 123.681,
+      "text": "You don't rent a bare chip — you get a Linux host VM physically attached to the chips (on the 8th gen, an Arm-based Axion CPU, to keep data prep from bottlenecking the accelerator).",
+      "paragraph": 10
+    },
+    {
+      "start": 124.633,
+      "end": 130.775,
+      "text": "You SSH in with root access, install JAX or PyTorch-XLA, and run your program.",
+      "paragraph": 10
+    },
+    {
+      "start": 131.727,
+      "end": 142.721,
+      "text": "It launches onto the TPU over PCIe and the compute stays on-chip — there is no per-operation network hop to the accelerator, because the host is the accelerator's host.",
+      "paragraph": 10
+    },
+    {
+      "start": 143.232,
+      "end": 149.745,
+      "text": "(That's why later orchestration is about scheduling these host+chip units, not about a remote API.)",
+      "paragraph": 10
+    },
+    {
+      "start": 150.442,
+      "end": 152.764,
+      "text": "From one chip to tens of thousands.",
+      "paragraph": 11
+    },
+    {
+      "start": 153.205,
+      "end": 156.316,
+      "text": "A TPU's power comes from ganging chips together.",
+      "paragraph": 12
+    },
+    {
+      "start": 156.525,
+      "end": 157.094,
+      "text": "The ladder:",
+      "paragraph": 12
+    },
+    {
+      "start": 157.175,
+      "end": 160.113,
+      "text": "Chip — one or more TensorCores plus HBM.",
+      "paragraph": 13
+    },
+    {
+      "start": 160.624,
+      "end": 165.221,
+      "text": "Host — the VM you SSH into; it drives the chips attached to it.",
+      "paragraph": 13
+    },
+    {
+      "start": 165.732,
+      "end": 168.693,
+      "text": "Slice — a block of chips wired by ICI.",
+      "paragraph": 13
+    },
+    {
+      "start": 169.076,
+      "end": 181.069,
+      "text": "Pod — a contiguous set of chips on one ICI network (a torus — 3D on training chips such as v4/v5p, 2D on v5e/v6e — or a Boardfly topology for inference).",
+      "paragraph": 13
+    },
+    {
+      "start": 181.766,
+      "end": 188.894,
+      "text": "Multislice — multiple slices joined over the slower Data-Center Network (DCN) for jobs bigger than one Pod.",
+      "paragraph": 13
+    },
+    {
+      "start": 189.498,
+      "end": 196.325,
+      "text": "Almost everything later in this path is about climbing this ladder efficiently — the topology topic makes the Pod concrete.",
+      "paragraph": 14
+    },
+    {
+      "start": 196.766,
+      "end": 198.879,
+      "text": "See it in a real data center.",
+      "paragraph": 15
+    },
+    {
+      "start": 199.32,
+      "end": 203.767,
+      "text": "The ladder above is the abstraction; this is the physical reality.",
+      "paragraph": 16
+    },
+    {
+      "start": 204.463,
+      "end": 219.719,
+      "text": "Google's own walkthrough shows the TPU system that surrounds the chip — the data-center networking, the optical circuit switches and liquid cooling you'll meet in the evolution and topology topics, and even the biometric security of the buildings where it all runs.",
+      "paragraph": 16
+    },
+    {
+      "start": 220.16,
+      "end": 222.366,
+      "text": "Which TPU, and when.",
+      "paragraph": 17
+    },
+    {
+      "start": 223.48,
+      "end": 230.632,
+      "text": "The 8th generation makes this topic's point loudest: it splits the chip by workload into two parts you choose between.",
+      "paragraph": 18
+    },
+    {
+      "start": 231.329,
+      "end": 233.546,
+      "text": "TPU 8t — training.",
+      "paragraph": 19
+    },
+    {
+      "start": 233.987,
+      "end": 251.089,
+      "text": "Keeps SparseCores (for embeddings) plus an LLM decoder engine (silicon that accelerates token-by-token generation), on a 3D-torus network, with native FP4 (4-bit float) that doubles MXU throughput; built for pre-training at superpod scale.",
+      "paragraph": 19
+    },
+    {
+      "start": 251.692,
+      "end": 253.828,
+      "text": "TPU 8i — inference.",
+      "paragraph": 19
+    },
+    {
+      "start": 254.432,
+      "end": 278.801,
+      "text": "Swaps the SparseCores for a Collectives Acceleration Engine (CAE) (≈5× lower on-chip collective latency), carries 3× the on-chip SRAM (384 MB) to hold the KV cache — the per-token attention buffer that grows with sequence length — and uses the Boardfly network (≈7 hops across 1,024 chips vs 16 on a torus).",
+      "paragraph": 19
+    },
+    {
+      "start": 279.231,
+      "end": 295.775,
+      "text": "The same training-vs-inference logic runs back through the lineage: v5e / v6e (Trillium) for cost-efficient inference, v5p / v7 (Ironwood) for training (the MXU grew to 256×256 with Trillium, v6e).",
+      "paragraph": 20
+    },
+    {
+      "start": 296.448,
+      "end": 307.478,
+      "text": "SparseCore accelerates the giant embedding lookups — table reads that map each token ID to its dense vector, a gather pattern — in recommendation/ranking and MoE routing.",
+      "paragraph": 20
+    },
+    {
+      "start": 308.175,
+      "end": 317.37,
+      "text": "The takeaway isn't the part numbers — it's that the box is tailored to the workload, which is why you reason about training vs serving from the silicon up.",
+      "paragraph": 20
+    },
+    {
+      "start": 317.974,
+      "end": 319.158,
+      "text": "Why this matters.",
+      "paragraph": 21
+    },
+    {
+      "start": 319.855,
+      "end": 332.997,
+      "text": "This is the picture the whole path builds on: how the chip computes (the systolic array), how chips scale (ICI, the torus, Pods), and how you feed and operate them (the VM, orchestration, sharding).",
+      "paragraph": 22
+    },
+    {
+      "start": 333.81,
+      "end": 338.988,
+      "text": "Keep the anatomy above in mind — every later topic zooms into one part of it.",
+      "paragraph": 22
+    },
+    {
+      "start": 339.499,
+      "end": 340.439,
+      "text": "Put it together.",
+      "paragraph": 23
+    },
+    {
+      "start": 340.683,
+      "end": 342.157,
+      "text": "Find where matmuls run.",
+      "paragraph": 24
+    },
+    {
+      "start": 342.598,
+      "end": 351.167,
+      "text": "In the anatomy sim, click the MXU and confirm that's where matrix multiplies happen — and that HBM is what keeps it fed.",
+      "paragraph": 25
+    },
+    {
+      "start": 351.678,
+      "end": 353.024,
+      "text": "Trace your code's path.",
+      "paragraph": 26
+    },
+    {
+      "start": 353.349,
+      "end": 356.263,
+      "text": "Click Host, then PCIe, then the chip.",
+      "paragraph": 27
+    },
+    {
+      "start": 356.705,
+      "end": 361.5,
+      "text": "Explain in one sentence why there's no network hop between your program and the accelerator.",
+      "paragraph": 27
+    },
+    {
+      "start": 362.103,
+      "end": 363.357,
+      "text": "Pick a generation.",
+      "paragraph": 28
+    },
+    {
+      "start": 364.054,
+      "end": 374.817,
+      "text": "Say whether you'd reach for a TPU 8i or a TPU 8t to (a) serve a Gemma model and (b) pre-train a new LLM — and name the one silicon difference that decides it.",
+      "paragraph": 29
+    }
+  ]
+}

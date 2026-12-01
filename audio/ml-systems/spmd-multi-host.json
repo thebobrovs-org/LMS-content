@@ -1,0 +1,452 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/spmd-multi-host.659387435083.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "fb8499fe601aae88631cd2cd5458ad49fe2d66eedec6a97ebc488c733855463f",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.265,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.707,
+      "end": 5.933,
+      "text": "L200 opened the compiler black box on one host (2.1).",
+      "paragraph": 1
+    },
+    {
+      "start": 6.536,
+      "end": 14.176,
+      "text": "Now the slice grows: the same binary runs on every host, and the trick is that you never write the networking.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.501,
+      "end": 22.465,
+      "text": "You declare how each tensor is split across the devices, and the compiler — Shardy — inserts every cross-device communication.",
+      "paragraph": 1
+    },
+    {
+      "start": 23.161,
+      "end": 28.908,
+      "text": "The whole lesson in one sentence: describe the layout, the compiler generates the comms.",
+      "paragraph": 1
+    },
+    {
+      "start": 29.35,
+      "end": 36.513,
+      "text": "And when a multi-host job breaks, it breaks first at rendezvous — which makes it a networking bug, not a TPU bug.",
+      "paragraph": 1
+    },
+    {
+      "start": 36.896,
+      "end": 37.825,
+      "text": "Run it yourself.",
+      "paragraph": 2
+    },
+    {
+      "start": 38.429,
+      "end": 51.652,
+      "text": "This lesson has a companion Colab notebook where you build a mesh, shard a tensor three ways and see who holds what, watch the compiler insert the all-reduce you never wrote, and compare automatic sharding with manual shard_map.",
+      "paragraph": 2
+    },
+    {
+      "start": 52.163,
+      "end": 61.985,
+      "text": "It runs on the default CPU runtime with 8 fake devices — which behave identically to real chips for everything but timing — and a TPU runtime works too.",
+      "paragraph": 2
+    },
+    {
+      "start": 62.797,
+      "end": 70.773,
+      "text": "(True multi-host rendezvous needs ≥2 VMs, so the notebook shows that API but can't run it; the failure story below is why.)",
+      "paragraph": 2
+    },
+    {
+      "start": 71.47,
+      "end": 74.268,
+      "text": "One program, every host (SPMD).",
+      "paragraph": 3
+    },
+    {
+      "start": 75.081,
+      "end": 78.935,
+      "text": "A multi-host slice doesn't run a driver that farms work out to workers.",
+      "paragraph": 4
+    },
+    {
+      "start": 79.377,
+      "end": 91.381,
+      "text": "It runs SPMD: every host executes the identical main.py, JAX stitches their local chips into one global device grid, and each host quietly operates on its own shard of the data.",
+      "paragraph": 4
+    },
+    {
+      "start": 92.496,
+      "end": 94.946,
+      "text": "Reading this as an infra engineer.",
+      "paragraph": 5
+    },
+    {
+      "start": 96.061,
+      "end": 106.045,
+      "text": "SPMD is the same binary fanned out to every node — closer to a DaemonSet or a set of MPI ranks than to a coordinator-and-workers design.",
+      "paragraph": 5
+    },
+    {
+      "start": 106.649,
+      "end": 110.051,
+      "text": "There's no central scheduler dispatching ops at runtime.",
+      "paragraph": 5
+    },
+    {
+      "start": 110.492,
+      "end": 117.342,
+      "text": "Each host runs the whole program; the only thing that differs between them is which slice of the tensors they hold.",
+      "paragraph": 5
+    },
+    {
+      "start": 117.783,
+      "end": 119.118,
+      "text": "Declaring a sharding.",
+      "paragraph": 6
+    },
+    {
+      "start": 119.629,
+      "end": 127.175,
+      "text": "You glue the devices into a mesh — a named grid — and then say how a tensor's dimensions map onto its axes:",
+      "paragraph": 7
+    },
+    {
+      "start": 128.29,
+      "end": 142.175,
+      "text": "A PartitionSpec is just a per-dimension rule: each entry is None (replicated — every device holds the whole thing), a mesh-axis name (split along that axis), or a tuple of axes.",
+      "paragraph": 8
+    },
+    {
+      "start": 142.454,
+      "end": 144.253,
+      "text": "That's the entire declaration.",
+      "paragraph": 8
+    },
+    {
+      "start": 144.764,
+      "end": 148.619,
+      "text": "You never said how to communicate — only how the data is laid out.",
+      "paragraph": 8
+    },
+    {
+      "start": 149.222,
+      "end": 161.297,
+      "text": "Shardy takes it from there: it propagates your shardings through the jitted program and inserts the collectives (all-reduce, all-gather, reduce-scatter) that make the math come out right on split data.",
+      "paragraph": 9
+    },
+    {
+      "start": 161.9,
+      "end": 162.876,
+      "text": "Infra bridge.",
+      "paragraph": 10
+    },
+    {
+      "start": 163.317,
+      "end": 166.37,
+      "text": "This is a query planner, not a hand-rolled protocol.",
+      "paragraph": 10
+    },
+    {
+      "start": 166.753,
+      "end": 174.776,
+      "text": "You declare a partition key (the PartitionSpec); the planner (Shardy) decides what shuffle the computation needs and emits it.",
+      "paragraph": 10
+    },
+    {
+      "start": 175.38,
+      "end": 185.562,
+      "text": "The bytes those collectives move — over ICI inside a slice, the slower DCN across slices — are the real cost of going parallel.",
+      "paragraph": 10
+    },
+    {
+      "start": 186.258,
+      "end": 196.138,
+      "text": "Pick a mesh and a PartitionSpec below and watch which chip owns which shard, which collective Shardy has to insert, and how many bytes it puts on the wire:",
+      "paragraph": 11
+    },
+    {
+      "start": 196.312,
+      "end": 198.913,
+      "text": "Data parallelism: the canonical case.",
+      "paragraph": 12
+    },
+    {
+      "start": 199.517,
+      "end": 208.862,
+      "text": "The first sharding everyone reaches for is data parallelism: split the batch across the data axis, replicate the parameters on every device.",
+      "paragraph": 13
+    },
+    {
+      "start": 209.373,
+      "end": 223.328,
+      "text": "Each device runs the forward and backward pass (the backward pass is just where the gradients come from — no calculus needed here) on its slice of the batch — and then the gradients have to be reconciled, or the replicas drift apart.",
+      "paragraph": 13
+    },
+    {
+      "start": 224.141,
+      "end": 234.125,
+      "text": "That reconciliation is exactly one all-reduce: sum the gradients across every shard, hand everyone the same result, then step the optimizer.",
+      "paragraph": 13
+    },
+    {
+      "start": 234.938,
+      "end": 249.973,
+      "text": "That all-reduce is the dominant communication in data-parallel training, and it rides the fast ICI ring inside a slice — which is why the topology lesson cared so much about putting a long torus axis where the all-reduce lives.",
+      "paragraph": 14
+    },
+    {
+      "start": 250.484,
+      "end": 254.361,
+      "text": "The control spectrum: Auto → Explicit → Manual.",
+      "paragraph": 15
+    },
+    {
+      "start": 255.058,
+      "end": 262.128,
+      "text": "\"Declare the layout, the compiler does the comms\" describes the two declarative modes — and that's where you should start.",
+      "paragraph": 16
+    },
+    {
+      "start": 262.57,
+      "end": 265.1,
+      "text": "JAX gives you a spectrum of control:",
+      "paragraph": 16
+    },
+    {
+      "start": 265.542,
+      "end": 271.637,
+      "text": "Auto — you annotate a few shardings; Shardy propagates them and inserts every collective.",
+      "paragraph": 17
+    },
+    {
+      "start": 271.811,
+      "end": 276.292,
+      "text": "The least code; jax.sharding.Mesh uses this.",
+      "paragraph": 17
+    },
+    {
+      "start": 276.676,
+      "end": 284.872,
+      "text": "Explicit (\"sharding in types\") — the sharding becomes part of a value's JAX type, so it's visible and checkable rather than inferred.",
+      "paragraph": 17
+    },
+    {
+      "start": 285.476,
+      "end": 291.212,
+      "text": "jax.make_mesh uses this — so the first code block above is Explicit.",
+      "paragraph": 17
+    },
+    {
+      "start": 291.537,
+      "end": 296.297,
+      "text": "(Both modes are declarative: you annotate, the compiler inserts the collectives.)",
+      "paragraph": 17
+    },
+    {
+      "start": 296.854,
+      "end": 305.701,
+      "text": "Manual — jax.shard_map: you write the per-device code and the collectives (jax.lax.psum, …) yourself.",
+      "paragraph": 17
+    },
+    {
+      "start": 306.258,
+      "end": 308.313,
+      "text": "Maximum control, maximum rope.",
+      "paragraph": 17
+    },
+    {
+      "start": 308.661,
+      "end": 309.439,
+      "text": "Infra bridge.",
+      "paragraph": 18
+    },
+    {
+      "start": 309.846,
+      "end": 315.302,
+      "text": "It's the same ladder as data access: ORM → typed query builder → raw SQL.",
+      "paragraph": 18
+    },
+    {
+      "start": 315.546,
+      "end": 327.504,
+      "text": "Auto is the ORM (concise, the engine plans the work); Explicit is the typed builder (the plan is visible in the types); shard_map is raw SQL (you hand-write exactly what runs).",
+      "paragraph": 18
+    },
+    {
+      "start": 328.108,
+      "end": 332.067,
+      "text": "Reach down the ladder only when the layer above can't express what you need.",
+      "paragraph": 18
+    },
+    {
+      "start": 332.671,
+      "end": 334.586,
+      "text": "Rendezvous is a networking step.",
+      "paragraph": 19
+    },
+    {
+      "start": 334.969,
+      "end": 338.534,
+      "text": "Before any chip does math, the hosts have to find each other.",
+      "paragraph": 20
+    },
+    {
+      "start": 339.486,
+      "end": 353.557,
+      "text": "One call — jax.distributed.initialize() (no arguments on Cloud TPU; it auto-detects) — points every process at a coordinator (process 0) and waits at a barrier until all of them check in.",
+      "paragraph": 20
+    },
+    {
+      "start": 354.057,
+      "end": 355.427,
+      "text": "Then the program runs.",
+      "paragraph": 20
+    },
+    {
+      "start": 356.205,
+      "end": 358.446,
+      "text": "This is the multi-host trap.",
+      "paragraph": 21
+    },
+    {
+      "start": 359.026,
+      "end": 369.591,
+      "text": "The rendezvous rides the DCN — the same host-to-host network with the MTU-8896 and firewall requirements from the provisioning lesson — not the ICI.",
+      "paragraph": 21
+    },
+    {
+      "start": 370.288,
+      "end": 377.927,
+      "text": "So the classic first failure is a barrier timeout at startup: one host can't reach the coordinator.",
+      "paragraph": 21
+    },
+    {
+      "start": 378.369,
+      "end": 381.236,
+      "text": "The chips are idle; nothing compiled wrong.",
+      "paragraph": 21
+    },
+    {
+      "start": 381.677,
+      "end": 394.088,
+      "text": "You look at DCN reachability — firewall rules, the coordinator's IP, MTU — exactly the gang-scheduling / leader-election failure you already know from Kubernetes, not a TPU fault.",
+      "paragraph": 21
+    },
+    {
+      "start": 394.413,
+      "end": 406.65,
+      "text": "And it stays all-or-nothing after startup: an SPMD job is gang-scheduled, so if a host or its DCN link dies mid-run, the whole job goes down — blast radius is the entire slice.",
+      "paragraph": 22
+    },
+    {
+      "start": 407.347,
+      "end": 412.734,
+      "text": "You don't lose the run, though: you restart from the last checkpoint (Orbax, the next lesson's star).",
+      "paragraph": 22
+    },
+    {
+      "start": 413.338,
+      "end": 418.109,
+      "text": "Plan capacity and checkpoint cadence around that all-or-nothing failure domain.",
+      "paragraph": 22
+    },
+    {
+      "start": 418.806,
+      "end": 420.037,
+      "text": "Why this matters.",
+      "paragraph": 23
+    },
+    {
+      "start": 420.547,
+      "end": 427.351,
+      "text": "Every megascale job you'll operate is SPMD: one binary, sharded data, compiler-inserted comms.",
+      "paragraph": 24
+    },
+    {
+      "start": 427.862,
+      "end": 445.323,
+      "text": "The engineer who treats the network as magic guesses when it stalls; the one who knows that you declared the layout and Shardy generated the collectives can read where the bytes go, size the all-reduce against ICI, and — when it hangs at the barrier — look at the DCN instead of blaming the chips.",
+      "paragraph": 24
+    },
+    {
+      "start": 445.927,
+      "end": 451.453,
+      "text": "That's the difference between a multi-host job that takes an afternoon to bring up and one that takes a week.",
+      "paragraph": 24
+    },
+    {
+      "start": 452.15,
+      "end": 452.998,
+      "text": "Put it together.",
+      "paragraph": 25
+    },
+    {
+      "start": 453.381,
+      "end": 454.902,
+      "text": "Read a sharding off the mesh.",
+      "paragraph": 26
+    },
+    {
+      "start": 455.505,
+      "end": 464.445,
+      "text": "In the explorer, set a 2×4 mesh and try PartitionSpec('data', None), then (None, 'model'), then fully replicated.",
+      "paragraph": 27
+    },
+    {
+      "start": 465.049,
+      "end": 470.308,
+      "text": "For each, say which chips hold which shard and which collective Shardy inserts.",
+      "paragraph": 27
+    },
+    {
+      "start": 470.818,
+      "end": 472.386,
+      "text": "Place the all-reduce.",
+      "paragraph": 28
+    },
+    {
+      "start": 473.338,
+      "end": 483.543,
+      "text": "Explain why data-parallel training needs an all-reduce on the backward pass, and which network (ICI vs DCN) you want it to ride on a single slice.",
+      "paragraph": 29
+    },
+    {
+      "start": 484.24,
+      "end": 485.772,
+      "text": "Pick a point on the spectrum.",
+      "paragraph": 30
+    },
+    {
+      "start": 486.469,
+      "end": 495.594,
+      "text": "Name the three control modes (Auto, Explicit, Manual) and say when you'd drop from Auto down to shard_map — and what you give up by doing so.",
+      "paragraph": 31
+    },
+    {
+      "start": 496.546,
+      "end": 497.73,
+      "text": "Debug the hang.",
+      "paragraph": 32
+    },
+    {
+      "start": 498.427,
+      "end": 503.802,
+      "text": "A fresh multi-host job times out at the startup barrier before any step runs.",
+      "paragraph": 33
+    },
+    {
+      "start": 504.615,
+      "end": 509.677,
+      "text": "State the single most likely cause and the first three things you'd check.",
+      "paragraph": 33
+    }
+  ]
+}
