@@ -1,0 +1,794 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-identity-and-access.bd4a9be13dfe.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "adccd3c381a693af0146c63ccc6663396cb23558066f27287e3ee14a75190db5",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.916,
+      "text": "One injection, one breach.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.357,
+      "end": 8.231,
+      "text": "The last lesson set a rule: least privilege limits the damage of any attack that gets through.",
+      "paragraph": 1
+    },
+    {
+      "start": 8.742,
+      "end": 11.459,
+      "text": "This lesson makes it concrete on Google Cloud.",
+      "paragraph": 1
+    },
+    {
+      "start": 11.97,
+      "end": 14.919,
+      "text": "Access on Google Cloud is managed by IAM.",
+      "paragraph": 2
+    },
+    {
+      "start": 15.302,
+      "end": 26.007,
+      "text": "A principal (a user, a group, a workload) is granted a role (a set of permissions) on a resource, such as a project or a single bucket, through an allow policy.",
+      "paragraph": 2
+    },
+    {
+      "start": 26.819,
+      "end": 30.326,
+      "text": "A service account is a principal for software rather than a person.",
+      "paragraph": 2
+    },
+    {
+      "start": 30.929,
+      "end": 37.349,
+      "text": "Many first agents run as a service account that some other workload already uses, with a broad role on the project.",
+      "paragraph": 3
+    },
+    {
+      "start": 37.79,
+      "end": 41.842,
+      "text": "That works, until the agent reads a document with an injected instruction.",
+      "paragraph": 3
+    },
+    {
+      "start": 42.539,
+      "end": 50.375,
+      "text": "The agent can then do anything that account can do: read the HR database, change production, reach into other projects.",
+      "paragraph": 3
+    },
+    {
+      "start": 51.072,
+      "end": 55.298,
+      "text": "Nothing in the logs says which agent did it, because several share the account.",
+      "paragraph": 3
+    },
+    {
+      "start": 55.809,
+      "end": 59.838,
+      "text": "Three changes shrink that blast radius, and they build on each other.",
+      "paragraph": 4
+    },
+    {
+      "start": 60.534,
+      "end": 63.367,
+      "text": "Step 1: give the agent its own identity.",
+      "paragraph": 5
+    },
+    {
+      "start": 63.971,
+      "end": 68.94,
+      "text": "Agent Identity gives each agent a dedicated principal on Google Cloud.",
+      "paragraph": 6
+    },
+    {
+      "start": 69.381,
+      "end": 81.954,
+      "text": "It is based on SPIFFE, an open standard for workload identity: each agent gets a cryptographic identity with an X.509 certificate that Google Cloud provisions and manages on the agent.",
+      "paragraph": 6
+    },
+    {
+      "start": 82.28,
+      "end": 86.389,
+      "text": "Agent Runtime, Gemini Enterprise, Cloud Run and GKE support it.",
+      "paragraph": 6
+    },
+    {
+      "start": 86.831,
+      "end": 90.105,
+      "text": "Compared with a shared service account, an agent identity:",
+      "paragraph": 7
+    },
+    {
+      "start": 90.256,
+      "end": 91.672,
+      "text": "belongs to one agent.",
+      "paragraph": 8
+    },
+    {
+      "start": 92.276,
+      "end": 98.824,
+      "text": "Agent identities are not shared by multiple workloads by default, so a grant to one reaches only that agent.",
+      "paragraph": 8
+    },
+    {
+      "start": 99.265,
+      "end": 101.076,
+      "text": "is the principal you grant to.",
+      "paragraph": 8
+    },
+    {
+      "start": 101.773,
+      "end": 107.88,
+      "text": "You grant roles directly to the agent's identifier, so each agent's access is set on its own.",
+      "paragraph": 8
+    },
+    {
+      "start": 108.321,
+      "end": 109.981,
+      "text": "shows up in audit logs.",
+      "paragraph": 8
+    },
+    {
+      "start": 110.364,
+      "end": 117.028,
+      "text": "The logs record the agent and, when it acts for a user, that user, so you can tell which agent did what.",
+      "paragraph": 8
+    },
+    {
+      "start": 117.539,
+      "end": 118.7,
+      "text": "is harder to steal.",
+      "paragraph": 8
+    },
+    {
+      "start": 118.874,
+      "end": 130.043,
+      "text": "It cannot be impersonated, it allows no long-lived keys, and its access tokens are bound to the agent's certificate, which is designed to stop a stolen token being reused elsewhere.",
+      "paragraph": 8
+    },
+    {
+      "start": 130.554,
+      "end": 137.02,
+      "text": "For agents governed by Agent Gateway, Context-Aware Access enforces that binding by default.",
+      "paragraph": 9
+    },
+    {
+      "start": 137.833,
+      "end": 148.143,
+      "text": "The agent reaches Google Cloud APIs and Agent Gateway over mTLS (mutual TLS, where both sides present certificates) with certificate-bound tokens.",
+      "paragraph": 9
+    },
+    {
+      "start": 148.84,
+      "end": 164.049,
+      "text": "Agent Gateway terminates mTLS, so beyond it the binding is carried by DPoP (Demonstrating Proof-of-Possession, RFC 9449): proofs signed with the agent's private key, which Context-Aware Access checks.",
+      "paragraph": 9
+    },
+    {
+      "start": 164.862,
+      "end": 171.271,
+      "text": "Google's words for the result: \"compromised tokens are useless outside of their intended, trusted runtimes.\"",
+      "paragraph": 9
+    },
+    {
+      "start": 171.874,
+      "end": 173.871,
+      "text": "What an agent principal looks like.",
+      "paragraph": 10
+    },
+    {
+      "start": 174.382,
+      "end": 179.455,
+      "text": "Each agent identity has a SPIFFE ID and a matching IAM principal identifier.",
+      "paragraph": 11
+    },
+    {
+      "start": 179.966,
+      "end": 183.67,
+      "text": "For an agent on Agent Runtime in an organization, the principal is:",
+      "paragraph": 11
+    },
+    {
+      "start": 183.995,
+      "end": 202.617,
+      "text": "The part before /resources is the trust domain: agents.global.org-ORGANIZATION_ID.system.id.goog for an organization, or agents.global.proj-PROJECT_NUMBER.system.id.goog for a project with no organization.",
+      "paragraph": 12
+    },
+    {
+      "start": 203.058,
+      "end": 210.024,
+      "text": "The rest names the resource that hosts the agent (Gemini Enterprise agents use discoveryengine in place of aiplatform).",
+      "paragraph": 12
+    },
+    {
+      "start": 210.721,
+      "end": 214.807,
+      "text": "You grant roles to that identifier the way you grant them to any principal.",
+      "paragraph": 12
+    },
+    {
+      "start": 215.016,
+      "end": 240.488,
+      "text": "To grant one role to every agent in a project, use the principal set principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER; principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/ covers every agent in the organization.",
+      "paragraph": 12
+    },
+    {
+      "start": 240.964,
+      "end": 244.273,
+      "text": "Prefer the single agent, for the same reason as Step 2 below.",
+      "paragraph": 12
+    },
+    {
+      "start": 245.388,
+      "end": 250.821,
+      "text": "Two lifecycle rules follow from the identity being derived from the hosting resource's ID:",
+      "paragraph": 13
+    },
+    {
+      "start": 251.518,
+      "end": 253.979,
+      "text": "A redeployed agent is a new principal.",
+      "paragraph": 14
+    },
+    {
+      "start": 254.49,
+      "end": 263.221,
+      "text": "Delete an agent and deploy a replacement, even with the same name, code and configuration, and it gets a new resource ID and so a new identifier.",
+      "paragraph": 14
+    },
+    {
+      "start": 263.662,
+      "end": 266.889,
+      "text": "The old grants don't apply to it; grant the roles again.",
+      "paragraph": 14
+    },
+    {
+      "start": 267.168,
+      "end": 269.455,
+      "text": "Deleting an agent leaves its grants behind.",
+      "paragraph": 14
+    },
+    {
+      "start": 269.896,
+      "end": 273.878,
+      "text": "Its IAM bindings stay in your policies as inactive grants.",
+      "paragraph": 14
+    },
+    {
+      "start": 274.261,
+      "end": 276.502,
+      "text": "Remove them when you decommission the agent.",
+      "paragraph": 14
+    },
+    {
+      "start": 276.943,
+      "end": 278.929,
+      "text": "Where the agent's credentials come from.",
+      "paragraph": 15
+    },
+    {
+      "start": 279.625,
+      "end": 282.597,
+      "text": "Agent Identity supports three kinds of credential.",
+      "paragraph": 16
+    },
+    {
+      "start": 282.98,
+      "end": 290.957,
+      "text": "The agent's X.509 certificate is provisioned on it automatically, valid for 24 hours and kept current by Google Cloud.",
+      "paragraph": 16
+    },
+    {
+      "start": 291.561,
+      "end": 308.545,
+      "text": "For Google Cloud APIs (.googleapis.com) it gets short-lived OAuth 2.0 access tokens, which Application Default Credentials fetches from the metadata server, so Google Cloud client libraries use the agent's identity with no code change.",
+      "paragraph": 16
+    },
+    {
+      "start": 308.929,
+      "end": 322.989,
+      "text": "For services outside Google, and for Cloud Run or GKE endpoints, it can get OIDC ID tokens: signed JWTs whose sub claim is the agent's SPIFFE ID (in Preview at the time of writing).",
+      "paragraph": 16
+    },
+    {
+      "start": 323.941,
+      "end": 329.188,
+      "text": "An ID token lets a service outside Google trust the agent without holding any Google secret.",
+      "paragraph": 17
+    },
+    {
+      "start": 329.699,
+      "end": 342.796,
+      "text": "The receiver fetches the issuer's public keys from an unauthenticated JWKS endpoint, checks the token's issuer, audience and expiry, and then compares sub against its own allowlist of agent SPIFFE IDs.",
+      "paragraph": 17
+    },
+    {
+      "start": 343.306,
+      "end": 354.568,
+      "text": "By default the token's cnf claim also carries the fingerprint of the agent's certificate, so a receiver that requires mTLS can reject a token presented with any other certificate.",
+      "paragraph": 17
+    },
+    {
+      "start": 355.079,
+      "end": 358.782,
+      "text": "Follow the invoice agent in Where an agent's credentials come from.",
+      "paragraph": 18
+    },
+    {
+      "start": 359.224,
+      "end": 368.627,
+      "text": "Predict what a copied access token can do, then step through its two calls on its own authority, one inside Google Cloud and one outside it, and the replay at the end.",
+      "paragraph": 18
+    },
+    {
+      "start": 369.231,
+      "end": 375.013,
+      "text": "Explain it: BigQuery and the partner API each trust the agent, but through different tokens.",
+      "paragraph": 19
+    },
+    {
+      "start": 375.826,
+      "end": 380.214,
+      "text": "What does each one check, and why does the partner never need a Google credential?",
+      "paragraph": 19
+    },
+    {
+      "start": 381.166,
+      "end": 384.116,
+      "text": "Step 2: grant only what the tools need.",
+      "paragraph": 20
+    },
+    {
+      "start": 384.928,
+      "end": 389.712,
+      "text": "An identity of its own does nothing for the blast radius if it holds a broad role.",
+      "paragraph": 21
+    },
+    {
+      "start": 390.664,
+      "end": 392.556,
+      "text": "Work out access from the tools:",
+      "paragraph": 21
+    },
+    {
+      "start": 392.997,
+      "end": 394.797,
+      "text": "List what each tool touches.",
+      "paragraph": 22
+    },
+    {
+      "start": 395.308,
+      "end": 399.858,
+      "text": "The invoice tool reads one bucket; the lookup tool reads one dataset.",
+      "paragraph": 22
+    },
+    {
+      "start": 400.241,
+      "end": 401.17,
+      "text": "Nothing writes.",
+      "paragraph": 22
+    },
+    {
+      "start": 401.983,
+      "end": 404.827,
+      "text": "Grant the narrowest role on the narrowest resource.",
+      "paragraph": 22
+    },
+    {
+      "start": 405.211,
+      "end": 410.447,
+      "text": "A read-only role on that bucket, and one on that dataset, granted to the agent's principal.",
+      "paragraph": 22
+    },
+    {
+      "start": 411.143,
+      "end": 417.958,
+      "text": "Avoid project-wide grants and the broad basic roles (Owner, Editor), which reach most resources in the project.",
+      "paragraph": 22
+    },
+    {
+      "start": 418.399,
+      "end": 420.234,
+      "text": "Assume the injection will succeed.",
+      "paragraph": 22
+    },
+    {
+      "start": 420.744,
+      "end": 424.123,
+      "text": "Ask what a hijacked agent could do with exactly these grants.",
+      "paragraph": 22
+    },
+    {
+      "start": 424.506,
+      "end": 427.745,
+      "text": "Here: read invoices and one dataset, nothing else.",
+      "paragraph": 22
+    },
+    {
+      "start": 428.349,
+      "end": 433.214,
+      "text": "A permission error is a cheap, visible failure that you fix by adding one narrow grant.",
+      "paragraph": 23
+    },
+    {
+      "start": 433.91,
+      "end": 437.846,
+      "text": "Broad access fails silently, on the day someone exploits it.",
+      "paragraph": 23
+    },
+    {
+      "start": 438.659,
+      "end": 441.201,
+      "text": "Step 3: cap the reach with a boundary.",
+      "paragraph": 24
+    },
+    {
+      "start": 441.271,
+      "end": 442.211,
+      "text": "Grants drift.",
+      "paragraph": 25
+    },
+    {
+      "start": 442.653,
+      "end": 448.365,
+      "text": "Another team adds a role for a new feature; someone grants a broad role to debug and forgets it.",
+      "paragraph": 25
+    },
+    {
+      "start": 448.875,
+      "end": 453.45,
+      "text": "A Principal Access Boundary (PAB) policy guards against that.",
+      "paragraph": 25
+    },
+    {
+      "start": 454.262,
+      "end": 458.535,
+      "text": "It defines the resources the principals it covers are eligible to access.",
+      "paragraph": 25
+    },
+    {
+      "start": 459.139,
+      "end": 467.521,
+      "text": "If a resource is outside the boundary, they cannot reach it (for the permissions the boundary supports), regardless of the roles they have been granted.",
+      "paragraph": 25
+    },
+    {
+      "start": 468.125,
+      "end": 474.359,
+      "text": "A boundary applies to a set of principals that includes the agent, rather than being written into each role grant.",
+      "paragraph": 25
+    },
+    {
+      "start": 475.056,
+      "end": 478.074,
+      "text": "Roles grant; a boundary caps.",
+      "paragraph": 26
+    },
+    {
+      "start": 478.771,
+      "end": 482.649,
+      "text": "A PAB policy can only block or not block; it never grants.",
+      "paragraph": 26
+    },
+    {
+      "start": 483.148,
+      "end": 484.32,
+      "text": "So you use both:",
+      "paragraph": 26
+    },
+    {
+      "start": 484.704,
+      "end": 487.258,
+      "text": "the role grants say what the agent can do;.",
+      "paragraph": 27
+    },
+    {
+      "start": 487.85,
+      "end": 494.189,
+      "text": "the boundary says the furthest it can ever reach, such as the finance project only, whatever is granted later.",
+      "paragraph": 27
+    },
+    {
+      "start": 494.769,
+      "end": 496.023,
+      "text": "Three limits to know.",
+      "paragraph": 28
+    },
+    {
+      "start": 496.406,
+      "end": 504.8,
+      "text": "By default, with no PAB policy, a principal is eligible to access any Google Cloud resource; the cap exists only once you add one.",
+      "paragraph": 28
+    },
+    {
+      "start": 505.404,
+      "end": 513.217,
+      "text": "A PAB policy only blocks access that involves the permissions it supports, so it backs up narrow grants rather than replacing them.",
+      "paragraph": 28
+    },
+    {
+      "start": 513.728,
+      "end": 529.726,
+      "text": "And when several PAB policies apply to the same principal, for example set at different scopes, their eligible resources combine: a finance-only boundary does not cancel another applicable policy that also makes HR eligible.",
+      "paragraph": 28
+    },
+    {
+      "start": 530.33,
+      "end": 535.787,
+      "text": "The finance-only cap holds only if every policy that applies allows only finance.",
+      "paragraph": 28
+    },
+    {
+      "start": 536.228,
+      "end": 540.697,
+      "text": "A common trap: broad basic roles \"to avoid permission errors\".",
+      "paragraph": 29
+    },
+    {
+      "start": 541.649,
+      "end": 548.406,
+      "text": "Owner reaches most resources in the project, so a single injected instruction can read, change or delete any of it.",
+      "paragraph": 29
+    },
+    {
+      "start": 548.917,
+      "end": 553.503,
+      "text": "Grant the narrowest roles the tools need, and add a boundary that covers the agent.",
+      "paragraph": 29
+    },
+    {
+      "start": 554.014,
+      "end": 556.836,
+      "text": "Try it: which doors can the agent open?",
+      "paragraph": 30
+    },
+    {
+      "start": 557.01,
+      "end": 565.45,
+      "text": "In Which doors can the agent open?, an invoice contains an injected request for Finance exports, HR payroll and Production backups.",
+      "paragraph": 31
+    },
+    {
+      "start": 566.054,
+      "end": 569.792,
+      "text": "The agent attempts those reads as well as its intended invoice read.",
+      "paragraph": 31
+    },
+    {
+      "start": 570.233,
+      "end": 577.025,
+      "text": "These attempts are scripted: IAM checks permissions; it does not decide whether the text is malicious.",
+      "paragraph": 31
+    },
+    {
+      "start": 577.977,
+      "end": 582.691,
+      "text": "Start with an invoices-only read grant and the Finance boundary on.",
+      "paragraph": 32
+    },
+    {
+      "start": 583.643,
+      "end": 587.997,
+      "text": "Predict which doors will open if someone adds an organization-wide read grant.",
+      "paragraph": 32
+    },
+    {
+      "start": 588.508,
+      "end": 591.561,
+      "text": "Choose an answer, then press Add broad read grant.",
+      "paragraph": 32
+    },
+    {
+      "start": 592.165,
+      "end": 597.854,
+      "text": "Next, press Remove all grants and watch what happens while the boundary stays in place.",
+      "paragraph": 32
+    },
+    {
+      "start": 598.365,
+      "end": 603.879,
+      "text": "Explain it: Why did the broad grant open Exports but leave Payroll closed?",
+      "paragraph": 33
+    },
+    {
+      "start": 604.576,
+      "end": 610.357,
+      "text": "Why did Invoices close when you removed all grants, even though it stayed inside the Finance outline?",
+      "paragraph": 33
+    },
+    {
+      "start": 610.429,
+      "end": 616.919,
+      "text": "This fixture uses four private Cloud Storage buckets in three projects under one organization.",
+      "paragraph": 34
+    },
+    {
+      "start": 617.36,
+      "end": 624.581,
+      "text": "The read role is roles/storage.objectViewer, granted on the Invoices bucket or inherited from the organization.",
+      "paragraph": 34
+    },
+    {
+      "start": 625.278,
+      "end": 633.01,
+      "text": "Each attempt reads one existing object using storage.objects.get, which PAB enforcement version 1 covers.",
+      "paragraph": 34
+    },
+    {
+      "start": 633.614,
+      "end": 642.426,
+      "text": "Uniform bucket-level access is enabled; there are no public grants, ACL grants, other role grants, deny policies or conditional bindings.",
+      "paragraph": 34
+    },
+    {
+      "start": 642.867,
+      "end": 648.393,
+      "text": "The map shows these object reads, not every permission in the role or every IAM check.",
+      "paragraph": 34
+    },
+    {
+      "start": 648.834,
+      "end": 654.268,
+      "text": "There is exactly one applicable Finance PAB when the boundary is on, and none when it is off.",
+      "paragraph": 35
+    },
+    {
+      "start": 654.779,
+      "end": 662.534,
+      "text": "With several applicable PABs, eligible resources combine by union: another policy can make HR eligible.",
+      "paragraph": 35
+    },
+    {
+      "start": 662.975,
+      "end": 667.073,
+      "text": "The outline represents resource eligibility, not a network firewall.",
+      "paragraph": 35
+    },
+    {
+      "start": 667.457,
+      "end": 668.327,
+      "text": "Put it together.",
+      "paragraph": 36
+    },
+    {
+      "start": 668.478,
+      "end": 670.452,
+      "text": "See what a broad grant adds.",
+      "paragraph": 37
+    },
+    {
+      "start": 671.149,
+      "end": 680.39,
+      "text": "In Which doors can the agent open?, press Reset, choose a prediction, and press Add broad read grant with the Finance boundary on.",
+      "paragraph": 38
+    },
+    {
+      "start": 680.831,
+      "end": 685.092,
+      "text": "Name the newly readable bucket and the two buckets that remain outside the boundary.",
+      "paragraph": 38
+    },
+    {
+      "start": 685.603,
+      "end": 687.844,
+      "text": "Separate eligibility from permission.",
+      "paragraph": 39
+    },
+    {
+      "start": 688.355,
+      "end": 691.977,
+      "text": "Keep the Finance boundary on and press Remove all grants.",
+      "paragraph": 40
+    },
+    {
+      "start": 692.36,
+      "end": 696.366,
+      "text": "Explain why zero buckets are readable even though two remain eligible.",
+      "paragraph": 40
+    },
+    {
+      "start": 696.807,
+      "end": 698.328,
+      "text": "Choose the narrow grant.",
+      "paragraph": 41
+    },
+    {
+      "start": 698.839,
+      "end": 705.898,
+      "text": "Press Restore invoices-only grant, then Add broad read grant and turn the Finance boundary Off.",
+      "paragraph": 42
+    },
+    {
+      "start": 706.408,
+      "end": 709.891,
+      "text": "Compare four readable buckets with two when it is On.",
+      "paragraph": 42
+    },
+    {
+      "start": 710.402,
+      "end": 714.512,
+      "text": "Press Reset to return to the grant needed by the invoice tool alone.",
+      "paragraph": 42
+    },
+    {
+      "start": 714.895,
+      "end": 716.254,
+      "text": "Name the two tokens.",
+      "paragraph": 43
+    },
+    {
+      "start": 716.695,
+      "end": 721.559,
+      "text": "In Where an agent's credentials come from, step to 3 and then to 6.",
+      "paragraph": 44
+    },
+    {
+      "start": 721.942,
+      "end": 729.222,
+      "text": "Name the token each call carries, who issued it, and what BigQuery and the partner API each check before they let the call through.",
+      "paragraph": 44
+    },
+    {
+      "start": 730.035,
+      "end": 731.672,
+      "text": "Explain the failed replay.",
+      "paragraph": 45
+    },
+    {
+      "start": 731.846,
+      "end": 734.179,
+      "text": "Pick an answer, then step to 7.",
+      "paragraph": 46
+    },
+    {
+      "start": 734.992,
+      "end": 742.156,
+      "text": "Say why the copied access token can't be replayed from the laptop, and which default policy enforces that.",
+      "paragraph": 46
+    },
+    {
+      "start": 742.852,
+      "end": 743.514,
+      "text": "Recap.",
+      "paragraph": 47
+    },
+    {
+      "start": 744.118,
+      "end": 752.267,
+      "text": "Give each agent its own identity: per-agent grants, per-agent audit, an identity not shared by default, and no long-lived keys.",
+      "paragraph": 48
+    },
+    {
+      "start": 752.871,
+      "end": 763.552,
+      "text": "An agent principal is a SPIFFE-based identifier derived from the resource that hosts it: a redeployed agent is a new principal, and a deleted one leaves inactive grants to remove.",
+      "paragraph": 48
+    },
+    {
+      "start": 763.994,
+      "end": 777.438,
+      "text": "The agent's own credentials: a 24-hour X.509 certificate, certificate-bound access tokens for Google Cloud APIs, and OIDC ID tokens that services outside Google verify with public keys.",
+      "paragraph": 48
+    },
+    {
+      "start": 778.134,
+      "end": 785.553,
+      "text": "Grant the narrowest roles on the narrowest resources its tools need, and design as if prompt injection will succeed.",
+      "paragraph": 48
+    },
+    {
+      "start": 786.064,
+      "end": 789.71,
+      "text": "Roles grant; a Principal Access Boundary caps.",
+      "paragraph": 48
+    },
+    {
+      "start": 790.151,
+      "end": 795.445,
+      "text": "Use both, so a mistaken grant later still cannot reach past the boundary.",
+      "paragraph": 48
+    }
+  ]
+}
