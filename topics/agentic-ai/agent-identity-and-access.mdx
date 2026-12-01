@@ -120,7 +120,7 @@ quiz:
       - "Give the agent a long-lived API key and match it against a list of keys"
     answer: 1
     explanation: "Outside Google, the agent's identity travels as an OIDC ID token whose sub is its SPIFFE ID. The partner verifies the signature with the public JWKS keys, checks iss, aud and exp, and allows only SPIFFE IDs it trusts, with no Google credentials of its own. An access token is for Google Cloud APIs, and a long-lived key is the kind of secret Agent Identity avoids."
-status: draft
+status: published
 updated: "2026-11-19"
 ---
 

@@ -161,7 +161,7 @@ quiz:
     answer: 1
     explanation: "A graph cycle must contain a routed edge, but the engine does not bound it. Keep an attempts counter in state and have the router return DONE (or an escalation route) when it reaches the cap. The run's LLM call limit would eventually stop a cycle that calls a model, but that is a last-resort backstop, not a design. There is no built-in limit of ten, a routed edge can be taken many times, and a JoinNode gathers parallel branches; it does not bound loops."
 updated: "2026-11-17"
-status: draft
+status: published
 ---
 
 ## More agents is not the goal

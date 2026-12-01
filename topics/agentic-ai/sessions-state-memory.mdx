@@ -116,7 +116,7 @@ quiz:
       - "Neither: paste the user's memories into the instruction when the session starts"
     answer: 1
     explanation: "load_memory is a tool the model calls only when memory would help, so turns that need none skip the lookup. preload_memory runs a lookup on every model call (several in a turn that calls tools), which suits agents that almost always need context. Pasting memories into the instruction spends tokens on every call and goes stale within the session."
-status: draft
+status: published
 updated: "2026-11-17"
 ---
 

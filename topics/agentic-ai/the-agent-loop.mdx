@@ -93,7 +93,7 @@ quiz:
       - "The second tool is badly described, so the model spends its last call choosing it"
     answer: 1
     explanation: "Each dependent tool call needs its own model call to propose it, and the answer needs one more after the last result, so this path takes three model calls and a cap of 2 cuts it short. It is not looping: two different tools, each called once, with progress between them, is a healthy trace. Size the cap from the task's longest legitimate path, with headroom. (Independent lookups can be proposed together in one model call, as parallel calls; these could not, because the second needed the first's result.)"
-status: draft
+status: published
 updated: "2026-11-17"
 ---
 
