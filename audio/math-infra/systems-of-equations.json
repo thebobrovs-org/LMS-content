@@ -1,0 +1,452 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/math-infra/systems-of-equations.801c52a4caa5.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "23c62ae9367ef8088b05e2699edfccf64a212ad2eb21ff0ef02580cbb10e1e37",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.126,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.405,
+      "end": 5.654,
+      "text": "A matrix like [[1, 1], [1, 4]] looks like a wall of abstract numbers.",
+      "paragraph": 1
+    },
+    {
+      "start": 5.933,
+      "end": 10.948,
+      "text": "The most grounded way to read one: it's a list of constraints with the variable names stripped out.",
+      "paragraph": 1
+    },
+    {
+      "start": 11.273,
+      "end": 14.663,
+      "text": "And you already write these — every time you do capacity planning.",
+      "paragraph": 1
+    },
+    {
+      "start": 14.942,
+      "end": 16.59,
+      "text": "\"The rack holds 40 nodes.\"",
+      "paragraph": 1
+    },
+    {
+      "start": 16.973,
+      "end": 18.552,
+      "text": "\"The budget is $100k.\"",
+      "paragraph": 1
+    },
+    {
+      "start": 19.156,
+      "end": 24.265,
+      "text": "Each sentence is a rule; together they pin down exactly one valid configuration.",
+      "paragraph": 1
+    },
+    {
+      "start": 24.508,
+      "end": 28.792,
+      "text": "That's all a small matrix is — your constraints, stored for a computer.",
+      "paragraph": 1
+    },
+    {
+      "start": 29.233,
+      "end": 30.522,
+      "text": "Scope, up front.",
+      "paragraph": 2
+    },
+    {
+      "start": 30.801,
+      "end": 35.027,
+      "text": "This is foundational literacy — how to read a matrix as a set of rules.",
+      "paragraph": 2
+    },
+    {
+      "start": 35.305,
+      "end": 37.941,
+      "text": "It is not how neural networks use matrices.",
+      "paragraph": 2
+    },
+    {
+      "start": 38.324,
+      "end": 45.766,
+      "text": "Neural nets don't solve systems like this; they use matrices as learned transformations applied by matmul (see What a Neuron Learns).",
+      "paragraph": 2
+    },
+    {
+      "start": 46.462,
+      "end": 50.862,
+      "text": "Solving systems of equations lives in classical ML and optimization.",
+      "paragraph": 2
+    },
+    {
+      "start": 51.559,
+      "end": 57.19,
+      "text": "We'll come back to this at the end — just don't leave thinking training inverts matrices.",
+      "paragraph": 2
+    },
+    {
+      "start": 57.468,
+      "end": 58.269,
+      "text": "It doesn't.",
+      "paragraph": 2
+    },
+    {
+      "start": 58.594,
+      "end": 60.87,
+      "text": "Equations are just lazy English.",
+      "paragraph": 3
+    },
+    {
+      "start": 61.148,
+      "end": 64.295,
+      "text": "You do this algebra daily; you just don't write the symbols.",
+      "paragraph": 4
+    },
+    {
+      "start": 64.991,
+      "end": 69.403,
+      "text": "\"I have 40 slots in the rack for CPUs and GPUs\" — you just said:",
+      "paragraph": 4
+    },
+    {
+      "start": 69.612,
+      "end": 72.909,
+      "text": "C is how many CPUs, G how many GPUs.",
+      "paragraph": 5
+    },
+    {
+      "start": 73.351,
+      "end": 79.295,
+      "text": "The notation isn't math-class abstraction; it's keystroke compression for a sentence you already think in.",
+      "paragraph": 5
+    },
+    {
+      "start": 79.991,
+      "end": 85.82,
+      "text": "Add the money rule — CPUs cost $1k, GPUs $4k, budget $100k:",
+      "paragraph": 6
+    },
+    {
+      "start": 86.203,
+      "end": 90.765,
+      "text": "A \"system\" is overlapping constraints — solved at the intersection.",
+      "paragraph": 7
+    },
+    {
+      "start": 91.207,
+      "end": 92.925,
+      "text": "You never plan against one limit.",
+      "paragraph": 8
+    },
+    {
+      "start": 93.366,
+      "end": 99.055,
+      "text": "You have rack space and a budget, and the question is: what config makes both true at once?",
+      "paragraph": 8
+    },
+    {
+      "start": 99.751,
+      "end": 110.224,
+      "text": "Geometrically, each equation is a line — every valid (C, G) combination along it — and the answer is where the lines cross: the one config that satisfies both.",
+      "paragraph": 8
+    },
+    {
+      "start": 110.665,
+      "end": 116.969,
+      "text": "Drag the rack capacity and the budget and watch the intersection — the valid config — slide around.",
+      "paragraph": 9
+    },
+    {
+      "start": 117.294,
+      "end": 122.855,
+      "text": "Then flip \"conflicting constraints\" to see what happens when no config can satisfy both:",
+      "paragraph": 9
+    },
+    {
+      "start": 123.97,
+      "end": 125.131,
+      "text": "Infra bridge.",
+      "paragraph": 10
+    },
+    {
+      "start": 125.943,
+      "end": 133.234,
+      "text": "This is just constraint solving — the same thing a scheduler or a bin-packer does when it places workloads under several limits at once.",
+      "paragraph": 10
+    },
+    {
+      "start": 133.931,
+      "end": 141.86,
+      "text": "The \"solution\" is the point where every limit is simultaneously satisfied; tighten one limit and the feasible point moves.",
+      "paragraph": 10
+    },
+    {
+      "start": 142.557,
+      "end": 146.017,
+      "text": "The matrix is the coefficients, with the names stripped off.",
+      "paragraph": 11
+    },
+    {
+      "start": 146.62,
+      "end": 147.816,
+      "text": "Here's the translation.",
+      "paragraph": 12
+    },
+    {
+      "start": 148.629,
+      "end": 149.592,
+      "text": "Take the system:",
+      "paragraph": 12
+    },
+    {
+      "start": 149.976,
+      "end": 156.489,
+      "text": "A computer doesn't care that the variables are \"CPUs\" and \"GPUs\" — it only needs the multipliers.",
+      "paragraph": 13
+    },
+    {
+      "start": 157.092,
+      "end": 159.496,
+      "text": "So it keeps just those, as a grid:",
+      "paragraph": 13
+    },
+    {
+      "start": 159.937,
+      "end": 164.488,
+      "text": "That A is the matrix — a 2-D array of coefficients, nothing more.",
+      "paragraph": 14
+    },
+    {
+      "start": 165.185,
+      "end": 170.7,
+      "text": "The English (\"CPUs,\" \"budget\") lived in your head; the machine stores the numbers.",
+      "paragraph": 14
+    },
+    {
+      "start": 171.512,
+      "end": 176.69,
+      "text": "That's the whole demystification: a matrix is a table of rules with the words removed.",
+      "paragraph": 14
+    },
+    {
+      "start": 177.387,
+      "end": 179.825,
+      "text": "Singular: when the rules can't all hold.",
+      "paragraph": 15
+    },
+    {
+      "start": 180.034,
+      "end": 181.857,
+      "text": "What if two rules contradict?",
+      "paragraph": 16
+    },
+    {
+      "start": 182.46,
+      "end": 189.508,
+      "text": "\"Max 40 nodes\" and \"exactly 55 nodes\" plot as parallel lines — same slope, never crossing.",
+      "paragraph": 16
+    },
+    {
+      "start": 189.949,
+      "end": 194.245,
+      "text": "There's no config that satisfies both, so the system has no solution.",
+      "paragraph": 16
+    },
+    {
+      "start": 194.848,
+      "end": 201.698,
+      "text": "(The mirror case: two rules that are secretly the same — identical lines — have infinitely many solutions.)",
+      "paragraph": 16
+    },
+    {
+      "start": 202.65,
+      "end": 206.598,
+      "text": "Either way the matrix is singular — there's no single answer.",
+      "paragraph": 16
+    },
+    {
+      "start": 206.981,
+      "end": 217.198,
+      "text": "(Solving a system is basically dividing both sides by the matrix — called inverting it; a singular matrix is the divide-by-zero case, so the operation has no result.",
+      "paragraph": 16
+    },
+    {
+      "start": 217.802,
+      "end": 222.004,
+      "text": "That \"no result\" is what a determinant of 0 signals.)",
+      "paragraph": 16
+    },
+    {
+      "start": 223.119,
+      "end": 224.082,
+      "text": "Infra bridge.",
+      "paragraph": 17
+    },
+    {
+      "start": 224.291,
+      "end": 230.7,
+      "text": "A singular system is un-deployable constraints — \"min 50 nodes\" and \"max 40 nodes\" in the same plan.",
+      "paragraph": 17
+    },
+    {
+      "start": 231.211,
+      "end": 234.775,
+      "text": "No amount of solving finds a config, because none exists.",
+      "paragraph": 17
+    },
+    {
+      "start": 235.472,
+      "end": 240.685,
+      "text": "Spotting that the rules conflict (rather than blaming the solver) is the operator's read.",
+      "paragraph": 17
+    },
+    {
+      "start": 241.381,
+      "end": 244.133,
+      "text": "So how does ML actually use matrices?",
+      "paragraph": 18
+    },
+    {
+      "start": 244.574,
+      "end": 245.445,
+      "text": "Not like this.",
+      "paragraph": 19
+    },
+    {
+      "start": 245.828,
+      "end": 254.314,
+      "text": "A neural network never solves Ax = b, never inverts a matrix, and won't throw a \"singular matrix\" error in normal training.",
+      "paragraph": 19
+    },
+    {
+      "start": 254.825,
+      "end": 265.646,
+      "text": "Its matrices are the weights — learned numbers that transform one vector of activations into the next, applied by matmul (the neuron lesson is the real story).",
+      "paragraph": 19
+    },
+    {
+      "start": 266.458,
+      "end": 270.464,
+      "text": "It learns them by gradient descent, not by solving.",
+      "paragraph": 19
+    },
+    {
+      "start": 271.068,
+      "end": 272.263,
+      "text": "So why learn this?",
+      "paragraph": 20
+    },
+    {
+      "start": 272.507,
+      "end": 288.355,
+      "text": "Because reading a matrix as \"a table of coefficients\" is the same skill either way — whether those coefficients are constraints you solve (classical ML, optimization, linear solvers) or weights you multiply (deep learning).",
+      "paragraph": 20
+    },
+    {
+      "start": 289.168,
+      "end": 307.291,
+      "text": "The grid of numbers stops being mysterious — and you can tell which world you're in: you'll meet the solve-a-system mode reading optimization-tool output or a classical-ML pipeline, while the transform-with-weights mode is what runs on the accelerators you provision.",
+      "paragraph": 20
+    },
+    {
+      "start": 308.243,
+      "end": 309.636,
+      "text": "Why this matters.",
+      "paragraph": 21
+    },
+    {
+      "start": 310.588,
+      "end": 313.27,
+      "text": "A matrix is no longer abstract.",
+      "paragraph": 22
+    },
+    {
+      "start": 313.711,
+      "end": 321.478,
+      "text": "It's a table of rules/numbers with the words stripped — you can read one without flinching, in any context it shows up.",
+      "paragraph": 22
+    },
+    {
+      "start": 321.989,
+      "end": 324.056,
+      "text": "You can spot impossible constraints.",
+      "paragraph": 22
+    },
+    {
+      "start": 324.868,
+      "end": 335.131,
+      "text": "\"Singular / conflicting\" is the same shape as an over-constrained capacity plan — recognizing it saves you from chasing a solver bug that's really a contradiction in the requirements.",
+      "paragraph": 22
+    },
+    {
+      "start": 335.944,
+      "end": 345.963,
+      "text": "It separates two matrix worlds cleanly: solving systems (classical ML, optimization) vs transforming with weights (neural nets).",
+      "paragraph": 22
+    },
+    {
+      "start": 346.567,
+      "end": 350.944,
+      "text": "Knowing which one you're looking at is half of not being confused by \"the matrix.\"",
+      "paragraph": 22
+    },
+    {
+      "start": 351.269,
+      "end": 352.117,
+      "text": "Put it together.",
+      "paragraph": 23
+    },
+    {
+      "start": 352.268,
+      "end": 353.313,
+      "text": "Write the rules.",
+      "paragraph": 24
+    },
+    {
+      "start": 353.917,
+      "end": 365.213,
+      "text": "Take \"the rack holds 32 nodes\" and \"the budget is $80k at $1k/CPU, $4k/GPU,\" write both as equations, and say what their intersection would tell you.",
+      "paragraph": 25
+    },
+    {
+      "start": 365.817,
+      "end": 367.094,
+      "text": "Strip to a matrix.",
+      "paragraph": 26
+    },
+    {
+      "start": 367.419,
+      "end": 371.97,
+      "text": "Turn that system into a coefficient matrix A and a constants vector b.",
+      "paragraph": 27
+    },
+    {
+      "start": 372.667,
+      "end": 376.719,
+      "text": "Say, in one sentence, what got thrown away in the translation.",
+      "paragraph": 27
+    },
+    {
+      "start": 377.322,
+      "end": 377.984,
+      "text": "Break it.",
+      "paragraph": 28
+    },
+    {
+      "start": 378.681,
+      "end": 382.036,
+      "text": "In the sim, flip on conflicting constraints.",
+      "paragraph": 29
+    },
+    {
+      "start": 382.477,
+      "end": 391.811,
+      "text": "Explain what \"singular\" means in plain capacity-planning terms — and then state how this differs from how a neural network uses a matrix.",
+      "paragraph": 29
+    }
+  ]
+}

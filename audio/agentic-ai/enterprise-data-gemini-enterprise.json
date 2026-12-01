@@ -1,0 +1,362 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/enterprise-data-gemini-enterprise.ff0a500955b5.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "664dd3dab34b5a472d686df287f4e18c70168ef509d641aedb655b095907f038",
+  "cues": [
+    {
+      "start": 0,
+      "end": 2.264,
+      "text": "Data is what makes the agent useful.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.775,
+      "end": 9.567,
+      "text": "An agent can only answer from what it can reach, and it is only safe if it reaches no more than the person asking could.",
+      "paragraph": 1
+    },
+    {
+      "start": 10.263,
+      "end": 16.44,
+      "text": "In Gemini Enterprise both depend on three pieces, and scenario questions turn on keeping them apart.",
+      "paragraph": 1
+    },
+    {
+      "start": 16.823,
+      "end": 19.006,
+      "text": "Apps, data stores and connectors.",
+      "paragraph": 2
+    },
+    {
+      "start": 19.447,
+      "end": 26.262,
+      "text": "An app is what users work with: Google describes it as providing search results, actions and agents to end users.",
+      "paragraph": 3
+    },
+    {
+      "start": 26.471,
+      "end": 28.619,
+      "text": "(In the API it is called an engine.)",
+      "paragraph": 3
+    },
+    {
+      "start": 29.223,
+      "end": 32.276,
+      "text": "A data store holds the content an app searches.",
+      "paragraph": 3
+    },
+    {
+      "start": 32.787,
+      "end": 41.82,
+      "text": "A store holds one type of data, and apps and stores are many-to-many: one app can search several stores, and a store can serve several apps.",
+      "paragraph": 3
+    },
+    {
+      "start": 42.423,
+      "end": 51.665,
+      "text": "A connector brings content from a source into Gemini Enterprise, as one or more data stores (often one per kind of item, such as issues and comments).",
+      "paragraph": 3
+    },
+    {
+      "start": 52.477,
+      "end": 58.665,
+      "text": "Google's docs also call third-party stores \"data connectors\"; don't let the name blur the two roles.",
+      "paragraph": 3
+    },
+    {
+      "start": 59.269,
+      "end": 62.775,
+      "text": "Connectors work in one of two ways, and some support both:",
+      "paragraph": 4
+    },
+    {
+      "start": 63.379,
+      "end": 68.499,
+      "text": "Federated: each query is sent to the source system, which returns live results.",
+      "paragraph": 5
+    },
+    {
+      "start": 68.94,
+      "end": 77.067,
+      "text": "Nothing is copied into Gemini Enterprise's index (the results themselves still reach the user), but search quality can be lower.",
+      "paragraph": 5
+    },
+    {
+      "start": 78.019,
+      "end": 87.261,
+      "text": "Ingestion: content is copied into Gemini Enterprise's index and kept in sync, by default with an incremental sync every three hours.",
+      "paragraph": 5
+    },
+    {
+      "start": 87.771,
+      "end": 91.846,
+      "text": "Search quality is usually better, at the cost of storage and sync time.",
+      "paragraph": 5
+    },
+    {
+      "start": 92.357,
+      "end": 95.921,
+      "text": "An ingested copy is only as fresh as its last sync.",
+      "paragraph": 6
+    },
+    {
+      "start": 96.363,
+      "end": 105.848,
+      "text": "If a policy changes in the source at 9:00 and the next incremental sync runs at 11:00, the agent answers from the old copy until then, and it sounds just as confident.",
+      "paragraph": 6
+    },
+    {
+      "start": 106.452,
+      "end": 114.95,
+      "text": "Incremental syncs pick up added or updated content; deletions and identity (ACL) changes wait for a full sync, scheduled separately.",
+      "paragraph": 6
+    },
+    {
+      "start": 115.763,
+      "end": 123.379,
+      "text": "When answers must reflect a change within minutes, shorten the schedule or use a federated connector, which asks the source live.",
+      "paragraph": 6
+    },
+    {
+      "start": 123.82,
+      "end": 125.167,
+      "text": "Choosing the store type.",
+      "paragraph": 7
+    },
+    {
+      "start": 126.119,
+      "end": 127.93,
+      "text": "The last row is a common trap.",
+      "paragraph": 8
+    },
+    {
+      "start": 128.313,
+      "end": 139.633,
+      "text": "Website search, with domain verification for generative answers, is a feature of Agent Search, Google's managed enterprise search and retrieval service (formerly Vertex AI Search).",
+      "paragraph": 8
+    },
+    {
+      "start": 140.329,
+      "end": 149.838,
+      "text": "Agent Search and Gemini Enterprise use the same underlying API (Discovery Engine), but a Gemini Enterprise app doesn't take a website data store.",
+      "paragraph": 8
+    },
+    {
+      "start": 150.442,
+      "end": 156.606,
+      "text": "To use a site's content there, bring it in another way, such as exported documents in Cloud Storage.",
+      "paragraph": 8
+    },
+    {
+      "start": 157.558,
+      "end": 158.916,
+      "text": "Blended search.",
+      "paragraph": 9
+    },
+    {
+      "start": 159.729,
+      "end": 166.498,
+      "text": "Blended search connects several data stores to one app, so a single query searches across sources and types of data.",
+      "paragraph": 10
+    },
+    {
+      "start": 167.101,
+      "end": 170.306,
+      "text": "Users can search everything at once or filter to one store.",
+      "paragraph": 10
+    },
+    {
+      "start": 170.817,
+      "end": 172.012,
+      "text": "A few rules apply:",
+      "paragraph": 10
+    },
+    {
+      "start": 172.291,
+      "end": 174.149,
+      "text": "Every store keeps its own type.",
+      "paragraph": 11
+    },
+    {
+      "start": 174.845,
+      "end": 178.653,
+      "text": "Unstructured data imported through BigQuery can't take part.",
+      "paragraph": 11
+    },
+    {
+      "start": 179.35,
+      "end": 187.941,
+      "text": "If one store uses a customer-managed encryption key (CMEK, a key you manage yourself), all the others must use the same configuration.",
+      "paragraph": 11
+    },
+    {
+      "start": 188.545,
+      "end": 195.58,
+      "text": "Blended search is rate-limited in the Standard and Frontline editions; unlimited blended search needs the Plus edition.",
+      "paragraph": 11
+    },
+    {
+      "start": 196.184,
+      "end": 198.425,
+      "text": "Step one query through the app below.",
+      "paragraph": 12
+    },
+    {
+      "start": 199.029,
+      "end": 205.101,
+      "text": "Before the permission filter, predict whether a matching document the user can't open in Drive reaches their answer.",
+      "paragraph": 12
+    },
+    {
+      "start": 206.401,
+      "end": 208.456,
+      "text": "Permission-aware retrieval.",
+      "paragraph": 13
+    },
+    {
+      "start": 209.571,
+      "end": 214.841,
+      "text": "The rule that matters most: an agent must never widen what a user can read.",
+      "paragraph": 14
+    },
+    {
+      "start": 215.538,
+      "end": 217.419,
+      "text": "Two layers of control are involved.",
+      "paragraph": 14
+    },
+    {
+      "start": 217.744,
+      "end": 225.535,
+      "text": "Who may use the app at all is decided by IAM roles on the project and the app, plus a Gemini Enterprise licence for each user.",
+      "paragraph": 14
+    },
+    {
+      "start": 226.347,
+      "end": 232.698,
+      "text": "Inside the app, Gemini Enterprise filters results per user, which needs two things:",
+      "paragraph": 14
+    },
+    {
+      "start": 233.081,
+      "end": 233.917,
+      "text": "Who is asking.",
+      "paragraph": 15
+    },
+    {
+      "start": 234.428,
+      "end": 240.454,
+      "text": "Gemini Enterprise uses your identity provider (IdP) to identify the person searching.",
+      "paragraph": 15
+    },
+    {
+      "start": 240.965,
+      "end": 251.901,
+      "text": "If you connect that provider through a workforce identity pool (Google Cloud's way of letting users from an external identity provider sign in), you name the pool in Gemini Enterprise.",
+      "paragraph": 15
+    },
+    {
+      "start": 252.342,
+      "end": 254.002,
+      "text": "Who may read each document.",
+      "paragraph": 15
+    },
+    {
+      "start": 254.606,
+      "end": 269.374,
+      "text": "For connector stores, the connector brings the source's permissions along: the Jira connector, for example, maps Jira's permissions so only authorised users can search what it ingested, and an identity sync records which users belong to which groups.",
+      "paragraph": 15
+    },
+    {
+      "start": 270.187,
+      "end": 285.593,
+      "text": "For data you import yourself from Cloud Storage or BigQuery, you add access lists (ACLs) to each document, naming the users and groups who may read it, and mark the store as access-controlled when you create it (this can't be added later).",
+      "paragraph": 15
+    },
+    {
+      "start": 286.707,
+      "end": 302.984,
+      "text": "Two ways this goes wrong in practice: importing your own documents without ACLs, so nothing limits who sees them; and trusting a connector past its documented limits, such as Jira attachments on private comments, which don't inherit the comment's restrictions.",
+      "paragraph": 16
+    },
+    {
+      "start": 303.68,
+      "end": 308.197,
+      "text": "Check the connector's documented limits before you index sensitive sources.",
+      "paragraph": 16
+    },
+    {
+      "start": 308.801,
+      "end": 312.435,
+      "text": "Permission filtering is only as good as the ACLs behind it.",
+      "paragraph": 17
+    },
+    {
+      "start": 313.038,
+      "end": 321.653,
+      "text": "Before an agent goes live on a new source, test it as a user who should not see a sensitive document, and confirm the document never appears.",
+      "paragraph": 17
+    },
+    {
+      "start": 322.953,
+      "end": 325.264,
+      "text": "Images, video and audio.",
+      "paragraph": 18
+    },
+    {
+      "start": 325.647,
+      "end": 328.34,
+      "text": "Multimodal content enters in two main ways:",
+      "paragraph": 19
+    },
+    {
+      "start": 328.735,
+      "end": 329.838,
+      "text": "In the conversation.",
+      "paragraph": 20
+    },
+    {
+      "start": 330.372,
+      "end": 354.544,
+      "text": "Users can upload files to the Gemini Enterprise assistant (its chat interface) and ask about them: documents (PDF, Office files, text, code), images (PNG and JPEG, up to 30 MB), video (MP4, up to 200 MB) and audio (MP3, up to 200 MB), with a combined limit per chat session of 800,000 tokens (the units a model counts its input in).",
+      "paragraph": 20
+    },
+    {
+      "start": 355.148,
+      "end": 359.247,
+      "text": "They can also chat with files stored in connected Drive, SharePoint and Box.",
+      "paragraph": 20
+    },
+    {
+      "start": 359.757,
+      "end": 360.814,
+      "text": "In the data store.",
+      "paragraph": 20
+    },
+    {
+      "start": 361.197,
+      "end": 365.586,
+      "text": "Unstructured stores are for documents (Google mentions images too).",
+      "paragraph": 20
+    },
+    {
+      "start": 366.189,
+      "end": 377.207,
+      "text": "A layout parser can read text inside images in PDFs, such as infographics, but the documented import formats are documents, not video or audio files.",
+      "paragraph": 20
+    },
+    {
+      "start": 377.811,
+      "end": 381.12,
+      "text": "A Workflow Builder agent can also carry files as knowledge.",
+      "paragraph": 21
+    },
+    {
+      "start": 381.561,
+      "end": 390.791,
+      "text": "These are loaded straight into the model's context on every turn, up to a combined 800,000 tokens, rather than searched like a data store.",
+      "paragraph": 21
+    }
+  ]
+}

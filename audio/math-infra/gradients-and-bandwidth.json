@@ -1,0 +1,404 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/math-infra/gradients-and-bandwidth.ec672cb6ab20.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "bfa9977ec5086f007703618c587eec4af7facccdefee293ab1a70e119b9655b8",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.498,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.45,
+      "end": 5.84,
+      "text": "On one accelerator, training has no network cost.",
+      "paragraph": 1
+    },
+    {
+      "start": 6.351,
+      "end": 18.553,
+      "text": "Spread it across many and a tax appears that dominates at scale: every step, each device computes a gradient the size of the whole model, and they must all be summed together before the next step.",
+      "paragraph": 1
+    },
+    {
+      "start": 19.365,
+      "end": 26.552,
+      "text": "That sync is an all-reduce, it rides the interconnect between accelerators, and its time is simply bytes ÷ bandwidth.",
+      "paragraph": 1
+    },
+    {
+      "start": 27.248,
+      "end": 36.931,
+      "text": "Get a feel for when that sync overtakes the math and you'll know the thing that trips up every first cluster: past a point, adding devices stops making training faster.",
+      "paragraph": 1
+    },
+    {
+      "start": 37.535,
+      "end": 38.626,
+      "text": "Infra bridge.",
+      "paragraph": 2
+    },
+    {
+      "start": 39.439,
+      "end": 46.358,
+      "text": "You already budget for recurring, fixed-size transfers — a replication stream, a log shipment every interval.",
+      "paragraph": 2
+    },
+    {
+      "start": 46.799,
+      "end": 54.334,
+      "text": "A gradient is exactly that: a blob the size of the model, moved across the fabric every single step.",
+      "paragraph": 2
+    },
+    {
+      "start": 55.03,
+      "end": 59.918,
+      "text": "The only question is whether the fabric can move it faster than the chips can produce the next one.",
+      "paragraph": 2
+    },
+    {
+      "start": 60.522,
+      "end": 63.204,
+      "text": "A gradient is a payload, not a derivative.",
+      "paragraph": 3
+    },
+    {
+      "start": 63.807,
+      "end": 65.003,
+      "text": "Forget the calculus.",
+      "paragraph": 4
+    },
+    {
+      "start": 65.7,
+      "end": 73.641,
+      "text": "Operationally, a gradient is just a second copy of the model — one number per parameter, saying which way to nudge that weight.",
+      "paragraph": 4
+    },
+    {
+      "start": 74.338,
+      "end": 79.852,
+      "text": "A 7B-parameter model in bf16 produces a ~14 GB gradient.",
+      "paragraph": 4
+    },
+    {
+      "start": 80.236,
+      "end": 81.036,
+      "text": "Every step.",
+      "paragraph": 4
+    },
+    {
+      "start": 81.211,
+      "end": 82.29,
+      "text": "On every device.",
+      "paragraph": 4
+    },
+    {
+      "start": 82.418,
+      "end": 88.235,
+      "text": "(That's the same byte math as precision & memory: params × bytes-per-number.)",
+      "paragraph": 4
+    },
+    {
+      "start": 89.047,
+      "end": 96.095,
+      "text": "The catch of multi-device training: each device sees only its slice of the data, so it computes a different gradient.",
+      "paragraph": 5
+    },
+    {
+      "start": 96.698,
+      "end": 103.687,
+      "text": "Before anyone can take a step, those gradients must be averaged into one — so every device stays on the same model.",
+      "paragraph": 5
+    },
+    {
+      "start": 104.129,
+      "end": 106.787,
+      "text": "That reconciliation is the network cost.",
+      "paragraph": 5
+    },
+    {
+      "start": 107.298,
+      "end": 111.118,
+      "text": "All-reduce: the sync, and bytes-on-the-wire is the cost.",
+      "paragraph": 6
+    },
+    {
+      "start": 111.629,
+      "end": 118.363,
+      "text": "The collective that does it is all-reduce: sum every device's gradient, hand each device the total.",
+      "paragraph": 7
+    },
+    {
+      "start": 118.967,
+      "end": 134.071,
+      "text": "It rides the fast interconnect (not the slow cross-node network), and a ring all-reduce is clever — each device passes its payload around the loop in small segments, and as you add devices each segment shrinks proportionally.",
+      "paragraph": 7
+    },
+    {
+      "start": 134.768,
+      "end": 143.197,
+      "text": "So the data each device moves stays roughly 2× the payload regardless of how many devices there are — the cost doesn't blow up as you scale.",
+      "paragraph": 7
+    },
+    {
+      "start": 143.638,
+      "end": 148.386,
+      "text": "But the time for that pass is still just bytes ÷ bandwidth.",
+      "paragraph": 7
+    },
+    {
+      "start": 149.199,
+      "end": 156.025,
+      "text": "So the whole step is two phases: compute the gradients (the backward pass), then all-reduce them.",
+      "paragraph": 8
+    },
+    {
+      "start": 156.838,
+      "end": 165.975,
+      "text": "Drive the two against each other below — set the model size, the device count, and the interconnect bandwidth, and watch where the sync overtakes the compute:",
+      "paragraph": 8
+    },
+    {
+      "start": 166.417,
+      "end": 167.589,
+      "text": "Infra bridge.",
+      "paragraph": 9
+    },
+    {
+      "start": 168.286,
+      "end": 176.564,
+      "text": "All-reduce is a cluster-wide reduce/aggregate — like rolling per-shard counters into a global total every tick.",
+      "paragraph": 9
+    },
+    {
+      "start": 177.376,
+      "end": 182.346,
+      "text": "The bottleneck isn't the arithmetic; it's the interconnect moving the partial sums around.",
+      "paragraph": 9
+    },
+    {
+      "start": 182.729,
+      "end": 187.721,
+      "text": "That's why it runs on the fast fabric and why its cost is measured in bandwidth, not FLOPs.",
+      "paragraph": 9
+    },
+    {
+      "start": 188.325,
+      "end": 191.808,
+      "text": "When adding devices stops helping — the communication wall.",
+      "paragraph": 10
+    },
+    {
+      "start": 192.133,
+      "end": 192.992,
+      "text": "Here's the trap.",
+      "paragraph": 11
+    },
+    {
+      "start": 193.166,
+      "end": 207.586,
+      "text": "Hold the global batch fixed — the total examples processed per step across all devices — and add devices: each device now does less compute (it owns a smaller slice of that batch), so per-device compute time shrinks.",
+      "paragraph": 11
+    },
+    {
+      "start": 208.19,
+      "end": 214.088,
+      "text": "But the all-reduce moves the same model-sized payload — its time stays flat.",
+      "paragraph": 11
+    },
+    {
+      "start": 214.691,
+      "end": 221.692,
+      "text": "Shrinking one phase while the other holds means the sync's share of every step keeps rising, until it dominates.",
+      "paragraph": 11
+    },
+    {
+      "start": 222.389,
+      "end": 232.908,
+      "text": "At that point you're communication-bound: doubling the devices barely moves the needle, and the speedup curve in the sim peels away from the ideal line and flattens.",
+      "paragraph": 11
+    },
+    {
+      "start": 233.604,
+      "end": 234.626,
+      "text": "Infra bridge.",
+      "paragraph": 12
+    },
+    {
+      "start": 235.323,
+      "end": 252.169,
+      "text": "This is Amdahl's law / the serial-section problem you know from any parallel system: once the un-parallelizable part (here, the sync) dominates, more workers stop helping and can even hurt (coordination overhead).",
+      "paragraph": 12
+    },
+    {
+      "start": 252.982,
+      "end": 257.695,
+      "text": "\"We added a rack and throughput barely moved\" is this curve, live.",
+      "paragraph": 12
+    },
+    {
+      "start": 258.02,
+      "end": 260.54,
+      "text": "The levers (and the one that backfires).",
+      "paragraph": 13
+    },
+    {
+      "start": 261.236,
+      "end": 267.529,
+      "text": "When a run is communication-bound, three things actually help — and one tempting move makes it worse:",
+      "paragraph": 14
+    },
+    {
+      "start": 267.97,
+      "end": 269.828,
+      "text": "Overlap comm with compute.",
+      "paragraph": 15
+    },
+    {
+      "start": 270.64,
+      "end": 287.673,
+      "text": "The backward pass produces gradients one layer at a time (last layer first), so each layer's gradient is ready to all-reduce the moment that layer finishes — you can start syncing the early ones while later ones are still computing, hiding the sync behind compute instead of adding to it.",
+      "paragraph": 15
+    },
+    {
+      "start": 288.369,
+      "end": 294.558,
+      "text": "Flip the overlap toggle in the sim and watch the step time drop; it's automatic in most frameworks.",
+      "paragraph": 15
+    },
+    {
+      "start": 294.801,
+      "end": 296.195,
+      "text": "A faster interconnect.",
+      "paragraph": 15
+    },
+    {
+      "start": 296.798,
+      "end": 309.105,
+      "text": "Sync time is bytes ÷ bandwidth, so more bandwidth (a fatter fabric, or keeping the job on the fast in-node interconnect instead of the slow cross-node network) directly cuts it.",
+      "paragraph": 15
+    },
+    {
+      "start": 309.708,
+      "end": 318.184,
+      "text": "Bigger steps (more compute per sync) — a larger per-device batch raises the compute side, so the fixed sync becomes a smaller share of each step.",
+      "paragraph": 15
+    },
+    {
+      "start": 318.88,
+      "end": 327.217,
+      "text": "✗ More devices — the reflex, and the wrong one once you're comm-bound: it shrinks compute while the sync stays flat, raising the sync's share.",
+      "paragraph": 15
+    },
+    {
+      "start": 327.6,
+      "end": 328.691,
+      "text": "Why this matters.",
+      "paragraph": 16
+    },
+    {
+      "start": 329.074,
+      "end": 329.922,
+      "text": "Provisioning.",
+      "paragraph": 17
+    },
+    {
+      "start": 331.036,
+      "end": 334.717,
+      "text": "\"Throw more chips at it\" has a ceiling, and this is where it is.",
+      "paragraph": 17
+    },
+    {
+      "start": 335.228,
+      "end": 342.472,
+      "text": "Past the wall you're paying for devices that mostly wait on the network — the scaling-efficiency number in the sim is the one to watch.",
+      "paragraph": 17
+    },
+    {
+      "start": 342.797,
+      "end": 345.224,
+      "text": "The interconnect is a first-class resource.",
+      "paragraph": 17
+    },
+    {
+      "start": 345.665,
+      "end": 360.445,
+      "text": "Training cares about bandwidth between accelerators, not just FLOPs and HBM — which is why the fast in-node fabric and the network topology (the next topic) matter so much, and why jobs are packed to stay on it.",
+      "paragraph": 17
+    },
+    {
+      "start": 361.397,
+      "end": 363.301,
+      "text": "Reading a stalled scale-up.",
+      "paragraph": 17
+    },
+    {
+      "start": 364.415,
+      "end": 374.307,
+      "text": "\"We doubled the pod and throughput barely moved\" is no longer a mystery — it's the comm wall, and the fix is overlap or bandwidth, not more devices.",
+      "paragraph": 17
+    },
+    {
+      "start": 374.817,
+      "end": 375.677,
+      "text": "Put it together.",
+      "paragraph": 18
+    },
+    {
+      "start": 376.002,
+      "end": 376.989,
+      "text": "Find the wall.",
+      "paragraph": 19
+    },
+    {
+      "start": 377.267,
+      "end": 381.586,
+      "text": "In the sim, fix the model and bandwidth and slide the device count up.",
+      "paragraph": 20
+    },
+    {
+      "start": 382.027,
+      "end": 391.977,
+      "text": "Name the device count where it flips from compute-bound to communication-bound, and say what happened to per-device compute vs the all-reduce to cause it.",
+      "paragraph": 20
+    },
+    {
+      "start": 392.488,
+      "end": 393.614,
+      "text": "Hide the sync.",
+      "paragraph": 21
+    },
+    {
+      "start": 394.218,
+      "end": 397.596,
+      "text": "At a communication-bound setting, turn on overlap.",
+      "paragraph": 22
+    },
+    {
+      "start": 398.037,
+      "end": 404.469,
+      "text": "Explain, in one sentence, why the step time drops even though the all-reduce still has the same bytes to move.",
+      "paragraph": 22
+    },
+    {
+      "start": 404.98,
+      "end": 406.036,
+      "text": "Pick the right lever.",
+      "paragraph": 23
+    },
+    {
+      "start": 406.211,
+      "end": 409.612,
+      "text": "A run is comm-bound and someone proposes adding more devices.",
+      "paragraph": 24
+    },
+    {
+      "start": 410.216,
+      "end": 413.966,
+      "text": "Say why that backfires and which lever you'd reach for instead.",
+      "paragraph": 24
+    }
+  ]
+}

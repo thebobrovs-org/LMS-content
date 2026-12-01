@@ -1,0 +1,422 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/the-agent-loop.6f4fc0811fe4.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "39d9d4674e70ffd616c86357a5ebd62fb564ebf4ea25c0de6bbd98101442e8c9",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.695,
+      "text": "Why the loop matters.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.81,
+      "end": 11.912,
+      "text": "You are building a support agent on Google Cloud, and a user asks: \"Where is order A1234, and can I still change the delivery address?\"",
+      "paragraph": 1
+    },
+    {
+      "start": 12.725,
+      "end": 14.71,
+      "text": "No single tool answers that.",
+      "paragraph": 1
+    },
+    {
+      "start": 15.151,
+      "end": 21.095,
+      "text": "The agent has to look up the order, use what it finds to look up the shipment, and only then reply.",
+      "paragraph": 1
+    },
+    {
+      "start": 21.792,
+      "end": 24.717,
+      "text": "Each of those moves is a trip around the agent loop.",
+      "paragraph": 1
+    },
+    {
+      "start": 25.158,
+      "end": 40.24,
+      "text": "Many of the hardest production problems with agents are properties of that loop: an agent that repeats the same search, a slow tool that stalls every turn, a wrong tool chosen because its description was vague, or a bill that grows with each turn.",
+      "paragraph": 2
+    },
+    {
+      "start": 40.751,
+      "end": 46.59,
+      "text": "You cannot debug what you cannot trace, so this lesson follows one request through every step.",
+      "paragraph": 2
+    },
+    {
+      "start": 47.542,
+      "end": 55.831,
+      "text": "Along the way you make two design choices: how to describe each tool so the model picks the right one, and where the loop must stop.",
+      "paragraph": 2
+    },
+    {
+      "start": 56.528,
+      "end": 58.804,
+      "text": "One request, step by step.",
+      "paragraph": 3
+    },
+    {
+      "start": 59.407,
+      "end": 68.127,
+      "text": "An agent built for function calling starts with a set of function declarations: for each tool, a name, a description and a schema of its parameters.",
+      "paragraph": 4
+    },
+    {
+      "start": 68.568,
+      "end": 69.717,
+      "text": "Then the loop runs:",
+      "paragraph": 4
+    },
+    {
+      "start": 69.892,
+      "end": 71.006,
+      "text": "The model is called.",
+      "paragraph": 5
+    },
+    {
+      "start": 71.389,
+      "end": 75.813,
+      "text": "It reads the instruction, the declarations and the conversation so far.",
+      "paragraph": 5
+    },
+    {
+      "start": 76.196,
+      "end": 78.39,
+      "text": "It proposes a call or answers.",
+      "paragraph": 5
+    },
+    {
+      "start": 78.773,
+      "end": 91.846,
+      "text": "If it needs data, it returns a function call, the name of a declared tool plus arguments, such as get_order_status(order_id=\"A1234\"), and its turn ends there.",
+      "paragraph": 5
+    },
+    {
+      "start": 92.542,
+      "end": 95.793,
+      "text": "If it has enough, it returns a final answer instead.",
+      "paragraph": 5
+    },
+    {
+      "start": 96.478,
+      "end": 98.382,
+      "text": "The runtime executes the call.",
+      "paragraph": 5
+    },
+    {
+      "start": 98.753,
+      "end": 106.404,
+      "text": "Your code, or an agent framework such as Google's Agent Development Kit (ADK), runs the real function and gets a result.",
+      "paragraph": 5
+    },
+    {
+      "start": 106.788,
+      "end": 108.401,
+      "text": "The result is appended.",
+      "paragraph": 5
+    },
+    {
+      "start": 108.843,
+      "end": 114.531,
+      "text": "The runtime adds the call and its result to the conversation and calls the model again, back to step 1.",
+      "paragraph": 5
+    },
+    {
+      "start": 115.042,
+      "end": 116.853,
+      "text": "The model never runs a tool.",
+      "paragraph": 6
+    },
+    {
+      "start": 117.364,
+      "end": 123.041,
+      "text": "In the words of Google's function-calling guide: \"The model doesn't execute the function itself.",
+      "paragraph": 6
+    },
+    {
+      "start": 123.25,
+      "end": 127.163,
+      "text": "Extract the name and args and execute in your application.\"",
+      "paragraph": 6
+    },
+    {
+      "start": 128.278,
+      "end": 137.101,
+      "text": "That split matters later: whoever executes the call holds the credentials, so permissions belong to the runtime's identity, not to \"the model\".",
+      "paragraph": 6
+    },
+    {
+      "start": 137.798,
+      "end": 149.849,
+      "text": "The rhythm you just read (decide, act, observe the result, decide again) is often called ReAct, after the 2022 paper that interleaved a model's reasoning with actions.",
+      "paragraph": 7
+    },
+    {
+      "start": 150.453,
+      "end": 157.291,
+      "text": "A function-calling loop follows the same act-and-observe rhythm, with each act a declared call with typed arguments.",
+      "paragraph": 7
+    },
+    {
+      "start": 158.243,
+      "end": 159.161,
+      "text": "Step through it.",
+      "paragraph": 8
+    },
+    {
+      "start": 159.857,
+      "end": 165.186,
+      "text": "The simulation runs that order question, and a simpler return-policy question, one step at a time.",
+      "paragraph": 9
+    },
+    {
+      "start": 165.627,
+      "end": 170.12,
+      "text": "Each model call row is a proposal; each runtime row is an execution.",
+      "paragraph": 9
+    },
+    {
+      "start": 170.504,
+      "end": 175.519,
+      "text": "Start with clear tool descriptions and press Step until the agent answers, counting the model calls.",
+      "paragraph": 9
+    },
+    {
+      "start": 175.844,
+      "end": 178.282,
+      "text": "Then switch to vague descriptions and run it again.",
+      "paragraph": 9
+    },
+    {
+      "start": 178.723,
+      "end": 181.173,
+      "text": "Finally, set the cap low enough that it fires.",
+      "paragraph": 9
+    },
+    {
+      "start": 181.614,
+      "end": 182.554,
+      "text": "What you should see:",
+      "paragraph": 10
+    },
+    {
+      "start": 182.798,
+      "end": 185.735,
+      "text": "Two dependent tool calls take three model calls.",
+      "paragraph": 11
+    },
+    {
+      "start": 186.06,
+      "end": 195.128,
+      "text": "The shipment lookup needs the tracking id from the order lookup, so one model call proposes each tool call, and one more reads the last result and answers.",
+      "paragraph": 11
+    },
+    {
+      "start": 195.639,
+      "end": 200.457,
+      "text": "(Independent calls can be proposed together in one model call, as parallel calls.)",
+      "paragraph": 11
+    },
+    {
+      "start": 201.154,
+      "end": 204.544,
+      "text": "Count model calls, not tool calls, when you size a cap.",
+      "paragraph": 11
+    },
+    {
+      "start": 204.985,
+      "end": 206.436,
+      "text": "Tokens grow every turn.",
+      "paragraph": 11
+    },
+    {
+      "start": 206.877,
+      "end": 211.707,
+      "text": "Each model call re-reads the instruction, the declarations and the whole history.",
+      "paragraph": 11
+    },
+    {
+      "start": 212.218,
+      "end": 219.614,
+      "text": "Each model row shows how much context it read: the third call reads far more than the first, though it does the same kind of work.",
+      "paragraph": 11
+    },
+    {
+      "start": 220.426,
+      "end": 223.747,
+      "text": "Vague descriptions cost turns, or the whole run.",
+      "paragraph": 11
+    },
+    {
+      "start": 224.258,
+      "end": 228.414,
+      "text": "With tools named fetch, query and lookup, the model guesses.",
+      "paragraph": 11
+    },
+    {
+      "start": 229.111,
+      "end": 240.186,
+      "text": "For the return policy it finds the right tool on the third try; for the order it keeps calling lookup, which turns out to be the help search, gets the same article back, and never converges.",
+      "paragraph": 11
+    },
+    {
+      "start": 240.395,
+      "end": 241.8,
+      "text": "Only the cap ends it.",
+      "paragraph": 11
+    },
+    {
+      "start": 242.183,
+      "end": 247.187,
+      "text": "When a run ends, the panel shows which real tool sat behind each vague name.",
+      "paragraph": 11
+    },
+    {
+      "start": 247.698,
+      "end": 249.521,
+      "text": "Tool descriptions are prompts.",
+      "paragraph": 12
+    },
+    {
+      "start": 249.765,
+      "end": 252.795,
+      "text": "The declaration is the only thing the model knows about a tool.",
+      "paragraph": 13
+    },
+    {
+      "start": 253.236,
+      "end": 268.678,
+      "text": "ADK builds it from a Python function's name, docstring, parameters and type hints, and its documentation calls the docstring critical: say what the tool does, when to use it, what each parameter means and what it returns.",
+      "paragraph": 13
+    },
+    {
+      "start": 269.374,
+      "end": 278.36,
+      "text": "Name tools by action and object (get_order_status, not fetch), and say when not to use one (\"not for a specific order\").",
+      "paragraph": 13
+    },
+    {
+      "start": 279.057,
+      "end": 286.627,
+      "text": "A vague declaration is a prompt that invites wrong guesses, and no model, however large, can know what an undocumented tool does.",
+      "paragraph": 13
+    },
+    {
+      "start": 287.323,
+      "end": 289.32,
+      "text": "Every loop needs a stop condition.",
+      "paragraph": 14
+    },
+    {
+      "start": 289.761,
+      "end": 291.863,
+      "text": "A loop ends in one of three ways:",
+      "paragraph": 15
+    },
+    {
+      "start": 292.246,
+      "end": 293.291,
+      "text": "A final answer.",
+      "paragraph": 16
+    },
+    {
+      "start": 293.987,
+      "end": 296.576,
+      "text": "The model returns text with no function call.",
+      "paragraph": 16
+    },
+    {
+      "start": 296.959,
+      "end": 298.294,
+      "text": "This is the normal ending.",
+      "paragraph": 16
+    },
+    {
+      "start": 298.735,
+      "end": 299.351,
+      "text": "A cap.",
+      "paragraph": 16
+    },
+    {
+      "start": 299.954,
+      "end": 305.794,
+      "text": "The runtime refuses to call the model again past a limit, often called the loop's max iterations.",
+      "paragraph": 16
+    },
+    {
+      "start": 306.235,
+      "end": 312.493,
+      "text": "Here, as in ADK, the cap counts model calls; tool executions are not counted.",
+      "paragraph": 16
+    },
+    {
+      "start": 312.853,
+      "end": 317.497,
+      "text": "In ADK, pass RunConfig(max_llm_calls=...)",
+      "paragraph": 16
+    },
+    {
+      "start": 317.857,
+      "end": 325.775,
+      "text": "to runner.run_async(); the documented default is 500 model calls per run, a safety net rather than a design.",
+      "paragraph": 16
+    },
+    {
+      "start": 326.251,
+      "end": 337.002,
+      "text": "ADK does not stop quietly at the cap: it raises an error (LlmCallsLimitExceededError in Python), so catch it and give the user a fallback or an escalation.",
+      "paragraph": 16
+    },
+    {
+      "start": 337.699,
+      "end": 338.976,
+      "text": "An escalation.",
+      "paragraph": 16
+    },
+    {
+      "start": 339.788,
+      "end": 347.857,
+      "text": "Your design hands the task to a person or another agent instead of continuing, for example after the same tool fails twice.",
+      "paragraph": 16
+    },
+    {
+      "start": 348.554,
+      "end": 363.74,
+      "text": "When no stop condition fires in time, the symptom is distinctive: the same tool called again and again with near-identical arguments, the same result coming back, latency and token use climbing on every turn, and no answer.",
+      "paragraph": 17
+    },
+    {
+      "start": 364.25,
+      "end": 374.781,
+      "text": "In a trace, the record of every model and tool call in a run (topic 4.5 reads them), it shows as the same call repeated with the same result.",
+      "paragraph": 17
+    },
+    {
+      "start": 375.477,
+      "end": 380.261,
+      "text": "Size a cap from the task's longest legitimate path, plus headroom.",
+      "paragraph": 18
+    },
+    {
+      "start": 380.702,
+      "end": 392.37,
+      "text": "Set it too high and a stuck agent burns hundreds of calls before it stops; set it too low and you cut healthy runs short, as a cap of 2 does to the two-lookup order question in the simulation.",
+      "paragraph": 18
+    },
+    {
+      "start": 392.881,
+      "end": 396.364,
+      "text": "A cap limits the damage; it does not fix the cause.",
+      "paragraph": 18
+    },
+    {
+      "start": 396.968,
+      "end": 408.114,
+      "text": "When an agent hits its cap, look at why it was not converging: usually a vague tool, a tool that returns errors the model cannot act on, or an instruction that never says when the task is done.",
+      "paragraph": 18
+    }
+  ]
+}
