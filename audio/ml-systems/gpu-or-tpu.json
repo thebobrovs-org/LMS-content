@@ -1,0 +1,278 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/ml-systems/gpu-or-tpu.cf5ecd00fe4a.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "e8ad6b47bff6a2f00a08ae53bb3c6acc56bd6cc25b0e2d397459c23d9a8349e6",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.3,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.811,
+      "end": 4.911,
+      "text": "You know what a TPU is and how you'd consume it.",
+      "paragraph": 1
+    },
+    {
+      "start": 5.422,
+      "end": 11.645,
+      "text": "But the first real question for any model isn't \"how do I use a TPU\" — it's \"should I?\"",
+      "paragraph": 1
+    },
+    {
+      "start": 12.249,
+      "end": 17.148,
+      "text": "And the honest answer is it depends: TPU does not always win.",
+      "paragraph": 1
+    },
+    {
+      "start": 17.589,
+      "end": 25.472,
+      "text": "It comes down to what your code targets, whether XLA can compile it, whether you can get the hardware, and the workload itself.",
+      "paragraph": 1
+    },
+    {
+      "start": 26.586,
+      "end": 27.515,
+      "text": "The trade-off.",
+      "paragraph": 2
+    },
+    {
+      "start": 28.119,
+      "end": 33.68,
+      "text": "Every accelerator choice sits on one axis: peak performance ↔ portability.",
+      "paragraph": 3
+    },
+    {
+      "start": 34.284,
+      "end": 40.844,
+      "text": "Optimize for one accelerator (hand-tuned kernels) and you get the best speed — but you're locked to that hardware.",
+      "paragraph": 4
+    },
+    {
+      "start": 41.227,
+      "end": 53.278,
+      "text": "Stay portable — write for XLA (the compiler both JAX and PyTorch-XLA target) — and you gain flexibility and availability, at the cost of some code changes and occasionally some peak performance.",
+      "paragraph": 4
+    },
+    {
+      "start": 53.963,
+      "end": 55.971,
+      "text": "First, the framework reality.",
+      "paragraph": 5
+    },
+    {
+      "start": 56.122,
+      "end": 59.814,
+      "text": "A common myth: \"TPUs are for TensorFlow.\"",
+      "paragraph": 6
+    },
+    {
+      "start": 60.058,
+      "end": 61.625,
+      "text": "Not in 2026.",
+      "paragraph": 6
+    },
+    {
+      "start": 61.834,
+      "end": 70.263,
+      "text": "TPUs are XLA-based and JAX-first, with PyTorch-XLA also supported; TensorFlow is legacy on TPU.",
+      "paragraph": 6
+    },
+    {
+      "start": 70.774,
+      "end": 75.314,
+      "text": "So the gate isn't which framework — it's can XLA compile your code?",
+      "paragraph": 6
+    },
+    {
+      "start": 76.01,
+      "end": 81.014,
+      "text": "JAX and PyTorch-XLA compile cleanly; hand-written CUDA kernels do not.",
+      "paragraph": 6
+    },
+    {
+      "start": 81.618,
+      "end": 82.674,
+      "text": "The decision tree.",
+      "paragraph": 7
+    },
+    {
+      "start": 82.79,
+      "end": 83.51,
+      "text": "Walk it.",
+      "paragraph": 8
+    },
+    {
+      "start": 84.462,
+      "end": 88.178,
+      "text": "Notice the branches that send you away from a TPU — they're the point:",
+      "paragraph": 8
+    },
+    {
+      "start": 88.375,
+      "end": 89.931,
+      "text": "The four questions underneath it:",
+      "paragraph": 9
+    },
+    {
+      "start": 90.198,
+      "end": 91.754,
+      "text": "What is your code optimized for?",
+      "paragraph": 10
+    },
+    {
+      "start": 92.322,
+      "end": 95.655,
+      "text": "JAX / PyTorch-XLA → TPU-ready.",
+      "paragraph": 10
+    },
+    {
+      "start": 95.794,
+      "end": 99.021,
+      "text": "CUDA / GPU kernels → GPU territory.",
+      "paragraph": 10
+    },
+    {
+      "start": 99.381,
+      "end": 101.413,
+      "text": "Can XLA compile/convert it?",
+      "paragraph": 10
+    },
+    {
+      "start": 101.576,
+      "end": 105.43,
+      "text": "Yes → the TPU path opens (expect some code changes).",
+      "paragraph": 10
+    },
+    {
+      "start": 105.79,
+      "end": 108.728,
+      "text": "No (hand-tuned CUDA) → GPU.",
+      "paragraph": 10
+    },
+    {
+      "start": 108.844,
+      "end": 110.005,
+      "text": "Can you get the resource?",
+      "paragraph": 10
+    },
+    {
+      "start": 110.515,
+      "end": 114.115,
+      "text": "Quota, region, capacity — the wall the next lesson is about.",
+      "paragraph": 10
+    },
+    {
+      "start": 114.718,
+      "end": 115.798,
+      "text": "What's the workload?",
+      "paragraph": 10
+    },
+    {
+      "start": 116.402,
+      "end": 119.56,
+      "text": "Large-scale, matmul-heavy training → TPU shines.",
+      "paragraph": 10
+    },
+    {
+      "start": 119.734,
+      "end": 125.04,
+      "text": "Smaller, varied, broad-framework or experimental → GPU's flexibility wins.",
+      "paragraph": 10
+    },
+    {
+      "start": 125.481,
+      "end": 126.653,
+      "text": "When each wins.",
+      "paragraph": 11
+    },
+    {
+      "start": 127.35,
+      "end": 128.987,
+      "text": "You don't always have to choose.",
+      "paragraph": 12
+    },
+    {
+      "start": 129.684,
+      "end": 133.805,
+      "text": "There's a third answer: run both, and let the platform switch.",
+      "paragraph": 13
+    },
+    {
+      "start": 134.618,
+      "end": 147.447,
+      "text": "On GKE, custom compute classes can prioritise TPU nodes and fall back to GPU on demand, and serving libraries like vLLM can run on either — so a single deployment spans both.",
+      "paragraph": 13
+    },
+    {
+      "start": 147.888,
+      "end": 155.98,
+      "text": "That's a real, powerful pattern, but it's an advanced serving topic (L300); for now, knowing how to choose is the foundation.",
+      "paragraph": 13
+    },
+    {
+      "start": 156.306,
+      "end": 157.188,
+      "text": "Put it together.",
+      "paragraph": 14
+    },
+    {
+      "start": 157.571,
+      "end": 159.069,
+      "text": "Route a CUDA model.",
+      "paragraph": 15
+    },
+    {
+      "start": 159.765,
+      "end": 166,
+      "text": "In the decider, answer that your code is CUDA / GPU-specific and depends on custom kernels.",
+      "paragraph": 16
+    },
+    {
+      "start": 166.441,
+      "end": 171.155,
+      "text": "Confirm the verdict — and say in one sentence why XLA is the reason.",
+      "paragraph": 16
+    },
+    {
+      "start": 171.759,
+      "end": 173.709,
+      "text": "Route a JAX model at scale.",
+      "paragraph": 17
+    },
+    {
+      "start": 174.22,
+      "end": 179.444,
+      "text": "Walk the JAX / PyTorch-XLA → large-scale → capacity available path.",
+      "paragraph": 18
+    },
+    {
+      "start": 179.955,
+      "end": 182.939,
+      "text": "Name the two TPU strengths that make it the right call.",
+      "paragraph": 18
+    },
+    {
+      "start": 183.38,
+      "end": 184.924,
+      "text": "Find the capacity branch.",
+      "paragraph": 19
+    },
+    {
+      "start": 185.621,
+      "end": 189.302,
+      "text": "Reach the branch where you can't reliably get TPU capacity.",
+      "paragraph": 20
+    },
+    {
+      "start": 189.743,
+      "end": 193.098,
+      "text": "What does it recommend, and what's the third option it hints at?",
+      "paragraph": 20
+    }
+  ]
+}

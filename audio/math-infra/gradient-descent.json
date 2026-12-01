@@ -1,0 +1,386 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/math-infra/gradient-descent.cad5e642d918.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "061293e06601a236a8920646c5c709054ed7ba74d25bb5197c2f48735667fbe7",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.335,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 1.846,
+      "end": 19.249,
+      "text": "Almost everything you'll operate about a training job — why it runs for weeks, why it checkpoints, why there's mysterious \"optimizer state\" eating HBM, why a run sometimes explodes into NaNs — falls out of a single idea: training is gradient descent.",
+      "paragraph": 1
+    },
+    {
+      "start": 19.69,
+      "end": 23.591,
+      "text": "You don't need the calculus to operate it; you need the shape of the loop.",
+      "paragraph": 1
+    },
+    {
+      "start": 23.916,
+      "end": 28.653,
+      "text": "Get that, and run length, stability failures, and resource footprint stop being magic.",
+      "paragraph": 1
+    },
+    {
+      "start": 28.862,
+      "end": 29.826,
+      "text": "Run it yourself.",
+      "paragraph": 2
+    },
+    {
+      "start": 30.638,
+      "end": 42.782,
+      "text": "A short Colab notebook runs the loop and charts it — loss-vs-step for several learning rates (watch 0.30 explode), and the descent path zig-zagging across the loss surface vs flying off.",
+      "paragraph": 2
+    },
+    {
+      "start": 43.223,
+      "end": 46.277,
+      "text": "Pure numpy, runs on CPU, no GPU.",
+      "paragraph": 2
+    },
+    {
+      "start": 47.089,
+      "end": 48.424,
+      "text": "What \"learning\" is.",
+      "paragraph": 3
+    },
+    {
+      "start": 49.028,
+      "end": 53.057,
+      "text": "A model is just a big pile of tunable numbers — its weights.",
+      "paragraph": 4
+    },
+    {
+      "start": 53.498,
+      "end": 55.762,
+      "text": "\"Learning\" means adjusting them.",
+      "paragraph": 4
+    },
+    {
+      "start": 56.366,
+      "end": 59.245,
+      "text": "Strip away the math and it's four steps on repeat:",
+      "paragraph": 4
+    },
+    {
+      "start": 59.686,
+      "end": 63.622,
+      "text": "Loss — one number that says how wrong the model currently is.",
+      "paragraph": 5
+    },
+    {
+      "start": 64.063,
+      "end": 66.884,
+      "text": "Gradient — which way is downhill on that loss.",
+      "paragraph": 5
+    },
+    {
+      "start": 67.326,
+      "end": 71.273,
+      "text": "(You use it as a direction; you never compute a derivative by hand.)",
+      "paragraph": 5
+    },
+    {
+      "start": 72.086,
+      "end": 75.336,
+      "text": "Step — nudge the weights a little in the downhill direction.",
+      "paragraph": 5
+    },
+    {
+      "start": 76.033,
+      "end": 80.967,
+      "text": "Repeat — thousands to millions of times, over mini-batches of data.",
+      "paragraph": 5
+    },
+    {
+      "start": 81.118,
+      "end": 81.745,
+      "text": "That's it.",
+      "paragraph": 6
+    },
+    {
+      "start": 81.954,
+      "end": 89.199,
+      "text": "Picture a loss surface — the loss plotted against the weights, a landscape where height is how wrong the model is.",
+      "paragraph": 6
+    },
+    {
+      "start": 89.64,
+      "end": 94.574,
+      "text": "The model \"learns\" by walking downhill toward the lowest point (the minimum).",
+      "paragraph": 6
+    },
+    {
+      "start": 95.387,
+      "end": 96.513,
+      "text": "Infra bridge.",
+      "paragraph": 7
+    },
+    {
+      "start": 96.954,
+      "end": 104.849,
+      "text": "This is an iterative control loop — measure, step, re-measure — exactly like a feedback controller or a hill-climbing search.",
+      "paragraph": 7
+    },
+    {
+      "start": 105.359,
+      "end": 109.272,
+      "text": "You don't jump to the answer; you converge to it over many cycles.",
+      "paragraph": 7
+    },
+    {
+      "start": 109.597,
+      "end": 112.929,
+      "text": "And like any control loop, it has a gain you can mis-set.",
+      "paragraph": 7
+    },
+    {
+      "start": 113.626,
+      "end": 127.314,
+      "text": "Walk the whole loop once on a simple line fit — guess it by hand (the forward pass), hover a point to see its error (the loss), then let the optimizer train it down to a fit over epochs and predict a new value (inference):",
+      "paragraph": 8
+    },
+    {
+      "start": 127.917,
+      "end": 131.969,
+      "text": "The learning rate is the gain — and it has a stability band.",
+      "paragraph": 9
+    },
+    {
+      "start": 132.411,
+      "end": 134.976,
+      "text": "The learning rate sets how big each step is.",
+      "paragraph": 10
+    },
+    {
+      "start": 135.417,
+      "end": 138.297,
+      "text": "It behaves exactly like a control-loop gain:",
+      "paragraph": 10
+    },
+    {
+      "start": 138.68,
+      "end": 144.601,
+      "text": "too low — tiny steps, the loss crawls down; you burn compute making little progress;.",
+      "paragraph": 11
+    },
+    {
+      "start": 144.926,
+      "end": 149.767,
+      "text": "in the band — the loss glides smoothly to the minimum (what you want);.",
+      "paragraph": 11
+    },
+    {
+      "start": 150.209,
+      "end": 160.321,
+      "text": "too high — each step overshoots, the loss oscillates, and past a threshold it diverges to inf/NaN — the run is dead.",
+      "paragraph": 11
+    },
+    {
+      "start": 160.762,
+      "end": 166.277,
+      "text": "Drag the learning rate and watch the path on the loss surface and the loss-vs-step curve.",
+      "paragraph": 12
+    },
+    {
+      "start": 166.718,
+      "end": 170.178,
+      "text": "Push it up and the path zig-zags, then flies off:",
+      "paragraph": 12
+    },
+    {
+      "start": 170.561,
+      "end": 171.571,
+      "text": "Infra bridge.",
+      "paragraph": 13
+    },
+    {
+      "start": 172.175,
+      "end": 178.99,
+      "text": "Crank a control loop's gain too high and it oscillates, then blows up; too low and it's sluggish.",
+      "paragraph": 13
+    },
+    {
+      "start": 179.803,
+      "end": 189.183,
+      "text": "The NaN explosion is just an unstable loop — same failure you've seen when a retry storm or an autoscaler with too-aggressive gain goes into oscillation.",
+      "paragraph": 13
+    },
+    {
+      "start": 189.567,
+      "end": 191.842,
+      "text": "Momentum — keeping some velocity.",
+      "paragraph": 14
+    },
+    {
+      "start": 192.445,
+      "end": 203.452,
+      "text": "Real training adds momentum: each step carries a running average of past gradients, so it keeps moving in a consistent direction instead of zig-zagging across the steep walls of a narrow valley.",
+      "paragraph": 15
+    },
+    {
+      "start": 204.148,
+      "end": 211.079,
+      "text": "It smooths the path and speeds convergence — at the cost of storing that running average for every parameter.",
+      "paragraph": 15
+    },
+    {
+      "start": 211.776,
+      "end": 224.837,
+      "text": "That stored average is the first piece of optimizer state, which is why the optimizer's footprint is several times the model's — roughly 16 bytes per parameter for Adam, vs 2 for the weights themselves.",
+      "paragraph": 15
+    },
+    {
+      "start": 225.279,
+      "end": 227.612,
+      "text": "(The next lesson quantifies that bill.)",
+      "paragraph": 15
+    },
+    {
+      "start": 228.727,
+      "end": 229.923,
+      "text": "Why this matters.",
+      "paragraph": 16
+    },
+    {
+      "start": 230.735,
+      "end": 232.732,
+      "text": "The loop is the operational story:",
+      "paragraph": 17
+    },
+    {
+      "start": 232.906,
+      "end": 234.416,
+      "text": "Long, stateful jobs.",
+      "paragraph": 18
+    },
+    {
+      "start": 234.857,
+      "end": 241.079,
+      "text": "Training is iterative — thousands of steps, not one shot — so jobs run for days or weeks.",
+      "paragraph": 18
+    },
+    {
+      "start": 241.521,
+      "end": 246.281,
+      "text": "That's why you checkpoint: a crash mid-run shouldn't restart from zero.",
+      "paragraph": 18
+    },
+    {
+      "start": 247.395,
+      "end": 249.044,
+      "text": "The NaN blow-up.",
+      "paragraph": 18
+    },
+    {
+      "start": 249.647,
+      "end": 254.036,
+      "text": "When a run dies early with exploding loss, \"is the learning rate too high?\"",
+      "paragraph": 18
+    },
+    {
+      "start": 254.152,
+      "end": 258.158,
+      "text": "is a real first question — an unstable loop, not a chip fault.",
+      "paragraph": 18
+    },
+    {
+      "start": 258.855,
+      "end": 266.471,
+      "text": "You'll see it as the loss going to NaN/inf in the logs (or the job just crashing), so don't go chasing a hardware RMA.",
+      "paragraph": 18
+    },
+    {
+      "start": 267.771,
+      "end": 268.735,
+      "text": "The memory bill.",
+      "paragraph": 18
+    },
+    {
+      "start": 269.431,
+      "end": 280.925,
+      "text": "Optimizer state (momentum and friends) is per-parameter, so it inflates the HBM footprint well past the weights alone — the capacity surprise the next lesson quantifies.",
+      "paragraph": 18
+    },
+    {
+      "start": 281.529,
+      "end": 284.942,
+      "text": "You won't set the learning rate — that's the ML team's dial.",
+      "paragraph": 19
+    },
+    {
+      "start": 285.639,
+      "end": 297.376,
+      "text": "But knowing the run is a control loop with a stability band tells you why it diverges, why it's long, and why it's memory-hungry — which is most of operating it.",
+      "paragraph": 19
+    },
+    {
+      "start": 297.887,
+      "end": 298.885,
+      "text": "Put it together.",
+      "paragraph": 20
+    },
+    {
+      "start": 299.327,
+      "end": 301.138,
+      "text": "Find the stability band.",
+      "paragraph": 21
+    },
+    {
+      "start": 301.834,
+      "end": 305.573,
+      "text": "In the explorer, start low and raise the learning rate.",
+      "paragraph": 22
+    },
+    {
+      "start": 306.084,
+      "end": 313.746,
+      "text": "Name the three regimes you pass through — crawling, gliding, diverging — and roughly where the band ends.",
+      "paragraph": 22
+    },
+    {
+      "start": 314.35,
+      "end": 315.372,
+      "text": "Read the NaN.",
+      "paragraph": 23
+    },
+    {
+      "start": 315.813,
+      "end": 318.507,
+      "text": "Push the rate until the loss curve turns upward.",
+      "paragraph": 24
+    },
+    {
+      "start": 318.948,
+      "end": 325.31,
+      "text": "Explain, in control-loop terms, what just happened and what you'd tell the team that owns the run.",
+      "paragraph": 24
+    },
+    {
+      "start": 326.262,
+      "end": 327.318,
+      "text": "Use momentum.",
+      "paragraph": 25
+    },
+    {
+      "start": 328.015,
+      "end": 332.183,
+      "text": "Set a high-ish learning rate that zig-zags, then add momentum.",
+      "paragraph": 26
+    },
+    {
+      "start": 332.879,
+      "end": 337.477,
+      "text": "Say what momentum changed about the path — and what it costs in memory.",
+      "paragraph": 26
+    }
+  ]
+}

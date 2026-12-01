@@ -1,0 +1,374 @@
+{
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/math-infra/topology-graphs.4ab03eb1afdb.mp3",
+  "voice": "XfNU2rGpBa01ckF309OY",
+  "model": "eleven_multilingual_v2",
+  "textHash": "74befa4163895f00f31b630abbd2260367c6882e4105d99f111f8dbbb4032a0d",
+  "cues": [
+    {
+      "start": 0,
+      "end": 1.474,
+      "text": "The one-line summary.",
+      "paragraph": 0
+    },
+    {
+      "start": 2.589,
+      "end": 8.696,
+      "text": "The previous lesson left the gradient all-reduce riding \"the interconnect\" — but what is that?",
+      "paragraph": 1
+    },
+    {
+      "start": 9.137,
+      "end": 10.066,
+      "text": "Just a graph.",
+      "paragraph": 1
+    },
+    {
+      "start": 11.018,
+      "end": 29.338,
+      "text": "Devices are nodes, links are edges, and the speed of a collective on it comes down to two graph numbers you already reason about under other names: the diameter (the worst-case hop count — your latency bound) and the bisection (the links you'd cut to split it in half — your cross-section throughput).",
+      "paragraph": 1
+    },
+    {
+      "start": 30.035,
+      "end": 38.44,
+      "text": "Change the shape of the graph and those numbers move — which is why two clusters with the same number of devices can train at very different speeds.",
+      "paragraph": 1
+    },
+    {
+      "start": 38.951,
+      "end": 39.798,
+      "text": "Infra bridge.",
+      "paragraph": 2
+    },
+    {
+      "start": 40.239,
+      "end": 42.306,
+      "text": "You've drawn this graph a hundred times.",
+      "paragraph": 2
+    },
+    {
+      "start": 42.817,
+      "end": 48.401,
+      "text": "A spine-leaf / Clos fabric is a graph; so is a ring, a mesh, a torus.",
+      "paragraph": 2
+    },
+    {
+      "start": 49.098,
+      "end": 52.918,
+      "text": "The two questions you ask of any of them — what's the farthest hop?",
+      "paragraph": 2
+    },
+    {
+      "start": 53.01,
+      "end": 57.248,
+      "text": "(tail latency) and what's the throughput if traffic crosses the middle?",
+      "paragraph": 2
+    },
+    {
+      "start": 57.631,
+      "end": 62.565,
+      "text": "(spine oversubscription) — are exactly diameter and bisection.",
+      "paragraph": 2
+    },
+    {
+      "start": 63.169,
+      "end": 65.793,
+      "text": "This topic just hands you the vocabulary map.",
+      "paragraph": 2
+    },
+    {
+      "start": 66.118,
+      "end": 68.149,
+      "text": "Two metrics that cap a collective.",
+      "paragraph": 3
+    },
+    {
+      "start": 68.66,
+      "end": 74.779,
+      "text": "Network diameter — the longest of all the shortest paths: the most hops any message ever needs.",
+      "paragraph": 4
+    },
+    {
+      "start": 75.22,
+      "end": 77.275,
+      "text": "It bounds worst-case latency.",
+      "paragraph": 4
+    },
+    {
+      "start": 77.879,
+      "end": 87.295,
+      "text": "Bisection bandwidth — slice the network into two equal halves; the number of links you must cut, times their bandwidth, is the throughput across the middle.",
+      "paragraph": 4
+    },
+    {
+      "start": 87.736,
+      "end": 96.896,
+      "text": "It bounds all-reduce / all-to-all (the pattern where every node exchanges with every other) traffic, which by definition crosses the whole network.",
+      "paragraph": 4
+    },
+    {
+      "start": 97.406,
+      "end": 100.599,
+      "text": "Reshape the grid below and toggle wrap-around.",
+      "paragraph": 5
+    },
+    {
+      "start": 101.412,
+      "end": 110.665,
+      "text": "Watch the amber diameter path (worst-case hops) and the red bisection cut (links to split it in half) — and the numbers move with the shape:",
+      "paragraph": 5
+    },
+    {
+      "start": 111.048,
+      "end": 114.6,
+      "text": "Shape is the lever — same devices, faster network.",
+      "paragraph": 6
+    },
+    {
+      "start": 114.983,
+      "end": 119.86,
+      "text": "Two moves, both visible in the sim, change the metrics without adding a single device:",
+      "paragraph": 7
+    },
+    {
+      "start": 120.301,
+      "end": 122.681,
+      "text": "Wrap-around (mesh → torus).",
+      "paragraph": 8
+    },
+    {
+      "start": 123.377,
+      "end": 132.84,
+      "text": "Closing each row and column into a ring gives every node a second way around, so the worst-case path — the diameter — roughly halves.",
+      "paragraph": 8
+    },
+    {
+      "start": 133.629,
+      "end": 139.179,
+      "text": "(It also doubles the bisection, since now there are two cut points across each ring, not one.)",
+      "paragraph": 8
+    },
+    {
+      "start": 140.27,
+      "end": 142.012,
+      "text": "Square up the grid.",
+      "paragraph": 8
+    },
+    {
+      "start": 142.697,
+      "end": 151.473,
+      "text": "A long, thin 4×16 mesh has a tiny bisection (few links span its narrow waist) and a big diameter (far corners).",
+      "paragraph": 8
+    },
+    {
+      "start": 151.972,
+      "end": 158.091,
+      "text": "A square 8×8 of the same 64 nodes has a wider bisection and a shorter diameter.",
+      "paragraph": 8
+    },
+    {
+      "start": 158.474,
+      "end": 159.763,
+      "text": "Shape, for free.",
+      "paragraph": 8
+    },
+    {
+      "start": 160.146,
+      "end": 160.982,
+      "text": "Infra bridge.",
+      "paragraph": 9
+    },
+    {
+      "start": 161.667,
+      "end": 172.499,
+      "text": "This is the same instinct as not stringing your fabric out in a long chain: keep it compact and richly cross-linked so no two endpoints are far apart and the middle isn't a chokepoint.",
+      "paragraph": 9
+    },
+    {
+      "start": 173.196,
+      "end": 177.398,
+      "text": "A torus is \"the ring trick, in every dimension.\"",
+      "paragraph": 9
+    },
+    {
+      "start": 178.095,
+      "end": 182.193,
+      "text": "Fat-tree vs torus — the cost/throughput call.",
+      "paragraph": 10
+    },
+    {
+      "start": 182.89,
+      "end": 196.38,
+      "text": "The shape most large GPU and datacenter clusters use is the fat-tree (a Clos / spine-leaf): a switched tree engineered for full, non-blocking bisection — any node can talk to any node at line rate.",
+      "paragraph": 11
+    },
+    {
+      "start": 196.821,
+      "end": 198.656,
+      "text": "The price is more switches and links.",
+      "paragraph": 11
+    },
+    {
+      "start": 198.934,
+      "end": 211.206,
+      "text": "A torus is the other end: cheap (every node is just wired to its neighbors, no big switch tier) but blocking — its bisection is limited, so the biggest collectives can congest it.",
+      "paragraph": 11
+    },
+    {
+      "start": 211.902,
+      "end": 219.751,
+      "text": "Same trade you already make choosing a non-blocking spine vs an oversubscribed one: throughput vs cost.",
+      "paragraph": 11
+    },
+    {
+      "start": 220.354,
+      "end": 222.607,
+      "text": "It's the all-reduce's speed limit.",
+      "paragraph": 12
+    },
+    {
+      "start": 223.117,
+      "end": 229.968,
+      "text": "Tie it back: the gradient all-reduce from the last lesson is a workload that hammers the whole network every step.",
+      "paragraph": 13
+    },
+    {
+      "start": 230.409,
+      "end": 240.161,
+      "text": "So its time is governed by exactly these two metrics — diameter (how long the slowest leg takes) and bisection (whether the cross-network traffic congests).",
+      "paragraph": 13
+    },
+    {
+      "start": 240.858,
+      "end": 244.561,
+      "text": "That's why, past raw bandwidth, two levers matter most:",
+      "paragraph": 13
+    },
+    {
+      "start": 244.886,
+      "end": 252.607,
+      "text": "Cluster shape — a well-connected topology (fat-tree, or a squarer/wrapped torus) finishes collectives faster.",
+      "paragraph": 14
+    },
+    {
+      "start": 253.304,
+      "end": 264.646,
+      "text": "Job placement — packing a job onto a compact, well-connected sub-graph (rather than scattering it across a sparse slice) keeps its diameter small and its links off the congested middle.",
+      "paragraph": 14
+    },
+    {
+      "start": 265.25,
+      "end": 276.639,
+      "text": "The knob is topology-aware placement in the scheduler — an affinity rule or placement group that keeps the job on adjacent, well-connected nodes instead of wherever capacity happens to be free.",
+      "paragraph": 14
+    },
+    {
+      "start": 277.591,
+      "end": 278.903,
+      "text": "Why this matters.",
+      "paragraph": 15
+    },
+    {
+      "start": 279.506,
+      "end": 281.561,
+      "text": "You can read any fabric the same way.",
+      "paragraph": 16
+    },
+    {
+      "start": 281.805,
+      "end": 291.221,
+      "text": "Ring, torus, fat-tree, spine-leaf — all graphs; diameter and bisection tell you the latency and throughput story without vendor specifics.",
+      "paragraph": 16
+    },
+    {
+      "start": 292.521,
+      "end": 302.494,
+      "text": "Topology is a first-class capacity decision, not an afterthought — it sets the ceiling on how well your gradient sync (and thus your training throughput) scales.",
+      "paragraph": 16
+    },
+    {
+      "start": 303.005,
+      "end": 304.978,
+      "text": "Placement is an operator lever.",
+      "paragraph": 16
+    },
+    {
+      "start": 305.675,
+      "end": 307.335,
+      "text": "\"Why is this run slow?\"",
+      "paragraph": 16
+    },
+    {
+      "start": 307.486,
+      "end": 313.965,
+      "text": "can be \"it got scattered across a high-diameter slice,\" and the fix is packing it tighter — no new hardware.",
+      "paragraph": 16
+    },
+    {
+      "start": 314.139,
+      "end": 314.998,
+      "text": "Put it together.",
+      "paragraph": 17
+    },
+    {
+      "start": 315.207,
+      "end": 316.124,
+      "text": "Square it up.",
+      "paragraph": 18
+    },
+    {
+      "start": 317.076,
+      "end": 322.265,
+      "text": "In the sim, start at 4×16 and reshape to 8×8 (same nodes).",
+      "paragraph": 19
+    },
+    {
+      "start": 322.869,
+      "end": 328.488,
+      "text": "Report what happened to diameter and bisection, and say which collective behaviour each number predicts.",
+      "paragraph": 19
+    },
+    {
+      "start": 328.929,
+      "end": 329.545,
+      "text": "Wrap it.",
+      "paragraph": 20
+    },
+    {
+      "start": 329.696,
+      "end": 331.008,
+      "text": "Turn wrap-around on.",
+      "paragraph": 21
+    },
+    {
+      "start": 331.518,
+      "end": 337.881,
+      "text": "Explain, in network terms, why the diameter dropped — and what the second cut line means for bisection.",
+      "paragraph": 21
+    },
+    {
+      "start": 338.996,
+      "end": 339.971,
+      "text": "Pick a fabric.",
+      "paragraph": 22
+    },
+    {
+      "start": 340.249,
+      "end": 345.01,
+      "text": "A team needs the biggest possible all-reduce throughput and has budget for switches.",
+      "paragraph": 23
+    },
+    {
+      "start": 345.451,
+      "end": 346.879,
+      "text": "Fat-tree or torus?",
+      "paragraph": 23
+    },
+    {
+      "start": 347.32,
+      "end": 350.431,
+      "text": "Justify it in diameter/bisection terms.",
+      "paragraph": 23
+    }
+  ]
+}
