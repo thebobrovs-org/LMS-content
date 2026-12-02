@@ -1,840 +1,846 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-auth-oauth.b7ee949f5d26.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-auth-oauth.fa425807b550.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "5586bdfe068f23eb54a609124e1edf318bfc35c9e4aefd5eedccb3eb766f76b8",
+  "textHash": "1f5e65696451d80ed3f890567989598231574c06d6c1ad80644352ac736efa19",
   "cues": [
     {
       "start": 0,
-      "end": 2.125,
+      "end": 2.113,
       "text": "Whose authority does this call use?",
       "paragraph": 0
     },
     {
-      "start": 2.728,
-      "end": 6.85,
+      "start": 2.926,
+      "end": 7.86,
       "text": "The last lesson gave the agent its own identity and narrow roles on Google Cloud.",
       "paragraph": 1
     },
     {
-      "start": 7.233,
-      "end": 15.685,
+      "start": 8.185,
+      "end": 17.229,
       "text": "But many tools call APIs outside your project, or reach data that belongs to a user: their calendar, their mailbox, their files.",
       "paragraph": 1
     },
     {
-      "start": 16.126,
-      "end": 23.069,
+      "start": 17.833,
+      "end": 24.868,
       "text": "For every such call, the architect decides whose authority it uses: the agent's own, or a user's who agreed to it.",
       "paragraph": 1
     },
     {
-      "start": 23.766,
-      "end": 26.517,
+      "start": 25.309,
+      "end": 28.107,
       "text": "That decision is made with OAuth 2.0.",
       "paragraph": 2
     },
     {
-      "start": 26.726,
-      "end": 30.267,
+      "start": 28.804,
+      "end": 32.345,
       "text": "OAuth authorises; OpenID Connect identifies.",
       "paragraph": 3
     },
     {
-      "start": 30.871,
-      "end": 33.843,
+      "start": 32.949,
+      "end": 36.246,
       "text": "OAuth 2.0 is an authorisation framework.",
       "paragraph": 4
     },
     {
-      "start": 34.226,
-      "end": 43.642,
+      "start": 36.687,
+      "end": 47.914,
       "text": "It lets an application obtain limited access to an HTTP service, either on behalf of a resource owner (a user who approves it) or on its own behalf.",
       "paragraph": 4
     },
     {
-      "start": 44.339,
-      "end": 52.895,
+      "start": 49.029,
+      "end": 58.595,
       "text": "The application gets an access token: a credential for specific protected resources, with specific scopes, that it presents on each call.",
       "paragraph": 4
     },
     {
-      "start": 53.406,
-      "end": 55.635,
+      "start": 58.92,
+      "end": 60.987,
       "text": "The user's password is not part of it.",
       "paragraph": 4
     },
     {
-      "start": 56.146,
-      "end": 62.427,
+      "start": 61.683,
+      "end": 67.639,
       "text": "OpenID Connect (OIDC) is an identity layer on top of OAuth 2.0.",
       "paragraph": 5
     },
     {
-      "start": 63.031,
-      "end": 67.431,
+      "start": 68.15,
+      "end": 72.469,
       "text": "It adds an ID token, which carries claims about how the user signed in.",
       "paragraph": 5
     },
     {
-      "start": 68.035,
-      "end": 71.065,
+      "start": 72.852,
+      "end": 75.696,
       "text": "Use it when the application must know who the user is.",
       "paragraph": 5
     },
     {
-      "start": 71.669,
-      "end": 84.046,
+      "start": 76.3,
+      "end": 87.457,
       "text": "One Google Cloud exception: a private Cloud Run service or function behind IAM expects an ID token whose audience is the service URL, not an access token.",
       "paragraph": 6
     },
     {
-      "start": 84.649,
-      "end": 87.262,
+      "start": 88.154,
+      "end": 90.766,
       "text": "ADK tools can be configured to send one.",
       "paragraph": 6
     },
     {
-      "start": 87.587,
-      "end": 88.736,
+      "start": 91.207,
+      "end": 92.392,
       "text": "Two legs or three.",
       "paragraph": 7
     },
     {
-      "start": 88.945,
-      "end": 92.765,
+      "start": 92.902,
+      "end": 96.374,
       "text": "Before the definitions, follow one tool call that needs a credential.",
       "paragraph": 8
     },
     {
-      "start": 93.009,
-      "end": 105.64,
+      "start": 96.815,
+      "end": 111.374,
       "text": "Predict who sees Ana's password, then step through Ana's mailbox (3LO), Agent's own bucket and Ask for the password, and watch what crosses the amber credential boundary around the agent and its client app.",
       "paragraph": 8
     },
     {
-      "start": 106.081,
-      "end": 113.86,
+      "start": 112.675,
+      "end": 119.745,
       "text": "Explain it: in Ana's mailbox flow, a code and a token cross the boundary but the password never does.",
       "paragraph": 9
     },
     {
-      "start": 114.812,
-      "end": 120.281,
+      "start": 121.046,
+      "end": 126.584,
       "text": "Where does Ana type it, and why does the agent have to pause and wait instead of asking her for it?",
       "paragraph": 9
     },
     {
-      "start": 120.884,
-      "end": 129.673,
+      "start": 127.176,
+      "end": 137.474,
       "text": "Two-legged OAuth (2LO) and three-legged OAuth (3LO) are common shorthand, used in Google's documentation, for two OAuth grants.",
       "paragraph": 10
     },
     {
-      "start": 130.486,
-      "end": 134.189,
+      "start": 138.17,
+      "end": 142.373,
       "text": "Two-legged OAuth (2LO) uses the client credentials grant.",
       "paragraph": 11
     },
     {
-      "start": 134.793,
-      "end": 141.422,
+      "start": 143.07,
+      "end": 150.117,
       "text": "The agent authenticates as itself, with no user involved, and gets a token for resources under its own control.",
       "paragraph": 11
     },
     {
-      "start": 142.026,
-      "end": 149.12,
+      "start": 150.814,
+      "end": 158.476,
       "text": "Use it when the agent acts as itself: writing to its own bucket, calling an internal API on its own behalf.",
       "paragraph": 11
     },
     {
-      "start": 149.724,
-      "end": 165.408,
+      "start": 159.59,
+      "end": 175.334,
       "text": "On Google Cloud the agent usually does this as its service account rather than with a client secret: it gets a token by signing a JWT (the JWT bearer grant) or from the metadata server, and Application Default Credentials picks the method for you.",
       "paragraph": 11
     },
     {
-      "start": 166.105,
-      "end": 171.527,
+      "start": 175.845,
+      "end": 181.986,
       "text": "Either way no user is involved, so the shape is the same: the agent's own authority.",
       "paragraph": 11
     },
     {
-      "start": 172.224,
-      "end": 178.296,
+      "start": 182.59,
+      "end": 188.313,
       "text": "Three-legged OAuth (3LO) uses the authorisation code grant with user consent.",
       "paragraph": 12
     },
     {
-      "start": 178.807,
-      "end": 180.688,
+      "start": 188.754,
+      "end": 190.705,
       "text": "The third leg is the user.",
       "paragraph": 12
     },
     {
-      "start": 181.071,
-      "end": 190.138,
+      "start": 191.216,
+      "end": 201.107,
       "text": "The user signs in at the authorisation server and approves specific scopes; the application receives a code and exchanges it for a token that acts for that user.",
       "paragraph": 12
     },
     {
-      "start": 190.742,
-      "end": 198.219,
+      "start": 201.711,
+      "end": 210.128,
       "text": "Because the user authenticates only with the authorisation server, their credentials are never shared with the application, or with the agent.",
       "paragraph": 12
     },
     {
-      "start": 198.73,
-      "end": 201.458,
+      "start": 210.639,
+      "end": 213.286,
       "text": "Use it when the agent touches a user's data.",
       "paragraph": 12
     },
     {
-      "start": 202.062,
-      "end": 209.098,
+      "start": 213.727,
+      "end": 221.483,
       "text": "The rule: 3LO when the agent acts on a user's data with their consent; 2LO when it acts as itself.",
       "paragraph": 13
     },
     {
-      "start": 209.701,
-      "end": 216.017,
+      "start": 222.086,
+      "end": 227.775,
       "text": "Using one powerful credential to read every user's data is the excessive agency from the threat model lesson.",
       "paragraph": 13
     },
     {
-      "start": 216.714,
-      "end": 220.777,
+      "start": 228.379,
+      "end": 232.28,
       "text": "Three-legged OAuth keeps the agent to what each user agreed to.",
       "paragraph": 13
     },
     {
-      "start": 221.474,
-      "end": 224.899,
+      "start": 232.791,
+      "end": 236.494,
       "text": "An example: data agents that query as the user.",
       "paragraph": 14
     },
     {
-      "start": 225.851,
-      "end": 233.954,
+      "start": 236.935,
+      "end": 244.412,
       "text": "Google's Conversational Analytics API, which answers questions over BigQuery and Looker data, shows the rule in practice.",
       "paragraph": 15
     },
     {
-      "start": 234.767,
-      "end": 246.052,
+      "start": 244.853,
+      "end": 255.755,
       "text": "When an agent platform reaches it through a remote MCP server, the platform signs the user in with three-legged OAuth and passes the user's delegated access token with each request.",
       "paragraph": 15
     },
     {
-      "start": 246.656,
-      "end": 257.813,
+      "start": 256.451,
+      "end": 268.375,
       "text": "BigQuery queries then run as that user, not as a shared service account, so the user's IAM permissions and row-level and column-level security policies apply without extra code.",
       "paragraph": 15
     },
     {
-      "start": 258.416,
-      "end": 259.67,
+      "start": 269.187,
+      "end": 270.546,
       "text": "Looker works differently.",
       "paragraph": 16
     },
     {
-      "start": 260.181,
-      "end": 270.212,
+      "start": 270.871,
+      "end": 280.089,
       "text": "A query runs with the credentials configured for it: with Looker API keys (a client ID and secret), every user gets that API user's access.",
       "paragraph": 16
     },
     {
-      "start": 270.909,
-      "end": 277.26,
+      "start": 280.693,
+      "end": 287.38,
       "text": "To apply each user's own LookML row and column permissions, send that user's access token instead.",
       "paragraph": 16
     },
     {
-      "start": 278.072,
-      "end": 280.139,
+      "start": 288.077,
+      "end": 290.526,
       "text": "Six auth models on Google Cloud.",
       "paragraph": 17
     },
     {
-      "start": 280.836,
-      "end": 289.752,
+      "start": 291.13,
+      "end": 300.697,
       "text": "Google's Agent Identity documentation sorts every call an agent makes by two questions: whose authority it uses, and what the target accepts.",
       "paragraph": 18
     },
     {
-      "start": 290.867,
-      "end": 300.991,
+      "start": 301.393,
+      "end": 311.853,
       "text": "The first two rows are what the previous lesson and this one have covered so far: 3-legged OAuth for a user's data, and the agent's own Agent Identity for Google Cloud.",
       "paragraph": 19
     },
     {
-      "start": 301.595,
-      "end": 308.909,
+      "start": 312.805,
+      "end": 321.908,
       "text": "The OIDC row is the same identity carried outside Google as a signed ID token, which the receiver checks against public keys.",
       "paragraph": 19
     },
     {
-      "start": 309.35,
-      "end": 315.015,
+      "start": 322.511,
+      "end": 329.303,
       "text": "The last three rows hold a third party's secret: the auth manager, below, keeps it out of your code.",
       "paragraph": 19
     },
     {
-      "start": 315.456,
-      "end": 317.477,
+      "start": 330,
+      "end": 332.438,
       "text": "Behind the table sit three identities.",
       "paragraph": 20
     },
     {
-      "start": 317.651,
-      "end": 322.271,
+      "start": 332.763,
+      "end": 337.488,
       "text": "The user identity signs in to your app with OAuth 2.0 or OIDC.",
       "paragraph": 20
     },
     {
-      "start": 322.968,
-      "end": 328.343,
+      "start": 338.301,
+      "end": 343.177,
       "text": "The agent identity is the agent's SPIFFE-based principal, acting on its own authority.",
       "paragraph": 20
     },
     {
-      "start": 328.854,
-      "end": 335.727,
+      "start": 343.618,
+      "end": 350.816,
       "text": "The delegated identity is the agent acting for the user with scoped 3-legged credentials that the auth manager brokers.",
       "paragraph": 20
     },
     {
-      "start": 336.424,
-      "end": 339.779,
+      "start": 351.768,
+      "end": 355.147,
       "text": "Audit logs record both the agent and the delegating user.",
       "paragraph": 20
     },
     {
-      "start": 340.22,
-      "end": 342.554,
+      "start": 355.425,
+      "end": 357.77,
       "text": "Tool authentication in ADK.",
       "paragraph": 21
     },
     {
-      "start": 343.158,
-      "end": 346.815,
+      "start": 358.374,
+      "end": 362.461,
       "text": "ADK describes a tool's authentication with two objects:",
       "paragraph": 22
     },
     {
-      "start": 347.198,
-      "end": 355.395,
+      "start": 362.972,
+      "end": 371.424,
       "text": "AuthScheme: how the API expects credentials, such as an OAuth 2.0 bearer token, an API key or OpenID Connect.",
       "paragraph": 23
     },
     {
-      "start": 355.905,
-      "end": 359.644,
+      "start": 371.935,
+      "end": 375.928,
       "text": "ADK supports the same scheme types as OpenAPI 3.0.",
       "paragraph": 23
     },
     {
-      "start": 360.248,
-      "end": 370.348,
+      "start": 376.532,
+      "end": 386.157,
       "text": "AuthCredential: the initial information to start the flow, with a type such as OAUTH2, OPEN_ID_CONNECT, SERVICE_ACCOUNT or API_KEY.",
       "paragraph": 23
     },
     {
-      "start": 371.161,
-      "end": 375.712,
+      "start": 386.854,
+      "end": 391.625,
       "text": "For OAuth that is your application's client ID, client secret and scopes.",
       "paragraph": 23
     },
     {
-      "start": 376.409,
-      "end": 380.042,
+      "start": 392.229,
+      "end": 396.084,
       "text": "An AuthConfig pairs the two for one tool or a whole toolset.",
       "paragraph": 24
     },
     {
-      "start": 380.484,
-      "end": 385.684,
+      "start": 396.687,
+      "end": 401.877,
       "text": "ADK then tries to exchange the credential for a token before the tool calls the API.",
       "paragraph": 24
     },
     {
-      "start": 386.195,
-      "end": 390.491,
+      "start": 402.318,
+      "end": 406.718,
       "text": "For two-legged OAuth or a service account, that exchange needs no person.",
       "paragraph": 24
     },
     {
-      "start": 391.002,
-      "end": 394.891,
+      "start": 407.159,
+      "end": 411.234,
       "text": "For three-legged OAuth, it needs the user, so the agent pauses.",
       "paragraph": 24
     },
     {
-      "start": 395.332,
-      "end": 397.132,
+      "start": 411.56,
+      "end": 413.545,
       "text": "The consent pause and resume.",
       "paragraph": 25
     },
     {
-      "start": 397.643,
-      "end": 400.093,
+      "start": 414.149,
+      "end": 416.529,
       "text": "The tool declares how it authenticates.",
       "paragraph": 26
     },
     {
-      "start": 400.534,
-      "end": 412.701,
+      "start": 416.854,
+      "end": 428.231,
       "text": "The tool or toolset carries an AuthScheme and an AuthCredential (an AuthConfig), for example OAuth 2.0 with your app's client ID, secret and the scopes it needs.",
       "paragraph": 27
     },
     {
-      "start": 413.514,
-      "end": 416.37,
+      "start": 428.835,
+      "end": 431.622,
       "text": "The first call finds no token and requests one.",
       "paragraph": 28
     },
     {
-      "start": 416.881,
-      "end": 430.557,
+      "start": 432.133,
+      "end": 445.751,
       "text": "The session holds no valid credential for this user yet, so ADK pauses the run and emits an adk_request_credential event to your client app, carrying the AuthConfig and its authorisation URL.",
       "paragraph": 29
     },
     {
-      "start": 430.998,
-      "end": 433.274,
+      "start": 446.866,
+      "end": 449.374,
       "text": "The client app sends the user to consent.",
       "paragraph": 30
     },
     {
-      "start": 433.599,
-      "end": 439.625,
+      "start": 449.757,
+      "end": 455.074,
       "text": "Your app appends its registered redirect URI to the authorisation URL and opens it.",
       "paragraph": 31
     },
     {
-      "start": 440.228,
-      "end": 443.456,
+      "start": 455.585,
+      "end": 458.94,
       "text": "The user signs in at the provider and approves the scopes.",
       "paragraph": 31
     },
     {
-      "start": 443.897,
-      "end": 446.869,
+      "start": 459.265,
+      "end": 462.447,
       "text": "The provider redirects back with an authorisation code.",
       "paragraph": 31
     },
     {
-      "start": 447.252,
-      "end": 449.609,
+      "start": 462.888,
+      "end": 465.5,
       "text": "The client app returns the auth response.",
       "paragraph": 32
     },
     {
-      "start": 449.992,
-      "end": 457.098,
+      "start": 466.104,
+      "end": 473.941,
       "text": "Your app captures the callback URL and sends it back to ADK as the function response to adk_request_credential.",
       "paragraph": 33
     },
     {
-      "start": 457.794,
-      "end": 460.65,
+      "start": 474.753,
+      "end": 477.714,
       "text": "ADK exchanges the code and retries the tool.",
       "paragraph": 34
     },
     {
-      "start": 461.161,
-      "end": 470.53,
+      "start": 478.155,
+      "end": 487.931,
       "text": "ADK exchanges the code for an access token (and possibly a refresh token), makes it available to the tool, and automatically retries the original call.",
       "paragraph": 35
     },
     {
-      "start": 470.972,
-      "end": 473.108,
+      "start": 488.628,
+      "end": 490.834,
       "text": "The agent answers with the real result.",
       "paragraph": 35
     },
     {
-      "start": 473.549,
-      "end": 475.488,
+      "start": 491.53,
+      "end": 493.515,
       "text": "Two points matter for the architecture.",
       "paragraph": 36
     },
     {
-      "start": 475.697,
-      "end": 481.316,
+      "start": 493.898,
+      "end": 499.726,
       "text": "The agent never sees the user's password: it receives a token limited to the approved scopes.",
       "paragraph": 36
     },
     {
-      "start": 481.699,
-      "end": 490.953,
+      "start": 500.168,
+      "end": 509.792,
       "text": "And the client app owns the consent step: a chat window alone cannot complete it, so the app must handle the event and a redirect URI.",
       "paragraph": 36
     },
     {
-      "start": 491.557,
-      "end": 493.67,
+      "start": 510.303,
+      "end": 512.59,
       "text": "Where tokens and secrets live.",
       "paragraph": 37
     },
     {
-      "start": 494.111,
-      "end": 498.975,
+      "start": 513.287,
+      "end": 518.72,
       "text": "Tokens and client secrets are credentials, so treat them like the agent's other secrets.",
       "paragraph": 38
     },
     {
-      "start": 499.486,
-      "end": 510.237,
+      "start": 519.417,
+      "end": 530.098,
       "text": "ADK's documentation recommends an authentication manager service in production: one that stores keys and secrets and acquires, manages and stores OAuth tokens for you.",
       "paragraph": 38
     },
     {
-      "start": 511.05,
-      "end": 523.553,
+      "start": 530.481,
+      "end": 541.893,
       "text": "If you manage tokens yourself, store them encrypted against an authenticated user, and keep secrets in a secrets manager, not in code, prompts or a.env file outside local development.",
       "paragraph": 38
     },
     {
-      "start": 524.668,
-      "end": 528.151,
+      "start": 542.706,
+      "end": 546.63,
       "text": "The auth manager: one broker for third-party credentials.",
       "paragraph": 39
     },
     {
-      "start": 528.755,
-      "end": 538.728,
+      "start": 547.141,
+      "end": 557.357,
       "text": "Agent Identity's auth manager is Google's authentication manager for agents, and it integrates with ADK (the ADK integration was in Preview at the time of writing).",
       "paragraph": 40
     },
     {
-      "start": 539.425,
-      "end": 554.413,
+      "start": 558.309,
+      "end": 572.868,
       "text": "You configure an auth provider for each third-party app: its type (3-legged OAuth, 2-legged OAuth or API key) and its credentials, such as an OAuth client ID and secret, a token URL or a key.",
       "paragraph": 40
     },
     {
-      "start": 555.11,
-      "end": 556.329,
+      "start": 573.472,
+      "end": 574.679,
       "text": "The auth manager then:",
       "paragraph": 40
     },
     {
-      "start": 556.654,
-      "end": 562.482,
+      "start": 574.958,
+      "end": 580.542,
       "text": "keeps API keys, OAuth client secrets and users' tokens in a Google-managed vault;.",
       "paragraph": 41
     },
     {
-      "start": 562.923,
-      "end": 571.886,
+      "start": 580.983,
+      "end": 589.54,
       "text": "runs the multi-step OAuth work itself: consent, the authorization code exchange and token refreshes, with no backend code of yours;.",
       "paragraph": 41
     },
     {
-      "start": 572.49,
-      "end": 575.799,
+      "start": 589.981,
+      "end": 593.847,
       "text": "lets you see which users granted access, and revoke it.",
       "paragraph": 41
     },
     {
-      "start": 576.403,
-      "end": 589.742,
-      "text": "Who may use a provider is ordinary IAM: grant the Agent Identity User role (roles/agentidentity.user) on the auth provider to the agent's principal (and, for 3-legged OAuth, to the users).",
+      "start": 594.544,
+      "end": 612.829,
+      "text": "Who may use a provider is ordinary IAM: grant the Agent Identity User role (roles/agentidentity.user) on the auth provider to the principal that uses it: the agent's identity in production, or the developer's own account while they run the agent locally.",
       "paragraph": 42
     },
     {
-      "start": 590.439,
-      "end": 598.101,
+      "start": 613.526,
+      "end": 620.259,
+      "text": "It is not granted to the end users of a 3-legged flow: they only sign in and consent at the third party's page.",
+      "paragraph": 42
+    },
+    {
+      "start": 621.072,
+      "end": 629.443,
       "text": "Auth providers live in a region, not in global, so keep the provider, the MCP server and the Agent Registry client in one region.",
       "paragraph": 42
     },
     {
-      "start": 598.914,
-      "end": 609.572,
+      "start": 630.047,
+      "end": 641.1,
       "text": "When a tool comes from an MCP server in Agent Registry, the server's outbound binding already records which auth provider to use, so you don't build an auth scheme for it.",
       "paragraph": 42
     },
     {
-      "start": 609.646,
-      "end": 621.744,
+      "start": 641.176,
+      "end": 653.622,
       "text": "2-legged OAuth and API key providers use the agent's identity and need no consent: ADK retrieves the token or key from the provider and injects it into the tool's request headers.",
       "paragraph": 43
     },
     {
-      "start": 622.255,
-      "end": 624.844,
+      "start": 654.435,
+      "end": 656.85,
       "text": "3-legged providers need the user once.",
       "paragraph": 43
     },
     {
-      "start": 625.447,
-      "end": 637.336,
+      "start": 657.453,
+      "end": 668.669,
       "text": "Follow Ana's first request in Ana's GitHub token through the auth manager: predict where her tokens end up, then step through the pause, her consent on GitHub's own page, and the callback.",
       "paragraph": 43
     },
     {
-      "start": 637.94,
-      "end": 640.006,
+      "start": 669.482,
+      "end": 671.525,
       "text": "Step 9 shows her next request.",
       "paragraph": 43
     },
     {
-      "start": 640.61,
-      "end": 650.014,
+      "start": 671.908,
+      "end": 680.674,
       "text": "Explain it: in Ana's flow, the app and the agent each take part, yet neither ever holds her GitHub tokens or the OAuth client secret.",
       "paragraph": 44
     },
     {
-      "start": 650.966,
-      "end": 654.995,
+      "start": 681.277,
+      "end": 685.422,
       "text": "What does each of them do, and what does the auth manager do in their place?",
       "paragraph": 44
     },
     {
-      "start": 655.692,
-      "end": 657.909,
+      "start": 686.235,
+      "end": 688.673,
       "text": "The pieces you build for a 3-legged provider:",
       "paragraph": 45
     },
     {
-      "start": 658.118,
-      "end": 659.279,
+      "start": 689.114,
+      "end": 690.391,
       "text": "Register the callback.",
       "paragraph": 46
     },
     {
-      "start": 659.604,
-      "end": 671.563,
+      "start": 690.902,
+      "end": 704.369,
       "text": "Creating the auth provider returns its oauthcallback URL on agentidentitycredentials.googleapis.com; register it as the redirect URI of your OAuth client at the third party.",
       "paragraph": 46
     },
     {
-      "start": 671.888,
-      "end": 673.037,
+      "start": 704.578,
+      "end": 705.623,
       "text": "Handle the pause.",
       "paragraph": 46
     },
     {
-      "start": 673.548,
-      "end": 683.289,
+      "start": 706.436,
+      "end": 714.818,
       "text": "When the agent returns adk_request_credential, the app sends the user to the authorization_uri and keeps the consent_nonce.",
       "paragraph": 46
     },
     {
-      "start": 683.986,
-      "end": 685.82,
+      "start": 715.631,
+      "end": 717.523,
       "text": "Serve a continue URI.",
       "paragraph": 46
     },
     {
-      "start": 686.517,
-      "end": 694.829,
+      "start": 718.336,
+      "end": 726.591,
       "text": "After consent the user lands on your app's continue_uri, which calls FinalizeCredentials with the nonce to complete the flow.",
       "paragraph": 46
     },
     {
-      "start": 695.433,
-      "end": 700.158,
+      "start": 727.102,
+      "end": 731.409,
       "text": "Resume the agent with a function_response to adk_request_credential.",
       "paragraph": 46
     },
     {
-      "start": 700.762,
-      "end": 704.558,
+      "start": 732.013,
+      "end": 735.461,
       "text": "ADK fetches the token from the provider and the tool call runs.",
       "paragraph": 46
     },
     {
-      "start": 704.999,
-      "end": 709.19,
+      "start": 735.902,
+      "end": 739.942,
       "text": "A common trap: \"the user can just give the agent their password\".",
       "paragraph": 47
     },
     {
-      "start": 709.631,
-      "end": 716.841,
+      "start": 740.325,
+      "end": 747.373,
       "text": "Then the agent holds a credential that does everything the user can do, until the password changes, and the model has seen it.",
       "paragraph": 47
     },
     {
-      "start": 717.654,
-      "end": 725.165,
+      "start": 748.185,
+      "end": 755.43,
       "text": "Three-legged OAuth gives it a token for only the scopes the user approved, which the user can usually revoke at the provider.",
       "paragraph": 47
     },
     {
-      "start": 725.606,
-      "end": 726.523,
+      "start": 755.813,
+      "end": 756.789,
       "text": "Put it together.",
       "paragraph": 48
     },
     {
-      "start": 726.849,
-      "end": 728.486,
+      "start": 757.3,
+      "end": 759.087,
       "text": "Follow the code to the vault.",
       "paragraph": 49
     },
     {
-      "start": 729.089,
-      "end": 734.941,
+      "start": 760.202,
+      "end": 766.61,
       "text": "In Ana's GitHub token through the auth manager, pick where her tokens are kept, then step to 5.",
       "paragraph": 50
     },
     {
-      "start": 735.382,
-      "end": 740.073,
+      "start": 767.562,
+      "end": 772.961,
       "text": "Name who receives GitHub's code, who exchanges it, and where the tokens go.",
       "paragraph": 50
     },
     {
-      "start": 740.676,
-      "end": 742.766,
+      "start": 773.472,
+      "end": 775.562,
       "text": "Compare the first and the next request.",
       "paragraph": 51
     },
     {
-      "start": 743.091,
-      "end": 744.113,
+      "start": 776.072,
+      "end": 777.083,
       "text": "Step on to 9.",
       "paragraph": 52
     },
     {
-      "start": 744.438,
-      "end": 750.939,
+      "start": 777.466,
+      "end": 784.13,
       "text": "List the steps of the first request that the next one skips, and say which part of the auth manager makes that possible.",
       "paragraph": 52
     },
     {
-      "start": 751.45,
-      "end": 753.749,
+      "start": 784.826,
+      "end": 787.183,
       "text": "Predict, then follow the pause.",
       "paragraph": 53
     },
     {
-      "start": 755.037,
-      "end": 764.047,
+      "start": 787.787,
+      "end": 796.483,
       "text": "In Whose authority: the consent pause, pick who sees Ana's password, then press Next step through Ana's mailbox (3LO).",
       "paragraph": 54
     },
     {
-      "start": 764.848,
-      "end": 769.074,
+      "start": 797.179,
+      "end": 801.348,
       "text": "Stop at step 3 and check your pick against where the password goes.",
       "paragraph": 54
     },
     {
-      "start": 769.585,
-      "end": 774.229,
+      "start": 801.858,
+      "end": 805.736,
       "text": "Then step on to 10 and name the three things that cross the credential boundary.",
       "paragraph": 54
     },
     {
-      "start": 774.833,
-      "end": 776.737,
+      "start": 806.119,
+      "end": 808.093,
       "text": "Follow the code, then the token.",
       "paragraph": 55
     },
     {
-      "start": 777.55,
-      "end": 781.799,
+      "start": 808.697,
+      "end": 812.447,
       "text": "Step back to 4 and forward again, watching Who holds what.",
       "paragraph": 56
     },
     {
-      "start": 782.403,
-      "end": 790.773,
+      "start": 812.958,
+      "end": 820.586,
       "text": "Say who holds the code at steps 4, 5 and 6, why it is spent after step 7, and which scope the token at step 8 carries.",
       "paragraph": 56
     },
     {
-      "start": 791.586,
-      "end": 794.291,
+      "start": 821.189,
+      "end": 823.593,
       "text": "Compare the agent's own authority and the shortcut.",
       "paragraph": 57
     },
     {
-      "start": 794.674,
-      "end": 800.886,
+      "start": 823.976,
+      "end": 830.64,
       "text": "Switch to Agent's own bucket and step to the end: which columns go unused, and why is there no pause?",
       "paragraph": 58
     },
     {
-      "start": 801.397,
-      "end": 804.682,
+      "start": 831.15,
+      "end": 834.587,
       "text": "Then try Ask for the password and step to 3.",
       "paragraph": 58
     },
     {
-      "start": 805.123,
-      "end": 810.917,
+      "start": 834.993,
+      "end": 840.973,
       "text": "Explain why the boundary turns red, and what the agent can now do that the 3LO token could not.",
       "paragraph": 58
     },
     {
-      "start": 811.521,
-      "end": 812.147,
+      "start": 841.611,
+      "end": 842.25,
       "text": "Recap.",
       "paragraph": 59
     },
     {
-      "start": 812.751,
-      "end": 820.251,
+      "start": 842.807,
+      "end": 850.458,
       "text": "OAuth 2.0 authorises access with tokens; OpenID Connect adds an ID token that says who the user is.",
       "paragraph": 60
     },
     {
-      "start": 820.762,
-      "end": 827.682,
+      "start": 850.864,
+      "end": 857.192,
       "text": "Two-legged (client credentials, or a service account on Google Cloud): the agent acts as itself.",
       "paragraph": 60
     },
     {
-      "start": 828.378,
-      "end": 834.845,
+      "start": 857.796,
+      "end": 863.995,
       "text": "Three-legged (authorisation code with consent): the agent acts for a user, on that user's data.",
       "paragraph": 60
     },
     {
-      "start": 835.356,
-      "end": 840.534,
+      "start": 864.506,
+      "end": 868.988,
       "text": "In ADK, an AuthConfig pairs an AuthScheme and an AuthCredential.",
       "paragraph": 60
     },
     {
-      "start": 840.918,
-      "end": 850.682,
+      "start": 869.684,
+      "end": 878.647,
       "text": "A three-legged tool pauses with adk_request_credential, the client app gets consent, and ADK exchanges the code and retries the call.",
       "paragraph": 60
     },
     {
-      "start": 851.192,
-      "end": 853.329,
+      "start": 879.088,
+      "end": 880.899,
       "text": "The agent never sees a password.",
       "paragraph": 60
     },
     {
-      "start": 854.025,
-      "end": 858.333,
+      "start": 881.341,
+      "end": 885.996,
       "text": "Keep tokens and secrets in an authentication manager or a secrets manager.",
       "paragraph": 60
     },
     {
-      "start": 858.937,
-      "end": 865.241,
+      "start": 886.809,
+      "end": 893.079,
       "text": "Google's six auth models follow from two questions: whose authority, and what the target accepts.",
       "paragraph": 60
     },
     {
-      "start": 865.682,
-      "end": 880.74,
+      "start": 893.589,
+      "end": 907.417,
       "text": "3-legged for a user's data; Agent Identity for Google Cloud; OIDC ID tokens, 2-legged OAuth or an API key for external services on the agent's own authority; basic auth only as a last resort.",
       "paragraph": 60
     },
     {
-      "start": 881.553,
-      "end": 896.32,
+      "start": 908.114,
+      "end": 923.253,
       "text": "Agent Identity's auth manager holds third-party secrets and users' tokens in a Google-managed vault, runs consent and code exchange through an auth provider's callback, refreshes tokens, and lets ADK inject them into tool calls.",
       "paragraph": 60
     }
