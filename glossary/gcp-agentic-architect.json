@@ -21,7 +21,7 @@
     "definition": "Agent Platform's managed runtime that deploys, operates and scales agents, used with its Sessions and Memory Bank services (formerly Agent Engine)."
   },
   "data store": {
-    "definition": "In Gemini Enterprise (and Agent Search), a store of indexed content that an app searches. Each store holds one type of data: structured, unstructured or a third-party source."
+    "definition": "In Gemini Enterprise, a store of indexed content that an app searches. Each store holds one type of data: structured, unstructured or a third-party source. Agent Search also offers website, media and healthcare data stores."
   },
   "connector": {
     "definition": "In Gemini Enterprise, the integration that brings content from a source such as Google Drive, Jira or SharePoint into one or more data stores, either by ingesting and syncing it or by federating queries to the source."
@@ -171,7 +171,7 @@
     "definition": "An IAM policy that defines which resources a principal is eligible to access. It can block access regardless of the principal's role grants (for the permissions it supports), but it never grants access."
   },
   "agent gateway": {
-    "definition": "Google Cloud's managed gateway for agent traffic, including calls to MCP servers. It enforces access policies on that traffic, can screen it with Model Armor, and records it so it can be monitored."
+    "definition": "Google Cloud's gateway for agent traffic, including calls to MCP servers, in two modes: Client-to-Agent, for traffic into an agent, and Agent-to-Anywhere, for traffic out of it. Google runs the proxy for Agent Runtime and Gemini Enterprise; on GKE you run it in your own project, and Cloud Run and Kubernetes outside Google Cloud are in Limited Preview. It enforces access policies, can screen traffic with Model Armor, and records it so it can be monitored."
   },
   "oauth 2.0": {
     "definition": "An authorisation framework that lets an application obtain limited access to an HTTP service with access tokens, either on behalf of a user who approves it or on its own behalf."
@@ -207,7 +207,7 @@
     "definition": "Comparing an agent's actual tool calls (name and arguments) with the expected ones, in one of three modes: exact, in-order (extra calls allowed) or any-order (extra calls and any order allowed)."
   },
   "gen ai evaluation service": {
-    "definition": "Agent Platform's managed evaluation for models and agents, with rubric-based (including adaptive), computation-based and custom function metrics scored where needed by a judge model."
+    "definition": "Agent Platform's managed evaluation for models and agents, now documented as Agent Platform Evals, with rubric-based (including adaptive), computation-based and custom function metrics scored where needed by a judge model."
   },
   "context window": {
     "definition": "The tokens a model sees in one call: instructions, tool declarations, history, recalled memory, retrieved content and the new message. Its size is a limit, and every token in it costs time and money."
@@ -307,5 +307,23 @@
   },
   "tool bloat": {
     "definition": "Putting too many tool definitions in a model's system prompt, sent with every request, which makes the model pick the wrong tool more often and adds tokens, cost and latency. One fix is progressive disclosure, such as a single search tool that loads only the relevant tool schema."
+  },
+  "agent search": {
+    "definition": "Google Cloud's managed search and retrieval over your documents and data, formerly Vertex AI Search. You connect data stores and it handles ingestion, indexing and ranking: the out-of-the-box route to retrieval-augmented generation."
+  },
+  "agent retrieval": {
+    "definition": "Agent Platform's managed vector store and search engine, formerly Vector Search 2.0. It stores data objects with their embeddings, can generate the embeddings, and offers hybrid search fused with Reciprocal Rank Fusion, plus reranking; a managed ingestion pipeline, in Preview, can also parse and segment documents."
+  },
+  "vector search": {
+    "definition": "Google Cloud's original approximate nearest neighbour index for embeddings: you supply the vectors and build ingestion, chunking and ranking yourself. Agent Retrieval, formerly Vector Search 2.0, is documented as a separate product."
+  },
+  "cx agent studio": {
+    "definition": "Google Cloud's builder for customer-facing conversational agents, such as a contact centre's, and the evolution of Dialogflow CX. Flows give deterministic control where instructions alone are not enough."
+  },
+  "agent studio": {
+    "definition": "Agent Platform's console workspace for trying models and prompts and designing agents visually, formerly Vertex AI Studio. A different product from CX Agent Studio."
+  },
+  "auth manager": {
+    "definition": "Agent Identity's credential broker for agent tool calls. Its auth providers keep third-party API keys, OAuth client secrets and users' tokens in a Google-managed vault, and run 3-legged and 2-legged OAuth on the agent's behalf."
   }
 }
