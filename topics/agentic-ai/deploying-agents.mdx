@@ -180,8 +180,12 @@ yourself. That is the decision this lesson teaches.
 provides the server that answers queries. The agent can use the managed
 **Sessions** service for conversation history and **Memory Bank** for long-term
 memory, and the runtime connects to Google Cloud's agent evaluation,
-observability and identity features. You give up control of the serving stack
-in exchange. Choose it when you want an agent in production quickly and have no
+observability and identity features. You are not limited to ADK: Agent Runtime
+also deploys from a Dockerfile or your own container image, as long as the
+container follows its runtime contract (it listens on port 8080 and serves the
+runtime's query endpoints). What you give up is control of the infrastructure
+under the container: the nodes, the network around them and how instances are
+managed. Choose it when you want an agent in production quickly and have no
 reason to run the platform yourself.
 
 **Cloud Run** gives you a container you control: the server, the dependencies,
@@ -190,14 +194,17 @@ the agent sits beside other Cloud Run services, needs a custom HTTP API, or your
 team already deploys everything this way. The ADK command is
 `adk deploy cloud_run`.
 
-**GKE** gives you Kubernetes: you choose node types, attach GPUs, set network
-policy and run sidecars. ADK's documentation points to GKE when you need more
+**GKE** gives you Kubernetes: you choose node types and accelerators, set
+Kubernetes network policy and can audit the nodes yourself. Cloud Run can also
+attach a GPU (an NVIDIA L4, or an RTX PRO 6000 in full or as half a GPU) and run
+sidecar containers next to the agent, so one GPU or a sidecar alone is no
+reason to move to GKE. ADK's documentation points to GKE when you need more
 control and for serving open models. It fits a platform team that already runs
 GKE, strict compliance rules about the nodes and network, or open-weights models
 served on your own accelerators next to the agent. GKE Autopilot hands node
 management to Google, but you still operate a cluster.
 
-<Callout type="warning">On Cloud Run, and on GKE where you run the server yourself, state is yours to place. If you deploy an ADK agent to Cloud Run without a session service, it falls back to in-memory sessions. Cloud Run starts and stops instances as traffic changes and spreads requests across them, so memory on one instance is neither shared nor kept: conversations are lost whenever an instance is recycled. Point the agent at a persistent session service (a database, or Agent Runtime's managed Sessions) and an artifact store (where the agent keeps files it creates). Memory Bank, for long-term memory, also works without deploying the agent to Agent Runtime: you create an Agent Runtime instance for it, and the agent can run elsewhere.</Callout>
+<Callout type="warning">On Cloud Run, and on GKE where you run the server yourself, state is yours to place. If you deploy an ADK agent to Cloud Run without a session service, it falls back to in-memory sessions. Cloud Run starts and stops instances as traffic changes and spreads requests across them, so memory on one instance is neither shared nor kept: conversations are lost whenever an instance is recycled. Point the agent at a persistent session service (a database, or Agent Runtime's managed Sessions) and an artifact store (where the agent keeps files it creates). Memory Bank, for long-term memory, also works without deploying the agent to Agent Runtime: create a standalone Memory Bank instance, or use the one built into an Agent Runtime instance, and the agent can run elsewhere.</Callout>
 
 That last point means the choice is not all or nothing. A common hybrid runs the
 agent on Cloud Run, where the team's other services live, and uses Agent
@@ -308,4 +315,7 @@ take on, is lowest for this agent's load.
 - Google, Agent Development Kit documentation, "Memory", github.com/google/adk-docs/blob/main/docs/sessions/memory.md (retrieved 2026-11-17: you do not need to deploy your agent to Agent Runtime to use Memory Bank).
 - Google Cloud, Cloud Run documentation: "Set minimum instances", docs.cloud.google.com/run/docs/configuring/min-instances; "About concurrency", docs.cloud.google.com/run/docs/about-concurrency (higher concurrency suits I/O-bound work; lower concurrency where each request uses most of an instance's CPU or memory); "Billing settings", docs.cloud.google.com/run/docs/configuring/billing-settings (last updated 2026-11-12, 2026-11-10 and 2026-11-12: minimum instances avoid slow starts; concurrency; request-based vs instance-based billing).
 - Google Cloud, "Deploy an agent", docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent (last updated 2026-11-12: Agent Runtime's minimum and maximum instances, container concurrency and resource limits, marked Preview).
+- Google Cloud, "Gemini Enterprise Agent Platform runtime contract", docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/runtime-contract (retrieved 2026-12-02: an agent deployed with a custom container or a Dockerfile must follow the runtime contract; the container listens for HTTP requests on 0.0.0.0:8080; /api/reasoning_engine and /api/stream_reasoning_engine serve queries). "Deploy an agent" (same date) lists deploying from an execution object, local source files, a Dockerfile, a container image in Artifact Registry or a Git repository.
+- Google Cloud, Cloud Run documentation, "Configure GPU for Cloud Run services", docs.cloud.google.com/run/docs/configuring/services/gpu, and "Deploy multiple containers to a service (sidecars)", docs.cloud.google.com/run/docs/deploying (retrieved 2026-12-02: NVIDIA RTX PRO 6000 Blackwell with 96 GB, or 48 GB as a fractional 0.5 GPU, and NVIDIA L4 with 24 GB; one ingress container plus one or more sidecar containers).
+- Google Cloud, "Set up Memory Bank", docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup (retrieved 2026-12-02: standalone Memory Bank instances without a deployed runtime).
 - Google Cloud, "Agent Runtime", docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime (last updated 2026-11-12: "Because the name of Agent Runtime changed over time", its API resource is still ReasoningEngine).

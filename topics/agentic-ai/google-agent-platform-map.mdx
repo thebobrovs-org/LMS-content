@@ -77,7 +77,7 @@ quiz:
       - "Agent Retrieval"
       - "BigQuery"
     answer: 0
-    explanation: "Agent Search is the managed search and retrieval product over your documents. Agent Retrieval stores and searches data objects and their embeddings (it can generate the embeddings), but the team would still have to extract the PDFs' content and load it; Agent Search takes in the documents directly. BigQuery is a data warehouse an agent can query, not a document search service."
+    explanation: "Agent Search is the managed search and retrieval product over your documents. Agent Retrieval stores and searches data objects and their embeddings; its managed ingestion pipeline, in Preview, can now parse and segment documents too, but it is a lower-level store you query, while Agent Search is the generally available managed service that takes in the documents and answers over them. BigQuery is a data warehouse an agent can query, not a document search service."
   - id: place-managed-runtime
     objective: place-product
     question: "An ADK agent is ready to deploy. The team wants managed hosting that scales it and works with Agent Platform's managed sessions, without running containers or clusters themselves. Where should it run?"
@@ -258,7 +258,8 @@ product's current documentation and the exam guide over an older blog post.
 - Google Cloud Blog, "Introducing Gemini Enterprise Agent Platform", 22 April 2026, cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform (the evolution of Vertex AI; Agent Runtime, Agent Identity, Agent Gateway, Agent Registry).
 - Google Cloud Blog, "I/O 26 news for agent developers on Google Cloud", 19 May 2026, cloud.google.com/blog/topics/developers-practitioners/io26-news-for-agent-developers-on-google-cloud (ADK, Agents CLI, Antigravity; Skill Registry joining Agent Registry).
 - Google Cloud, Gemini Enterprise, cloud.google.com/gemini-enterprise, and Gemini Enterprise release notes, docs.cloud.google.com/gemini/enterprise/docs/release-notes (3 September 2026: Workflow Builder, formerly Agent Designer, generally available).
-- Google Cloud, Agent Retrieval overview, docs.cloud.google.com/vertex-ai/docs/vector-search-2/overview (Agent Retrieval, formerly Vector Search 2.0; Vector Search documented separately).
+- Google Cloud, Agent Retrieval overview, docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/overview (Agent Retrieval, formerly Vector Search 2.0; Vector Search documented separately).
+- Google Cloud, "Search documents in a data store", docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores (retrieved 2026-12-02: a managed ingestion pipeline, in Preview, imports documents and videos and handles parsing, segmentation, embedding and indexing).
 - Google Cloud, Agent Search release notes, docs.cloud.google.com/generative-ai-app-builder/docs/release-notes (22 April 2026 rename from Vertex AI Search; console and API names unchanged).
 - Google Cloud, CX Agent Studio documentation, docs.cloud.google.com/gemini-enterprise-cx/cx-agent-studio (the evolution of Dialogflow CX).
 - Google Cloud, Model Armor overview, docs.cloud.google.com/model-armor/overview.
