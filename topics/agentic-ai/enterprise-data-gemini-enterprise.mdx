@@ -119,7 +119,7 @@ quiz:
       - "The copy hasn't synced since the change"
       - "Blended search ranked another page higher"
     answer: 1
-    explanation: "An ingestion connector answers from its copy, which picks up changes at the next sync, every three hours by default, so a change made an hour ago may not be there yet. The test user sees the edit, so ACLs aren't hiding it, and the page was edited in place, so no other page outranks it: ranking can't return text that isn't in the index. Shorten the sync schedule or use federation where freshness matters."
+    explanation: "An ingestion connector answers from its copy, which picks up changes at the next sync, every three hours by default, so a change made an hour ago may not be there yet. The test user sees the edit, so ACLs aren't hiding it, and the page was edited in place, so no other page outranks it: ranking can't return text that isn't in the index. Three hours is already the shortest entity sync interval, so where freshness matters, use a federated connector."
   - id: video-question
     objective: multimodal
     question: "A field engineer wants to ask the Gemini Enterprise assistant about a 3-minute MP4 clip of a faulty pump. What is the simplest route?"
@@ -167,7 +167,8 @@ source at 9:00 and the next incremental sync runs at 11:00, the agent answers fr
 the old copy until then, and it sounds just as confident. Incremental syncs pick up
 added or updated content; deletions and identity (ACL) changes wait for a full
 sync, scheduled separately. When
-answers must reflect a change within minutes, shorten the schedule or use a
+answers must reflect a change within minutes, a shorter schedule won't help: three hours
+is already the shortest entity sync interval (only identity syncs run more often). Use a
 federated connector, which asks the source live.
 
 ## Choosing the store type
@@ -263,7 +264,7 @@ rather than searched like a data store.
 
 - Google Cloud, Professional Agentic Architect exam guide, services.google.com/fh/files/misc/professional_agentic_architect_exam_guide_english.pdf (retrieved 2026-11-17: objective 1.2).
 - Google Cloud, "About apps and data stores", docs.cloud.google.com/gemini/enterprise/docs/apps-data-stores (updated 2026-11-10, retrieved 2026-11-17: apps, data store types, website data stores can't be connected, blended search rules).
-- Google Cloud, "Introduction to connectors and data stores", docs.cloud.google.com/gemini/enterprise/docs/connectors/introduction-to-connectors-and-data-stores (retrieved 2026-11-17: federated and ingestion connectors, incremental sync every 3 hours by default covering added or updated entity data, not identity data or deletions; full syncs; identity sync).
+- Google Cloud, "Introduction to connectors and data stores", docs.cloud.google.com/gemini/enterprise/docs/connectors/introduction-to-connectors-and-data-stores (retrieved 2026-11-17: federated and ingestion connectors, incremental sync every 3 hours by default covering added or updated entity data, not identity data or deletions; full syncs; identity sync; entity data can be synced every 3 hours, 6 hours, 12 hours, 1 day, 3 days, 5 days or 7 days, identity data from every 30 minutes; rechecked 2026-12-02).
 - Google Cloud, "Configure IAM policies for apps", docs.cloud.google.com/gemini/enterprise/docs/iam-policy-for-apps (retrieved 2026-11-17: IAM roles grant access to an app; users need a valid licence).
 - Google Cloud, "Prepare data for ingesting", docs.cloud.google.com/gemini/enterprise/docs/connectors/prepare-data (retrieved 2026-11-17: formats and limits, layout parser).
 - Google Cloud, "Configure access controls for custom data sources", docs.cloud.google.com/gemini/enterprise/docs/identity (retrieved 2026-11-17: identity provider, workforce pool, ACL metadata, access control set when the store is created).

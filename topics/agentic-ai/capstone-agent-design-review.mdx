@@ -242,13 +242,28 @@ the step on tools.
 For R7, the agent and its MCP server are registered in Agent Registry, and the
 agent is bound to Agent Gateway, so all its outbound traffic passes through it:
 the model, Agent Search, sessions, the MCP server and the payments API. Access
-policies allow exactly those targets, and every call is recorded. A Model Armor template screens
-prompts and responses for prompt injection, and its Sensitive Data Protection
-filter covers the card numbers in R4. Start with inspect only to tune it, then
-switch to inspect and block before launch, under an organisation floor setting.
-Blocking stops content from going further but does not redact what was already
-received, so R4 also calls for advanced Sensitive Data Protection, which can
-de-identify card numbers as well as detect them.
+policies allow exactly those targets, and every call is recorded.
+
+For R4, the screening has to sit where customers' text enters and leaves the
+agent. Model Armor on the gateway's outbound traffic covers calls to MCP
+servers, to A2A agents and to models over the OpenAI API format, not the
+agent's own Gemini calls, so on its own it would never see the chat. Screen
+it in one of two places: a Client-to-Agent (inbound) gateway in front of the
+agent, which screens what customers send and what the agent returns (an ADK
+agent is screened through its `streamQuery` method), or Model Armor on the
+Gemini calls themselves, through a template or the project's inline
+enforcement. The same template screens for prompt injection.
+
+Use advanced Sensitive Data Protection, with an inspect template and a
+de-identify template that both cover card numbers, so numbers are removed
+rather than only detected, and run it in inspect and block from the first day
+customers use the agent. Inspect only lets the raw numbers through, which is
+exactly what R4 forbids, so tune the template on test traffic before launch,
+not on customers. An organisation floor setting still earns its place as a
+baseline for prompt injection and responsible-AI filters, but floor settings
+don't check a template's Sensitive Data Protection settings, so review those
+in code, where the template is defined.
+
 For R3, the refund limit lives in code, as the next section explains.
 
 </Step>
@@ -355,4 +370,6 @@ question.
 - Google Cloud, "Deploy an agent with Agent Gateway" (Agent Runtime), docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy (retrieved 2026-11-17: binding an agent routes its outbound traffic, including platform calls such as the Sessions API, through the gateway; egress endpoints must be allowed).
 - Google, Agent Development Kit documentation, "MCP Toolbox for Databases", adk.dev/integrations/mcp-toolbox-for-databases (retrieved 2026-11-17: authenticated parameters bind tool inputs to values from OIDC tokens; bound parameters are hidden from the model).
 - Google Cloud, "Model Armor overview", docs.cloud.google.com/model-armor/overview (retrieved 2026-11-17: basic Sensitive Data Protection detects credit card numbers; advanced configuration supports inspection and de-identification).
+- Google Cloud, "Integrate Model Armor with Agent Gateway", docs.cloud.google.com/model-armor/model-armor-agent-gateway-integration (retrieved 2026-12-02: inline protection on egress traffic is limited to MCP servers, services following the OpenAI format, and A2A through Agent Gateway; streaming sanitization for ADK agents uses the streamQuery method).
+- Google Cloud, "Configure floor settings", docs.cloud.google.com/model-armor/configure-floor-settings (retrieved 2026-12-02: floor settings don't check templates for Sensitive Data Protection conformance; inline enforcement for supported Gemini models and Google Cloud MCP servers is configured at the project level).
 - The other facts in this lesson are taught, with their sources, in the earlier lessons of this path: low-code or code, choosing a model, RAG pipelines, MCP tools and integrations, multi-agent orchestration, sessions, state and memory, evaluation criteria, deploying agents, agent identity, OAuth, Agent Gateway and Registry, and guardrails.

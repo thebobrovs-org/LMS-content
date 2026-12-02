@@ -126,7 +126,7 @@ status: published
 
 ## What Agents CLI adds to a coding agent
 
-Topic 2.2 showed how <Term id="skill">skills</Term> give a coding agent know-how
+[Customising coding agents](/topics/agentic-ai/customizing-coding-agents/) showed how <Term id="skill">skills</Term> give a coding agent know-how
 for a kind of task. <Term id="agents cli">Agents CLI</Term> applies that idea to
 one job: building agents on Google Cloud. It is a command-line tool plus a set
 of skills, and its README is explicit that it is "a tool *for* coding agents,
@@ -220,9 +220,9 @@ permissions the target requires.
 
 The CLI's documentation describes two ways to drive it: the coding agent "reads
 the skills and picks the right CLI command at the right phase", or you skip the
-coding agent, since "every command works standalone". It names no "agent mode"
-or "human mode". This lesson splits the standalone path in two, because a person
-typing and an unattended pipeline need different flags.
+coding agent, since "every command works standalone". Google's launch post calls
+these **Agent Mode** and **Human Mode**. This lesson splits Human Mode in two,
+because a person typing and an unattended pipeline need different flags.
 
 - **A coding agent** drives through the skills. It asks you the questions a
   command needs rather than guessing, and it acts within its own permission
@@ -284,10 +284,11 @@ approve.
 ## Sources
 
 - Agents CLI README, github.com/google/agents-cli ("a tool for coding agents, not a coding agent itself"; uvx google-agents-cli setup; seven skills; works with Antigravity CLI, Claude Code and Codex).
+- Google Developers Blog, "Agents CLI in Agent Platform: create to production in one CLI", developers.googleblog.com/en/agents-cli-in-agent-platform-create-to-production-in-one-cli (retrieved 2026-12-02: the CLI is optimized for agent consumption, Agent Mode, and fully supports a Human Mode for deterministic control).
 - Agents CLI documentation, "Getting started", google.github.io/agents-cli/guide/getting-started/ (setup installs the CLI and the skills for the coding agents it finds; ADK, LangChain or the Claude Agent SDK; build with or without a coding agent).
 - Agents CLI documentation, "Lifecycle", google.github.io/agents-cli/guide/lifecycle/ (phases Spec, Scaffold, Build and Orchestrate, Evaluate, Deploy, Publish, Observe, with their skills and commands; "Two ways to drive it").
 - Agents CLI documentation, "Skills reference", google.github.io/agents-cli/reference/skills/ (seven skills; google-agents-cli-workflow always active; what each skill covers, including deploy's service accounts and rollback).
 - Agents CLI documentation, "CLI reference", google.github.io/agents-cli/cli/ (create -a, -d agent_runtime|cloud_run|gke|none, --prototype, -i "Enable interactive prompts for human use", -y "Non-interactive: skip prompts and use defaults"; run and playground --otel-to-cloud; eval grade --fail-under; deploy --dry-run runs pre-flight and read-only Google Cloud checks; deploy reads its target from agents-cli-manifest.yaml, and -d overrides it or deploys without one).
-- Agents CLI documentation, "Development", "Deployment", "Evaluation", "CI/CD" and "Observability: Cloud Trace" guides, google.github.io/agents-cli/guide/ and google.github.io/agents-cli/guide/observability/cloud-trace/ (keyless CI authentication through workload identity federation; a coding agent asks the questions one at a time; without --project the deploy stops to confirm the project; eval run exits 1 when a metric misses its threshold so CI can gate on it; generated projects export traces to Cloud Trace with no configuration; prompt-response logging needs a logs bucket provisioned by infra single-project --apply before the first deploy; BigQuery Agent Analytics with create --bq-analytics; a run also fails when any case errored).
+- Agents CLI documentation, "Development", "Deployment", "Evaluation", "CI/CD" and "Observability: Cloud Trace" guides, google.github.io/agents-cli/ and google.github.io/agents-cli/guide/observability/cloud-trace/ (keyless CI authentication through workload identity federation; a coding agent asks the questions one at a time; without --project the deploy stops to confirm the project; eval run exits 1 when a metric misses its threshold so CI can gate on it; generated projects export traces to Cloud Trace with no configuration; prompt-response logging needs a logs bucket provisioned by infra single-project --apply before the first deploy; BigQuery Agent Analytics with create --bq-analytics; a run also fails when any case errored).
 - Agents CLI documentation, "Migrate eval datasets", google.github.io/agents-cli/reference/eval-dataset-migration/ (eval generate and related commands no longer read tests/eval/evalsets/*.evalset.json; agents-cli scaffold upgrade converts them to tests/eval/datasets/*-dataset.json in the EvaluationDataset format).
 - Agents CLI documentation, "Authentication", google.github.io/agents-cli/guide/authentication/ (Gemini API key needs no Google Cloud project and covers playground, run and eval for ADK and LangChain templates; the Claude Agent SDK template needs Google Cloud credentials even locally; deployment needs a project with billing; Agents CLI does not control coding agent authentication).

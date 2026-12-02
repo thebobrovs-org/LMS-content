@@ -189,7 +189,7 @@ root_agent = LlmAgent(
 ADK also offers built-in tools, such as Google Search and code execution,
 which are Gemini API features run by the Gemini service rather than your code.
 Some of them (Code Execution, Google Search, and Agent Search, Google's managed
-enterprise search from topic 3.4) can only be used on their own in one agent,
+enterprise search from [the RAG lesson](/topics/agentic-ai/rag-pipelines/)) can only be used on their own in one agent,
 and built-in tools cannot be used inside a sub-agent. The documented workaround
 is to give each one its own agent and attach that agent to the main one as an
 AgentTool, not a sub-agent (see "Sub-agent or AgentTool" below). ADK Python can

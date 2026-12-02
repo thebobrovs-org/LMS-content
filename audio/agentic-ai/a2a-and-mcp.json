@@ -1,342 +1,342 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/a2a-and-mcp.d26b7843193a.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/a2a-and-mcp.cefe86b3e6ed.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "c23e6a76ef4923c52514b98d8baab30c4fa54182bb29ab93dc193d9483d0c82b",
+  "textHash": "76ebb749c871f5bb4eab162c28a319d8ab3a60bf5196e43d256a2f76c03d5aa1",
   "cues": [
     {
       "start": 0,
-      "end": 1.881,
+      "end": 1.939,
       "text": "Two protocols, two boundaries.",
       "paragraph": 0
     },
     {
-      "start": 2.485,
-      "end": 12.759,
-      "text": "The ADK lesson (topic 3.2) composed agents inside one app: a sub-agent takes over the conversation, and an AgentTool is called like a function.",
+      "start": 2.38,
+      "end": 10.67,
+      "text": "The ADK lesson composed agents inside one app: a sub-agent takes over the conversation, and an AgentTool is called like a function.",
       "paragraph": 1
     },
     {
-      "start": 13.201,
-      "end": 15.94,
+      "start": 11.053,
+      "end": 13.897,
       "text": "Both run in your process, from code you own.",
       "paragraph": 1
     },
     {
-      "start": 16.451,
-      "end": 19.145,
+      "start": 14.594,
+      "end": 17.229,
       "text": "Real systems also cross two other boundaries.",
       "paragraph": 1
     },
     {
-      "start": 19.47,
-      "end": 20.84,
+      "start": 17.554,
+      "end": 18.959,
       "text": "Agent to tool.",
       "paragraph": 2
     },
     {
-      "start": 21.281,
-      "end": 26.901,
+      "start": 19.563,
+      "end": 25.844,
       "text": "The agent calls a function with typed arguments and gets a result: query a table, book a pickup.",
       "paragraph": 2
     },
     {
-      "start": 27.853,
-      "end": 31.777,
+      "start": 26.657,
+      "end": 30.976,
       "text": "The Model Context Protocol (MCP) standardises this.",
       "paragraph": 2
     },
     {
-      "start": 32.473,
-      "end": 42.006,
+      "start": 31.486,
+      "end": 40.972,
       "text": "An MCP server publishes tools with names, descriptions and parameter schemas; an agent lists them (tools/list) and calls them.",
       "paragraph": 2
     },
     {
-      "start": 42.702,
-      "end": 44.304,
+      "start": 41.297,
+      "end": 42.632,
       "text": "Agent to agent.",
       "paragraph": 2
     },
     {
-      "start": 45.117,
-      "end": 50.388,
+      "start": 43.143,
+      "end": 48.635,
       "text": "The agent asks another agent, often run by another team or company, to do a piece of work.",
       "paragraph": 2
     },
     {
-      "start": 50.992,
-      "end": 58.794,
+      "start": 49.145,
+      "end": 57.063,
       "text": "That agent has its own model, tools, instructions and state, and it may take minutes, ask a follow-up question or return files.",
       "paragraph": 2
     },
     {
-      "start": 59.49,
-      "end": 63.832,
+      "start": 57.876,
+      "end": 61.672,
       "text": "The Agent2Agent protocol (A2A) standardises this.",
       "paragraph": 2
     },
     {
-      "start": 64.645,
-      "end": 66.898,
+      "start": 62.113,
+      "end": 64.238,
       "text": "The A2A project puts it this way.",
       "paragraph": 3
     },
     {
-      "start": 67.107,
-      "end": 70.439,
+      "start": 64.679,
+      "end": 67.849,
       "text": "MCP is vertical: it deepens a single agent.",
       "paragraph": 3
     },
     {
-      "start": 70.682,
-      "end": 74.525,
+      "start": 68.174,
+      "end": 72.203,
       "text": "A2A is horizontal: it connects agents across a boundary.",
       "paragraph": 3
     },
     {
-      "start": 75.036,
-      "end": 93.322,
+      "start": 72.714,
+      "end": 90.187,
       "text": "The line is about what you are calling, not what each protocol can do: current MCP also has experimental tasks (deferred results with status tracking, including an input_required status) and elicitation, where a server asks the user for more information through the client.",
       "paragraph": 3
     },
     {
-      "start": 93.926,
-      "end": 103.017,
+      "start": 90.697,
+      "end": 99.115,
       "text": "Choose A2A when the other side is an agent that someone else owns and publishes as an agent; choose MCP when you are exposing or calling tools.",
       "paragraph": 3
     },
     {
-      "start": 103.528,
-      "end": 111.422,
+      "start": 99.718,
+      "end": 107.439,
       "text": "A2A is an open project under the Linux Foundation, contributed by Google, and its current specification is version 1.0.",
       "paragraph": 3
     },
     {
-      "start": 112.026,
-      "end": 113.71,
+      "start": 108.53,
+      "end": 110.132,
       "text": "What A2A exchanges.",
       "paragraph": 4
     },
     {
-      "start": 114.522,
-      "end": 123.195,
+      "start": 110.725,
+      "end": 119.385,
       "text": "An A2A client sends a message (a role and one or more parts: text, a file or structured data) to a remote agent.",
       "paragraph": 5
     },
     {
-      "start": 124.007,
-      "end": 140.423,
+      "start": 119.896,
+      "end": 135.291,
       "text": "The remote agent's work is a task, which moves through states: submitted, working, input-required (it needs an answer from the client), auth-required (it needs further credentials), and finally completed, failed, canceled or rejected.",
       "paragraph": 5
     },
     {
-      "start": 140.934,
-      "end": 144.754,
+      "start": 135.988,
+      "end": 140.063,
       "text": "Its artifacts are the files or structured data the task produces.",
       "paragraph": 5
     },
     {
-      "start": 145.265,
-      "end": 161.089,
+      "start": 140.574,
+      "end": 156.351,
       "text": "Long work can stream updates over server-sent events (a long-lived HTTP response the server keeps writing updates to), or send push notifications (the server calls a URL you registered when the task changes), so the client does not have to keep asking.",
       "paragraph": 5
     },
     {
-      "start": 161.53,
-      "end": 168.832,
+      "start": 156.792,
+      "end": 164.013,
       "text": "The remote agent stays opaque: the client sees its advertised skills, never its prompts, tools or reasoning.",
       "paragraph": 6
     },
     {
-      "start": 169.274,
-      "end": 170.295,
+      "start": 164.222,
+      "end": 165.291,
       "text": "That is the point.",
       "paragraph": 6
     },
     {
-      "start": 170.574,
-      "end": 176.588,
+      "start": 165.894,
+      "end": 171.839,
       "text": "The finance team can change its model or tools without breaking yours, and keeps its internals private.",
       "paragraph": 6
     },
     {
-      "start": 177.192,
-      "end": 186.99,
+      "start": 172.953,
+      "end": 182.752,
       "text": "Follow one support agent across both boundaries: two MCP tool calls, then a refund check by the finance team's fraud-review agent over A2A.",
       "paragraph": 7
     },
     {
-      "start": 187.431,
-      "end": 192.11,
+      "start": 183.193,
+      "end": 187.593,
       "text": "Predict first: can the support agent see the fraud-review agent's tools?",
       "paragraph": 7
     },
     {
-      "start": 192.493,
-      "end": 195.779,
+      "start": 188.034,
+      "end": 191.053,
       "text": "Then step through and watch what crosses each boundary.",
       "paragraph": 7
     },
     {
-      "start": 196.22,
-      "end": 197.323,
+      "start": 192.353,
+      "end": 193.514,
       "text": "The agent card.",
       "paragraph": 8
     },
     {
-      "start": 198.019,
-      "end": 212.3,
+      "start": 194.327,
+      "end": 208.189,
       "text": "A client finds out how to work with a remote agent from its agent card: a JSON document the A2A server publishes, usually at https://{domain}/.well-known/agent-card.json.",
       "paragraph": 9
     },
     {
-      "start": 212.776,
-      "end": 218.534,
+      "start": 208.862,
+      "end": 215.294,
       "text": "Here is a shortened card for the finance team's fraud-review agent (A2A 1.0 field names):",
       "paragraph": 9
     },
     {
-      "start": 218.964,
-      "end": 222.981,
+      "start": 216.049,
+      "end": 219.822,
       "text": "Identity: name, description and version say what the agent is.",
       "paragraph": 10
     },
     {
-      "start": 223.561,
-      "end": 238.805,
+      "start": 220.298,
+      "end": 235.275,
       "text": "Endpoint: supportedInterfaces gives the URL, the protocol binding (the wire format and transport requests use: JSON-RPC, gRPC or HTTP+JSON) and the A2A protocol version that interface speaks.",
       "paragraph": 10
     },
     {
-      "start": 239.502,
-      "end": 243.53,
+      "start": 235.971,
+      "end": 239.884,
       "text": "Capabilities: whether it streams or sends push notifications.",
       "paragraph": 10
     },
     {
-      "start": 244.134,
-      "end": 249.846,
+      "start": 240.488,
+      "end": 246.304,
       "text": "Skills: what it can do, described for the calling agent's model, much as a tool's description is.",
       "paragraph": 10
     },
     {
-      "start": 250.96,
-      "end": 266.309,
+      "start": 247.117,
+      "end": 261.943,
       "text": "Security: securitySchemes defines the authentication methods, here OpenID Connect (an identity layer on OAuth 2.0 that issues signed ID tokens), and securityRequirements says which of them the server requires.",
       "paragraph": 10
     },
     {
-      "start": 267.006,
-      "end": 276.328,
+      "start": 262.546,
+      "end": 271.869,
       "text": "The card holds no secrets: the client obtains credentials separately, such as a token from the identity provider, and sends them with every request.",
       "paragraph": 10
     },
     {
-      "start": 277.025,
-      "end": 287.927,
+      "start": 272.566,
+      "end": 281.981,
       "text": "The server authenticates each request against the requirements its card declares; the card only declares them, so the server's own code must enforce them.",
       "paragraph": 10
     },
     {
-      "start": 288.438,
-      "end": 291.456,
+      "start": 282.423,
+      "end": 285.569,
       "text": "Cards are also how agents are discovered at scale.",
       "paragraph": 11
     },
     {
-      "start": 292.269,
-      "end": 308.604,
+      "start": 286.01,
+      "end": 303.623,
       "text": "Agent Registry, Google Cloud's catalogue of agents and MCP servers, indexes A2A agent cards alongside MCP servers, and agents deployed on Agent Runtime (Google Cloud's managed service for running agents) are registered there automatically.",
       "paragraph": 11
     },
     {
-      "start": 309.301,
-      "end": 316.51,
+      "start": 304.435,
+      "end": 311.959,
       "text": "Gemini Enterprise, Google's workplace agent app, lets an administrator add an A2A agent by entering its card.",
       "paragraph": 11
     },
     {
-      "start": 316.952,
-      "end": 331.383,
+      "start": 312.562,
+      "end": 327.098,
       "text": "Check which A2A version a product supports: Gemini Enterprise supports A2A 0.3's streaming mechanism, so a 1.0 agent also advertises a 0.3 interface, using the compatibility packages.",
       "paragraph": 11
     },
     {
-      "start": 331.987,
-      "end": 335.563,
+      "start": 327.679,
+      "end": 331.104,
       "text": "Local or remote: three designs for one scenario.",
       "paragraph": 12
     },
     {
-      "start": 335.888,
-      "end": 338.303,
+      "start": 331.882,
+      "end": 334.563,
       "text": "The support agent needs three kinds of help:",
       "paragraph": 13
     },
     {
-      "start": 338.813,
-      "end": 345.512,
+      "start": 335.005,
+      "end": 341.564,
       "text": "Go remote when another team owns, scales or secures the agent, not merely because a capability sounds separate.",
       "paragraph": 14
     },
     {
-      "start": 345.954,
-      "end": 351.688,
+      "start": 342.261,
+      "end": 347.753,
       "text": "Every remote hop adds latency, a deployment and an authentication path to keep working.",
       "paragraph": 14
     },
     {
-      "start": 352.199,
-      "end": 353.999,
+      "start": 348.449,
+      "end": 350.284,
       "text": "A2A in ADK.",
       "paragraph": 15
     },
     {
-      "start": 354.51,
-      "end": 358.155,
+      "start": 350.667,
+      "end": 354.243,
       "text": "ADK can serve an agent over A2A and call a remote one.",
       "paragraph": 16
     },
     {
-      "start": 358.596,
-      "end": 363.298,
+      "start": 354.626,
+      "end": 359.432,
       "text": "To serve the fraud-review agent, the finance team wraps it in its agent.py:",
       "paragraph": 16
     },
     {
-      "start": 363.74,
-      "end": 370.195,
+      "start": 359.874,
+      "end": 366.41,
       "text": "to_a2a builds an agent card from the agent's name, description and tools unless you pass your own.",
       "paragraph": 17
     },
     {
-      "start": 370.891,
-      "end": 380.353,
+      "start": 367.014,
+      "end": 375.954,
       "text": "By default the card advertises http://localhost, so a deployed agent passes its real host and protocol, or its own card.",
       "paragraph": 17
     },
     {
-      "start": 381.305,
-      "end": 387.598,
+      "start": 376.557,
+      "end": 382.897,
       "text": "On the calling side, a remote agent joins your agent like a sub-agent, but every turn crosses the network:",
       "paragraph": 17
     },
     {
-      "start": 387.981,
-      "end": 401.158,
+      "start": 383.105,
+      "end": 395.551,
       "text": "The finance team can host its agent on Cloud Run (Google Cloud's serverless container service) or on Agent Runtime, both of which document A2A agents (in Preview at the time of writing).",
       "paragraph": 18
     },
     {
-      "start": 401.855,
-      "end": 415.914,
+      "start": 396.364,
+      "end": 410.18,
       "text": "A2A is young and moving fast: agent card field names differ between specification versions, and A2A hosting on Agent Runtime and Cloud Run, and A2A registration in Gemini Enterprise, are in Preview.",
       "paragraph": 19
     },
     {
-      "start": 416.611,
-      "end": 420.93,
+      "start": 410.877,
+      "end": 415.172,
       "text": "Check the version each product supports before you rely on a field name.",
       "paragraph": 19
     }

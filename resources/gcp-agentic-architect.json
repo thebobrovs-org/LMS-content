@@ -3,7 +3,7 @@
     "type": "link",
     "topic": "agentic-ai/low-code-or-code",
     "title": "Hands-on lab: Add an ADK Agent to Gemini Enterprise",
-    "url": "https://www.cloudskillsboost.google/focuses/167201",
+    "url": "https://www.skills.google/focuses/167201",
     "note": "Surface an ADK agent with a BigQuery toolset inside Gemini Enterprise: the hybrid pattern end to end. About 1 h 30 min. Google Skills lab: sign-in and credits needed, temporary project provided."
   },
   {
@@ -11,7 +11,7 @@
     "topic": "agentic-ai/low-code-or-code",
     "title": "Hands-on lab: Build a Zero-Code Multi-Agent System with Agent Studio",
     "url": "https://codelabs.developers.google.com/devsite/codelabs/build-agents-with-agent-studio",
-    "note": "Configure a multi-agent system visually in Agent Studio, without code. About 51 min. Codelab, runs in your own Google Cloud project with billing on."
+    "note": "Configure a multi-agent system visually in Agent Studio (Agent Platform's console workspace, formerly Vertex AI Studio, not CX Agent Studio), without code. About 51 min. Codelab, runs in your own Google Cloud project with billing on."
   },
   {
     "type": "link",
@@ -80,14 +80,14 @@
     "type": "link",
     "topic": "agentic-ai/adk-agents-and-tools",
     "title": "Hands-on lab: Get Started with Agent Development Kit (ADK)",
-    "url": "https://www.cloudskillsboost.google/focuses/167190",
+    "url": "https://www.skills.google/focuses/167190",
     "note": "ADK's core concepts and components, hands-on. About 1 h 30 min. Google Skills lab: sign-in and credits needed, temporary project provided."
   },
   {
     "type": "link",
     "topic": "agentic-ai/adk-agents-and-tools",
     "title": "Hands-on lab: Empower ADK agents with tools",
-    "url": "https://www.cloudskillsboost.google/focuses/167204",
+    "url": "https://www.skills.google/focuses/167204",
     "note": "Prebuilt Google tools, LangChain and CrewAI tools, and your own functions. About 1 h 30 min. Google Skills lab: sign-in and credits needed, temporary project provided."
   },
   {
@@ -122,7 +122,7 @@
     "type": "link",
     "topic": "agentic-ai/a2a-and-mcp",
     "title": "Hands-on lab: Connect to Remote Agents with ADK and the Agent2Agent (A2A) SDK",
-    "url": "https://www.cloudskillsboost.google/focuses/132170",
+    "url": "https://www.skills.google/focuses/132170",
     "note": "Expose ADK agents over A2A and call them as remote agents. About 1 h 30 min. Google Skills lab: sign-in and credits needed, temporary project provided."
   },
   {
@@ -143,14 +143,14 @@
     "type": "link",
     "topic": "agentic-ai/agent-eval-datasets",
     "title": "Hands-on lab: Evaluate ADK agent performance using the Gen AI Evaluation Service",
-    "url": "https://www.cloudskillsboost.google/focuses/134095",
+    "url": "https://www.skills.google/focuses/134095",
     "note": "Build evaluation datasets for an ADK agent and score it. About 1 h 30 min. Google Skills lab: sign-in and credits needed, temporary project provided."
   },
   {
     "type": "link",
     "topic": "agentic-ai/deploying-agents",
     "title": "Hands-on lab: Deploy ADK agents to Agent Runtime",
-    "url": "https://www.cloudskillsboost.google/focuses/167203",
+    "url": "https://www.skills.google/focuses/167203",
     "note": "Deploy an ADK agent to the managed Agent Runtime. About 1 h 30 min. Google Skills lab: sign-in and credits needed, temporary project provided."
   },
   {
@@ -213,14 +213,14 @@
     "type": "link",
     "topic": "agentic-ai/guardrails-model-armor-hitl",
     "title": "Hands-on lab: Sanitize Prompts and Responses with Model Armor",
-    "url": "https://www.cloudskillsboost.google/focuses/167199",
+    "url": "https://www.skills.google/focuses/167199",
     "note": "Create and test Model Armor templates against sensitive data and unsafe content. About 1 h 30 min. Google Skills lab: sign-in and credits needed, temporary project provided."
   },
   {
     "type": "link",
     "topic": "agentic-ai/guardrails-model-armor-hitl",
     "title": "Hands-on lab: Active Shielding with Model Armor",
-    "url": "https://www.cloudskillsboost.google/focuses/164909",
+    "url": "https://www.skills.google/focuses/164909",
     "note": "Model Armor templates with advanced Sensitive Data Protection de-identification. About 45 min. Google Skills lab: sign-in and credits needed, temporary project provided."
   },
   {

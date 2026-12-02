@@ -93,11 +93,11 @@ quiz:
     objective: memory-bank
     question: "A team adds VertexAiMemoryBankService to the Runner and preload_memory to the agent. Weeks later the agent still remembers nothing from earlier conversations. What is missing?"
     choices:
-      - "A step that sends sessions to Memory Bank, such as add_session_to_memory in a callback"
+      - "A step that sends conversation events to Memory Bank, such as add_events_to_memory in a callback"
       - "A switch from preload_memory to load_memory, so the model asks for memories itself"
       - "A longer time to live on each session, so earlier conversations are still available"
     answer: 0
-    explanation: "Memory Bank generates memories only from the session data you send it. Without a call such as add_session_to_memory (for example in an after-agent callback), it has nothing to recall, and preload_memory retrieves an empty set. Switching to load_memory changes when retrieval happens, not whether memories exist. A longer session time to live keeps old conversations stored, but sessions are not searched across; memory is."
+    explanation: "Memory Bank generates memories only from the session data you send it. Without a call such as add_events_to_memory (for example in an after-agent callback) or add_session_to_memory at the end of a session, it has nothing to recall, and preload_memory retrieves an empty set. Switching to load_memory changes when retrieval happens, not whether memories exist. A longer session time to live keeps old conversations stored, but sessions are not searched across; memory is."
   - id: memory-retention
     objective: memory-bank
     question: "Compliance requires that a remembered fact about a customer is deleted 90 days after it was last stored or updated, and never appears in another customer's conversation. Which Memory Bank settings meet both?"
@@ -285,14 +285,19 @@ app can load and resume it until you delete it or its time to live expires.
 Three pieces, each a choice:
 
 1. **The service.** Pass a `VertexAiMemoryBankService` to the `Runner`, or start
-   `adk web` with `--memory_service_uri="agentengine://<agent_runtime_id>"`. It
-   needs an Agent Runtime instance in your project, though the agent itself need
-   not be deployed there. Agent Runtime is Agent Platform's managed runtime for
-   agents; it was formerly called Agent Engine, which is why the parameter is
-   `agent_engine_id`.
-2. **When to save.** Memories are generated when you send session data to the
-   service, for example at the end of each turn or session. An after-agent
-   callback that calls `add_session_to_memory` does it automatically.
+   `adk web` with `--memory_service_uri="agentengine://<instance_id>"`. The
+   instance is either the Memory Bank built into an Agent Runtime instance, or a
+   standalone Memory Bank instance with no deployed runtime, which can live in a
+   multi-region (`us`, `eu`) or `global`. The difference matters for lifecycle:
+   deleting an Agent Runtime instance also deletes the memories in its built-in
+   Memory Bank, while a standalone instance outlives any one deployment. Agent
+   Runtime is Agent Platform's managed runtime for agents; it was formerly called
+   Agent Engine, which is why the parameter is `agent_engine_id`.
+2. **When to save.** Memories are generated when you send conversation events to
+   the service. Google recommends `add_events_to_memory` in an after-agent
+   callback to send the latest events after each turn. `add_session_to_memory`
+   sends the whole session, so call it once, at the end of a session, or the same
+   events are processed again on every turn.
 3. **How to recall.** `preload_memory` retrieves relevant memories at the start
    of every turn; `load_memory` is a tool the model calls only when it decides
    memory would help. Preload is predictable and costs a lookup on every model call in a turn; load
@@ -307,7 +312,10 @@ from google.adk.sessions import VertexAiSessionService
 from google.adk.tools import preload_memory
 
 async def save_to_memory(callback_context: CallbackContext):
-    await callback_context.add_session_to_memory()
+    # Send only the latest events, so earlier turns aren't processed again.
+    await callback_context.add_events_to_memory(
+        events=callback_context.session.events[-5:]
+    )
 
 root_agent = LlmAgent(
     name="support_agent",
@@ -331,11 +339,11 @@ runner = Runner(
 
 The Runner's session service creates and loads each session by `app_name`,
 `user_id` and `session_id` (the ids you pass to `run_async`), and its memory
-service is what `add_session_to_memory` and the memory tools talk to. An
-after-agent callback runs after every agent run, so this agent sends its session
-to Memory Bank after every turn, and Memory Bank consolidates what it already
-holds; to save once per conversation, call `add_session_to_memory` when your app
-decides the conversation is over.
+service is what `add_events_to_memory` and the memory tools talk to. An
+after-agent callback runs after every agent run, so this agent sends its latest
+events to Memory Bank after every turn, and Memory Bank consolidates them with
+what it already holds. To save once per conversation instead, call
+`add_session_to_memory` when your app decides the conversation is over.
 
 <Callout type="warning">Long-term memory is personal data. Keep only what the agent needs, scope it to the user, and set a time to live that matches your retention rules.</Callout>
 
@@ -350,7 +358,7 @@ decides the conversation is over.
   extracts it, consolidates it and recalls it when relevant.
 - **Everything, pasted into the prompt?** Never. Every token in the prompt costs
   latency and money on every call, distracts the model and spreads personal data;
-  topic 3.8 measures it.
+  [Context engineering at scale](/topics/agentic-ai/context-engineering/) measures it.
 
 ## Sources
 
@@ -360,4 +368,6 @@ decides the conversation is over.
 - Google, Agent Development Kit documentation, "Session", github.com/google/adk-docs/blob/main/docs/sessions/session/index.md (events and state; InMemorySessionService, VertexAiSessionService, DatabaseSessionService).
 - Google, Agent Development Kit documentation, "Memory", github.com/google/adk-docs/blob/main/docs/sessions/memory.md (MemoryService; VertexAiMemoryBankService; add_session_to_memory; preload_memory and load_memory; the after-agent callback pattern; memory_service_uri).
 - Google Cloud, "Agent Platform Memory Bank", docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank (extraction, consolidation, scopes and user ids, retrieval modes, topics and few-shot examples, memory time to live; last updated 2026-11-12).
+- Google Cloud, "Use Memory Bank with ADK", docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk (retrieved 2026-12-02: callback_context.add_events_to_memory sends a subset of events you select and is recommended for incremental processing, for example after each turn; add_session_to_memory sends all events and should be called once at the end of a session so the same events are not processed more than once; example callback sends session.events[-5:]).
+- Google Cloud, "Set up Memory Bank", docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup (retrieved 2026-12-02: standalone Memory Bank instances without a deployed runtime; multi-regional us and eu and global endpoints; deleting an Agent Runtime instance also deletes its memories when using built-in Memory Bank).
 - Google Cloud, "Manage sessions with ADK", docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions/manage-with-adk (Agent Platform Sessions; VertexAiSessionService; every session expires, default time to live 365 days).

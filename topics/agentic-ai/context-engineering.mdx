@@ -272,7 +272,7 @@ through the App.
 
 A summary can drop a detail. Facts the agent will need again, such as an order
 id, belong in **session state**: key-value pairs stored on the session for the
-whole conversation, which compaction does not summarise (topic 3.3 covers state
+whole conversation, which compaction does not summarise ([Sessions, state and Memory Bank](/topics/agentic-ai/sessions-state-memory/) covers state
 in full). A tool writes a key, for example
 `tool_context.state["order_id"] = order_id`, and an optional placeholder such as
 `{order_id?}` in the agent's instruction puts the value back in front of the
@@ -308,7 +308,7 @@ turn or so: memory then costs about 1,500 tokens per late turn instead of
 Retrieval splits documents into chunks, finds the k chunks that best match the
 query (the **top-k**), and adds them to every call that answers from retrieved
 content. A **reranker** rescores those candidates for relevance so you can pass
-fewer of them. Reranking plus a smaller top-k (topic 3.4 goes deeper) usually
+fewer of them. Reranking plus a smaller top-k ([the RAG lesson](/topics/agentic-ai/rag-pipelines/) goes deeper) usually
 keeps the right evidence in fewer tokens. Retrieve only on the steps that need
 it.
 
@@ -357,20 +357,26 @@ context, still count in the context window, and are still in front of the model.
 
 - **Implicit caching** is on by default for Gemini 2.5 and newer models. It
   applies when a request's prefix matches an earlier one and is above a
-  model-specific minimum (2,048 tokens on Gemini 2.5 models, 4,096 on several
-  newer ones). Put large, common content at the start of the prompt and
-  changing content, such as the date, after it.
+  model-specific minimum. On Agent Platform that is 2,048 tokens on Gemini 2
+  family models, 4,096 on most Gemini 3 and on Gemini 4 models, and 6,144 on a
+  few Flash and Preview models (Gemini 3.0 Flash Preview, 3.1 Pro Preview, 3.7
+  Flash and 3.8 Flash). An implicitly cached prefix lives for up to 24 hours.
+  Put large, common content at the start of the prompt and changing content,
+  such as the date, after it.
 - **ADK's context caching** is configured on the `App` with a
   `ContextCacheConfig` (`min_tokens`, `ttl_seconds`, `cache_intervals`). ADK
   then creates and refreshes cache entries itself, with a lifetime and a reuse
   count you set, instead of relying on automatic matching. The class is
-  experimental, and explicit caches are not available on every model.
+  experimental, and explicit caches are not available on every model: Gemini 4
+  models and the four 6,144-token models above support implicit caching only, so `ContextCacheConfig` won't help there and prompt
+  order is the lever.
 - The response's usage metadata reports how many tokens came from the cache
   (`cached_content_token_count` in the Gemini API's `usage_metadata`), so check
   that count, not the input total.
 
-On the published price lists, cached input tokens bill at a fraction of the
-standard input rate (for Gemini 3.5 Flash, a tenth). Explicit caches, such as
+On Agent Platform, implicitly cached tokens are discounted 95% on Gemini 4 and
+later models, 90% on Gemini 3 and 2.5, and 75% on earlier models (so on Gemini
+3.5 Flash they bill at a tenth of the input rate). Explicit caches, such as
 those ADK's `ContextCacheConfig` creates, also bill storage for each hour they
 live. Rates vary by model, so check the current pricing page for yours.
 
@@ -399,7 +405,7 @@ passes when its score reaches the threshold.
 The same run also reports efficiency values that never pass or fail a case.
 One of them, `token_usage_v1`, gives the average tokens per invocation, with a
 breakdown that includes input, cached and output tokens. So one run measures
-both the quality and the saving. Topics 4.2 and 4.4 go deeper.
+both the quality and the saving. [Building evaluation datasets](/topics/agentic-ai/agent-eval-datasets/) and [Choosing evaluation criteria](/topics/agentic-ai/agent-eval-criteria/) go deeper.
 
 The loop for each change:
 
@@ -545,5 +551,6 @@ and why does session state fix one of its causes but not the other?
 - Google, Agent Development Kit, adk-python source, src/google/adk/cli/cli_eval.py (get_app_or_root_agent) and src/google/adk/evaluation/evaluation_generator.py (the eval runner is built from the module's app when present).
 - Google, Agent Development Kit documentation, "Evaluation criteria", github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md (efficiency criteria are always on and informational; token_usage_v1 reports tokens per invocation with input, cached and output breakdown).
 - Google, Gemini API documentation, "Context caching", ai.google.dev/gemini-api/docs/caching (implicit caching on by default for Gemini 2.5 and newer; minimum input tokens per model; put large and common content at the start of the prompt; cached tokens reported in the response's usage data).
+- Google Cloud, "Context caching overview", docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview (retrieved 2026-12-02: minimum cache tokens of 4,096 for Gemini 3 (with exceptions) and Gemini 4 models (Gemini 4: implicit caching only); 6,144 for Gemini 3.0 Flash Preview, 3.1 Pro Preview, 3.7 Flash and 3.8 Flash, implicit caching only; 2,048 for Gemini 2 family models; implicitly cached prefixes live up to 24 hours; implicit caching discount 95% for Gemini 4 and later, 90% for Gemini 3 and 2.5, 75% for Gemini 2 and earlier).
 - Google Cloud, "Generative AI pricing", cloud.google.com/vertex-ai/generative-ai/pricing, and Gemini API pricing, ai.google.dev/gemini-api/docs/pricing (cached input rates, for example $0.15 against $1.50 per million input tokens for Gemini 3.5 Flash, plus hourly storage for explicit caches; retrieved 2026-11-17).
 - Google, Gen AI SDK, google-genai types, GenerateContentResponseUsageMetadata.cached_content_token_count (the cached-token count on generateContent responses, which ADK events carry as usage_metadata).

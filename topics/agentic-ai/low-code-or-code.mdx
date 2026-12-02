@@ -207,7 +207,8 @@ Migrations rarely break the prompt. They break what was wrapped around it:
 - **Governance.** Settings can quietly stop applying. Google documents that Model
   Armor settings in the Gemini Enterprise console don't automatically protect
   registered ADK or A2A agents (they configure screening in their own code), and
-  that traffic to a registered A2A agent bypasses Agent Gateway.
+  that traffic to an A2A agent registered directly by its agent card bypasses Agent
+  Gateway. Importing the A2A agent from Agent Registry instead is a separate path.
 
 So when a design starts low-code but may grow, decide at the start where each of
 these will live for every part of the system.
@@ -249,5 +250,5 @@ evaluation and screening must be decided for the new agent before it ships.
 - Google Cloud, Workflow Builder documentation, docs.cloud.google.com/gemini/enterprise/docs/workflow-builder (overview), /workflow-builder/connect-mcp-servers (MCP steps and MCP tools), /workflow-builder/add-existing-agents (registered, shared ADK and A2A agents), /workflow-builder/quotas-and-limits (sub-agents one level deep and run one at a time) and /workflow-builder/simulate-workflows (manual simulation).
 - Google Cloud, CX Agent Studio documentation, docs.cloud.google.com/gemini-enterprise-cx/cx-agent-studio/flow (flows for deterministic logic), /tool/mcp (streamable HTTP only; Cloud Run authentication by service agent ID token), /tool/a2a-protocol (delegating to remote agents) and /evaluation (test cases, runnable through the v1beta runEvaluation API).
 - Google Cloud, Gemini Enterprise, "Register and manage ADK agents hosted on Agent Runtime", docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-adk-agent (custom agent via Agent Runtime; console Model Armor settings don't automatically protect ADK agents).
-- Google Cloud, Gemini Enterprise, "Register and manage A2A agents", docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-a2a-agent (preview; traffic bypasses Agent Gateway; console Model Armor settings don't automatically protect A2A agents).
+- Google Cloud, Gemini Enterprise, "Register and manage A2A agents", docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-a2a-agent (preview; traffic to A2A agents added through the agent-card method does not go through Agent Gateway and its policies do not apply, while importing from Agent Registry is a separate registration method; rechecked 2026-12-02; console Model Armor settings don't automatically protect A2A agents).
 - Google, Agent Development Kit, adk.dev (parallel and graph workflows, evaluation at adk.dev/evaluate, deployment to Agent Runtime, Cloud Run or GKE).

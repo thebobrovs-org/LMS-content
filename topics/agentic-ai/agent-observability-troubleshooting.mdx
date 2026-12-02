@@ -91,7 +91,7 @@ quiz:
       - "The number of instances running at the time"
       - "Whether any tool or retrieval span returned that fee"
     answer: 2
-    explanation: "A trace records what each tool returned. If no span returned the fee, the model made it up: a grounding failure, which you fix with better retrieval, instructions to answer only from tool results, and a groundedness check in evaluation. If a tool returned it, the bad data is upstream. Span length and instance count do not bear on it."
+    explanation: "With payload capture turned on, a trace records what each tool returned (an agent deployed to Agent Runtime with ADK redacts span payloads by default, so turn capture on before you rely on this). If no span returned the fee, the model made it up: a grounding failure, which you fix with better retrieval, instructions to answer only from tool results, and a groundedness check in evaluation. If a tool returned it, the bad data is upstream. Span length and instance count do not bear on it."
   - id: cost-fix
     objective: optimize
     question: "Token usage per turn has doubled since last month while quality is flat. Traces show each model call now carries the whole conversation history, which has grown long. Which fix addresses the cause?"
@@ -140,6 +140,10 @@ records; the metrics docs do not cover Go.)
 - **Logs** record what happened in detail. By default ADK leaves prompt content
   out of its logs, for security; you can turn content capture on (for logs, and
   optionally for spans) when you need it, at the cost of storing what users said.
+  Spans are redacted too: when you deploy to Agent Runtime with
+  `--otel_to_cloud`, ADK sets `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` to false,
+  so span payloads, such as a model request or a tool's result, show as `{}` or
+  `N/A` until you turn capture on.
 
 Use metrics to see that something changed, traces to see where in the loop, and
 logs for the detail.
@@ -239,4 +243,5 @@ metrics after release.
 - Google, Agent Development Kit documentation, "Agent activity traces", github.com/google/adk-docs/blob/main/docs/observability/traces.md (retrieved 2026-11-17: OpenTelemetry GenAI conventions; invoke_agent, execute_tool and generate_content spans; export to Cloud Trace).
 - Google, Agent Development Kit documentation, "Agent activity metrics", github.com/google/adk-docs/blob/main/docs/observability/metrics.md (retrieved 2026-11-17: agent and tool duration, inference and tool calls per invocation, token usage per model call).
 - Google, Agent Development Kit documentation, "Agent activity logging", github.com/google/adk-docs/blob/main/docs/observability/logging.md (retrieved 2026-11-17: prompt content is elided by default for security and can be captured on request).
+- Google, Agent Development Kit documentation, "Google Cloud Trace observability for ADK", adk.dev/integrations/cloud-trace (retrieved 2026-12-02: when deploying with adk deploy agent_engine --otel_to_cloud, ADK sets ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS='false' unless already defined; payload attributes, including tool_response, are then replaced with placeholders such as an empty object or "N/A"; set it to 'true' to capture full payloads).
 - Google, Agent Development Kit documentation, "Runtime configuration", github.com/google/adk-docs/blob/main/docs/runtime/runconfig.md (retrieved 2026-11-17: max_llm_calls caps the total number of LLM calls per run, default 500).

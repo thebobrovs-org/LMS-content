@@ -198,8 +198,10 @@ A <Term id="trigger">trigger</Term> starts a workflow, in one of three ways:
 
 - **Manual:** someone types @ and the workflow's name in the Gemini Enterprise chat,
   and can be asked for input fields.
-- **Schedule:** a frequency (such as daily or weekly) and a time zone. Scheduled runs
-  that affect other people, such as sending email, pause for approval in the chat.
+- **Schedule:** a frequency (such as daily or weekly) and a time zone. Runs started by a
+  schedule or an event don't appear in the Chats menu (unlike scheduled runs of a plain chat
+  agent): you follow them, and approve any that pause at a human-in-the-loop step with the
+  status Needs Review, in the Runs tab under Agents.
 - **Event:** a change in a connected app: a new email in Gmail, for example, or a
   change in Google Calendar, Google Drive, ServiceNow or Jira Cloud.
 
@@ -290,8 +292,10 @@ out are not retried automatically.
 
 If your organisation's Gemini Enterprise has Workflow Builder turned on, build the
 new-starter workflow above with a filter on your own test subject line and a test
-ServiceNow instance or test inbox, since a test run may perform real actions. Send
-yourself a test email, then in the Preview tab (some pages call it Test) choose
+ServiceNow instance or test inbox, since a test run may perform real actions. Send the
+test email from a second account: a **When an email is received** trigger does not fire
+for an email you send yourself (to test from one account, use **When an email is sent**
+instead). In the Preview tab (some pages call it Test) choose
 it with Select input and click Start manually. Then turn it on, send another email, and follow the run in the Runs tab,
 including the pause at the approval.
 
@@ -300,13 +304,13 @@ including the pause at the approval.
 - Google Cloud, "Professional Agentic Architect exam guide", services.google.com/fh/files/misc/professional_agentic_architect_exam_guide_english.pdf (objective 1.1).
 - Google Cloud, "Workflow Builder overview", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder (chat agents and workflows compared; retrieved 2026-11-17).
 - Google Cloud, "Workflows overview", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/workflows (triggers, step types, Gemini Agent configuration and connector actions, versions, step-by-step execution traces; retrieved 2026-11-17).
-- Google Cloud, "Configure an event trigger", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/configure-event-trigger (App event, supported connectors, filters, polling delay; retrieved 2026-11-17).
+- Google Cloud, "Configure an event trigger", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/configure-event-trigger (App event, supported connectors, filters, polling delay; Gmail known issue: to trigger by emailing yourself use When an email is sent, since When an email is received will not fire; retrieved 2026-11-17, rechecked 2026-12-02).
 - Google Cloud, "Flow control steps", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/flow-control-steps (Condition, Filter, Loop; retrieved 2026-11-17).
 - Google Cloud, "Human-in-the-loop steps", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/use-hitl-steps (Request info, Approval, Needs Review; retrieved 2026-11-17).
 - Google Cloud, "Use connector actions", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/use-connector-actions (search and add-or-update actions; writes require human review; retrieved 2026-11-17).
 - Google Cloud, "Turn a workflow on or off", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/publish-workflows (retrieved 2026-11-17).
 - Google Cloud, "Manage versions", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/manage-agent-versions (restore overwrites the draft; deleting a version removes its runs' graph; retrieved 2026-11-17).
-- Google Cloud, "Workflow runs", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/workflow-runs (Runs tab, statuses, filters; retrieved 2026-11-17).
+- Google Cloud, "Workflow runs", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/workflow-runs (Runs tab, statuses, filters; runs started by a Schedule or Event trigger don't appear in the Chats menu, unlike scheduled runs of non-workflow chat agents, and are approved in the Runs tab, where a run at a human-in-the-loop step shows Needs Review; retrieved 2026-11-17, rechecked 2026-12-02).
 - Google Cloud, "Known issues", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/known-issues (conversational designer limits; quota failures not retried; registered ADK and A2A agents only; retrieved 2026-11-17).
 - Google Cloud, "Quotas and limits", docs.cloud.google.com/gemini/enterprise/docs/workflow-builder/quotas-and-limits (schedules; scheduled runs that affect others pause for approval; retrieved 2026-11-17).
 - Google Cloud, "Gemini Enterprise release notes", docs.cloud.google.com/gemini/enterprise/docs/release-notes (3 September 2026: Workflow Builder, formerly Agent Designer, generally available).
