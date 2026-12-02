@@ -223,16 +223,22 @@ narrow risk, but they are not a complete blocklist.
 
 Two details catch teams out:
 
-- **The CLI differs from the app.** In the Antigravity CLI the sandbox is off
-  by default. Turn it on with `"enableTerminalSandbox": true` in its settings,
-  or `agy --sandbox` for a session, and set `"toolPermission":
+- **The CLI depends on its mode.** In the Antigravity CLI (v1.5.7 and later),
+  `agentMode` defaults to `"auto"` where auto mode is available, and auto mode
+  turns the sandbox on. In any other mode, including default mode, and on
+  business and enterprise accounts, where auto mode isn't available, the sandbox
+  is off until you set `"enableTerminalSandbox": true` in its settings or run
+  `agy --sandbox` for a session. There, set `"toolPermission":
   "proceed-in-sandbox"` to let sandboxed commands run without asking.
 - **Business and enterprise accounts use the earlier settings**,
   whose presets have different meanings: even their Default, like Full machine
   and Turbo mode, leaves the sandbox off.
   There, switch on **Enable Sandbox Mode** explicitly. Antigravity's enterprise
-  guidance is to keep Default or Request Review enabled; its documentation does
-  not describe an administrator lock on presets.
+  guidance is to keep Default or Request Review enabled. Administrators can also
+  lock settings: in Gemini Enterprise, **Settings > AI developer tools** enforces
+  policies such as sandbox mode and terminal auto-execution mode (Require review
+  or Proceed in sandbox), and these override each developer's local
+  configuration.
 
 The sandbox confines commands, not credentials. A tool the terminal sandbox does
 not cover, such as an <Term id="mcp server">MCP server</Term>, still acts with
@@ -378,7 +384,7 @@ untrusted until reviewed.
   runs and keep production credentials out.
 - Antigravity's terminal sandbox confines commands on the developer's own machine, with no network
   by default; presets decide what runs without asking, and rules resolve deny
-  before ask before allow, so an ask rule guards risky commands such as a push. The CLI's sandbox is off until you turn it on.
+  before ask before allow, so an ask rule guards risky commands such as a push. In the CLI, auto mode turns the sandbox on; in other modes it stays off until you turn it on. Gemini Enterprise administrators can enforce sandbox and auto-execution settings.
 - Cloud Workstations gives each developer a managed VM in your VPC; its service
   account is what the agent can do, so keep it minimal and never reach for
   Owner or Editor.
@@ -396,6 +402,8 @@ untrusted until reviewed.
 - Antigravity documentation, "Sandbox" and "Permissions", antigravity.google/docs/sandbox/ and antigravity.google/docs (terminal sandbox enabled by default in the app; built on native operating system primitives, with no virtual machines or Docker images; Linux namespaces, macOS Seatbelt, Windows AppContainer; "Sandboxed commands run without network access by default"; read_url domains as the outbound allowlist; ~/.ssh and .env blocked; presets Request Review, Default, Auto, Turbo; Default selected by default, Request Review if the sandbox is unavailable; Auto not available for business or enterprise accounts; rules as action(target), Deny > Ask > Allow; legacy business and enterprise presets Default, Full machine and Turbo mode do not turn the sandbox on).
 - Antigravity CLI documentation, settings and flags, antigravity.google/docs (enableTerminalSandbox default false; agy --sandbox; toolPermission request-review by default, proceed-in-sandbox).
 - Antigravity documentation, "Enterprise", antigravity.google/docs/enterprise (keep Default or Request Review enabled).
+- Antigravity documentation, "Terminal sandbox", Antigravity CLI tab, antigravity.google/docs/sandbox (retrieved 2026-12-02: agentMode defaults to "auto" where available in v1.5.7+, otherwise default mode; auto mode enables the terminal sandbox automatically; enableTerminalSandbox defaults to false; auto mode isn't available for business or enterprise accounts).
+- Google Cloud, Gemini Enterprise, "Configure AI developer tools settings", docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings (retrieved 2026-12-02: administrators enforce mandatory security policies so users can't override safety rules; sandbox mode; terminal auto-execution mode with Require review or Proceed in sandbox; specified settings override the user's local configuration).
 - Google Cloud, "About Agent Sandbox on GKE", docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/agent-sandbox, and its quickstart (gVisor or microVMs; Sandbox, SandboxTemplate, SandboxWarmPool, SandboxClaim; warm sandboxes in less than one second; user-installed controller; default-deny network policy for Pods from a SandboxTemplate, with public internet egress allowed and the metadata server blocked; automountServiceAccountToken false; Agent Substrate recommended for most agent workloads).
 - Google Cloud Blog, GKE Agent Sandbox general availability, May 2026 ("GKE Agent Sandbox is now generally available"; Agent Substrate as a new open-source project).
 - Kubernetes SIGs, agent-sandbox README, github.com/kubernetes-sigs/agent-sandbox (the open-source project and its resources).

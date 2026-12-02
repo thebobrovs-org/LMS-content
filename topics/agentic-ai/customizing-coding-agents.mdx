@@ -309,8 +309,10 @@ Do not change any files.
 ```
 
 Antigravity uses the same shape, but `tools` is a YAML list of its own tool
-names (such as `view_file` and `grep_search`), and `model` takes `inherit`,
-`flash` or `pro`.
+names (such as `read_file`, `edit_file`, `write_file` and `run_command`), and
+`model` takes `inherit`, `flash` or `pro`. Check each name against the
+documentation: Antigravity lists a known issue where an unmapped or misspelled
+tool name can make the subagent hang.
 
 The tool list is where a subagent's guarantee comes from. This reviewer has only
 read and search tools, so it cannot edit a file even if a file it reads tells it
@@ -363,7 +365,7 @@ for skills that the agents you build and deploy should load. Google's
 documentation does not describe Antigravity or Claude Code reading Skill
 Registry natively.
 
-<Callout type="note">File names, events and features in this lesson are as documented in November 2026. Skill Registry was announced in public Preview in May 2026, and its terms can change. Google has said it will become part of Agent Registry, which already documents registering standalone skills. The rule of thumb carries over: hooks enforce, rules and skills guide.</Callout>
+<Callout type="note">File names, events and features in this lesson are as documented in November 2026. Skill Registry was announced in public Preview in May 2026, and its terms can change. Standalone skills are now generally available in Agent Registry, with security scanning and governance of skill revisions, while the Skill Registry page itself is still marked Preview. The rule of thumb carries over: hooks enforce, rules and skills guide.</Callout>
 
 ## Recap
 
@@ -384,11 +386,12 @@ Registry natively.
 - Google, Antigravity SDK for Python, "Antigravity Hook Architecture", github.com/google-antigravity/antigravity-sdk-python/blob/main/google/antigravity/hooks/README.md (Inspect hooks read-only and non-blocking; Decide hooks return allow or deny; Transform hooks modify data and fail closed; decisions run before the tool, inspections after).
 - Antigravity documentation, "Rules", antigravity.google/docs/rules (AGENTS.md and GEMINI.md always on; .agents/rules/*.md with trigger always_on, model_decision, glob or manual; 24,000 bytes per file; 20,000-token budget shared by global and always-on rules; manual rules are mentioned in the app, not the CLI).
 - Antigravity documentation, "Hooks", antigravity.google/docs/hooks (.agents/hooks.json and ~/.gemini/config/hooks.json; events SessionStart, PreToolUse, PostToolUse, PreInvocation, PostInvocation, Stop; JSON on stdin and stdout; PreToolUse decisions allow, auto_approve, deny "hard blocks execution immediately", ask, force_ask, deny_unless_prior_grant; PostToolUse fires after a tool completes and returns an empty object). Antigravity changelog v2.12.0: a failing hook no longer ends the session.
-- Antigravity documentation, "Subagents", antigravity.google/docs/subagents (.agents/agents/ with one Markdown file per subagent; frontmatter name, description, tools, model (inherit, flash or pro), commandExecutionPolicy, mcpServers, skills; tools is a list of Antigravity tool names; a subagent does not inherit the parent's conversation history).
+- Antigravity documentation, "Subagents", antigravity.google/docs/subagents (.agents/agents/ with one Markdown file per subagent; frontmatter name, description, tools, model (inherit, flash or pro), commandExecutionPolicy, mcpServers, skills; tools is a list of Antigravity tool names, for example read_file, edit_file, write_file and run_command, and a known issue warns that an unmapped or misspelled tool name may cause the subagent process to hang, rechecked 2026-12-02; a subagent does not inherit the parent's conversation history).
 - Antigravity documentation, "Plugins", antigravity.google/docs/plugins (bundle skills, MCP servers, agents, rules and hooks into a single versioned unit; plugin.json; agy plugin install; agy plugin import from Gemini CLI extensions and Claude Code plugins).
 - Claude Code documentation, "How Claude remembers your project", code.claude.com/docs/en/memory (CLAUDE.md and rules are "context, not enforced configuration"; .claude/rules/ with paths frontmatter; use a PreToolUse hook to block an action).
 - Claude Code documentation, "Automate workflows with hooks" and "Hooks reference", code.claude.com/docs/en/hooks-guide and code.claude.com/docs/en/hooks (deterministic control; PostToolUse with an Edit|Write matcher in .claude/settings.json; exit code 2 blocks PreToolUse and shows stderr to Claude for PostToolUse; a PreToolUse deny holds in every permission mode; for command patterns, the hooks reference recommends the permission system for a hard allow or deny).
 - Claude Code documentation, "Create custom subagents", code.claude.com/docs/en/sub-agents (own context window; .claude/agents/; frontmatter name, description, tools, model).
 - Claude Code documentation, "Create plugins" and "Discover and install plugins", code.claude.com/docs/en/plugins and code.claude.com/docs/en/discover-plugins (.claude-plugin/plugin.json; skills, agents, hooks, MCP servers; Claude Code does not load a CLAUDE.md at the plugin root, so instructions go in a skill; /plugin marketplace add; /plugin install plugin@marketplace).
 - Google Cloud, "Skill Registry overview", docs.cloud.google.com/gemini-enterprise-agent-platform/build/skill-registry (repository for managing agent skills; versioned revisions; zip containing a SKILL.md file with YAML frontmatter is validated on upload; standalone skills can be managed within Agent Registry).
+- Google Cloud, "Agent Registry release notes", docs.cloud.google.com/agent-registry/release-notes (retrieved 2026-12-02: standalone skills in Agent Registry are generally available; skill security scanning and governance in Agent Registry are available). The Skill Registry overview, docs.cloud.google.com/gemini-enterprise-agent-platform/build/skill-registry, is still marked Preview and notes that standalone skills can be managed centrally in Agent Registry.
 - Google Cloud Blog, "I/O 26 news for agent developers on Google Cloud", 19 May 2026, cloud.google.com/blog/topics/developers-practitioners/io26-news-for-agent-developers-on-google-cloud (Skill Registry public preview; accessible via the Managed Agents API, Agent Platform SDK and ADK via SkillToolset; will be part of Agent Registry).

@@ -82,7 +82,7 @@ quiz:
       - "Through a Google Cloud MCP server for the nearest product"
       - "Through a custom MCP server built on an MCP SDK"
     answer: 3
-    explanation: "An internal API with no Google server and no database behind it is the case for a custom MCP server: you build it with an MCP SDK, host it (for example on Cloud Run) and secure it. Copying data into BigQuery cannot book a pickup, which is an action, not a query. MCP Toolbox connects to databases. A Google server for another product cannot call your API."
+    explanation: "An internal API with no Google server and no database behind it is the case for a custom MCP server: you build it with an MCP SDK, host it (for example on Cloud Run) and secure it. Copying data into BigQuery cannot book a pickup, which is an action, not a query. MCP Toolbox does have an HTTP source for simple calls to web APIs, but it is built for declared queries and requests, not for a booking flow with its own logic and error handling, which is what a custom server is for. A Google server for another product cannot call your API."
   - id: stdio-on-cloud-run
     objective: choose-integration
     question: "A team deploys its custom MCP server to Cloud Run, but agents cannot connect to it. The server was written for the stdio transport. What is the cause?"

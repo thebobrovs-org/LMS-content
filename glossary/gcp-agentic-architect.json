@@ -219,13 +219,13 @@
     "definition": "Summarising or trimming a conversation's earlier turns so each call carries less history, while keeping the most recent turns as they were."
   },
   "sequential agent": {
-    "definition": "An orchestration pattern (and ADK's SequentialAgent class, deprecated in Python 2.x in favour of Workflow) that runs sub-agents in a fixed order, each able to use the previous one's result."
+    "definition": "An orchestration pattern (and ADK's SequentialAgent class, deprecated in ADK 2.0 in favour of graph workflows) that runs sub-agents in a fixed order, each able to use the previous one's result."
   },
   "parallel agent": {
-    "definition": "An orchestration pattern (and ADK's ParallelAgent class, deprecated in Python 2.x in favour of Workflow) that runs independent sub-agents at the same time and gathers their results; the branches share session state."
+    "definition": "An orchestration pattern (and ADK's ParallelAgent class, deprecated in ADK 2.0 in favour of graph workflows) that runs independent sub-agents at the same time. It does not collect their results: the branches share session state, so each writes its result to its own key (for example through output_key) for a later step to read."
   },
   "loop agent": {
-    "definition": "An orchestration pattern (and ADK's LoopAgent class, deprecated in Python 2.x in favour of Workflow) that repeats sub-agents until an exit condition is met or an iteration cap is reached."
+    "definition": "An orchestration pattern (and ADK's LoopAgent class, deprecated in ADK 2.0 in favour of graph workflows) that repeats sub-agents until an exit condition is met or an iteration cap is reached."
   },
   "graph workflow": {
     "definition": "Orchestration defined as nodes and edges, with routed branches, fan-out and join, and back-edges for loops; ADK 2.0's Workflow class."
@@ -264,7 +264,7 @@
     "definition": "A versioned package that bundles a coding agent's customisations, such as skills, hooks, subagents and MCP servers (and, in Antigravity, rules), so a team can install and update them together."
   },
   "skill registry": {
-    "definition": "An Agent Platform repository, in Preview, that stores versioned agent skills in a Google Cloud project for agents to search and load. Google plans to make it part of Agent Registry."
+    "definition": "An Agent Platform repository, in Preview, that stores versioned agent skills in a Google Cloud project for agents to search and load. Standalone skills are also managed and governed in Agent Registry, where they are generally available, with security scanning of skill revisions."
   },
   "terminal sandbox": {
     "definition": "Operating-system isolation that a coding agent runs its shell commands in, limiting which files they can write and, in Antigravity, blocking network access unless a domain is allowed."
