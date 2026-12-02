@@ -152,7 +152,7 @@ status: published
 ## Why agents need integrations
 
 An agent is useful only when it acts on real systems: reading orders, querying
-analytics, booking a pickup. In topic 3.2 each of those was a Python function
+analytics, booking a pickup. In [the ADK lesson](/topics/agentic-ai/adk-agents-and-tools/) each of those was a Python function
 inside the agent. That works for one agent, but every team ends up rewriting the
 same database and API wrappers, each with its own credentials and its own bugs.
 
@@ -160,7 +160,7 @@ The <Term id="mcp">Model Context Protocol (MCP)</Term> is an open standard for
 offering tools to agents. An **MCP server** publishes a set of tools, each with
 a name, a description and a parameter schema; an **MCP client**, such as an ADK
 agent, lists those tools, offers them to the model and calls them when the model
-proposes one. The loop from topic 3.1 does not change: the model proposes, the
+proposes one. The loop from [The agent loop](/topics/agentic-ai/the-agent-loop/) does not change: the model proposes, the
 runtime executes, but the execution now happens in the MCP server. Write the
 server once, and any MCP-capable agent can use it.
 
@@ -171,7 +171,7 @@ production use remote servers.
 
 ## Three routes, three owners
 
-Take the support agent from topic 3.2 and give it three new capabilities. Access
+Take the support agent from [the ADK lesson](/topics/agentic-ai/adk-agents-and-tools/) and give it three new capabilities. Access
 on Google Cloud is controlled by IAM (Identity and Access Management), which
 grants identities roles that decide who may call what.
 
@@ -358,7 +358,7 @@ simpler tools, smaller toolsets split by task, and progressive disclosure,
 unlocking tools only when they are needed. One form of progressive disclosure
 is the **search tool pattern**: the agent gets a
 single search tool and loads only the relevant tool schema when a task calls
-for it, instead of declaring every tool up front. (Topic 3.8 measures what
+for it, instead of declaring every tool up front. ([Context engineering at scale](/topics/agentic-ai/context-engineering/) measures what
 declarations cost per call.)
 
 <Flashcard id="tool-bloat" objective="register-tools" front="What is tool bloat, and what does the search tool pattern do about it?" back="Tool bloat is putting too many tool definitions in the system prompt, sent with every request: the model picks the wrong tool more often, and every call costs more tokens. The search tool pattern gives the agent one search tool that loads only the relevant tool schema when a task needs it, instead of declaring every tool up front." />

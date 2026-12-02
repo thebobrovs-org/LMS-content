@@ -180,7 +180,7 @@ The question to answer first is: **do you know the order of the steps?**
   faster, testable and repeatable.
 - If you do not, because the next step depends on what the user says, let a
   model route: a coordinator agent delegates to specialist sub-agents by their
-  descriptions (topic 3.2).
+  descriptions (see [the ADK lesson](/topics/agentic-ai/adk-agents-and-tools/)).
 
 A common failure is an LLM router in front of steps that always run in the same
 order. Each request then pays for routing calls and sometimes takes the wrong
@@ -230,9 +230,9 @@ decomposition and human-in-the-loop, which together cover plan-then-execute.
 
 | Design pattern | How it works | Built with | Use it when |
 |---|---|---|---|
-| <Term id="react">ReAct</Term> (topic 3.1) | One agent decides, acts, observes the result and decides again | A single `LlmAgent` with tools | The steps depend on what each tool returns |
+| <Term id="react">ReAct</Term> ([The agent loop](/topics/agentic-ai/the-agent-loop/)) | One agent decides, acts, observes the result and decides again | A single `LlmAgent` with tools | The steps depend on what each tool returns |
 | <Term id="generator-critic">Generator–critic</Term> (reflection) | A generator drafts; a critic checks the draft against criteria and either approves it or sends back what to fix | A loop: a `LoopAgent` with a writer, a critic and an exit (`exit_loop`), or a graph back-edge, plus a cap | Quality can be checked against stated criteria, and a second pass is worth the extra calls |
-| <Term id="plan-then-execute">Plan-then-execute</Term> | A planner writes the whole plan first; a gate approves it; then executors carry out the steps | A planner agent, an approval gate (a person or a policy check), then a workflow or executor agents. ADK has no plan-approval feature as such: put tool confirmation (topic 5.5) on the tool that starts execution, so the run pauses with the plan until someone approves | The work is long or costly, or takes actions that are hard to undo, so the plan is worth checking before anything runs |
+| <Term id="plan-then-execute">Plan-then-execute</Term> | A planner writes the whole plan first; a gate approves it; then executors carry out the steps | A planner agent, an approval gate (a person or a policy check), then a workflow or executor agents. ADK has no plan-approval feature as such: put tool confirmation (see [Guardrails](/topics/agentic-ai/guardrails-model-armor-hitl/)) on the tool that starts execution, so the run pauses with the plan until someone approves | The work is long or costly, or takes actions that are hard to undo, so the plan is worth checking before anything runs |
 
 Generator–critic is the loop in this lesson's last section, so it needs the
 same exit and cap. In plan-then-execute the gate sits between planning and
@@ -370,7 +370,7 @@ root_agent = Workflow(
 ```
 
 ADK's run-level limit on model calls (`max_llm_calls` in the run configuration,
-topic 3.1) is a last-resort backstop, not a loop design: by the time it fires,
+[The agent loop](/topics/agentic-ai/the-agent-loop/)) is a last-resort backstop, not a loop design: by the time it fires,
 the loop has already spent its budget.
 
 <Callout type="note">ADK's workflow APIs changed in 2.0: graph workflows replaced the template agents in Python, and some details, such as using a Workflow as an LlmAgent's sub-agent, are still settling. The patterns in this lesson hold whichever API you use.</Callout>

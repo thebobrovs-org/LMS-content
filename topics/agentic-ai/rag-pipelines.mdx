@@ -1,6 +1,6 @@
 ---
 title: "RAG pipelines: retrieve, rerank and ground"
-summary: Trace how a retrieval-augmented agent turns documents into an answer, tune chunk size, top-k and reranking, diagnose a grounded but wrong answer, and choose between Agent Search, RAG Engine and Vector Search.
+summary: Trace how a retrieval-augmented agent turns documents into an answer, tune chunk size, top-k and reranking, diagnose a grounded but wrong answer, and choose between Agent Search, RAG Engine, and Agent Retrieval or Vector Search.
 tags: [agentic-ai, rag, retrieval, grounding]
 difficulty: advanced
 estimatedMinutes: 35
@@ -171,7 +171,7 @@ status: published
 <Term id="rag">Retrieval-augmented generation (RAG)</Term> gives a model
 content it was never trained on: before the model answers, the system finds the
 most relevant passages in your documents (the corpus) and places them in the model's
-context. In an agent, retrieval is usually one tool (topic 3.2): the model
+context. In an agent, retrieval is usually one tool ([the ADK lesson](/topics/agentic-ai/adk-agents-and-tools/)): the model
 proposes a search, the runtime runs it, and the passages come back as the tool
 result.
 

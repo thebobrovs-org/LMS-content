@@ -272,7 +272,7 @@ through the App.
 
 A summary can drop a detail. Facts the agent will need again, such as an order
 id, belong in **session state**: key-value pairs stored on the session for the
-whole conversation, which compaction does not summarise (topic 3.3 covers state
+whole conversation, which compaction does not summarise ([Sessions, state and Memory Bank](/topics/agentic-ai/sessions-state-memory/) covers state
 in full). A tool writes a key, for example
 `tool_context.state["order_id"] = order_id`, and an optional placeholder such as
 `{order_id?}` in the agent's instruction puts the value back in front of the
@@ -308,7 +308,7 @@ turn or so: memory then costs about 1,500 tokens per late turn instead of
 Retrieval splits documents into chunks, finds the k chunks that best match the
 query (the **top-k**), and adds them to every call that answers from retrieved
 content. A **reranker** rescores those candidates for relevance so you can pass
-fewer of them. Reranking plus a smaller top-k (topic 3.4 goes deeper) usually
+fewer of them. Reranking plus a smaller top-k ([the RAG lesson](/topics/agentic-ai/rag-pipelines/) goes deeper) usually
 keeps the right evidence in fewer tokens. Retrieve only on the steps that need
 it.
 
@@ -405,7 +405,7 @@ passes when its score reaches the threshold.
 The same run also reports efficiency values that never pass or fail a case.
 One of them, `token_usage_v1`, gives the average tokens per invocation, with a
 breakdown that includes input, cached and output tokens. So one run measures
-both the quality and the saving. Topics 4.2 and 4.4 go deeper.
+both the quality and the saving. [Building evaluation datasets](/topics/agentic-ai/agent-eval-datasets/) and [Choosing evaluation criteria](/topics/agentic-ai/agent-eval-criteria/) go deeper.
 
 The loop for each change:
 

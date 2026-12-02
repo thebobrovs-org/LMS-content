@@ -153,7 +153,7 @@ status: published
 
 ## Each mechanism comes with a different guarantee
 
-Topic 2.1 (Configuring coding agents) gave a coding agent additional tools through MCP and
+[Configuring coding agents](/topics/agentic-ai/configuring-coding-agents/) gave a coding agent additional tools through MCP and
 know-how through skills. Teams soon want more: house conventions followed,
 checks that always run, focused helpers, and a way to give all of it to every
 developer. Coding agents offer five mechanisms for this, and the difference
@@ -195,7 +195,7 @@ reliably, and text the agent reads in a file or web page can talk it out of one.
 
 ## Skills load on demand, then guide
 
-A skill, from topic 2.1, loads only when a task matches its description or you
+A skill, from [Configuring coding agents](/topics/agentic-ai/configuring-coding-agents/), loads only when a task matches its description or you
 invoke it. Once loaded, it is guidance like a rule, so a skill that describes a
 lint procedure still leaves the model to decide whether to follow it. Use a
 skill for know-how that some tasks need, such as a release procedure with a
@@ -263,7 +263,7 @@ Matching command text is easy to get around: a hook that looks for
 commands, pair the hook with a permission deny rule or a server-side protection
 such as a protected branch.
 
-If you build your own agent on the Antigravity SDK (topic 2.1), its hooks are
+If you build your own agent on the Antigravity SDK (see [Configuring coding agents](/topics/agentic-ai/configuring-coding-agents/)), its hooks are
 named after lifecycle events (such as `PreToolCall`, `PostToolCall` and
 `OnToolError`), and each one also belongs to one of three types, set by what it
 may do:

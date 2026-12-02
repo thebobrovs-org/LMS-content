@@ -223,7 +223,7 @@ A loop ends in one of three ways:
 ```python
 from google.adk.agents.run_config import RunConfig
 
-# runner: the ADK Runner for your agent (topic 3.2); the ids name the user and session (3.3).
+# runner: the ADK Runner for your agent (see the ADK lesson); the ids name the user and session (see Sessions, state and Memory Bank).
 # The longest legitimate path is about 4 model calls; allow headroom, not 500.
 config = RunConfig(max_llm_calls=8)
 async for event in runner.run_async(
@@ -235,7 +235,7 @@ async for event in runner.run_async(
 When no stop condition fires in time, the symptom is distinctive: the same tool
 called again and again with near-identical arguments, the same result coming
 back, latency and token use climbing on every turn, and no answer. In a trace,
-the record of every model and tool call in a run (topic 4.5 reads them), it shows
+the record of every model and tool call in a run ([Observing and troubleshooting agents](/topics/agentic-ai/agent-observability-troubleshooting/) reads them), it shows
 as the same call repeated with the same result.
 
 Size a cap from the task's longest legitimate path, plus headroom. Set it too
