@@ -1,320 +1,608 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-quality-basics.b78c642933e3.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-quality-basics.88a7f5596625.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "178eb3ad1c1803a43b40b198983f6acf92e410bfbfa626a96505d1efab70f2cd",
+  "textHash": "ffe74135cdabcbb78be2f3c7cb5c3d0cbb35f6fd3ddbe7eab2af8195f6b4570c",
   "cues": [
     {
       "start": 0,
-      "end": 2.159,
+      "end": 2.043,
       "text": "A demo is not an evaluation.",
       "paragraph": 0
     },
     {
-      "start": 2.543,
-      "end": 5.248,
+      "start": 2.368,
+      "end": 4.934,
       "text": "Many agents ship after a few happy demos.",
       "paragraph": 1
     },
     {
-      "start": 5.689,
-      "end": 10.82,
+      "start": 5.178,
+      "end": 10.403,
       "text": "Someone asks the questions they had in mind, the answers look right, and the agent goes live.",
       "paragraph": 1
     },
     {
-      "start": 11.204,
-      "end": 16.637,
+      "start": 11.703,
+      "end": 17.195,
       "text": "Then it refunds the wrong order, loops on a tool for a minute, or quotes a policy it never retrieved.",
       "paragraph": 1
     },
     {
-      "start": 17.021,
-      "end": 19.807,
+      "start": 17.636,
+      "end": 20.538,
       "text": "The trouble is that an agent does more than answer.",
       "paragraph": 2
     },
     {
-      "start": 19.981,
-      "end": 26.413,
+      "start": 20.98,
+      "end": 27.771,
       "text": "As the first lesson showed, it chooses a path: which tools to call, with what arguments, in what order.",
       "paragraph": 2
     },
     {
-      "start": 27.11,
-      "end": 29.06,
+      "start": 28.282,
+      "end": 30.488,
       "text": "A good answer can hide a bad path.",
       "paragraph": 2
     },
     {
-      "start": 29.443,
-      "end": 35.329,
+      "start": 30.871,
+      "end": 36.838,
       "text": "So before you choose eval tools or criteria, you need a clear picture of what \"good\" means for an agent.",
       "paragraph": 2
     },
     {
-      "start": 36.282,
-      "end": 37.895,
+      "start": 37.79,
+      "end": 39.59,
       "text": "Six dimensions of quality.",
       "paragraph": 3
     },
     {
-      "start": 38.592,
-      "end": 48.275,
+      "start": 40.031,
+      "end": 49.528,
       "text": "Google's Agent Development Kit (ADK) splits agent evaluation into two parts: the final response and the trajectory and tool use.",
       "paragraph": 4
     },
     {
-      "start": 49.227,
-      "end": 55.299,
+      "start": 49.911,
+      "end": 56.064,
       "text": "The trajectory is the sequence of tool calls (and other intermediate steps) the agent took before it answered.",
       "paragraph": 4
     },
     {
-      "start": 55.903,
-      "end": 60.199,
+      "start": 56.668,
+      "end": 60.976,
       "text": "ADK compares it with an expected trajectory, the path you would accept.",
       "paragraph": 4
     },
     {
-      "start": 60.64,
-      "end": 64.947,
+      "start": 61.417,
+      "end": 66.409,
       "text": "ADK's built-in criteria also check grounding, safety and efficiency.",
       "paragraph": 5
     },
     {
-      "start": 65.458,
-      "end": 69.557,
+      "start": 67.106,
+      "end": 71.344,
       "text": "This path groups them into six dimensions, each with a typical failure:",
       "paragraph": 5
     },
     {
-      "start": 70.067,
-      "end": 78.322,
+      "start": 71.855,
+      "end": 79.319,
       "text": "Latency and cost are often symptoms of a trajectory problem: a loop of repeated calls shows up as a slow, expensive turn.",
       "paragraph": 6
     },
     {
-      "start": 78.926,
-      "end": 104.328,
+      "start": 79.83,
+      "end": 105.29,
       "text": "ADK has a built-in criterion for each dimension: tool_trajectory_avg_score for the trajectory, response_match_score and final_response_match_v2 for the final response, hallucinations_v1 for grounding, safety_v1 for harmful content, and efficiency criteria (tool calls, model calls, tokens, duration) for latency and cost.",
       "paragraph": 7
     },
     {
-      "start": 104.839,
-      "end": 111.096,
+      "start": 105.894,
+      "end": 112.291,
       "text": "Business rules, such as never revealing another customer's data, need a rubric-based or custom check.",
       "paragraph": 7
     },
     {
-      "start": 111.537,
-      "end": 121.151,
+      "start": 112.988,
+      "end": 123.239,
       "text": "The efficiency criteria report a number but never pass or fail a case: you judge latency and cost against targets you set yourself, as the figure below does.",
       "paragraph": 7
     },
     {
-      "start": 122.103,
-      "end": 125.818,
+      "start": 124.353,
+      "end": 127.976,
       "text": "A later lesson covers how to choose and tune these criteria.",
       "paragraph": 7
     },
     {
-      "start": 126.201,
-      "end": 128.175,
+      "start": 128.301,
+      "end": 130.251,
       "text": "The right answer, the wrong way.",
       "paragraph": 8
     },
     {
-      "start": 128.871,
-      "end": 133.202,
+      "start": 130.948,
+      "end": 135.255,
       "text": "Here is one run of a refund agent, scored on all six dimensions.",
       "paragraph": 9
     },
     {
-      "start": 133.585,
-      "end": 138.252,
+      "start": 135.58,
+      "end": 140.444,
       "text": "The customer got the right message, the amount matches the order, and the turn was quick.",
       "paragraph": 10
     },
     {
-      "start": 138.763,
-      "end": 143.766,
+      "start": 141.141,
+      "end": 146.296,
       "text": "A test that compares only the final response with a reference answer passes this run.",
       "paragraph": 10
     },
     {
-      "start": 144.277,
-      "end": 147.214,
+      "start": 146.807,
+      "end": 149.732,
       "text": "But the agent took an action its policy forbids.",
       "paragraph": 10
     },
     {
-      "start": 147.458,
-      "end": 150.558,
+      "start": 150.243,
+      "end": 153.645,
       "text": "In production, that is the failure that costs money.",
       "paragraph": 10
     },
     {
-      "start": 151.069,
-      "end": 155.632,
+      "start": 154.341,
+      "end": 158.765,
       "text": "This is why evaluating agents differs from evaluating a single model call.",
       "paragraph": 11
     },
     {
-      "start": 156.235,
-      "end": 158.593,
+      "start": 159.368,
+      "end": 161.702,
       "text": "A model call has one output to check.",
       "paragraph": 11
     },
     {
-      "start": 159.103,
-      "end": 165.326,
+      "start": 162.143,
+      "end": 169.005,
       "text": "An agent's output is the end of a path, and the path is where it reads data, spends money and changes systems.",
       "paragraph": 11
     },
     {
-      "start": 165.768,
-      "end": 167.788,
+      "start": 169.388,
+      "end": 171.513,
       "text": "Judge the path as well as the answer.",
       "paragraph": 11
     },
     {
-      "start": 168.74,
-      "end": 172.78,
+      "start": 171.896,
+      "end": 175.774,
       "text": "An evaluation finds this failure; it does not prevent it.",
       "paragraph": 12
     },
     {
-      "start": 173.291,
-      "end": 180.652,
+      "start": 176.378,
+      "end": 184.284,
       "text": "The approval rule itself belongs outside the model, in the refund tool or an approval step, as the first lesson showed.",
       "paragraph": 12
     },
     {
-      "start": 181.163,
-      "end": 185.633,
+      "start": 185.584,
+      "end": 190.367,
       "text": "Evaluation tells you whether the agent behaves as designed on the cases you test.",
       "paragraph": 12
     },
     {
-      "start": 186.016,
-      "end": 187.792,
-      "text": "Before launch and after it.",
+      "start": 190.75,
+      "end": 191.9,
+      "text": "Who does the judging.",
       "paragraph": 13
     },
     {
-      "start": 188.302,
-      "end": 191.368,
-      "text": "There are two times to measure quality, and you need both.",
+      "start": 192.852,
+      "end": 201.048,
+      "text": "Every check on those six dimensions is made by one of three kinds of grader, and choosing the grader matters as much as choosing the dimension.",
       "paragraph": 14
     },
     {
-      "start": 191.878,
-      "end": 201.283,
-      "text": "Offline evaluation runs the agent on a fixed dataset before release: a set of cases with the inputs, the expected trajectory and the expected response.",
+      "start": 201.489,
+      "end": 202.917,
+      "text": "They work as layers.",
       "paragraph": 15
     },
     {
-      "start": 201.724,
-      "end": 211.267,
-      "text": "Because the cases stay the same, you can run them on every change (a new prompt, a new model version, a new tool) and see exactly what got better or worse.",
+      "start": 203.196,
+      "end": 206.528,
+      "text": "Code checks everything it can, on every change.",
       "paragraph": 15
     },
     {
-      "start": 211.871,
-      "end": 217.665,
-      "text": "In ADK, these datasets are test files and evalsets, and a later lesson shows how to build one.",
+      "start": 207.225,
+      "end": 210.034,
+      "text": "A judge covers the qualities code cannot see.",
       "paragraph": 15
     },
     {
-      "start": 218.176,
-      "end": 221.693,
-      "text": "Online monitoring measures the deployed agent on live traffic.",
+      "start": 210.476,
+      "end": 221.528,
+      "text": "People review a sample: they write and correct the golden cases, and they check that the judge agrees with them, because a judge that disagrees with your reviewers is measuring the wrong thing.",
+      "paragraph": 15
+    },
+    {
+      "start": 222.039,
+      "end": 229.469,
+      "text": "The rule that runs through this whole chapter: if a requirement has one right answer you can write down, let code check it.",
       "paragraph": 16
     },
     {
-      "start": 222.135,
-      "end": 237.251,
-      "text": "With tracing enabled, ADK records each run as a trace (the record of one run), with a span (one timed step) for each model call and tool call, and can export traces to Cloud Trace; logs and metrics sit alongside.",
+      "start": 229.911,
+      "end": 238.293,
+      "text": "Which tools ran, in what order, with what arguments, is written in the trajectory, so a trajectory match checks it as a fact.",
       "paragraph": 16
     },
     {
-      "start": 237.762,
-      "end": 240.165,
-      "text": "Monitoring catches what the dataset missed:",
+      "start": 239.407,
+      "end": 242.925,
+      "text": "Asking a judge \"did the agent follow the process?\"",
       "paragraph": 16
     },
     {
-      "start": 240.548,
-      "end": 241.57,
-      "text": "New inputs.",
+      "start": 243.204,
+      "end": 245.085,
+      "text": "turns a fact into an opinion.",
+      "paragraph": 16
+    },
+    {
+      "start": 245.897,
+      "end": 247.43,
+      "text": "Where the failure lives.",
       "paragraph": 17
     },
     {
-      "start": 241.814,
-      "end": 244.449,
-      "text": "Real users ask things no one put in the dataset.",
-      "paragraph": 17
-    },
-    {
-      "start": 244.89,
-      "end": 246.272,
-      "text": "Changes after launch.",
-      "paragraph": 17
-    },
-    {
-      "start": 246.783,
-      "end": 255.351,
-      "text": "A model version, a prompt, a tool's API or the documents the agent retrieves can change, and the same input then takes a different path.",
-      "paragraph": 17
-    },
-    {
-      "start": 256.303,
-      "end": 257.592,
-      "text": "Behaviour at scale.",
-      "paragraph": 17
-    },
-    {
-      "start": 257.917,
-      "end": 262.7,
-      "text": "Slow turns, rising cost and rare failures show up only across many runs.",
-      "paragraph": 17
-    },
-    {
-      "start": 263.084,
-      "end": 264.512,
-      "text": "The two feed each other.",
+      "start": 248.034,
+      "end": 252.619,
+      "text": "An agent's answer is the end of a chain, and the chain has distinct links.",
       "paragraph": 18
     },
     {
-      "start": 264.953,
-      "end": 272.058,
-      "text": "A failure you find in production becomes a new case in the offline dataset, so the next release is tested against it.",
+      "start": 253.061,
+      "end": 257.275,
+      "text": "When a run fails, the first question is which link broke.",
       "paragraph": 18
     },
     {
-      "start": 272.662,
-      "end": 273.301,
-      "text": "Recap.",
+      "start": 257.786,
+      "end": 258.68,
+      "text": "Retrieval.",
       "paragraph": 19
     },
     {
-      "start": 274.113,
-      "end": 281.718,
+      "start": 259.794,
+      "end": 262.198,
+      "text": "Did the agent fetch the right information?",
+      "paragraph": 19
+    },
+    {
+      "start": 263.15,
+      "end": 268.641,
+      "text": "A support agent that pulls last year's refund policy has failed here, whatever it does next.",
+      "paragraph": 19
+    },
+    {
+      "start": 269.338,
+      "end": 270.035,
+      "text": "Reasoning.",
+      "paragraph": 19
+    },
+    {
+      "start": 270.545,
+      "end": 272.716,
+      "text": "Did it use what it fetched correctly?",
+      "paragraph": 19
+    },
+    {
+      "start": 273.1,
+      "end": 277.43,
+      "text": "An agent that reads \"12 months\" and says \"24\" has failed here.",
+      "paragraph": 19
+    },
+    {
+      "start": 278.242,
+      "end": 278.916,
+      "text": "Action.",
+      "paragraph": 19
+    },
+    {
+      "start": 279.241,
+      "end": 283.467,
+      "text": "Did it call the right tools, with the right arguments, in an allowed order?",
+      "paragraph": 19
+    },
+    {
+      "start": 283.85,
+      "end": 286.428,
+      "text": "A refund without approval fails here.",
+      "paragraph": 19
+    },
+    {
+      "start": 286.869,
+      "end": 288.808,
+      "text": "The links need different checks.",
+      "paragraph": 20
+    },
+    {
+      "start": 289.411,
+      "end": 296.319,
+      "text": "A grounding check asks whether the reply is supported by what was retrieved, so it catches reasoning failures.",
+      "paragraph": 20
+    },
+    {
+      "start": 297.016,
+      "end": 306.315,
+      "text": "It does not catch retrieval failures: a reply that faithfully quotes an outdated policy is perfectly grounded and still wrong.",
+      "paragraph": 20
+    },
+    {
+      "start": 307.128,
+      "end": 317.414,
+      "text": "To catch those you check retrieval itself, for example with cases whose expected trajectory includes the right search arguments, or a rubric that names the current policy.",
+      "paragraph": 20
+    },
+    {
+      "start": 318.227,
+      "end": 321.373,
+      "text": "The RAG lesson covers retrieval quality in depth.",
+      "paragraph": 20
+    },
+    {
+      "start": 321.756,
+      "end": 324.705,
+      "text": "This is also why evaluation works at two levels.",
+      "paragraph": 21
+    },
+    {
+      "start": 325.216,
+      "end": 329.21,
+      "text": "End-to-end checks score the whole run, as a user would experience it.",
+      "paragraph": 21
+    },
+    {
+      "start": 329.651,
+      "end": 337.697,
+      "text": "Component checks score one link at a time: a tool's output, the retrieved documents, a sub-agent's interim reply.",
+      "paragraph": 21
+    },
+    {
+      "start": 338.138,
+      "end": 342.828,
+      "text": "End-to-end checks tell you that something broke; component checks tell you where.",
+      "paragraph": 21
+    },
+    {
+      "start": 343.153,
+      "end": 344.767,
+      "text": "Before launch and after it.",
+      "paragraph": 22
+    },
+    {
+      "start": 345.208,
+      "end": 348.32,
+      "text": "There are two times to measure quality, and you need both.",
+      "paragraph": 23
+    },
+    {
+      "start": 349.434,
+      "end": 359.466,
+      "text": "Offline evaluation runs the agent on a fixed dataset before release: a set of cases with the inputs, the expected trajectory and the expected response.",
+      "paragraph": 24
+    },
+    {
+      "start": 360.162,
+      "end": 369.694,
+      "text": "Because the cases stay the same, you can run them on every change (a new prompt, a new model version, a new tool) and see exactly what got better or worse.",
+      "paragraph": 24
+    },
+    {
+      "start": 370.298,
+      "end": 376.462,
+      "text": "In ADK, these datasets are test files and evalsets, and a later lesson shows how to build one.",
+      "paragraph": 24
+    },
+    {
+      "start": 376.973,
+      "end": 380.944,
+      "text": "Online monitoring measures the deployed agent on live traffic.",
+      "paragraph": 25
+    },
+    {
+      "start": 381.455,
+      "end": 395.886,
+      "text": "With tracing enabled, ADK records each run as a trace (the record of one run), with a span (one timed step) for each model call and tool call, and can export traces to Cloud Trace; logs and metrics sit alongside.",
+      "paragraph": 25
+    },
+    {
+      "start": 396.327,
+      "end": 398.765,
+      "text": "Monitoring catches what the dataset missed:",
+      "paragraph": 25
+    },
+    {
+      "start": 399.276,
+      "end": 400.17,
+      "text": "New inputs.",
+      "paragraph": 26
+    },
+    {
+      "start": 400.611,
+      "end": 403.305,
+      "text": "Real users ask things no one put in the dataset.",
+      "paragraph": 26
+    },
+    {
+      "start": 403.816,
+      "end": 405.163,
+      "text": "Changes after launch.",
+      "paragraph": 26
+    },
+    {
+      "start": 405.488,
+      "end": 413.556,
+      "text": "A model version, a prompt, a tool's API or the documents the agent retrieves can change, and the same input then takes a different path.",
+      "paragraph": 26
+    },
+    {
+      "start": 414.509,
+      "end": 416.029,
+      "text": "Behaviour at scale.",
+      "paragraph": 26
+    },
+    {
+      "start": 416.633,
+      "end": 421.579,
+      "text": "Slow turns, rising cost and rare failures show up only across many runs.",
+      "paragraph": 26
+    },
+    {
+      "start": 422.183,
+      "end": 423.541,
+      "text": "The two feed each other.",
+      "paragraph": 27
+    },
+    {
+      "start": 424.052,
+      "end": 430.565,
+      "text": "A failure you find in production becomes a new case in the offline dataset, so the next release is tested against it.",
+      "paragraph": 27
+    },
+    {
+      "start": 430.89,
+      "end": 433.247,
+      "text": "Success criteria before you build.",
+      "paragraph": 28
+    },
+    {
+      "start": 433.85,
+      "end": 440.955,
+      "text": "\"Good enough to ship\" has to be written down before the first evaluation runs, or every result looks acceptable in hindsight.",
+      "paragraph": 29
+    },
+    {
+      "start": 441.396,
+      "end": 445.181,
+      "text": "For each dimension, agree what will be measured and what score passes:",
+      "paragraph": 29
+    },
+    {
+      "start": 445.623,
+      "end": 451.996,
+      "text": "These numbers are illustrative; yours come from the business, the risk of each failure and what users tolerate.",
+      "paragraph": 30
+    },
+    {
+      "start": 452.438,
+      "end": 462.365,
+      "text": "Once agreed, they become the thresholds in your eval config and the gate in your release pipeline, so a release that misses one is stopped by the pipeline, not by an argument.",
+      "paragraph": 30
+    },
+    {
+      "start": 463.177,
+      "end": 465.325,
+      "text": "The tools across the lifecycle.",
+      "paragraph": 31
+    },
+    {
+      "start": 466.022,
+      "end": 471.304,
+      "text": "Google Cloud gives you a tool for each stage, and the rest of this chapter teaches each one:",
+      "paragraph": 32
+    },
+    {
+      "start": 471.815,
+      "end": 482.914,
+      "text": "ADK evaluation (adk eval, pytest, the web UI's Eval tab) runs your golden cases where your code lives, on every change and in CI.",
+      "paragraph": 33
+    },
+    {
+      "start": 483.61,
+      "end": 488.568,
+      "text": "The next lesson builds the dataset; the criteria lesson chooses the checks.",
+      "paragraph": 33
+    },
+    {
+      "start": 489.868,
+      "end": 503.661,
+      "text": "The Gen AI evaluation service in Agent Platform is the managed evaluator: it scores models and agents at scale with managed judges, adaptive rubrics, trajectory metrics and your own metrics, and compares versions.",
+      "paragraph": 33
+    },
+    {
+      "start": 504.358,
+      "end": 507.794,
+      "text": "Several of ADK's judged criteria call it under the hood.",
+      "paragraph": 33
+    },
+    {
+      "start": 508.607,
+      "end": 517.651,
+      "text": "Agent Observability in Agent Platform watches the deployed agent: traces, dashboards and online monitors that score a sample of live traffic.",
+      "paragraph": 33
+    },
+    {
+      "start": 518.347,
+      "end": 520.414,
+      "text": "The observability lesson covers it.",
+      "paragraph": 33
+    },
+    {
+      "start": 521.018,
+      "end": 532.732,
+      "text": "One loop ties them together: define the criteria, test offline before each release, monitor online after it, and turn every failure you find into a new offline case.",
+      "paragraph": 34
+    },
+    {
+      "start": 534.033,
+      "end": 534.671,
+      "text": "Recap.",
+      "paragraph": 35
+    },
+    {
+      "start": 535.275,
+      "end": 542.636,
       "text": "An agent's quality has six dimensions: final response, trajectory, grounding, safety, latency and cost.",
-      "paragraph": 20
+      "paragraph": 36
     },
     {
-      "start": 282.159,
-      "end": 289.346,
+      "start": 543.147,
+      "end": 550.531,
       "text": "A correct answer can come from a wrong, wasteful or unauthorised path, so judge the trajectory as well as the answer.",
-      "paragraph": 20
+      "paragraph": 36
     },
     {
-      "start": 290.043,
-      "end": 299.818,
+      "start": 551.134,
+      "end": 558.902,
+      "text": "Code checks facts, LLM judges check qualities with many right forms, and people set the standard and check the judges.",
+      "paragraph": 36
+    },
+    {
+      "start": 559.714,
+      "end": 568.027,
+      "text": "Failures live in retrieval, reasoning or action; grounding checks catch reasoning failures but not retrieval failures.",
+      "paragraph": 36
+    },
+    {
+      "start": 568.979,
+      "end": 574.866,
+      "text": "Agree success criteria per dimension before you evaluate; they become the release gate.",
+      "paragraph": 36
+    },
+    {
+      "start": 575.47,
+      "end": 585.28,
       "text": "Evaluate offline on a fixed dataset before each release, and monitor online after launch; turn what monitoring finds into new offline cases.",
-      "paragraph": 20
+      "paragraph": 36
     }
   ]
 }

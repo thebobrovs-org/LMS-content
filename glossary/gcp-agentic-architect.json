@@ -325,5 +325,14 @@
   },
   "auth manager": {
     "definition": "Agent Identity's credential broker for agent tool calls. Its auth providers keep third-party API keys, OAuth client secrets and users' tokens in a Google-managed vault, and run 3-legged and 2-legged OAuth on the agent's behalf."
+  },
+  "autorater": {
+    "definition": "The model that does the judging in a judged evaluation metric: given the prompt, the response and the metric's instructions or rubric, it returns a score and an explanation. You choose its judge model and sampling, and calibrate it against human ratings."
+  },
+  "online monitor": {
+    "definition": "In Agent Platform, a job that samples a deployed agent's live traces and scores them with reference-free evaluation metrics, such as safety or response quality, on a schedule, so falling quality shows up on dashboards and in alerts."
+  },
+  "conformance test": {
+    "definition": "An ADK test that replays a scenario and compares the agent's model requests, responses and tool calls with a recorded, verified baseline, failing on any deviation (adk conformance record, then adk conformance test)."
   }
 }

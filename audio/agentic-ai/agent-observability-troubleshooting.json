@@ -1,416 +1,818 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-observability-troubleshooting.33c938fc18d3.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-observability-troubleshooting.323ae6cd27c0.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "2bc944f937ed412682758663fa25fa163c7f834c94e40bba62de688998c497dd",
+  "textHash": "4099cad06fb42c701c6ac56f237ad5b656c084df83abd5f0080511f026dc1cf0",
   "cues": [
     {
       "start": 0,
-      "end": 2.194,
+      "end": 1.962,
       "text": "You cannot fix what you cannot see.",
       "paragraph": 0
     },
     {
-      "start": 2.705,
-      "end": 7.338,
+      "start": 2.775,
+      "end": 7.326,
       "text": "A user complains that the travel agent took almost fourteen seconds to move a flight.",
       "paragraph": 1
     },
     {
-      "start": 7.779,
-      "end": 11.575,
+      "start": 7.93,
+      "end": 11.424,
       "text": "Your uptime dashboard is green, and the error rate is flat.",
       "paragraph": 1
     },
     {
-      "start": 12.272,
-      "end": 22.976,
+      "start": 12.028,
+      "end": 22.465,
       "text": "Nothing in the usual service metrics says what went wrong, because the failure is inside the agent's loop: what it asked the model, which tools it called, how many times and how long each took.",
       "paragraph": 1
     },
     {
-      "start": 23.928,
-      "end": 27.028,
+      "start": 23.161,
+      "end": 26.203,
       "text": "Agents fail in ways ordinary services do not.",
       "paragraph": 2
     },
     {
-      "start": 27.469,
-      "end": 30.151,
+      "start": 26.586,
+      "end": 29.396,
       "text": "They loop, calling the same tool again and again.",
       "paragraph": 2
     },
     {
-      "start": 30.534,
-      "end": 32.183,
+      "start": 29.837,
+      "end": 31.625,
       "text": "They wait on a slow tool.",
       "paragraph": 2
     },
     {
-      "start": 32.566,
-      "end": 36.978,
+      "start": 32.136,
+      "end": 36.338,
       "text": "They drift, getting worse as the model, the prompts or the data change.",
       "paragraph": 2
     },
     {
-      "start": 37.361,
-      "end": 40.774,
+      "start": 36.722,
+      "end": 40.344,
       "text": "They hallucinate, stating things no tool returned.",
       "paragraph": 2
     },
     {
-      "start": 41.099,
-      "end": 45.325,
+      "start": 40.785,
+      "end": 45.847,
       "text": "And they cost more than expected, because every turn of the loop sends tokens.",
       "paragraph": 2
     },
     {
-      "start": 45.929,
-      "end": 49.865,
+      "start": 46.659,
+      "end": 50.2,
       "text": "Each of these leaves a different mark, and you find it in a trace.",
       "paragraph": 2
     },
     {
-      "start": 50.248,
-      "end": 52.767,
+      "start": 50.444,
+      "end": 52.36,
       "text": "Traces, metrics and logs.",
       "paragraph": 3
     },
     {
-      "start": 53.58,
-      "end": 69.474,
+      "start": 53.172,
+      "end": 68.555,
       "text": "When telemetry is enabled, ADK records three kinds, using the OpenTelemetry conventions for generative AI, and can export them to Google Cloud (Cloud Trace, Cloud Monitoring and Cloud Logging) or to any OpenTelemetry backend.",
       "paragraph": 4
     },
     {
-      "start": 69.915,
-      "end": 79.226,
+      "start": 68.996,
+      "end": 78.935,
       "text": "(Support varies by language: Python emits all three; Kotlin emits traces and metrics but no log records; the metrics docs do not cover Go.)",
       "paragraph": 4
     },
     {
-      "start": 80.039,
-      "end": 82.059,
+      "start": 79.539,
+      "end": 81.338,
       "text": "A trace follows one request.",
       "paragraph": 5
     },
     {
-      "start": 82.442,
-      "end": 94.795,
+      "start": 81.779,
+      "end": 92.925,
       "text": "It is a tree of spans: an invoke_agent span for the whole turn, with child spans for each model call (generate_content) and each tool call (execute_tool).",
       "paragraph": 5
     },
     {
-      "start": 95.492,
-      "end": 98.081,
+      "start": 93.529,
+      "end": 96.094,
       "text": "The length of each span shows where the time went.",
       "paragraph": 5
     },
     {
-      "start": 98.592,
-      "end": 108.019,
+      "start": 96.478,
+      "end": 105.928,
       "text": "Metrics aggregate across many requests: turn duration, tool duration per tool, model calls and tool calls per turn, and token usage per model call.",
       "paragraph": 5
     },
     {
-      "start": 108.623,
-      "end": 112.013,
+      "start": 106.439,
+      "end": 109.621,
       "text": "They show trends and outliers that a single trace cannot.",
       "paragraph": 5
     },
     {
-      "start": 112.709,
-      "end": 115.008,
+      "start": 110.224,
+      "end": 112.5,
       "text": "Logs record what happened in detail.",
       "paragraph": 5
     },
     {
-      "start": 115.612,
-      "end": 128.952,
+      "start": 113.011,
+      "end": 126.351,
       "text": "By default ADK leaves prompt content out of its logs, for security; you can turn content capture on (for logs, and optionally for spans) when you need it, at the cost of storing what users said.",
       "paragraph": 5
     },
     {
-      "start": 129.462,
-      "end": 147.69,
+      "start": 126.954,
+      "end": 145.786,
       "text": "Spans are redacted too: when you deploy to Agent Runtime with --otel_to_cloud, ADK sets ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS to false, so span payloads, such as a model request or a tool's result, show as {} or N/A until you turn capture on.",
       "paragraph": 5
     },
     {
-      "start": 148.387,
-      "end": 153.89,
+      "start": 146.483,
+      "end": 152.125,
       "text": "Use metrics to see that something changed, traces to see where in the loop, and logs for the detail.",
       "paragraph": 6
     },
     {
-      "start": 154.041,
-      "end": 155.051,
+      "start": 152.508,
+      "end": 153.565,
       "text": "Reading a trace.",
       "paragraph": 7
     },
     {
-      "start": 155.562,
-      "end": 157.744,
+      "start": 154.261,
+      "end": 156.398,
       "text": "Here is the trace of that slow turn.",
       "paragraph": 8
     },
     {
-      "start": 158.186,
-      "end": 161.575,
+      "start": 156.908,
+      "end": 160.38,
       "text": "Predict which single fix gets closest to the 4 second target.",
       "paragraph": 9
     },
     {
-      "start": 161.958,
-      "end": 167.09,
+      "start": 160.891,
+      "end": 166.046,
       "text": "Then click the spans you blame, pick a fix for each, and watch the turn total recompute.",
       "paragraph": 9
     },
     {
-      "start": 167.531,
-      "end": 168.994,
+      "start": 166.742,
+      "end": 168.159,
       "text": "Read it in two passes.",
       "paragraph": 10
     },
     {
-      "start": 169.203,
-      "end": 170.747,
+      "start": 168.403,
+      "end": 169.97,
       "text": "Find the longest spans.",
       "paragraph": 11
     },
     {
-      "start": 171.56,
-      "end": 175.983,
+      "start": 170.574,
+      "end": 175.38,
       "text": "get_fare_rules takes 6.6 of the 13.6 seconds.",
       "paragraph": 11
     },
     {
-      "start": 176.425,
-      "end": 180.175,
+      "start": 175.821,
+      "end": 179.13,
       "text": "That is a slow downstream API, not the agent's reasoning.",
       "paragraph": 11
     },
     {
-      "start": 180.871,
-      "end": 183.588,
+      "start": 179.571,
+      "end": 182.091,
       "text": "Making the model faster would barely move the total.",
       "paragraph": 11
     },
     {
-      "start": 184.099,
-      "end": 185.295,
+      "start": 182.787,
+      "end": 183.972,
       "text": "Look for repeats.",
       "paragraph": 11
     },
     {
-      "start": 186.247,
-      "end": 191.39,
+      "start": 184.668,
+      "end": 190.241,
       "text": "search_flights runs four times with the same arguments, each followed by a model call.",
       "paragraph": 11
     },
     {
-      "start": 191.831,
-      "end": 196.359,
+      "start": 190.682,
+      "end": 195.129,
       "text": "The model is not learning anything new between calls: it is a reasoning loop.",
       "paragraph": 11
     },
     {
-      "start": 196.8,
-      "end": 204.265,
+      "start": 195.64,
+      "end": 202.327,
       "text": "The three repeat searches and the model calls that re-issued them add about 3.6 seconds and three extra model calls.",
       "paragraph": 11
     },
     {
-      "start": 204.649,
-      "end": 206.971,
+      "start": 202.838,
+      "end": 205.091,
       "text": "Each finding has its own fix, below.",
       "paragraph": 12
     },
     {
-      "start": 207.354,
-      "end": 209.374,
+      "start": 205.532,
+      "end": 207.622,
       "text": "Neither shows up in an uptime check.",
       "paragraph": 12
     },
     {
-      "start": 209.757,
-      "end": 211.568,
+      "start": 207.901,
+      "end": 209.723,
       "text": "Symptom, signal, fix.",
       "paragraph": 13
     },
     {
-      "start": 212.381,
-      "end": 214.621,
+      "start": 210.838,
+      "end": 212.788,
       "text": "Two rules sit behind this table.",
       "paragraph": 14
     },
     {
-      "start": 215.063,
-      "end": 217.106,
+      "start": 213.113,
+      "end": 215.087,
       "text": "A timeout is not a loop fix.",
       "paragraph": 15
     },
     {
-      "start": 217.489,
-      "end": 223.573,
+      "start": 215.47,
+      "end": 221.774,
       "text": "If the agent repeats the same call, more time buys more repeats, more tokens and a later failure.",
       "paragraph": 15
     },
     {
-      "start": 224.014,
-      "end": 236.681,
+      "start": 222.471,
+      "end": 235.369,
       "text": "Fix why it repeats: make the tool's result unambiguous (an empty search should say \"no flights found\", not return nothing), tell the model when to stop, and keep a hard cap as a safety net.",
       "paragraph": 15
     },
     {
-      "start": 237.284,
-      "end": 247.826,
+      "start": 236.182,
+      "end": 247.688,
       "text": "ADK's RunConfig has max_llm_calls, which caps the model calls in one run (500 by default), so a runaway loop ends instead of running up a bill.",
       "paragraph": 15
     },
     {
-      "start": 248.43,
-      "end": 251.715,
+      "start": 248.198,
+      "end": 250.869,
       "text": "Drift needs evaluation, not uptime checks.",
       "paragraph": 16
     },
     {
-      "start": 252.226,
-      "end": 256.533,
+      "start": 251.078,
+      "end": 254.746,
       "text": "A drifting agent stays up and fast; only its answers get worse.",
       "paragraph": 16
     },
     {
-      "start": 256.859,
-      "end": 260.701,
+      "start": 255.188,
+      "end": 258.926,
       "text": "You catch it by scoring answers, not by checking that the service responds.",
       "paragraph": 16
     },
     {
-      "start": 261.653,
-      "end": 262.907,
+      "start": 259.53,
+      "end": 260.795,
       "text": "Two habits do that.",
       "paragraph": 16
     },
     {
-      "start": 263.29,
-      "end": 273.588,
+      "start": 261.306,
+      "end": 271.999,
       "text": "First, score a sample of live responses with the quality checks from the agent quality lesson (correct, grounded, safe), so a fall in quality shows up as a falling score.",
       "paragraph": 16
     },
     {
-      "start": 274.192,
-      "end": 284.049,
+      "start": 272.603,
+      "end": 282.994,
       "text": "Second, re-run your offline evaluation dataset on every model, prompt or tool change, so a change that breaks known cases is caught before release.",
       "paragraph": 16
     },
     {
-      "start": 284.56,
-      "end": 288.844,
+      "start": 283.597,
+      "end": 288.241,
       "text": "A pinned model version keeps the model from changing under you between evaluations.",
       "paragraph": 16
     },
     {
-      "start": 289.448,
-      "end": 290.876,
+      "start": 289.054,
+      "end": 290.563,
       "text": "Fixing the slow turn.",
       "paragraph": 17
     },
     {
-      "start": 291.027,
-      "end": 292.141,
+      "start": 290.772,
+      "end": 291.817,
       "text": "Back to the trace.",
       "paragraph": 18
     },
     {
-      "start": 292.745,
-      "end": 295.125,
+      "start": 292.258,
+      "end": 294.394,
       "text": "Two fixes, one for each finding:",
       "paragraph": 18
     },
     {
-      "start": 295.45,
-      "end": 296.704,
+      "start": 294.568,
+      "end": 295.892,
       "text": "The loop (A).",
       "paragraph": 19
     },
     {
-      "start": 297.215,
-      "end": 306.782,
+      "start": 296.403,
+      "end": 304.727,
       "text": "The traces show search_flights returning an empty list when no Friday flight matches the fare class, and the model searching again in the hope of a different answer.",
       "paragraph": 19
     },
     {
-      "start": 307.478,
-      "end": 317.44,
+      "start": 305.679,
+      "end": 315.35,
       "text": "Change the tool to return an explicit result (\"no flights match; try another fare class or date\") and add an instruction to ask the user when a search finds nothing.",
       "paragraph": 19
     },
     {
-      "start": 318.043,
-      "end": 319.112,
+      "start": 315.953,
+      "end": 317.149,
       "text": "Keep the run cap.",
       "paragraph": 19
     },
     {
-      "start": 319.924,
-      "end": 321.597,
+      "start": 317.393,
+      "end": 319.193,
       "text": "The slow tool (B).",
       "paragraph": 19
     },
     {
-      "start": 322.549,
-      "end": 326.519,
+      "start": 319.889,
+      "end": 323.256,
       "text": "get_fare_rules calls a slow partner API.",
       "paragraph": 19
     },
     {
-      "start": 327.123,
-      "end": 341.694,
+      "start": 323.767,
+      "end": 338.001,
       "text": "Fare rules change rarely, so cache them for each fare class, and fetch them in parallel with the search rather than after it (instruct the model to request both tools in one response, or have the search tool fetch the rules itself).",
       "paragraph": 19
     },
     {
-      "start": 342.205,
-      "end": 354.418,
+      "start": 338.442,
+      "end": 349.936,
       "text": "Then confirm the fix: re-run the offline evaluation dataset (a new case for \"no matching flights\" belongs there now), and watch the tool-duration and calls-per-turn metrics after release.",
       "paragraph": 20
     },
     {
-      "start": 355.231,
-      "end": 355.893,
-      "text": "Recap.",
+      "start": 351.236,
+      "end": 353.872,
+      "text": "Agent Observability in Agent Platform.",
       "paragraph": 21
     },
     {
-      "start": 356.137,
-      "end": 358.401,
+      "start": 354.313,
+      "end": 356.972,
+      "text": "ADK's telemetry is the raw material.",
+      "paragraph": 22
+    },
+    {
+      "start": 357.482,
+      "end": 364.715,
+      "text": "On Agent Runtime, Agent Platform turns it into ready-made views, so you do not build dashboards before you can debug.",
+      "paragraph": 22
+    },
+    {
+      "start": 365.667,
+      "end": 369.638,
+      "text": "Each deployed agent gets an observability dashboard with these tabs:",
+      "paragraph": 22
+    },
+    {
+      "start": 370.242,
+      "end": 390.374,
+      "text": "The Traces view works at three levels: a session view (one user's conversation, with its duration, its total tokens and any continuous evaluation scores), a trace view (one request end to end) and a span view (one model call, API request or tool execution, with its latency, status code and attributes).",
+      "paragraph": 23
+    },
+    {
+      "start": 390.978,
+      "end": 400.603,
+      "text": "MCP servers you run report their own request counts and p95 durations, so a slow MCP tool shows up as a server, not just as a long span.",
+      "paragraph": 23
+    },
+    {
+      "start": 400.986,
+      "end": 405.142,
+      "text": "Built-in Google Cloud components add their own spans without any work from you.",
+      "paragraph": 24
+    },
+    {
+      "start": 405.955,
+      "end": 420.572,
+      "text": "Model Armor is the example to remember: when you configure its logging, a prompt or response it blocked appears in the trace, next to the model and tool calls, so \"the agent went silent\" can be traced to a policy interception.",
+      "paragraph": 24
+    },
+    {
+      "start": 421.175,
+      "end": 424.229,
+      "text": "Turn telemetry on, and decide what it may hold.",
+      "paragraph": 25
+    },
+    {
+      "start": 424.832,
+      "end": 431.624,
+      "text": "None of the views fill until the agent sends telemetry in OpenTelemetry format to Google Cloud Observability.",
+      "paragraph": 26
+    },
+    {
+      "start": 432.251,
+      "end": 444.151,
+      "text": "For an ADK agent on Agent Runtime, set the environment variable GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY to \"true\" when you deploy.",
+      "paragraph": 26
+    },
+    {
+      "start": 444.766,
+      "end": 449.26,
+      "text": "That turns on traces, logs and metrics, but not the text of prompts and responses.",
+      "paragraph": 26
+    },
+    {
+      "start": 450.073,
+      "end": 458.153,
+      "text": "LangChain and LangGraph agents take enable_tracing=True instead, and custom agents use OpenTelemetry directly.",
+      "paragraph": 26
+    },
+    {
+      "start": 458.664,
+      "end": 467.87,
+      "text": "The project needs the Telemetry API and the Cloud Logging API enabled, and the people reading traces need the Cloud Trace User and Logs Viewer roles.",
+      "paragraph": 26
+    },
+    {
+      "start": 468.312,
+      "end": 471.063,
+      "text": "Prompt and response content is a separate decision.",
+      "paragraph": 27
+    },
+    {
+      "start": 472.015,
+      "end": 483.625,
+      "text": "Setting OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT to EVENT_ONLY records the input prompts, output responses and user ids.",
+      "paragraph": 27
+    },
+    {
+      "start": 484.136,
+      "end": 494.399,
+      "text": "The content is not stored inside the spans; it goes to Cloud Storage (recommended, and the only option for large or multimodal payloads) or Cloud Logging, depending on your setup.",
+      "paragraph": 27
+    },
+    {
+      "start": 495.096,
+      "end": 507.716,
+      "text": "Turn it on only with the user notices, consent and data handling your policies require: it is what makes a trace explain why the agent did something, and it is also a copy of everything your users said.",
+      "paragraph": 27
+    },
+    {
+      "start": 508.319,
+      "end": 520.696,
+      "text": "On Cloud Run or GKE there is no Agent Platform dashboard to fill, but the same ADK telemetry exports to Cloud Trace, Cloud Monitoring and Cloud Logging, where you build the views you need.",
+      "paragraph": 28
+    },
+    {
+      "start": 521.206,
+      "end": 524.562,
+      "text": "Online monitors: evaluation on live traffic.",
+      "paragraph": 29
+    },
+    {
+      "start": 525.003,
+      "end": 530.367,
+      "text": "The agent quality lesson said you need both offline evaluation and online monitoring.",
+      "paragraph": 30
+    },
+    {
+      "start": 530.878,
+      "end": 540.352,
+      "text": "In Agent Platform, the online half is an online monitor: a job that samples the deployed agent's traces and scores them with evaluation metrics, continuously.",
+      "paragraph": 30
+    },
+    {
+      "start": 540.863,
+      "end": 546.343,
+      "text": "You create one in the console under the agent's Evaluation page, on the Online monitors tab:",
+      "paragraph": 31
+    },
+    {
+      "start": 546.784,
+      "end": 550.093,
+      "text": "Pick the agent and choose all traces or filter criteria.",
+      "paragraph": 32
+    },
+    {
+      "start": 550.534,
+      "end": 557.755,
+      "text": "A filter can target, say, long or token-heavy traces, and you can preview which traces match before you save.",
+      "paragraph": 32
+    },
+    {
+      "start": 558.266,
+      "end": 566.219,
+      "text": "Add metrics, predefined or custom, such as safety, response quality, hallucination or tool-use quality.",
+      "paragraph": 32
+    },
+    {
+      "start": 566.915,
+      "end": 572.639,
+      "text": "These are reference-free: live traffic has no expected reply or trajectory.",
+      "paragraph": 32
+    },
+    {
+      "start": 573.336,
+      "end": 584.249,
+      "text": "Set the sampling percentage (the share of live traffic to score) and max samples per run (a cap that bounds cost, because every score is a judge model call).",
+      "paragraph": 32
+    },
+    {
+      "start": 585.363,
+      "end": 589.229,
+      "text": "The monitor then runs in a loop, typically about every ten minutes.",
+      "paragraph": 33
+    },
+    {
+      "start": 589.508,
+      "end": 603.847,
+      "text": "Scores land in three places: time-series charts on the dashboard's Evaluation tab, a score and the judge's rationale on each sampled trace, and Cloud Logging and Cloud Monitoring, where you can alert on a falling score.",
+      "paragraph": 33
+    },
+    {
+      "start": 604.451,
+      "end": 613.437,
+      "text": "For the judge to have something to read, the traces must carry the agent's name and the conversation id, and the prompt and response content must be captured, as above.",
+      "paragraph": 33
+    },
+    {
+      "start": 614.04,
+      "end": 622.167,
+      "text": "Because a monitor reads user content and spends money on every run, limit who can create one to the administrators who own the agent.",
+      "paragraph": 34
+    },
+    {
+      "start": 622.608,
+      "end": 625.685,
+      "text": "A troubleshooting playbook, tab by tab.",
+      "paragraph": 35
+    },
+    {
+      "start": 625.737,
+      "end": 627.92,
+      "text": "The symptom table says what to look for.",
+      "paragraph": 36
+    },
+    {
+      "start": 628.303,
+      "end": 633.539,
+      "text": "Here is where to look, in order, for each failure the exam and production both throw at you.",
+      "paragraph": 36
+    },
+    {
+      "start": 634.491,
+      "end": 635.246,
+      "text": "Latency.",
+      "paragraph": 37
+    },
+    {
+      "start": 635.756,
+      "end": 640.911,
+      "text": "Start on Overview: did p95 or p99 move, and when?",
+      "paragraph": 37
+    },
+    {
+      "start": 641.515,
+      "end": 650.791,
+      "text": "Then compare p95 by model on the Models tab and by tool on the Tools tab, which tells you whether the time goes to reasoning or to a downstream call.",
+      "paragraph": 37
+    },
+    {
+      "start": 651.488,
+      "end": 654.832,
+      "text": "Open traces from the slow window and find the long spans.",
+      "paragraph": 37
+    },
+    {
+      "start": 655.215,
+      "end": 660.161,
+      "text": "A slow tool is fixed in the tool; many model calls per turn is a trajectory problem.",
+      "paragraph": 37
+    },
+    {
+      "start": 660.335,
+      "end": 661.531,
+      "text": "Errors and quota.",
+      "paragraph": 37
+    },
+    {
+      "start": 662.042,
+      "end": 665.722,
+      "text": "Error rates per model and per tool point at the failing dependency.",
+      "paragraph": 37
+    },
+    {
+      "start": 666.326,
+      "end": 676.275,
+      "text": "Quota failures on the Models tab mean the agent is being throttled: request more quota, spread load across regions where allowed, or cut calls per turn.",
+      "paragraph": 37
+    },
+    {
+      "start": 676.879,
+      "end": 680.072,
+      "text": "Retry with backoff only where the call is safe to repeat.",
+      "paragraph": 37
+    },
+    {
+      "start": 680.675,
+      "end": 681.801,
+      "text": "Reasoning loops.",
+      "paragraph": 37
+    },
+    {
+      "start": 682.243,
+      "end": 684.367,
+      "text": "No dashboard has a \"loop\" counter.",
+      "paragraph": 37
+    },
+    {
+      "start": 684.971,
+      "end": 693.702,
+      "text": "Look for the signal instead: model calls and tool calls per turn rising, and in a trace graph the same step repeating with the same arguments.",
+      "paragraph": 37
+    },
+    {
+      "start": 694.213,
+      "end": 696.012,
+      "text": "Fix the cause, keep the cap.",
+      "paragraph": 37
+    },
+    {
+      "start": 696.454,
+      "end": 698.404,
+      "text": "The agent stops using tools.",
+      "paragraph": 37
+    },
+    {
+      "start": 698.845,
+      "end": 702.502,
+      "text": "The \"no tool called\" share on the Tools tab rises.",
+      "paragraph": 37
+    },
+    {
+      "start": 703.106,
+      "end": 709.735,
+      "text": "Check recent changes to instructions and tool descriptions; replies in those turns are at risk of being ungrounded.",
+      "paragraph": 37
+    },
+    {
+      "start": 710.176,
+      "end": 712.034,
+      "text": "Drift and hallucination.",
+      "paragraph": 37
+    },
+    {
+      "start": 712.731,
+      "end": 717.967,
+      "text": "The Evaluation tab's online monitor scores fall while latency and errors stay flat.",
+      "paragraph": 37
+    },
+    {
+      "start": 718.478,
+      "end": 725.13,
+      "text": "Open low-scoring traces, read the judge's rationale, and compare what the tools returned with what the agent said.",
+      "paragraph": 37
+    },
+    {
+      "start": 725.827,
+      "end": 726.976,
+      "text": "System failures.",
+      "paragraph": 37
+    },
+    {
+      "start": 727.487,
+      "end": 737.135,
+      "text": "Filter the logs by severity around the failure, and use Topology to see whether a dependency (a database, an MCP server, another agent) is the thing that broke.",
+      "paragraph": 37
+    },
+    {
+      "start": 737.646,
+      "end": 738.331,
+      "text": "Cost.",
+      "paragraph": 37
+    },
+    {
+      "start": 738.656,
+      "end": 749.755,
+      "text": "Input and output tokens over time and per model show whether context grew or turns multiplied; the Usage tab shows whether instances are oversized for their load.",
+      "paragraph": 37
+    },
+    {
+      "start": 750.359,
+      "end": 764.024,
+      "text": "For audits rather than debugging, agent activity in Cloud Logging is tagged: filter on is_agentic=true, combined with the agent's or the user's identifier, to find what an agent did and on whose behalf.",
+      "paragraph": 38
+    },
+    {
+      "start": 764.465,
+      "end": 766.544,
+      "text": "From production back to the dataset.",
+      "paragraph": 39
+    },
+    {
+      "start": 767.24,
+      "end": 769.307,
+      "text": "Monitoring is only half the loop.",
+      "paragraph": 40
+    },
+    {
+      "start": 769.911,
+      "end": 775.147,
+      "text": "Each week, take the traces that monitors scored lowest, plus the ones users complained about.",
+      "paragraph": 40
+    },
+    {
+      "start": 775.588,
+      "end": 791.633,
+      "text": "Review each one, write down what the agent should have done, and add it as a case: to the ADK evalset with its corrected trajectory and reply, or to a Gen AI evaluation service dataset (the trace already holds the response, so you can score it without re-running the agent).",
+      "paragraph": 40
+    },
+    {
+      "start": 792.33,
+      "end": 796.904,
+      "text": "Then the CI gate tests every later change against the failure you just found.",
+      "paragraph": 40
+    },
+    {
+      "start": 797.717,
+      "end": 798.39,
+      "text": "Recap.",
+      "paragraph": 41
+    },
+    {
+      "start": 798.599,
+      "end": 800.642,
       "text": "Trace every model and tool call.",
-      "paragraph": 22
+      "paragraph": 42
     },
     {
-      "start": 358.726,
-      "end": 365.111,
+      "start": 800.886,
+      "end": 806.331,
       "text": "A trace shows where the time went and what repeated; metrics show trends; logs give detail.",
-      "paragraph": 22
+      "paragraph": 42
     },
     {
-      "start": 365.715,
-      "end": 370.022,
+      "start": 806.714,
+      "end": 811.079,
       "text": "Read a trace in two passes: the longest spans, then repeated calls.",
-      "paragraph": 22
+      "paragraph": 42
     },
     {
-      "start": 370.405,
-      "end": 376.21,
+      "start": 811.463,
+      "end": 817.569,
       "text": "Fix loops with clearer tool results, stop instructions and a call cap, not a longer timeout.",
-      "paragraph": 22
+      "paragraph": 42
     },
     {
-      "start": 376.721,
-      "end": 383.13,
+      "start": 818.382,
+      "end": 824.918,
       "text": "Catch drift by scoring answers, live and offline; uptime checks stay green while quality falls.",
-      "paragraph": 22
+      "paragraph": 42
+    },
+    {
+      "start": 825.615,
+      "end": 836.621,
+      "text": "On Agent Runtime, Agent Observability gives each agent Overview, Evaluation, Models, Tools, Usage, Logs, Traces and Topology views once telemetry is on.",
+      "paragraph": 42
+    },
+    {
+      "start": 837.318,
+      "end": 840.348,
+      "text": "Prompt and response content is a separate opt-in.",
+      "paragraph": 42
+    },
+    {
+      "start": 840.789,
+      "end": 850.46,
+      "text": "Online monitors score a sample of live traces with reference-free metrics, bounded by a sampling percentage and a per-run cap; low scores feed the evalset.",
+      "paragraph": 42
     }
   ]
 }
