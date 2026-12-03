@@ -1,9 +1,9 @@
 ---
 title: Observing and troubleshooting agents in production
-summary: Agents fail in their own ways. They loop, wait on slow tools, drift and hallucinate. Read a trace to find which failure you have, match each symptom to the signal that confirms it, and choose the fix that addresses the cause.
+summary: Agents fail in their own ways. They loop, wait on slow tools, drift and hallucinate. Read a trace to find which failure you have, use Agent Platform's observability views and online monitors to confirm it, and choose the fix that addresses the cause.
 tags: [agentic-ai, agents, observability, operations]
 difficulty: advanced
-estimatedMinutes: 30
+estimatedMinutes: 50
 level: 400
 prerequisites: [agentic-ai/agent-quality-basics]
 objectives:
@@ -13,6 +13,10 @@ objectives:
     statement: "Map a symptom (latency, a reasoning loop, drift, errors, hallucination, cost) to its likely cause and the signal that confirms it."
   - id: optimize
     statement: "Choose a fix that addresses the cause of latency, loops, drift or cost."
+  - id: platform-dashboards
+    statement: "Turn on agent telemetry on Agent Runtime and use the Agent Observability views (Overview, Evaluation, Models, Tools, Usage, Logs, Traces, Topology) to locate a problem."
+  - id: online-monitors
+    statement: "Set up an online monitor (metrics, sampling, cost cap) and feed what it finds back into the evaluation dataset."
 videos:
   - youtubeId: EPXswl3X1ek
     title: "Debugging agents at scale"
@@ -55,6 +59,18 @@ flashcards:
     objective: optimize
     front: How do you fix a reasoning loop?
     back: "Give the model what it needs to stop: a clearer tool description and output (say what an empty result means), instructions on when to stop, and a hard cap on model calls per run as a safety net. Raising a timeout only lets the loop run longer."
+  - id: telemetry-flag
+    objective: platform-dashboards
+    front: "What does GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY=true turn on for an ADK agent on Agent Runtime, and what does it leave off?"
+    back: "Traces, logs and metrics, which fill the Agent Observability views. It leaves off the text of prompts and responses, which you capture separately (OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT) with the consent your policies require."
+  - id: online-monitor-definition
+    objective: online-monitors
+    front: What is an online monitor in Agent Platform?
+    back: "A job that samples a deployed agent's traces, scores them with reference-free metrics such as safety, response quality, hallucination or tool-use quality, and writes the scores to the dashboard, the traces, Cloud Logging and Cloud Monitoring, about every ten minutes."
+  - id: which-tab
+    objective: platform-dashboards
+    front: "Where do you look to tell whether slow turns come from the model or from a tool?"
+    back: "Compare p95 latency per model on the Models tab with p95 latency per tool on the Tools tab, then open traces from the slow window to find the long spans."
 quiz:
   - id: find-the-slow-span
     objective: read-trace
@@ -101,8 +117,35 @@ quiz:
       - "Trim or summarise the history sent to the model"
     answer: 2
     explanation: "Tokens are spent on what the model is sent, and here that is a long history. Sending less (trimming, summarising, storing durable facts outside the conversation) cuts the token bill. More servers change compute, not tokens, and a larger model usually costs more per token."
+  - id: quota-failures
+    objective: diagnose
+    question: "After a marketing launch, an agent's error rate jumps. The Models tab shows quota failures on its model, while tool error rates are flat. What is the cause?"
+    choices:
+      - "A failing tool backend"
+      - "The model calls are being throttled by quota"
+      - "A reasoning loop"
+    answer: 1
+    explanation: "Quota failures on the model, with tools healthy, mean requests are being refused for exceeding quota. Raise quota or cut model calls per turn. A failing tool would show in tool error rates, and a loop shows as rising calls per turn rather than quota errors on their own."
+  - id: monitor-cost-cap
+    objective: online-monitors
+    question: "A team sets an online monitor to score 100% of traces, and its judge costs spike during a traffic burst. Which settings should they adjust?"
+    choices:
+      - "Lower the sampling percentage and set max samples per run"
+      - "Turn off prompt and response capture"
+      - "Lower the agent's maximum instances"
+    answer: 0
+    explanation: "Each score is a judge model call, so the sampling percentage sets the share of traffic scored and max samples per run caps each run. Turning off content capture would leave the judge nothing to read, and capping instances limits the agent, not the monitor."
+  - id: audit-filter
+    objective: platform-dashboards
+    question: "An auditor needs every action a particular agent took last week, and on whose behalf. Where should they start?"
+    choices:
+      - "Cloud Logging, filtered on is_agentic=true and the agent's identifier"
+      - "The Overview tab's latency chart"
+      - "The offline evalset results"
+    answer: 0
+    explanation: "Agent activity in Cloud Logging is tagged is_agentic=true and records the agent's identity and, when it acts on delegated authority, the user's. Latency charts and offline results say nothing about who did what in production."
 status: published
-updated: "2026-11-17"
+updated: "2026-12-03"
 ---
 
 <ReadAlong title="Listen to this lesson" />
@@ -228,6 +271,164 @@ Then confirm the fix: re-run the offline evaluation dataset (a new case for "no 
 flights" belongs there now), and watch the tool-duration and calls-per-turn
 metrics after release.
 
+## Agent Observability in Agent Platform
+
+ADK's telemetry is the raw material. On Agent Runtime, Agent Platform turns it
+into ready-made views, so you do not build dashboards before you can debug. Each
+deployed agent gets an observability dashboard with these tabs:
+
+| Tab | What it shows | Reach for it when… |
+|---|---|---|
+| **Overview** | Sessions, turns per session, invocations, input and output tokens over time, latency at p50, p95 and p99, error rates | You want to know whether something changed, and when |
+| **Evaluation** | Scores from online monitors: response quality, safety, hallucination, tool-use quality | Quality may be slipping while latency and errors look fine |
+| **Models** | Per model: p95 latency, call counts, error rates, quota failures, token usage | Slowness or errors might come from the model, or you hit quota |
+| **Tools** | Per tool: p95 latency, call counts, error rates, and how often no tool was called at all | A tool is slow or failing, or the agent stops using its tools |
+| **Usage** | The runtime's container CPU and memory, and token usage | You are sizing instances or chasing cost |
+| **Logs** | The agent's log stream, filterable by severity and time | You need the detail behind a failure |
+| **Traces** | Each session as a graph of spans, with inputs and outputs | You need to see one run step by step |
+| **Topology** | The agent's inbound and outbound dependencies | A failure might sit in something the agent depends on |
+
+The Traces view works at three levels: a **session** view (one user's
+conversation, with its duration, its total tokens and any continuous evaluation
+scores), a **trace** view (one request end to end) and a **span** view (one
+model call, API request or tool execution, with its latency, status code and
+attributes). MCP servers you run report their own request counts and p95
+durations, so a slow MCP tool shows up as a server, not just as a long span.
+
+Built-in Google Cloud components add their own spans without any work from you.
+Model Armor is the example to remember: when you configure its logging, a prompt
+or response it blocked appears in the trace, next to the model and tool calls,
+so "the agent went silent" can be traced to a policy interception.
+
+<Flashcard id="no-tool-called" objective="platform-dashboards" front="The Tools tab shows the share of turns where no tool was called rising after a release. What does that suggest?" back="The agent has stopped using its tools: it answers from the model alone, which risks ungrounded replies. Look at what changed in the instructions or tool descriptions, and read traces of affected turns." />
+
+## Turn telemetry on, and decide what it may hold
+
+None of the views fill until the agent sends telemetry in OpenTelemetry format
+to Google Cloud Observability. For an ADK agent on Agent Runtime, set the
+environment variable `GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY` to `"true"`
+when you deploy. That turns on traces, logs and metrics, but **not** the text
+of prompts and responses. LangChain and LangGraph agents take
+`enable_tracing=True` instead, and custom agents use OpenTelemetry directly.
+The project needs the Telemetry API and the Cloud Logging API enabled, and the
+people reading traces need the Cloud Trace User and Logs Viewer roles.
+
+Prompt and response content is a separate decision. Setting
+`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` to `EVENT_ONLY` records the
+input prompts, output responses and user ids. The content is not stored inside
+the spans; it goes to Cloud Storage (recommended, and the only option for large
+or multimodal payloads) or Cloud Logging, depending on your setup. Turn it on
+only with the user notices, consent and data handling your policies require: it
+is what makes a trace explain *why* the agent did something, and it is also a
+copy of everything your users said.
+
+On Cloud Run or GKE there is no Agent Platform dashboard to fill, but the same
+ADK telemetry exports to Cloud Trace, Cloud Monitoring and Cloud Logging, where
+you build the views you need.
+
+<Quiz
+  id="telemetry-without-content"
+  objective="platform-dashboards"
+  question="An ADK agent on Agent Runtime was deployed with GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY set to true. Traces and metrics appear, but online monitors cannot judge response quality. What is most likely missing?"
+  choices={["The Cloud Trace API is disabled", "Prompt and response content capture, which the telemetry flag leaves off", "A higher minimum instance count", "A Model Armor template"]}
+  answer={1}
+  explanation="The telemetry flag sends traces, logs and metrics but not the text of prompts and responses, and a judge cannot score a reply it cannot read. Online monitors need the content captured, through OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT. Traces already appear, so Cloud Trace works, and instance counts and Model Armor have nothing to do with it."
+/>
+
+## Online monitors: evaluation on live traffic
+
+The agent quality lesson said you need both offline evaluation and online
+monitoring. In Agent Platform, the online half is an
+<Term id="online monitor">online monitor</Term>: a job that samples the
+deployed agent's traces and scores them with evaluation metrics, continuously.
+
+You create one in the console under the agent's **Evaluation** page, on the
+**Online monitors** tab:
+
+1. **Pick the agent** and choose **all traces** or **filter criteria**. A filter
+   can target, say, long or token-heavy traces, and you can preview which traces
+   match before you save.
+2. **Add metrics**, predefined or custom, such as safety, response quality,
+   hallucination or tool-use quality. These are reference-free: live traffic has
+   no expected reply or trajectory.
+3. **Set the sampling percentage** (the share of live traffic to score) and
+   **max samples per run** (a cap that bounds cost, because every score is a
+   judge model call).
+
+The monitor then runs in a loop, typically about every ten minutes. Scores land
+in three places: time-series charts on the dashboard's Evaluation tab, a score
+and the judge's rationale on each sampled trace, and Cloud Logging and Cloud
+Monitoring, where you can alert on a falling score. For the judge to have
+something to read, the traces must carry the agent's name and the conversation
+id, and the prompt and response content must be captured, as above.
+
+Because a monitor reads user content and spends money on every run, limit who
+can create one to the administrators who own the agent.
+
+<Flashcard id="monitor-knobs" objective="online-monitors" front="Which two settings control how much an online monitor scores, and why have both?" back="The sampling percentage (what share of live traces are scored) and max samples per run (a hard cap per run). Sampling sets coverage; the cap bounds cost when traffic spikes, since each score is a judge model call." />
+
+## A troubleshooting playbook, tab by tab
+
+The symptom table says what to look for. Here is where to look, in order, for
+each failure the exam and production both throw at you.
+
+- **Latency.** Start on Overview: did p95 or p99 move, and when? Then compare
+  p95 by model on the Models tab and by tool on the Tools tab, which tells you
+  whether the time goes to reasoning or to a downstream call. Open traces from
+  the slow window and find the long spans. A slow tool is fixed in the tool; many
+  model calls per turn is a trajectory problem.
+- **Errors and quota.** Error rates per model and per tool point at the
+  failing dependency. Quota failures on the Models tab mean the agent is being
+  throttled: request more quota, spread load across regions where allowed, or
+  cut calls per turn. Retry with backoff only where the call is safe to repeat.
+- **Reasoning loops.** No dashboard has a "loop" counter. Look for the signal
+  instead: model calls and tool calls per turn rising, and in a trace graph the
+  same step repeating with the same arguments. Fix the cause, keep the cap.
+- **The agent stops using tools.** The "no tool called" share on the Tools tab
+  rises. Check recent changes to instructions and tool descriptions; replies in
+  those turns are at risk of being ungrounded.
+- **Drift and hallucination.** The Evaluation tab's online monitor scores fall
+  while latency and errors stay flat. Open low-scoring traces, read the judge's
+  rationale, and compare what the tools returned with what the agent said.
+- **System failures.** Filter the logs by severity around the failure, and use
+  Topology to see whether a dependency (a database, an MCP server, another
+  agent) is the thing that broke.
+- **Cost.** Input and output tokens over time and per model show whether
+  context grew or turns multiplied; the Usage tab shows whether instances are
+  oversized for their load.
+
+For audits rather than debugging, agent activity in Cloud Logging is tagged:
+filter on `is_agentic=true`, combined with the agent's or the user's identifier,
+to find what an agent did and on whose behalf.
+
+### From production back to the dataset
+
+Monitoring is only half the loop. Each week, take the traces that monitors
+scored lowest, plus the ones users complained about. Review each one, write down
+what the agent should have done, and add it as a case: to the ADK evalset with
+its corrected trajectory and reply, or to a Gen AI evaluation service dataset
+(the trace already holds the response, so you can score it without re-running
+the agent). Then the CI gate tests every later change against the failure you
+just found.
+
+<Quiz
+  id="slow-model-or-tool"
+  objective="diagnose"
+  question="Overview shows p95 latency doubling after a release, with error rates flat. What is the most efficient next step?"
+  choices={["Raise the timeout on every tool", "Compare p95 latency per model on the Models tab and per tool on the Tools tab, then open traces from the slow window", "Increase maximum instances", "Re-run the offline evalset"]}
+  answer={1}
+  explanation="The per-model and per-tool views split the time between reasoning and downstream calls, and traces from the slow window then show the exact spans. Timeouts and more instances treat a cause you have not found yet, and the offline evalset checks quality, not where production time goes."
+/>
+
+<Quiz
+  id="quality-drop-flat-latency"
+  objective="online-monitors"
+  question="A shopping agent passes its evalset in CI on every release, but customer complaints show answer quality slipping on new kinds of questions. Latency and error rates are flat. What gives the team continuous visibility into live quality and keeps the test set growing?"
+  choices={["Add more replicas and a higher minimum instance count", "An online monitor that scores sampled live traces, with low-scoring traces reviewed and added to the evalset", "A stricter trajectory threshold in CI", "Cloud Monitoring uptime checks on the agent's endpoint"]}
+  answer={1}
+  explanation="An online monitor scores live traffic with reference-free metrics, so slipping quality on new questions shows up as a falling score, and feeding reviewed failures back keeps the evalset current. Scaling and uptime checks see availability, not quality, and a stricter CI threshold only tests the cases you already have."
+/>
+
 ## Recap
 
 - Trace every model and tool call. A trace shows where the time went and what
@@ -237,6 +438,12 @@ metrics after release.
   longer timeout.
 - Catch drift by scoring answers, live and offline; uptime checks stay green
   while quality falls.
+- On Agent Runtime, Agent Observability gives each agent Overview, Evaluation,
+  Models, Tools, Usage, Logs, Traces and Topology views once telemetry is on.
+  Prompt and response content is a separate opt-in.
+- Online monitors score a sample of live traces with reference-free metrics,
+  bounded by a sampling percentage and a per-run cap; low scores feed the
+  evalset.
 
 ## Sources
 
@@ -244,4 +451,8 @@ metrics after release.
 - Google, Agent Development Kit documentation, "Agent activity metrics", github.com/google/adk-docs/blob/main/docs/observability/metrics.md (retrieved 2026-11-17: agent and tool duration, inference and tool calls per invocation, token usage per model call).
 - Google, Agent Development Kit documentation, "Agent activity logging", github.com/google/adk-docs/blob/main/docs/observability/logging.md (retrieved 2026-11-17: prompt content is elided by default for security and can be captured on request).
 - Google, Agent Development Kit documentation, "Google Cloud Trace observability for ADK", adk.dev/integrations/cloud-trace (retrieved 2026-12-02: when deploying with adk deploy agent_engine --otel_to_cloud, ADK sets ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS='false' unless already defined; payload attributes, including tool_response, are then replaced with placeholders such as an empty object or "N/A"; set it to 'true' to capture full payloads).
+- Google Cloud, [Agent Platform observability overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/observability/overview) (retrieved 2026-12-03, last updated 2026-12-01: OpenTelemetry telemetry to Google Cloud Observability; the Overview, Evaluation, Models, Tools, Usage, Logs, Traces and Topology views and their metrics; MCP server request metrics; Model Armor interceptions in traces; filtering Cloud Logging on is_agentic=true).
+- Google Cloud, [View agent traces](https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/observability/traces) (retrieved 2026-12-03, last updated 2026-11-20: session, trace and span views; prompts and responses are stored in Cloud Storage or Cloud Logging, not in spans; Cloud Trace User and Logs Viewer roles).
+- Google Cloud, [Continuous evaluation with online monitors](https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-online) (retrieved 2026-12-03, last updated 2026-12-01: creating a monitor from the Online monitors tab; all traces or filter criteria; predefined and custom metrics; sampling percentage and max samples per run; the loop runs about every 10 minutes; results on the dashboard, on each trace and in Cloud Logging and Cloud Monitoring; required span attributes and content capture; limit who can create evaluators).
+- Google Cloud, [Set up tracing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/tracing) (retrieved 2026-12-03, last updated 2026-11-20: GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY enables traces, logs and metrics without prompt content; enable_tracing for LangChain and LangGraph; OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT set to EVENT_ONLY logs prompts, responses and user ids; the Telemetry API and Cloud Logging API).
 - Google, Agent Development Kit documentation, "Runtime configuration", github.com/google/adk-docs/blob/main/docs/runtime/runconfig.md (retrieved 2026-11-17: max_llm_calls caps the total number of LLM calls per run, default 500).
