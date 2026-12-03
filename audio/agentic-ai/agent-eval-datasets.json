@@ -1,476 +1,836 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-eval-datasets.1c5e67b34024.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/agent-eval-datasets.4b48e7f9815c.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "fd5a33d441595da7158758d273fad2b5cdda87f89db2b2a6f4d2e895f957bcc4",
+  "textHash": "31fb641ac6cde9ce78e169e6ae86f706d59a57eb28c8f6f9b079c77c3b630202",
   "cues": [
     {
       "start": 0,
-      "end": 2.09,
+      "end": 1.881,
       "text": "Why a fixed set of cases.",
       "paragraph": 0
     },
     {
-      "start": 2.902,
-      "end": 10.136,
+      "start": 2.392,
+      "end": 9.381,
       "text": "This lesson uses the Agent Development Kit (ADK), Google's open-source framework for building agents in code.",
       "paragraph": 1
     },
     {
-      "start": 10.577,
-      "end": 15.94,
+      "start": 9.892,
+      "end": 15.372,
       "text": "You need no ADK experience: each ADK term is explained where it first appears.",
       "paragraph": 1
     },
     {
-      "start": 16.451,
-      "end": 19.783,
+      "start": 15.882,
+      "end": 19.122,
       "text": "Say you change your agent's instructions to make it more concise.",
       "paragraph": 2
     },
     {
-      "start": 20.166,
-      "end": 21.269,
+      "start": 19.726,
+      "end": 20.794,
       "text": "Did anything break?",
       "paragraph": 2
     },
     {
-      "start": 21.71,
-      "end": 27.678,
+      "start": 21.398,
+      "end": 27.087,
       "text": "Without a fixed set of cases, the only way to know is to chat with it and hope you try the case that broke.",
       "paragraph": 2
     },
     {
-      "start": 28.189,
-      "end": 31.509,
+      "start": 27.528,
+      "end": 31.197,
       "text": "And next week, when the model version changes, you start again.",
       "paragraph": 2
     },
     {
-      "start": 31.893,
-      "end": 33.773,
+      "start": 31.8,
+      "end": 33.902,
       "text": "A golden dataset solves this.",
       "paragraph": 3
     },
     {
-      "start": 34.157,
-      "end": 40.658,
+      "start": 34.343,
+      "end": 41.425,
       "text": "It is a curated set of inputs, each with the outputs you would accept, that you run on every version of the agent.",
       "paragraph": 3
     },
     {
-      "start": 41.169,
-      "end": 48.623,
+      "start": 41.936,
+      "end": 50.457,
       "text": "Because the cases stay the same, the scores are comparable: you see exactly which cases a change fixed and which it broke.",
       "paragraph": 3
     },
     {
-      "start": 49.064,
-      "end": 52.791,
+      "start": 51.061,
+      "end": 54.776,
       "text": "This is the offline evaluation from the last lesson, made concrete.",
       "paragraph": 3
     },
     {
-      "start": 53.302,
-      "end": 54.788,
+      "start": 55.218,
+      "end": 56.878,
       "text": "What one case records.",
       "paragraph": 4
     },
     {
-      "start": 55.299,
-      "end": 58.445,
+      "start": 57.83,
+      "end": 61.127,
       "text": "An agent case records more than a question and an answer.",
       "paragraph": 5
     },
     {
-      "start": 58.828,
-      "end": 70.067,
+      "start": 61.51,
+      "end": 72.505,
       "text": "In ADK, each case is a session (one conversation) with one or more turns (one user message and everything the agent does to answer it), and each turn holds four things:",
       "paragraph": 5
     },
     {
-      "start": 70.508,
-      "end": 73.515,
+      "start": 73.016,
+      "end": 76.127,
       "text": "User input: the message the user sends.",
       "paragraph": 6
     },
     {
-      "start": 74.327,
-      "end": 80.272,
+      "start": 77.079,
+      "end": 82.722,
       "text": "Expected tool trajectory: the tool calls you expect, with their arguments, in order.",
       "paragraph": 6
     },
     {
-      "start": 81.224,
-      "end": 89.977,
+      "start": 83.326,
+      "end": 91.836,
       "text": "Expected intermediate responses: messages that helper agents (sub-agents) produce on the way, if your agent delegates to them.",
       "paragraph": 6
     },
     {
-      "start": 90.674,
-      "end": 92.601,
+      "start": 92.44,
+      "end": 94.529,
       "text": "Often empty for a single agent.",
       "paragraph": 6
     },
     {
-      "start": 93.112,
-      "end": 96.549,
+      "start": 95.226,
+      "end": 98.709,
       "text": "Expected final response: the reply you would accept.",
       "paragraph": 6
     },
     {
-      "start": 96.932,
-      "end": 109.424,
+      "start": 99.092,
+      "end": 111.479,
       "text": "The case also sets its session input: the app name, the user id and the initial state (data the agent keeps across turns, such as a customer tier), so it starts from the same place every run.",
       "paragraph": 7
     },
     {
-      "start": 110.028,
-      "end": 115.554,
+      "start": 112.083,
+      "end": 118.016,
       "text": "Before you click, predict which field would catch an agent that skips get_order and guesses the amount.",
       "paragraph": 8
     },
     {
-      "start": 115.937,
-      "end": 120.964,
+      "start": 118.526,
+      "end": 124.378,
       "text": "Then open each field to see what it holds and which criterion in the eval config scores it.",
       "paragraph": 8
     },
     {
-      "start": 121.405,
-      "end": 133.259,
+      "start": 125.191,
+      "end": 137.613,
       "text": "How strictly each part is scored lives in a separate eval config (a test_config.json file, or the settings you pick when you run the eval); a later lesson covers the criteria.",
       "paragraph": 9
     },
     {
-      "start": 133.863,
-      "end": 139.506,
+      "start": 137.996,
+      "end": 143.836,
       "text": "Here is the same case as one entry in an evalset's eval_cases list (some fields removed):",
       "paragraph": 9
     },
     {
-      "start": 139.889,
-      "end": 143.314,
+      "start": 144.649,
+      "end": 148.701,
       "text": "The expected trajectory is what makes this an agent case.",
       "paragraph": 10
     },
     {
-      "start": 143.917,
-      "end": 148.445,
+      "start": 149.514,
+      "end": 153.542,
       "text": "As the last lesson showed, a reply can be right while the path is wrong.",
       "paragraph": 10
     },
     {
-      "start": 149.142,
-      "end": 155.284,
+      "start": 153.925,
+      "end": 160.589,
       "text": "If the case recorded only the final response, an agent that skipped get_order and guessed the amount would still pass.",
       "paragraph": 10
     },
     {
-      "start": 155.667,
-      "end": 158.036,
+      "start": 161.193,
+      "end": 163.19,
       "text": "You rarely type these files by hand.",
       "paragraph": 11
     },
     {
-      "start": 158.988,
-      "end": 168.647,
+      "start": 163.701,
+      "end": 173.209,
       "text": "Run the agent in the ADK web UI (adk web), have the conversation you want, then use the Eval tab's \"Add current session\" to save it as a case.",
       "paragraph": 11
     },
     {
-      "start": 169.088,
-      "end": 177.308,
+      "start": 173.72,
+      "end": 180.755,
       "text": "Review it and fix anything the agent got wrong before you trust it as golden: a recorded mistake becomes the expected answer.",
       "paragraph": 11
     },
     {
-      "start": 177.912,
-      "end": 184.436,
+      "start": 181.452,
+      "end": 187.675,
       "text": "The Eval tab lets you edit the agent's replies; fix tool calls and arguments in the evalset file.",
       "paragraph": 11
     },
     {
-      "start": 185.04,
-      "end": 187.176,
+      "start": 188.116,
+      "end": 190.16,
       "text": "Cover what production will throw at it.",
       "paragraph": 12
     },
     {
-      "start": 188.128,
-      "end": 193.039,
+      "start": 190.856,
+      "end": 195.164,
       "text": "A dataset of happy paths tells you the agent works when everything goes right.",
       "paragraph": 13
     },
     {
-      "start": 193.55,
-      "end": 196.58,
+      "start": 195.674,
+      "end": 198.774,
       "text": "Production is mostly about what happens when it does not.",
       "paragraph": 13
     },
     {
-      "start": 197.184,
-      "end": 199.796,
+      "start": 199.471,
+      "end": 201.618,
       "text": "Build the set from three kinds of case:",
       "paragraph": 13
     },
     {
-      "start": 200.307,
-      "end": 206.274,
+      "start": 202.002,
+      "end": 207.54,
       "text": "For edge and adversarial cases, the case often has to say what must not happen.",
       "paragraph": 14
     },
     {
-      "start": 206.785,
-      "end": 214.482,
+      "start": 208.05,
+      "end": 216.131,
       "text": "When the order id does not exist, you expect get_order and then a reply that says so, with no call to issue_refund:",
       "paragraph": 14
     },
     {
-      "start": 215.086,
-      "end": 219.661,
+      "start": 216.572,
+      "end": 221.425,
       "text": "A trajectory lists only the calls you expect, so how does it forbid one?",
       "paragraph": 15
     },
     {
-      "start": 220.474,
-      "end": 221.611,
+      "start": 222.238,
+      "end": 223.132,
       "text": "Through the match.",
       "paragraph": 15
     },
     {
-      "start": 222.424,
-      "end": 233.895,
+      "start": 223.282,
+      "end": 234.161,
       "text": "ADK's default trajectory check is an exact match: any call that is not in the expected list scores that turn 0, which fails the case at the default threshold of 1.0.",
       "paragraph": 15
     },
     {
-      "start": 234.405,
-      "end": 239.862,
+      "start": 234.974,
+      "end": 240.791,
       "text": "Leaving issue_refund out is how this case says the refund must not happen.",
       "paragraph": 15
     },
     {
-      "start": 240.559,
-      "end": 253.643,
+      "start": 241.441,
+      "end": 254.003,
       "text": "Looser match types, covered in a later lesson, allow extra calls and would not catch it; with those, add a rubric (a yes/no check an LLM judge applies) such as \"issue_refund is not called\".",
       "paragraph": 15
     },
     {
-      "start": 254.084,
-      "end": 261.677,
+      "start": 254.444,
+      "end": 262.164,
       "text": "Either way, a case that checks only the reply would miss an agent that takes the forbidden action and then apologises politely.",
       "paragraph": 15
     },
     {
-      "start": 262.629,
-      "end": 264.324,
+      "start": 262.861,
+      "end": 264.417,
       "text": "Where do the cases come from?",
       "paragraph": 16
     },
     {
-      "start": 264.765,
-      "end": 271.592,
+      "start": 264.8,
+      "end": 271.023,
       "text": "Start from the tasks the agent must do and the policies it must keep, then add every failure you find.",
       "paragraph": 16
     },
     {
-      "start": 272.196,
-      "end": 279.336,
+      "start": 271.464,
+      "end": 277.989,
       "text": "Each bug from testing or from production monitoring becomes a new case, so it cannot come back unnoticed.",
       "paragraph": 16
     },
     {
-      "start": 280.288,
-      "end": 283.307,
+      "start": 278.802,
+      "end": 281.995,
       "text": "Test file, evalset or simulated user.",
       "paragraph": 17
     },
     {
-      "start": 284.004,
-      "end": 291.713,
+      "start": 282.598,
+      "end": 289.889,
       "text": "ADK gives you two file formats for fixed cases, and a third option for conversations that a fixed script cannot follow.",
       "paragraph": 18
     },
     {
-      "start": 292.409,
-      "end": 298.528,
+      "start": 290.586,
+      "end": 296.24,
       "text": "A test file (.test.json) holds one session, which may have several turns.",
       "paragraph": 19
     },
     {
-      "start": 299.038,
-      "end": 305.865,
+      "start": 296.681,
+      "end": 303.822,
       "text": "It is meant for fast, unit-style checks while you develop, and you can run it from pytest, Python's test runner.",
       "paragraph": 19
     },
     {
-      "start": 306.561,
-      "end": 315.745,
+      "start": 304.774,
+      "end": 313.528,
       "text": "An evalset (.evalset.json) holds many sessions, each with its own id and initial state, and they can be long and multi-turn.",
       "paragraph": 19
     },
     {
-      "start": 316.256,
-      "end": 322.479,
+      "start": 314.224,
+      "end": 320.459,
       "text": "It suits integration tests that you run less often, from the web UI or with the adk eval command.",
       "paragraph": 19
     },
     {
-      "start": 323.291,
-      "end": 327.807,
+      "start": 321.155,
+      "end": 326.171,
       "text": "User simulation replaces the fixed user messages with a model that plays the user.",
       "paragraph": 19
     },
     {
-      "start": 328.249,
-      "end": 336.829,
+      "start": 326.682,
+      "end": 335.18,
       "text": "You give it a starting prompt, a conversation plan (what the user must get done) and optionally a persona (how they talk and react).",
       "paragraph": 19
     },
     {
-      "start": 337.27,
-      "end": 341.287,
+      "start": 335.876,
+      "end": 340.126,
       "text": "It generates each user turn from the plan and the conversation so far.",
       "paragraph": 19
     },
     {
-      "start": 342.401,
-      "end": 344.038,
+      "start": 340.567,
+      "end": 342.204,
       "text": "Why simulate the user?",
       "paragraph": 20
     },
     {
-      "start": 344.99,
-      "end": 348.346,
+      "start": 342.807,
+      "end": 346.348,
       "text": "A fixed script assumes the agent asks in a fixed order.",
       "paragraph": 20
     },
     {
-      "start": 348.949,
-      "end": 355.208,
+      "start": 346.79,
+      "end": 353.012,
       "text": "If a booking agent needs a date, a party size and a name, it may ask for all three at once or one at a time.",
       "paragraph": 20
     },
     {
-      "start": 355.811,
-      "end": 360.978,
+      "start": 353.395,
+      "end": 359.618,
       "text": "A script written for one order breaks on the other, while a simulated user answers whatever it is asked.",
       "paragraph": 20
     },
     {
-      "start": 361.79,
-      "end": 363.334,
+      "start": 360.001,
+      "end": 361.522,
       "text": "A scenario is short:",
       "paragraph": 20
     },
     {
-      "start": 363.775,
-      "end": 370.672,
+      "start": 361.905,
+      "end": 369.336,
       "text": "A simulated conversation has no fixed expected reply or trajectory, so criteria that compare against one do not apply.",
       "paragraph": 21
     },
     {
-      "start": 371.31,
-      "end": 382.932,
+      "start": 370.055,
+      "end": 381.41,
       "text": "ADK lists tool_trajectory_avg_score, response_match_score and final_response_match_v2 as unsupported with user simulation.",
       "paragraph": 21
     },
     {
-      "start": 383.675,
-      "end": 393.207,
+      "start": 382.025,
+      "end": 391.859,
       "text": "Use criteria that need no reference instead, such as rubric-based checks, grounding (hallucinations_v1), safety and multi-turn task success.",
       "paragraph": 21
     },
     {
-      "start": 393.81,
-      "end": 395.238,
+      "start": 392.138,
+      "end": 393.647,
       "text": "Simulate the tools as well.",
       "paragraph": 22
     },
     {
-      "start": 395.749,
-      "end": 404.167,
+      "start": 394.343,
+      "end": 403.399,
       "text": "Some tools should not run in a test: one that issues a refund or sends an email, or one whose backend is slow, flaky or not reachable from CI.",
       "paragraph": 23
     },
     {
-      "start": 405.281,
-      "end": 416.845,
+      "start": 404.212,
+      "end": 415.335,
       "text": "ADK's environment simulation (ADK Python 1.24.0 and later) intercepts the calls to the tools you name and returns a synthetic response instead.",
       "paragraph": 23
     },
     {
-      "start": 417.541,
-      "end": 426.028,
+      "start": 416.031,
+      "end": 424.832,
       "text": "You attach it as a before_tool_callback or as a plugin, so the agent's code doesn't change, and tools you don't name still run for real.",
       "paragraph": 23
     },
     {
-      "start": 426.725,
-      "end": 439.565,
+      "start": 425.784,
+      "end": 438.009,
       "text": "A mock strategy has a model generate a plausible response from the tool's schema and what the session has created so far, so asking for an order that was never created can return a not-found error.",
       "paragraph": 24
     },
     {
-      "start": 440.262,
-      "end": 452.545,
+      "start": 438.613,
+      "end": 449.677,
       "text": "An injection returns a response you fix in advance, or an error, optionally after a delay, only for matching arguments, or only some of the time (a set probability).",
       "paragraph": 24
     },
     {
-      "start": 453.149,
-      "end": 458.385,
+      "start": 450.49,
+      "end": 455.866,
       "text": "Use it to test how the agent handles a timeout or a 500 from the payments API.",
       "paragraph": 24
     },
     {
-      "start": 459.198,
-      "end": 469.693,
+      "start": 456.469,
+      "end": 466.384,
       "text": "Generated mock responses come from a model, so they can vary from run to run; injections are exact, and a random seed makes probabilistic ones repeatable.",
       "paragraph": 25
     },
     {
-      "start": 470.076,
-      "end": 485.46,
+      "start": 467.081,
+      "end": 482.476,
       "text": "So a practical set looks like this: a few test files that guard the core tool paths on every change, an evalset of longer sessions with edge and adversarial cases that runs before each release, and simulated users for the branching conversations.",
       "paragraph": 26
     },
     {
-      "start": 486.156,
-      "end": 490.243,
+      "start": 483.08,
+      "end": 487.422,
       "text": "Try it in Google's codelab, Evaluating Agents with ADK.",
       "paragraph": 26
     },
     {
-      "start": 490.94,
-      "end": 491.59,
-      "text": "Recap.",
+      "start": 487.863,
+      "end": 490.8,
+      "text": "Cases for multi-agent and stateful agents.",
       "paragraph": 27
     },
     {
-      "start": 492.542,
-      "end": 498.742,
+      "start": 491.242,
+      "end": 496.304,
+      "text": "Two kinds of agent need more from each case than a single agent answering one question.",
+      "paragraph": 28
+    },
+    {
+      "start": 496.815,
+      "end": 498.661,
+      "text": "Agents that delegate.",
+      "paragraph": 29
+    },
+    {
+      "start": 499.264,
+      "end": 504.941,
+      "text": "Say a claims agent hands off to a coverage sub-agent and a fraud-check sub-agent before it replies.",
+      "paragraph": 29
+    },
+    {
+      "start": 505.452,
+      "end": 509.818,
+      "text": "A past bug skipped the fraud check, and the final answer still looked right.",
+      "paragraph": 29
+    },
+    {
+      "start": 510.259,
+      "end": 513.893,
+      "text": "A case that records only the reply cannot catch that again.",
+      "paragraph": 29
+    },
+    {
+      "start": 514.334,
+      "end": 522.635,
+      "text": "Record the expected intermediate responses too: the messages the sub-agents should produce on the way, alongside the expected tool trajectory.",
+      "paragraph": 29
+    },
+    {
+      "start": 523.077,
+      "end": 529.973,
+      "text": "They are how a case proves the work went through the right agents, not just that the last message reads well.",
+      "paragraph": 29
+    },
+    {
+      "start": 530.414,
+      "end": 533.282,
+      "text": "Agents whose behaviour depends on state.",
+      "paragraph": 30
+    },
+    {
+      "start": 534.094,
+      "end": 542.036,
+      "text": "Say a support agent reads the customer's plan from session state and must offer a retention discount only to premium customers.",
+      "paragraph": 30
+    },
+    {
+      "start": 542.732,
+      "end": 546.471,
+      "text": "One case is not enough, because the rule has two sides.",
+      "paragraph": 30
+    },
+    {
+      "start": 546.912,
+      "end": 550.557,
+      "text": "Write a pair with the same user message and different initial state:",
+      "paragraph": 30
+    },
+    {
+      "start": 550.941,
+      "end": 559.125,
+      "text": "An evalset holds both, each with its own initial state, which is one reason to use an evalset rather than a test file here.",
+      "paragraph": 31
+    },
+    {
+      "start": 559.729,
+      "end": 565.127,
+      "text": "With the default exact match, an offer_discount call in the standard case fails it.",
+      "paragraph": 31
+    },
+    {
+      "start": 565.731,
+      "end": 568.018,
+      "text": "A case can also carry its own rubrics.",
+      "paragraph": 32
+    },
+    {
+      "start": 568.622,
+      "end": 581.614,
+      "text": "A rubric-based criterion in the eval config applies its rubrics to every case; rubrics listed in a case's rubrics field, with a type that matches the criterion, are added for that case only.",
+      "paragraph": 32
+    },
+    {
+      "start": 582.125,
+      "end": 590.193,
+      "text": "That keeps case-specific checks, such as \"does not quote a price for a product it did not look up\", next to the case they belong to.",
+      "paragraph": 32
+    },
+    {
+      "start": 590.634,
+      "end": 594.292,
+      "text": "Stable cases: replay instead of live backends.",
+      "paragraph": 33
+    },
+    {
+      "start": 594.988,
+      "end": 598.924,
+      "text": "A golden dataset is only useful if a failure means the agent changed.",
+      "paragraph": 34
+    },
+    {
+      "start": 599.435,
+      "end": 605.681,
+      "text": "When the tools call live systems, a test can fail because an order's status changed in the database overnight.",
+      "paragraph": 34
+    },
+    {
+      "start": 606.284,
+      "end": 609.338,
+      "text": "You have two ways to take the backend out of the picture.",
+      "paragraph": 34
+    },
+    {
+      "start": 609.411,
+      "end": 620.115,
+      "text": "Simulate the tools, as above: the agent's calls go to a mock or to fixed injected responses, so every run sees the same data, and you can inject the faults you want to test.",
+      "paragraph": 35
+    },
+    {
+      "start": 620.719,
+      "end": 624.132,
+      "text": "Record and replay with ADK's conformance tests.",
+      "paragraph": 35
+    },
+    {
+      "start": 624.643,
+      "end": 632.027,
+      "text": "Each test is a folder under tests/// with a spec.yaml that names the agent and the user messages.",
+      "paragraph": 35
+    },
+    {
+      "start": 632.41,
+      "end": 634.442,
+      "text": "You do not write the baseline by hand.",
+      "paragraph": 35
+    },
+    {
+      "start": 634.953,
+      "end": 652.24,
+      "text": "Start adk web with the recordings plugin, run adk conformance record tests// none, and ADK runs the scenario and saves generated-recordings.yaml (every model request and response and every tool call) and generated-session.yaml.",
+      "paragraph": 35
+    },
+    {
+      "start": 652.936,
+      "end": 662.259,
+      "text": "From then on, adk conformance test replays the scenario and compares the agent's live model requests, responses and tool calls with the recording.",
+      "paragraph": 35
+    },
+    {
+      "start": 662.863,
+      "end": 667.821,
+      "text": "Any deviation fails the command, so CI can block the pull request.",
+      "paragraph": 35
+    },
+    {
+      "start": 668.773,
+      "end": 670.839,
+      "text": "The two answer different questions.",
+      "paragraph": 36
+    },
+    {
+      "start": 671.443,
+      "end": 676.017,
+      "text": "An evalset with criteria asks \"is this behaviour acceptable?\"",
+      "paragraph": 36
+    },
+    {
+      "start": 676.401,
+      "end": 681.312,
+      "text": "and tolerates what you allow (a reworded reply, an extra read-only call).",
+      "paragraph": 36
+    },
+    {
+      "start": 681.915,
+      "end": 686.49,
+      "text": "A conformance test asks \"did anything change from the verified recording?\"",
+      "paragraph": 36
+    },
+    {
+      "start": 686.815,
+      "end": 688.579,
+      "text": "and flags every difference.",
+      "paragraph": 36
+    },
+    {
+      "start": 689.276,
+      "end": 698.552,
+      "text": "Use conformance tests to guard core flows against unintended change, and re-record the baseline, after review, when a change is intended.",
+      "paragraph": 36
+    },
+    {
+      "start": 699.365,
+      "end": 702.755,
+      "text": "Datasets for the Gen AI evaluation service.",
+      "paragraph": 37
+    },
+    {
+      "start": 703.196,
+      "end": 712.101,
+      "text": "The Gen AI evaluation service, covered in the criteria lesson, takes the same golden cases in a table rather than ADK's JSON.",
+      "paragraph": 38
+    },
+    {
+      "start": 712.798,
+      "end": 716.292,
+      "text": "Each row is one case, and the columns say what you have:",
+      "paragraph": 38
+    },
+    {
+      "start": 716.571,
+      "end": 722.759,
+      "text": "You can keep the table as a local file, in Cloud Storage, in BigQuery or in a pandas DataFrame.",
+      "paragraph": 39
+    },
+    {
+      "start": 723.455,
+      "end": 736.459,
+      "text": "If response and predicted_trajectory are empty, the service's run_inference step runs the agent (a deployed Agent Runtime agent or a local ADK agent) on each prompt and fills them in.",
+      "paragraph": 39
+    },
+    {
+      "start": 737.155,
+      "end": 743.146,
+      "text": "If they are already there, for example because you sampled them from production traces, you skip straight to scoring.",
+      "paragraph": 39
+    },
+    {
+      "start": 743.587,
+      "end": 746.64,
+      "text": "That second path is how production feeds the dataset.",
+      "paragraph": 40
+    },
+    {
+      "start": 747.082,
+      "end": 760.306,
+      "text": "Export traces that monitors flagged or users complained about, review each one, write the reply and trajectory the agent should have produced into reference and reference_trajectory, and the row becomes a golden case.",
+      "paragraph": 40
+    },
+    {
+      "start": 760.747,
+      "end": 762.43,
+      "text": "Keeping a dataset golden.",
+      "paragraph": 41
+    },
+    {
+      "start": 762.871,
+      "end": 765.217,
+      "text": "A dataset decays like code does.",
+      "paragraph": 42
+    },
+    {
+      "start": 765.6,
+      "end": 767.446,
+      "text": "A few habits keep it trustworthy:",
+      "paragraph": 42
+    },
+    {
+      "start": 767.771,
+      "end": 769.164,
+      "text": "Version it with the agent.",
+      "paragraph": 43
+    },
+    {
+      "start": 769.489,
+      "end": 775.91,
+      "text": "Keep evalsets and test files in the same repository as the agent's code and review changes to them like code.",
+      "paragraph": 43
+    },
+    {
+      "start": 776.351,
+      "end": 782.876,
+      "text": "A pull request that changes the agent's behaviour should usually change cases too, and a reviewer should see both.",
+      "paragraph": 43
+    },
+    {
+      "start": 783.479,
+      "end": 790.643,
+      "text": "Tag every case by kind (happy path, edge, adversarial), by task and by the policy it guards.",
+      "paragraph": 43
+    },
+    {
+      "start": 791.026,
+      "end": 797.736,
+      "text": "Report scores per tag: an average of 0.95 can hide an adversarial slice at 0.6.",
+      "paragraph": 43
+    },
+    {
+      "start": 798.247,
+      "end": 800.639,
+      "text": "Grow it from failures, not guesses.",
+      "paragraph": 43
+    },
+    {
+      "start": 801.336,
+      "end": 808.987,
+      "text": "Every production failure and every bug becomes a case before it is fixed, so the fix is proven and the bug cannot quietly return.",
+      "paragraph": 43
+    },
+    {
+      "start": 809.59,
+      "end": 811.819,
+      "text": "Retire what no longer applies.",
+      "paragraph": 43
+    },
+    {
+      "start": 812.516,
+      "end": 822.21,
+      "text": "When a policy changes, update or remove the cases that encoded the old one, or the dataset will fail correct behaviour and teach the team to ignore it.",
+      "paragraph": 43
+    },
+    {
+      "start": 822.814,
+      "end": 825.461,
+      "text": "Do not tune the agent to the dataset alone.",
+      "paragraph": 43
+    },
+    {
+      "start": 826.157,
+      "end": 833.738,
+      "text": "If every prompt change is checked against the same few cases, the agent can get better at those cases and worse at everything else.",
+      "paragraph": 43
+    },
+    {
+      "start": 834.249,
+      "end": 839.822,
+      "text": "Keep adding fresh cases from real traffic, and watch online scores as well as offline ones.",
+      "paragraph": 43
+    },
+    {
+      "start": 840.519,
+      "end": 841.204,
+      "text": "Recap.",
+      "paragraph": 44
+    },
+    {
+      "start": 841.9,
+      "end": 847.996,
       "text": "A golden dataset is a fixed set of cases you run on every version, so changes can be compared.",
-      "paragraph": 28
+      "paragraph": 45
     },
     {
-      "start": 499.345,
-      "end": 506.752,
-      "text": "Each case records the input, the expected tool trajectory and the expected reply, from a known initial state.",
-      "paragraph": 28
+      "start": 848.379,
+      "end": 859.931,
+      "text": "Each case records the input, the expected tool trajectory and the expected reply, from a known initial state; for multi-agent systems, the expected intermediate responses too.",
+      "paragraph": 45
     },
     {
-      "start": 507.356,
-      "end": 511.838,
-      "text": "Cover edge and adversarial cases, and record what must not happen.",
-      "paragraph": 28
+      "start": 860.534,
+      "end": 869.242,
+      "text": "Cover edge and adversarial cases, record what must not happen, and test both sides of a state-dependent rule with paired cases.",
+      "paragraph": 45
     },
     {
-      "start": 512.441,
-      "end": 521.102,
+      "start": 870.194,
+      "end": 878.738,
       "text": "Use a test file for fast checks of one session, an evalset for many longer sessions, and user simulation when the conversation can branch.",
-      "paragraph": 28
+      "paragraph": 45
+    },
+    {
+      "start": 879.551,
+      "end": 887.724,
+      "text": "Take live backends out of the picture with simulated tools or recorded conformance tests, so a failure means the agent changed.",
+      "paragraph": 45
+    },
+    {
+      "start": 888.107,
+      "end": 899.555,
+      "text": "For the Gen AI evaluation service, the same cases become rows with prompt, reference and reference trajectory columns; production traces, reviewed and corrected, become new rows.",
+      "paragraph": 45
+    },
+    {
+      "start": 900.158,
+      "end": 903.885,
+      "text": "Version, tag, grow and prune the dataset like code.",
+      "paragraph": 45
     }
   ]
 }
