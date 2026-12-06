@@ -1,444 +1,450 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/low-code-or-code.abdeb9d042be.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/low-code-or-code.3ffdc38948a9.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "d22d34f5888c9771f995c58f12ac07e1c30a6a1ae62f2a51dda37a3e98b1e80d",
+  "textHash": "75238a81714b3d6712eed663a4ce269461b9537a5f69b3fec1837965bbc381b0",
   "cues": [
     {
       "start": 0,
-      "end": 2.055,
+      "end": 1.707,
       "text": "Real systems mix both.",
       "paragraph": 0
     },
     {
-      "start": 2.496,
-      "end": 5.608,
+      "start": 2.148,
+      "end": 5.492,
       "text": "Production agent systems often mix low-code and code.",
       "paragraph": 1
     },
     {
-      "start": 5.851,
-      "end": 12.562,
+      "start": 6.002,
+      "end": 13.514,
       "text": "A common shape is a low-code experience that people use every day, in front of code-built agents and tools that do the hard parts.",
       "paragraph": 1
     },
     {
-      "start": 13.259,
-      "end": 21.2,
+      "start": 14.327,
+      "end": 22.755,
       "text": "Scenario questions test the judgement behind that split: when to stay low-code, when to move to code, and how to join the two.",
       "paragraph": 1
     },
     {
-      "start": 22.012,
-      "end": 39.845,
+      "start": 23.452,
+      "end": 41.551,
       "text": "Low-code here means Gemini Enterprise's Workflow Builder (chat agents and workflows built visually) and CX Agent Studio (customer-facing conversational agents, with flows: fixed conversation paths, reused from Dialogflow CX, for deterministic logic).",
       "paragraph": 2
     },
     {
-      "start": 40.658,
-      "end": 47.833,
+      "start": 42.364,
+      "end": 48.854,
       "text": "Code means the Agent Development Kit (ADK), deployed to Agent Runtime, Cloud Run or GKE.",
       "paragraph": 2
     },
     {
-      "start": 48.332,
-      "end": 51.223,
+      "start": 49.237,
+      "end": 51.768,
       "text": "Start low-code; move to code for control.",
       "paragraph": 3
     },
     {
-      "start": 51.606,
-      "end": 54.52,
+      "start": 52.465,
+      "end": 55.355,
       "text": "Start low-code when the platform covers the need.",
       "paragraph": 4
     },
     {
-      "start": 55.472,
-      "end": 65.689,
+      "start": 56.052,
+      "end": 66.048,
       "text": "Its steps, connectors and tools do the job, the people who own the process can maintain it, and you get Gemini Enterprise's sharing and governance without building them.",
       "paragraph": 4
     },
     {
-      "start": 66.502,
-      "end": 71.018,
+      "start": 67,
+      "end": 70.17,
       "text": "Move to code when you need control the platform cannot give.",
       "paragraph": 4
     },
     {
-      "start": 71.831,
-      "end": 73.282,
+      "start": 70.414,
+      "end": 71.749,
       "text": "The limits are concrete.",
       "paragraph": 5
     },
     {
-      "start": 74.095,
-      "end": 80.225,
+      "start": 72.445,
+      "end": 78.459,
       "text": "Workflow Builder, for example, runs a chat agent's sub-agents one at a time and only one level deep.",
       "paragraph": 5
     },
     {
-      "start": 80.921,
-      "end": 89.327,
+      "start": 79.156,
+      "end": 87.062,
       "text": "A design that needs specialists working in parallel, or a planner that delegates to agents that delegate again, has outgrown it.",
       "paragraph": 5
     },
     {
-      "start": 90.139,
-      "end": 92.334,
+      "start": 87.875,
+      "end": 90.185,
       "text": "Evaluation is the other common trigger.",
       "paragraph": 5
     },
     {
-      "start": 92.937,
-      "end": 100.217,
+      "start": 90.511,
+      "end": 97.581,
       "text": "Workflow Builder is tested by running simulations by hand, with no documented API for automated tests.",
       "paragraph": 5
     },
     {
-      "start": 101.169,
-      "end": 110.759,
+      "start": 98.092,
+      "end": 107.809,
       "text": "CX Agent Studio is further along: its test cases can be run through an API (in beta), but they test the CX agent, not code you own.",
       "paragraph": 5
     },
     {
-      "start": 111.711,
-      "end": 127.791,
+      "start": 108.506,
+      "end": 125.48,
       "text": "If logic you own must pass trajectory tests (checks of the tool calls the agent made) in a pipeline on every change, that logic needs to live in code beside its evaluation sets: files of test cases with the expected answers and tool calls.",
       "paragraph": 5
     },
     {
-      "start": 128.394,
-      "end": 143.999,
+      "start": 126.293,
+      "end": 141.676,
       "text": "The migration signals: logic the steps can't express, orchestration beyond the platform's limits, evaluation that must run in CI, control of deployment or networking, and an integration no connector or tool covers.",
       "paragraph": 6
     },
     {
-      "start": 144.602,
-      "end": 147.203,
+      "start": 142.279,
+      "end": 144.717,
       "text": "A wish for better instructions is not one of them.",
       "paragraph": 6
     },
     {
-      "start": 147.807,
-      "end": 149.026,
+      "start": 145.158,
+      "end": 146.505,
       "text": "Three scenarios.",
       "paragraph": 7
     },
     {
-      "start": 149.537,
-      "end": 152.114,
+      "start": 146.946,
+      "end": 149.826,
       "text": "IT helpdesk: stay low-code.",
       "paragraph": 8
     },
     {
-      "start": 152.497,
-      "end": 164.072,
+      "start": 150.267,
+      "end": 162.19,
       "text": "Employees ask how to reset a password or request a laptop, and the agent answers from the IT knowledge base and files a ServiceNow ticket through a connector (write actions pause for a person's review).",
       "paragraph": 8
     },
     {
-      "start": 164.769,
-      "end": 168.925,
+      "start": 162.701,
+      "end": 166.88,
       "text": "The platform covers every part, and the IT team can maintain it.",
       "paragraph": 8
     },
     {
-      "start": 169.366,
-      "end": 172.257,
+      "start": 167.322,
+      "end": 170.189,
       "text": "Code would add a build and deploy pipeline for nothing.",
       "paragraph": 8
     },
     {
-      "start": 172.768,
-      "end": 175.589,
+      "start": 170.7,
+      "end": 173.417,
       "text": "Insurance claims triage: code.",
       "paragraph": 8
     },
     {
-      "start": 176.402,
-      "end": 184.122,
+      "start": 173.928,
+      "end": 180.928,
       "text": "Three specialist agents check policy, damage photos and fraud signals at the same time, then a fourth decides.",
       "paragraph": 8
     },
     {
-      "start": 184.773,
-      "end": 188.012,
+      "start": 181.439,
+      "end": 184.794,
       "text": "Every release must pass evaluation sets in CI.",
       "paragraph": 8
     },
     {
-      "start": 188.418,
-      "end": 196.859,
+      "start": 185.607,
+      "end": 194.059,
       "text": "Parallel specialists and CI-gated evaluation are both beyond the low-code limits, so this is an ADK multi-agent system.",
       "paragraph": 8
     },
     {
-      "start": 197.613,
-      "end": 199.506,
+      "start": 194.756,
+      "end": 196.37,
       "text": "Sales quotes: hybrid.",
       "paragraph": 8
     },
     {
-      "start": 200.26,
-      "end": 207.133,
+      "start": 196.974,
+      "end": 203.893,
       "text": "Sales staff live in Gemini Enterprise, but pricing is a complex, tested calculation the finance engineers own.",
       "paragraph": 8
     },
     {
-      "start": 207.644,
-      "end": 218.929,
+      "start": 204.404,
+      "end": 215.399,
       "text": "Keep the quote workflow in Workflow Builder, put pricing behind an MCP server, and call a registered ADK agent from an existing-agent step for the drafting that needs many tools.",
       "paragraph": 8
     },
     {
-      "start": 219.371,
-      "end": 222.621,
+      "start": 215.91,
+      "end": 219.428,
       "text": "The simulation in the next section steps through this design.",
       "paragraph": 8
     },
     {
-      "start": 223.434,
-      "end": 224.653,
+      "start": 219.869,
+      "end": 221.146,
       "text": "Hybrid designs.",
       "paragraph": 9
     },
     {
-      "start": 225.466,
-      "end": 230.191,
+      "start": 221.657,
+      "end": 226.545,
       "text": "A hybrid agent keeps the experience low-code and puts the hard logic in code.",
       "paragraph": 10
     },
     {
-      "start": 230.795,
-      "end": 233.686,
+      "start": 227.148,
+      "end": 230.121,
       "text": "Google documents several joins; the main ones:",
       "paragraph": 10
     },
     {
-      "start": 233.86,
-      "end": 236.38,
+      "start": 230.504,
+      "end": 233.476,
       "text": "A low-code agent calls code-built tools.",
       "paragraph": 11
     },
     {
-      "start": 236.879,
-      "end": 243.032,
+      "start": 234.08,
+      "end": 240.813,
       "text": "Workflow Builder has MCP steps, and a Gemini agent step can be given MCP tools to choose from.",
       "paragraph": 11
     },
     {
-      "start": 243.624,
-      "end": 264.626,
+      "start": 241.51,
+      "end": 264.451,
       "text": "CX Agent Studio can call OpenAPI tools, and MCP servers that use streamable HTTP (MCP's HTTP transport; the older SSE transport isn't supported); for a server on Cloud Run, Google recommends authenticating with the CX service agent's ID token, granted the Cloud Run Invoker role.",
       "paragraph": 11
     },
     {
-      "start": 265.741,
-      "end": 273.427,
+      "start": 265.148,
+      "end": 272.067,
       "text": "Put your logic behind an MCP server or an API, on Cloud Run for example, and the low-code agent calls it.",
       "paragraph": 11
     },
     {
-      "start": 274.03,
-      "end": 276.469,
+      "start": 272.508,
+      "end": 274.946,
       "text": "A low-code agent calls a code-built agent.",
       "paragraph": 11
     },
     {
-      "start": 277.281,
-      "end": 289.1,
+      "start": 275.55,
+      "end": 287.067,
       "text": "Workflow Builder's existing-agent step runs an ADK or A2A agent that has been published (registered) in Gemini Enterprise and shared with you, as one step of the workflow.",
       "paragraph": 11
     },
     {
-      "start": 289.912,
-      "end": 296.681,
+      "start": 287.508,
+      "end": 293.929,
       "text": "CX Agent Studio can delegate a task to a remote ADK or A2A agent through an A2A tool.",
       "paragraph": 11
     },
     {
-      "start": 297.285,
-      "end": 300.071,
+      "start": 294.439,
+      "end": 297.284,
       "text": "A code-built agent appears in Gemini Enterprise.",
       "paragraph": 11
     },
     {
-      "start": 300.512,
-      "end": 312.25,
+      "start": 297.609,
+      "end": 308.882,
       "text": "Deploy an ADK agent to Agent Runtime and register it as a custom agent, or register an A2A agent by its agent card (the description an A2A agent publishes of itself).",
       "paragraph": 11
     },
     {
-      "start": 313.063,
-      "end": 316.813,
+      "start": 309.695,
+      "end": 313.851,
       "text": "A2A registration is in preview, not yet generally available.",
       "paragraph": 11
     },
     {
-      "start": 317.509,
-      "end": 320.69,
+      "start": 314.455,
+      "end": 317.74,
       "text": "Users then find the agent beside the low-code ones.",
       "paragraph": 11
     },
     {
-      "start": 321.201,
-      "end": 324.58,
+      "start": 318.251,
+      "end": 321.514,
       "text": "Step through the sales-quote design one path at a time.",
       "paragraph": 12
     },
     {
-      "start": 325.021,
-      "end": 327.447,
+      "start": 322.025,
+      "end": 324.591,
       "text": "Decide first what happens on the last path.",
       "paragraph": 12
     },
     {
-      "start": 327.831,
-      "end": 336.341,
+      "start": 325.102,
+      "end": 334.796,
       "text": "Explain it: the last path in the simulation reaches the same ADK agent as step 3 without passing through the workflow.",
       "paragraph": 13
     },
     {
-      "start": 337.154,
-      "end": 343.852,
+      "start": 335.492,
+      "end": 342.215,
       "text": "Why does that path need its own identity, evaluation and screening, and why can't the workflow's settings cover it?",
       "paragraph": 13
     },
     {
-      "start": 344.549,
-      "end": 347.823,
+      "start": 342.726,
+      "end": 345.895,
       "text": "Decide early where evaluation and identity live.",
       "paragraph": 14
     },
     {
-      "start": 348.333,
-      "end": 350.737,
+      "start": 346.279,
+      "end": 348.194,
       "text": "Migrations rarely break the prompt.",
       "paragraph": 15
     },
     {
-      "start": 351.12,
-      "end": 352.966,
+      "start": 348.473,
+      "end": 350.377,
       "text": "They break what was wrapped around it:",
       "paragraph": 15
     },
     {
-      "start": 353.21,
-      "end": 354.266,
+      "start": 350.656,
+      "end": 351.77,
       "text": "Evaluation.",
       "paragraph": 16
     },
     {
-      "start": 354.963,
-      "end": 359.7,
+      "start": 352.467,
+      "end": 356.797,
       "text": "Test cases written for a low-code agent don't run against an ADK agent.",
       "paragraph": 16
     },
     {
-      "start": 360.303,
-      "end": 366.817,
+      "start": 357.181,
+      "end": 363.032,
       "text": "Rebuild them as evaluation sets, and keep the old and new agents scoring the same cases until the switch.",
       "paragraph": 16
     },
     {
-      "start": 367.769,
-      "end": 368.547,
+      "start": 363.984,
+      "end": 364.797,
       "text": "Identity.",
       "paragraph": 16
     },
     {
-      "start": 368.872,
-      "end": 372.749,
+      "start": 365.493,
+      "end": 369.221,
       "text": "A low-code agent acts inside the platform's sign-in and sharing.",
       "paragraph": 16
     },
     {
-      "start": 373.191,
-      "end": 379.843,
+      "start": 369.546,
+      "end": 376.21,
       "text": "A code-built agent needs its own: whose permissions it uses, and an OAuth setup if it must act for the user.",
       "paragraph": 16
     },
     {
-      "start": 380.284,
-      "end": 381.062,
+      "start": 377.51,
+      "end": 378.346,
       "text": "Governance.",
       "paragraph": 16
     },
     {
-      "start": 382.014,
-      "end": 384.348,
+      "start": 379.043,
+      "end": 381.817,
       "text": "Settings can quietly stop applying.",
       "paragraph": 16
     },
     {
-      "start": 385.044,
-      "end": 401.461,
-      "text": "Google documents that Model Armor settings in the Gemini Enterprise console don't automatically protect registered ADK or A2A agents (they configure screening in their own code), and that traffic to a registered A2A agent bypasses Agent Gateway.",
+      "start": 382.769,
+      "end": 400.916,
+      "text": "Google documents that Model Armor settings in the Gemini Enterprise console don't automatically protect registered ADK or A2A agents (they configure screening in their own code), and that traffic to an A2A agent registered directly by its agent card bypasses Agent Gateway.",
       "paragraph": 16
     },
     {
-      "start": 401.971,
-      "end": 409.181,
+      "start": 401.519,
+      "end": 405.862,
+      "text": "Importing the A2A agent from Agent Registry instead is a separate path.",
+      "paragraph": 16
+    },
+    {
+      "start": 406.187,
+      "end": 413.397,
       "text": "So when a design starts low-code but may grow, decide at the start where each of these will live for every part of the system.",
       "paragraph": 17
     },
     {
-      "start": 409.785,
-      "end": 410.911,
+      "start": 413.64,
+      "end": 414.5,
       "text": "Put it together.",
       "paragraph": 18
     },
     {
-      "start": 411.294,
-      "end": 414.209,
+      "start": 414.825,
+      "end": 417.692,
       "text": "Predict, then follow the direct path.",
       "paragraph": 19
     },
     {
-      "start": 414.812,
-      "end": 425.168,
+      "start": 418.505,
+      "end": 428.722,
       "text": "In A hybrid agent, step by step, pick whether the console's Model Armor setting screens a direct conversation with the registered agent, then step through all five paths.",
       "paragraph": 20
     },
     {
-      "start": 425.679,
-      "end": 431.693,
+      "start": 429.419,
+      "end": 435.816,
       "text": "At step 5, check your pick against the verdict, and name the two arrows the direct path takes.",
       "paragraph": 20
     },
     {
-      "start": 432.018,
-      "end": 433.005,
+      "start": 436.513,
+      "end": 437.79,
       "text": "Sort the parts.",
       "paragraph": 21
     },
     {
-      "start": 433.249,
-      "end": 436.674,
+      "start": 438.231,
+      "end": 441.958,
       "text": "Step through again and read the line under the controls at each step.",
       "paragraph": 22
     },
     {
-      "start": 437.184,
-      "end": 444.952,
+      "start": 442.561,
+      "end": 450.41,
       "text": "List the parts that run inside the platform's sign-in and sharing, and the parts that need their own identity, evaluation and screening.",
       "paragraph": 22
     },
     {
-      "start": 445.393,
-      "end": 447.135,
+      "start": 450.921,
+      "end": 452.674,
       "text": "Apply it to another design.",
       "paragraph": 23
     },
     {
-      "start": 447.645,
-      "end": 459.511,
+      "start": 453.057,
+      "end": 465.735,
       "text": "The IT helpdesk from the scenarios grows: password resets stay with the low-code agent, but laptop orders now go to a code-built ADK agent registered in Gemini Enterprise.",
       "paragraph": 24
     },
     {
-      "start": 460.115,
-      "end": 468.997,
+      "start": 466.339,
+      "end": 475.127,
       "text": "Sketch its parts as the simulation draws them, and say where identity, evaluation and screening must be decided for the new agent before it ships.",
       "paragraph": 24
     }

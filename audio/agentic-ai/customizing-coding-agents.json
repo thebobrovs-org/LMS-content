@@ -1,558 +1,564 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/customizing-coding-agents.b9db94e6788e.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/customizing-coding-agents.17ee13e47846.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "ce47e6e004795f81fb16d21ebbb478072564b2237687de9990acc52c785e0802",
+  "textHash": "9f7c1ac5d1e8617218700f3a5bb1fd9187fa79a283bdfdb193398691983849a5",
   "cues": [
     {
       "start": 0,
-      "end": 2.647,
+      "end": 3.007,
       "text": "Each mechanism comes with a different guarantee.",
       "paragraph": 0
     },
     {
-      "start": 3.158,
-      "end": 11.912,
-      "text": "Topic 2.1 (Configuring coding agents) gave a coding agent additional tools through MCP and know-how through skills.",
+      "start": 3.611,
+      "end": 9.752,
+      "text": "Configuring coding agents gave a coding agent additional tools through MCP and know-how through skills.",
       "paragraph": 1
     },
     {
-      "start": 12.353,
-      "end": 21.327,
+      "start": 10.263,
+      "end": 18.46,
       "text": "Teams soon want more: house conventions followed, checks that always run, focused helpers, and a way to give all of it to every developer.",
       "paragraph": 1
     },
     {
-      "start": 22.14,
-      "end": 28.491,
+      "start": 19.575,
+      "end": 25.542,
       "text": "Coding agents offer five mechanisms for this, and the difference that matters is what each one guarantees.",
       "paragraph": 1
     },
     {
-      "start": 29.001,
-      "end": 31.556,
+      "start": 26.146,
+      "end": 28.828,
       "text": "The rest of this lesson works through each row.",
       "paragraph": 2
     },
     {
-      "start": 31.939,
-      "end": 39.497,
+      "start": 29.339,
+      "end": 35.48,
       "text": "In short, if something must happen every time, use a hook; if it is guidance, use a rule or a skill.",
       "paragraph": 2
     },
     {
-      "start": 39.938,
-      "end": 42.272,
+      "start": 35.922,
+      "end": 38.348,
       "text": "Rules guide, and the model decides.",
       "paragraph": 3
     },
     {
-      "start": 42.655,
-      "end": 45.917,
+      "start": 38.859,
+      "end": 42.307,
       "text": "A rule is persistent guidance in the agent's context.",
       "paragraph": 4
     },
     {
-      "start": 46.521,
-      "end": 57.446,
+      "start": 42.748,
+      "end": 53.186,
       "text": "In Claude Code, CLAUDE.md is always loaded, and files in.claude/rules/ can take a paths field so they load only when the agent works on matching files.",
       "paragraph": 4
     },
     {
-      "start": 57.887,
-      "end": 66.432,
+      "start": 53.859,
+      "end": 62.892,
       "text": "In Antigravity, AGENTS.md or GEMINI.md is always on, and each file in.agents/rules/ takes a trigger:",
       "paragraph": 4
     },
     {
-      "start": 66.641,
-      "end": 69.567,
+      "start": 63.391,
+      "end": 66.456,
       "text": "Scope rules so they appear only where they apply.",
       "paragraph": 5
     },
     {
-      "start": 69.95,
-      "end": 79.54,
+      "start": 67.269,
+      "end": 75.837,
       "text": "A convention for migration files belongs in a rule scoped to migrations/, not in the always-on file where it spends context on every task.",
       "paragraph": 5
     },
     {
-      "start": 80.051,
-      "end": 82.895,
+      "start": 76.278,
+      "end": 78.403,
       "text": "What a rule cannot do is enforce.",
       "paragraph": 6
     },
     {
-      "start": 83.708,
-      "end": 91.719,
+      "start": 79.099,
+      "end": 87.319,
       "text": "Claude Code's documentation says so directly: its instruction files are \"context, not enforced configuration\".",
       "paragraph": 6
     },
     {
-      "start": 92.531,
-      "end": 95.306,
+      "start": 87.923,
+      "end": 90.419,
       "text": "The model reads a rule and decides what to do.",
       "paragraph": 6
     },
     {
-      "start": 95.689,
-      "end": 103.711,
+      "start": 91.116,
+      "end": 99.208,
       "text": "A long, vague or conflicting rule is followed less reliably, and text the agent reads in a file or web page can talk it out of one.",
       "paragraph": 6
     },
     {
-      "start": 104.524,
-      "end": 106.985,
+      "start": 99.649,
+      "end": 102.203,
       "text": "Skills load on demand, then guide.",
       "paragraph": 7
     },
     {
-      "start": 107.368,
-      "end": 113.58,
-      "text": "A skill, from topic 2.1, loads only when a task matches its description or you invoke it.",
+      "start": 102.644,
+      "end": 109.529,
+      "text": "A skill, from Configuring coding agents, loads only when a task matches its description or you invoke it.",
       "paragraph": 8
     },
     {
-      "start": 114.392,
-      "end": 122.356,
+      "start": 110.04,
+      "end": 118.028,
       "text": "Once loaded, it is guidance like a rule, so a skill that describes a lint procedure still leaves the model to decide whether to follow it.",
       "paragraph": 8
     },
     {
-      "start": 122.867,
-      "end": 133.224,
+      "start": 118.539,
+      "end": 128.581,
       "text": "Use a skill for know-how that some tasks need, such as a release procedure with a helper script, and a rule for conventions that apply always or to certain files.",
       "paragraph": 8
     },
     {
-      "start": 133.549,
-      "end": 135.046,
+      "start": 128.964,
+      "end": 130.555,
       "text": "Hooks run every time.",
       "paragraph": 9
     },
     {
-      "start": 135.65,
-      "end": 146.865,
+      "start": 131.159,
+      "end": 142.514,
       "text": "A hook is a command that the agent harness (the program around the model that runs tools and manages the session) executes on a lifecycle event, a fixed moment in the session.",
       "paragraph": 10
     },
     {
-      "start": 147.562,
-      "end": 149.86,
+      "start": 143.466,
+      "end": 146.217,
       "text": "The model does not decide whether a hook runs.",
       "paragraph": 10
     },
     {
-      "start": 150.185,
-      "end": 152.461,
+      "start": 146.542,
+      "end": 148.841,
       "text": "Both products offer these core events:",
       "paragraph": 10
     },
     {
-      "start": 152.774,
-      "end": 155.236,
+      "start": 149.085,
+      "end": 151.442,
       "text": "SessionStart, when a session begins.",
       "paragraph": 11
     },
     {
-      "start": 155.839,
-      "end": 158.487,
+      "start": 151.952,
+      "end": 154.646,
       "text": "PreToolUse, before a tool call runs.",
       "paragraph": 11
     },
     {
-      "start": 158.661,
-      "end": 160.193,
+      "start": 155.087,
+      "end": 156.62,
       "text": "The hook can block the call.",
       "paragraph": 11
     },
     {
-      "start": 160.994,
-      "end": 167.403,
+      "start": 156.945,
+      "end": 162.297,
       "text": "PostToolUse, after a tool call (in Claude Code, only after one that succeeds).",
       "paragraph": 11
     },
     {
-      "start": 167.914,
-      "end": 175.251,
+      "start": 162.9,
+      "end": 170.853,
       "text": "The tool has already run, so the hook can only act afterwards; in Claude Code it can also report back to the model.",
       "paragraph": 11
     },
     {
-      "start": 175.762,
-      "end": 178.328,
+      "start": 171.457,
+      "end": 173.895,
       "text": "Stop, when the agent finishes its turn.",
       "paragraph": 11
     },
     {
-      "start": 179.141,
-      "end": 184.527,
+      "start": 174.499,
+      "end": 180.722,
       "text": "Take one requirement: every TypeScript file the agent edits must pass the linter.",
       "paragraph": 12
     },
     {
-      "start": 185.085,
-      "end": 191.354,
+      "start": 181.5,
+      "end": 188.059,
       "text": "In Claude Code, a PostToolUse hook in the project's.claude/settings.json does it.",
       "paragraph": 12
     },
     {
-      "start": 191.911,
-      "end": 201.501,
+      "start": 188.628,
+      "end": 197.231,
       "text": "The command reads the edited file's path and, for.ts or.tsx files, runs ESLint, exiting with code 2 if it fails:",
       "paragraph": 12
     },
     {
-      "start": 201.908,
-      "end": 209.733,
+      "start": 197.707,
+      "end": 205.3,
       "text": "The hook receives the tool call as JSON on standard input (the command needs jq, and ESLint installed in the project).",
       "paragraph": 13
     },
     {
-      "start": 210.43,
-      "end": 218.777,
+      "start": 205.904,
+      "end": 214.75,
       "text": "Exit code 2, rather than any other failure code, tells Claude Code to show the hook's error output to the model, which then fixes the file.",
       "paragraph": 13
     },
     {
-      "start": 219.381,
-      "end": 225.325,
+      "start": 215.446,
+      "end": 222.273,
       "text": "The matcher covers the Edit and Write tools; a file the agent rewrites with a shell command does not trigger it.",
       "paragraph": 13
     },
     {
-      "start": 225.929,
-      "end": 230.515,
+      "start": 222.714,
+      "end": 226.894,
       "text": "To stop an action rather than react to it, use PreToolUse.",
       "paragraph": 14
     },
     {
-      "start": 231.119,
-      "end": 245.4,
+      "start": 227.59,
+      "end": 242.893,
       "text": "A hook on file reads that sees a path ending in.env returns a decision of deny, as JSON on standard output, and that read never happens (a shell command such as cat.env needs its own check, or a permission deny rule).",
       "paragraph": 14
     },
     {
-      "start": 246.096,
-      "end": 255.349,
+      "start": 243.589,
+      "end": 252.692,
       "text": "In Claude Code, a deny from a PreToolUse hook holds in every permission mode, including modes set to run tools without asking for approval.",
       "paragraph": 14
     },
     {
-      "start": 255.953,
-      "end": 273.809,
+      "start": 253.388,
+      "end": 271.164,
       "text": "Antigravity's hooks live in.agents/hooks.json, with a different file layout but the same idea: a PreToolUse hook gets the call as JSON and can return deny, which \"hard blocks execution immediately\", or decisions such as ask or allow.",
       "paragraph": 14
     },
     {
-      "start": 274.506,
-      "end": 286.395,
+      "start": 271.767,
+      "end": 283.18,
       "text": "By default a hook that crashes or times out does not block: Claude Code lets the call go ahead unless the hook is set to block on failure, and Antigravity reports the error and carries on.",
       "paragraph": 14
     },
     {
-      "start": 286.998,
-      "end": 289.947,
+      "start": 283.691,
+      "end": 286.582,
       "text": "Write a policy hook so that it denies explicitly.",
       "paragraph": 14
     },
     {
-      "start": 290.551,
-      "end": 299.967,
+      "start": 287.093,
+      "end": 295.591,
       "text": "Matching command text is easy to get around: a hook that looks for git push --force misses -f, a + refspec or an alias.",
       "paragraph": 15
     },
     {
-      "start": 300.664,
-      "end": 308.419,
+      "start": 296.195,
+      "end": 303.648,
       "text": "For a hard rule on commands, pair the hook with a permission deny rule or a server-side protection such as a protected branch.",
       "paragraph": 15
     },
     {
-      "start": 309.232,
-      "end": 324.893,
-      "text": "If you build your own agent on the Antigravity SDK (topic 2.1), its hooks are named after lifecycle events (such as PreToolCall, PostToolCall and OnToolError), and each one also belongs to one of three types, set by what it may do:",
+      "start": 304.252,
+      "end": 320.912,
+      "text": "If you build your own agent on the Antigravity SDK (see Configuring coding agents), its hooks are named after lifecycle events (such as PreToolCall, PostToolCall and OnToolError), and each one also belongs to one of three types, set by what it may do:",
       "paragraph": 16
     },
     {
-      "start": 325.497,
-      "end": 338.21,
+      "start": 321.864,
+      "end": 335.658,
       "text": "On a tool call, Decide hooks run first and Inspect hooks after the tool has run, so a check cannot pass on data that changes before the tool runs, and the log records what actually ran.",
       "paragraph": 17
     },
     {
-      "start": 338.813,
-      "end": 344.56,
+      "start": 336.598,
+      "end": 342.694,
       "text": "The Antigravity app's hooks.json uses its own event names, such as PreToolUse.",
       "paragraph": 17
     },
     {
-      "start": 345.164,
-      "end": 348.194,
+      "start": 343.39,
+      "end": 346.409,
       "text": "Subagents give a focused role its own context.",
       "paragraph": 18
     },
     {
-      "start": 348.879,
-      "end": 352.409,
+      "start": 346.537,
+      "end": 349.892,
       "text": "A subagent is a delegated agent with its own instructions.",
       "paragraph": 19
     },
     {
-      "start": 352.908,
-      "end": 364.541,
+      "start": 350.333,
+      "end": 360.863,
       "text": "Its key property is context isolation: a custom subagent starts without the parent's conversation, does its work in its own context, and returns only a result.",
       "paragraph": 19
     },
     {
-      "start": 365.145,
-      "end": 372.146,
+      "start": 361.978,
+      "end": 369.246,
       "text": "A security review that reads hundreds of files leaves the main session with a list of findings instead of hundreds of file listings.",
       "paragraph": 19
     },
     {
-      "start": 372.75,
-      "end": 390.699,
+      "start": 369.942,
+      "end": 385.93,
       "text": "Both products define subagents as Markdown files whose frontmatter names the subagent and describes when to use it, and whose body is its system prompt:.claude/agents/.md in Claude Code,.agents/agents/.md in Antigravity.",
       "paragraph": 20
     },
     {
-      "start": 391.198,
-      "end": 393.938,
+      "start": 386.44,
+      "end": 389.517,
       "text": "The frontmatter can also set a model and a tool list.",
       "paragraph": 20
     },
     {
-      "start": 394.31,
-      "end": 395.274,
+      "start": 390.33,
+      "end": 391.444,
       "text": "In Claude Code:",
       "paragraph": 20
     },
     {
-      "start": 395.506,
-      "end": 407.174,
-      "text": "Antigravity uses the same shape, but tools is a YAML list of its own tool names (such as view_file and grep_search), and model takes inherit, flash or pro.",
+      "start": 391.827,
+      "end": 405.086,
+      "text": "Antigravity uses the same shape, but tools is a YAML list of its own tool names (such as read_file, edit_file, write_file and run_command), and model takes inherit, flash or pro.",
       "paragraph": 21
     },
     {
-      "start": 407.685,
-      "end": 410.947,
+      "start": 405.783,
+      "end": 415.337,
+      "text": "Check each name against the documentation: Antigravity lists a known issue where an unmapped or misspelled tool name can make the subagent hang.",
+      "paragraph": 21
+    },
+    {
+      "start": 416.15,
+      "end": 419.331,
       "text": "The tool list is where a subagent's guarantee comes from.",
       "paragraph": 22
     },
     {
-      "start": 411.389,
-      "end": 417.937,
+      "start": 419.842,
+      "end": 426.541,
       "text": "This reviewer has only read and search tools, so it cannot edit a file even if a file it reads tells it to.",
       "paragraph": 22
     },
     {
-      "start": 418.54,
-      "end": 422.43,
+      "start": 427.052,
+      "end": 431.603,
       "text": "The last line of the body is guidance; the tool list is enforcement.",
       "paragraph": 22
     },
     {
-      "start": 422.813,
-      "end": 424.729,
+      "start": 432.416,
+      "end": 434.622,
       "text": "One requirement, five ways.",
       "paragraph": 23
     },
     {
-      "start": 425.17,
-      "end": 432.414,
+      "start": 435.226,
+      "end": 442.702,
       "text": "Put the mechanisms side by side on the requirement from the hooks section: every edited TypeScript file passes the linter.",
       "paragraph": 24
     },
     {
-      "start": 432.855,
-      "end": 442.038,
+      "start": 443.306,
+      "end": 451.653,
       "text": "Predict first whether the linter still runs when the model ignores the rule, then step one edit request through the agent and watch where each mechanism sits.",
       "paragraph": 24
     },
     {
-      "start": 442.642,
-      "end": 448.598,
+      "start": 452.094,
+      "end": 457.736,
       "text": "A hook enforces on one developer's machine, in one agent, for the edits its matcher covers.",
       "paragraph": 25
     },
     {
-      "start": 449.202,
-      "end": 456.969,
+      "start": 458.247,
+      "end": 465.283,
       "text": "A developer can edit files by hand or turn the hook off, so keep the same check in CI as the final gate before merge.",
       "paragraph": 25
     },
     {
-      "start": 457.573,
-      "end": 460.627,
+      "start": 465.887,
+      "end": 468.986,
       "text": "Share customisations with plugins and Skill Registry.",
       "paragraph": 26
     },
     {
-      "start": 460.952,
-      "end": 465.77,
+      "start": 469.427,
+      "end": 474.35,
       "text": "A plugin packages customisations so a team installs and updates them together.",
       "paragraph": 27
     },
     {
-      "start": 466.582,
-      "end": 477.02,
+      "start": 475.046,
+      "end": 485.24,
       "text": "Antigravity: a plugin bundles skills, MCP servers, subagents, rules and hooks \"into a single versioned unit\", described by a plugin.json.",
       "paragraph": 28
     },
     {
-      "start": 477.832,
-      "end": 487.596,
+      "start": 486.053,
+      "end": 495.759,
       "text": "Developers install one from the official marketplace with agy plugin install @antigravity-plugins-official, from a GitHub URL or from a local path.",
       "paragraph": 28
     },
     {
-      "start": 488.293,
-      "end": 493.32,
+      "start": 496.711,
+      "end": 501.215,
       "text": "agy plugin import converts plugins from other agents, including Claude Code.",
       "paragraph": 28
     },
     {
-      "start": 494.017,
-      "end": 506.358,
+      "start": 501.912,
+      "end": 515.078,
       "text": "Claude Code: a plugin is a directory with a manifest at.claude-plugin/plugin.json and skills, subagents, hooks and MCP servers (instructions go in a skill, not a rules file).",
       "paragraph": 28
     },
     {
-      "start": 507.31,
-      "end": 520.128,
+      "start": 515.681,
+      "end": 528.777,
       "text": "Teams publish plugins in a marketplace, a catalogue that is often a Git repository, which developers add once with /plugin marketplace add and then install from with /plugin install @.",
       "paragraph": 28
     },
     {
-      "start": 520.824,
-      "end": 523.169,
+      "start": 529.59,
+      "end": 531.947,
       "text": "A plugin adds no guarantee of its own.",
       "paragraph": 29
     },
     {
-      "start": 523.553,
-      "end": 528.243,
+      "start": 532.388,
+      "end": 537.02,
       "text": "It ships the mechanisms inside it, each with the guarantee it already had.",
       "paragraph": 29
     },
     {
-      "start": 528.847,
-      "end": 532.016,
+      "start": 537.717,
+      "end": 541.316,
       "text": "Skill Registry shares skills at the platform level.",
       "paragraph": 30
     },
     {
-      "start": 532.457,
-      "end": 536.939,
+      "start": 541.827,
+      "end": 546.076,
       "text": "It is a Gemini Enterprise Agent Platform feature in public Preview.",
       "paragraph": 30
     },
     {
-      "start": 537.45,
-      "end": 551.637,
+      "start": 546.587,
+      "end": 561.679,
       "text": "You upload a skill as a zip that contains its SKILL.md (with YAML frontmatter; keeping it at the top of the archive is a sensible layout), and the registry stores it in your Google Cloud project, keeping each revision as a fixed version.",
       "paragraph": 30
     },
     {
-      "start": 552.45,
-      "end": 565.348,
+      "start": 562.283,
+      "end": 575.17,
       "text": "Agents reach it through the Managed Agents API, the Agent Platform SDK and ADK (the Agent Development Kit), whose SkillToolset gives an agent tools to search the registry and load a skill.",
       "paragraph": 30
     },
     {
-      "start": 566.161,
-      "end": 574.218,
+      "start": 575.982,
+      "end": 584.214,
       "text": "So use a plugin to put skills into developers' coding agents, and Skill Registry for skills that the agents you build and deploy should load.",
       "paragraph": 31
     },
     {
-      "start": 574.915,
-      "end": 580.278,
+      "start": 584.91,
+      "end": 591.168,
       "text": "Google's documentation does not describe Antigravity or Claude Code reading Skill Registry natively.",
       "paragraph": 31
     },
     {
-      "start": 580.789,
-      "end": 586.351,
+      "start": 591.865,
+      "end": 598.052,
       "text": "File names, events and features in this lesson are as documented in November 2026.",
       "paragraph": 32
     },
     {
-      "start": 586.954,
-      "end": 593.421,
+      "start": 598.749,
+      "end": 605.007,
       "text": "Skill Registry was announced in public Preview in May 2026, and its terms can change.",
       "paragraph": 32
     },
     {
-      "start": 594.025,
-      "end": 600.038,
-      "text": "Google has said it will become part of Agent Registry, which already documents registering standalone skills.",
+      "start": 605.448,
+      "end": 616.047,
+      "text": "Standalone skills are now generally available in Agent Registry, with security scanning and governance of skill revisions, while the Skill Registry page itself is still marked Preview.",
       "paragraph": 32
     },
     {
-      "start": 600.642,
-      "end": 605.623,
+      "start": 616.43,
+      "end": 622.143,
       "text": "The rule of thumb carries over: hooks enforce, rules and skills guide.",
       "paragraph": 32
     },
     {
-      "start": 606.227,
-      "end": 607.713,
+      "start": 622.955,
+      "end": 624.244,
       "text": "Recap.",
       "paragraph": 33
     },
     {
-      "start": 607.765,
-      "end": 614.092,
+      "start": 624.3,
+      "end": 631.243,
       "text": "A rule puts guidance in context, always or when its trigger matches; the model decides whether to follow it.",
       "paragraph": 34
     },
     {
-      "start": 614.534,
-      "end": 616.821,
+      "start": 631.626,
+      "end": 633.925,
       "text": "Scope rules to the files they apply to.",
       "paragraph": 34
     },
     {
-      "start": 617.262,
-      "end": 621.093,
+      "start": 634.366,
+      "end": 638.906,
       "text": "A skill loads when a task matches, then guides like a rule.",
       "paragraph": 34
     },
     {
-      "start": 622.045,
-      "end": 625.238,
+      "start": 639.289,
+      "end": 643.027,
       "text": "A hook is run by the agent harness on every matching event.",
       "paragraph": 34
     },
     {
-      "start": 625.679,
-      "end": 631.716,
+      "start": 643.41,
+      "end": 649.68,
       "text": "A PreToolUse hook can block a tool call; a PostToolUse hook runs after it and cannot undo it.",
       "paragraph": 34
     },
     {
-      "start": 632.32,
-      "end": 634.201,
+      "start": 650.121,
+      "end": 652.187,
       "text": "Keep the same checks in CI.",
       "paragraph": 34
     },
     {
-      "start": 634.805,
-      "end": 641.492,
+      "start": 652.629,
+      "end": 659.084,
       "text": "A subagent works in its own context and returns a result; its tool list is what enforces its limits.",
       "paragraph": 34
     },
     {
-      "start": 641.933,
-      "end": 651.036,
+      "start": 659.687,
+      "end": 668.847,
       "text": "A plugin ships a coding agent's skills, hooks, subagents and MCP servers (and, in Antigravity, rules) as one versioned package.",
       "paragraph": 34
     },
     {
-      "start": 651.848,
-      "end": 658.107,
+      "start": 669.544,
+      "end": 675.524,
       "text": "Skill Registry, in Preview, stores versioned skills on Agent Platform for the agents you build.",
       "paragraph": 34
     }

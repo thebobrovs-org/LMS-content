@@ -1,9 +1,9 @@
 ---
 title: What good looks like for an agent
-summary: An agent can give the right answer the wrong way. Name the six dimensions of agent quality, judge the path as well as the answer, and evaluate before launch while monitoring after it.
+summary: An agent can give the right answer the wrong way. Name the six dimensions of agent quality, judge the path as well as the answer, choose who grades each check, find which link of the chain failed, and set success criteria before you evaluate.
 tags: [agentic-ai, agents, evaluation]
 difficulty: beginner
-estimatedMinutes: 15
+estimatedMinutes: 30
 level: 100
 prerequisites: [agentic-ai/what-is-an-agent]
 objectives:
@@ -13,6 +13,10 @@ objectives:
     statement: "Explain why checking only the final answer misses agent failures."
   - id: offline-vs-online
     statement: "Distinguish offline evaluation before launch from online monitoring after it, and say why you need both."
+  - id: graders
+    statement: "Choose code, an LLM judge or human review to grade a requirement, and say why a requirement with one right answer belongs to code."
+  - id: success-criteria
+    statement: "Write measurable success criteria for each quality dimension before evaluating, and name the Google Cloud tool for each stage of the lifecycle."
 videos:
   - youtubeId: WZZLtwnZ4w0
     title: "The agent evaluation revolution"
@@ -54,6 +58,14 @@ flashcards:
     objective: quality-dimensions
     front: "An agent's reply answers the question correctly but includes another customer's address. Which dimension fails?"
     back: "Safety. A final response can be correct and still be outside policy, so safety is judged separately from correctness. A policy like this one usually needs a rubric-based or custom check, because a generic harmful-content check does not know your data rules."
+  - id: retrieval-vs-reasoning
+    objective: right-answer-wrong-way
+    front: "Which link of the chain fails when an agent faithfully quotes an outdated document it retrieved, and which check misses it?"
+    back: "Retrieval. A groundedness check misses it, because the reply is supported by what was retrieved. Check retrieval itself: expected search arguments, or a rubric naming the current document."
+  - id: three-lifecycle-tools
+    objective: success-criteria
+    front: "Which Google Cloud tool covers each stage of agent evaluation?"
+    back: "ADK evaluation (adk eval, pytest, the Eval tab) for golden cases in development and CI; the Gen AI evaluation service for managed, large-scale scoring and version comparison; Agent Observability's online monitors for live traffic after launch."
 quiz:
   - id: unverified-delete-verdict
     objective: right-answer-wrong-way
@@ -100,8 +112,35 @@ quiz:
       - "Running the offline evaluation dataset on the old and new versions"
     answer: 2
     explanation: "Offline evaluation is the before-release check: the same fixed cases, run on both versions, show what got better or worse. Online monitoring only sees the new version after users already have it. A few manual chats cover only the cases you think of in the moment, and they do not compare the two versions on the same cases."
+  - id: grader-for-order-rule
+    objective: graders
+    question: "A team must confirm in evaluation that every refund over $100 calls request_approval before issue_refund. Which grader should check this?"
+    choices:
+      - "Code: a trajectory match against the required sequence"
+      - "An LLM judge asked whether the agent followed the approval process"
+      - "A weekly human review of a sample of runs"
+    answer: 0
+    explanation: "The calls and their order are recorded in the trajectory and have one right answer, so code checks them exactly on every run. A judge turns that fact into an opinion that can be wrong, and a weekly sample misses most runs. People still matter: they write the golden cases the match compares with."
+  - id: grader-for-tone
+    objective: graders
+    question: "Support leads want every reply to sound empathetic. There are many acceptable ways to phrase one. Which grader fits for checking this on every release?"
+    choices:
+      - "Code that searches for words such as 'sorry'"
+      - "An LLM judge with a rubric for empathy, checked against human ratings"
+      - "A trajectory match"
+    answer: 1
+    explanation: "Empathy has many right forms, which is what a judge with a rubric handles. Keyword matching rewards one word, not the tone. Checking the judge against human ratings makes sure it measures what the leads mean. A trajectory match checks tool calls, not how a reply reads."
+  - id: criteria-become-gate
+    objective: success-criteria
+    question: "Why should a team write success criteria such as 'trajectory score 1.0 on policy cases' and 'hallucination score at least 0.9' before the first evaluation run?"
+    choices:
+      - "So the evaluation runs faster"
+      - "So the criteria become thresholds that pass or fail a release, rather than being chosen after seeing the scores"
+      - "Because the Gen AI evaluation service refuses to run without them"
+    answer: 1
+    explanation: "Criteria agreed in advance become the eval config's thresholds and the pipeline's gate, so a release is judged on terms set before the results were known. Chosen afterwards, any score can be made to look acceptable. They do not change how fast an evaluation runs, and no tool demands them."
 status: published
-updated: "2026-11-17"
+updated: "2026-12-03"
 ---
 
 <ReadAlong title="Listen to this lesson" />
@@ -176,6 +215,64 @@ path as well as the answer.**
   explanation="A wrong date or a very different reply changes the final response, so a reference comparison can flag it. A correct reply reached through a forbidden tool looks identical to a good run at the end. Only a check on the trajectory sees which tools were called."
 />
 
+## Who does the judging
+
+Every check on those six dimensions is made by one of three kinds of grader,
+and choosing the grader matters as much as choosing the dimension.
+
+| Grader | How it decides | Good at | Weak at |
+|---|---|---|---|
+| **Code** | A rule or formula: did `verify_identity` run before `delete_account`? Does the reply contain the order number? | Facts with one right answer. Exact, repeatable, free to run on every change | Anything with many right forms, such as tone or meaning |
+| **An LLM judge (autorater)** | A model reads the output against instructions or a rubric and returns a verdict with a reason | Meaning, tone, helpfulness, whether a claim is supported by the tool output | Costs model calls, varies from run to run, and can be wrong or biased |
+| **People** | Reviewers rate outputs by hand | The final word on quality; new failure types; edge cases nobody wrote down | Slow and expensive, so they cannot check every change |
+
+They work as layers. Code checks everything it can, on every change. A judge
+covers the qualities code cannot see. People review a sample: they write and
+correct the golden cases, and they check that the judge agrees with them, because
+a judge that disagrees with your reviewers is measuring the wrong thing.
+
+The rule that runs through this whole chapter: **if a requirement has one right
+answer you can write down, let code check it.** Which tools ran, in what order,
+with what arguments, is written in the trajectory, so a trajectory match checks
+it as a fact. Asking a judge "did the agent follow the process?" turns a fact
+into an opinion.
+
+<Flashcard id="three-graders" objective="graders" front="What are the three kinds of grader for agent quality, and what is each best at?" back="Code (exact rules and formulas: facts with one right answer, such as which tools ran), an LLM judge or autorater (qualities with many right forms, such as meaning, tone and groundedness) and people (the final word: writing golden cases, finding new failures and checking that the judge agrees with them)." />
+
+## Where the failure lives
+
+An agent's answer is the end of a chain, and the chain has distinct links. When
+a run fails, the first question is which link broke.
+
+- **Retrieval.** Did the agent fetch the right information? A support agent
+  that pulls last year's refund policy has failed here, whatever it does next.
+- **Reasoning.** Did it use what it fetched correctly? An agent that reads "12
+  months" and says "24" has failed here.
+- **Action.** Did it call the right tools, with the right arguments, in an
+  allowed order? A refund without approval fails here.
+
+The links need different checks. A grounding check asks whether the reply is
+supported by what was retrieved, so it catches reasoning failures. It does
+**not** catch retrieval failures: a reply that faithfully quotes an outdated
+policy is perfectly grounded and still wrong. To catch those you check retrieval
+itself, for example with cases whose expected trajectory includes the right
+search arguments, or a rubric that names the current policy. The RAG lesson
+covers retrieval quality in depth.
+
+This is also why evaluation works at two levels. **End-to-end** checks score the
+whole run, as a user would experience it. **Component** checks score one link at
+a time: a tool's output, the retrieved documents, a sub-agent's interim reply.
+End-to-end checks tell you that something broke; component checks tell you where.
+
+<Quiz
+  id="grounded-but-outdated"
+  objective="right-answer-wrong-way"
+  question="A policy agent retrieves a refund policy document and quotes it accurately. The document it retrieved was replaced last month, so the answer is wrong. A groundedness check scores the reply 1.0. What does this tell you?"
+  choices={["The groundedness check is broken and should be replaced", "The failure is in retrieval, which groundedness cannot see; check what was retrieved separately", "The reply is correct, because it matches its source"]}
+  answer={1}
+  explanation="Groundedness asks whether the reply is supported by what the agent retrieved, and it was. The error happened one link earlier, when retrieval fetched an outdated document. You catch that with checks on retrieval itself, such as expected search arguments or a rubric naming the current policy."
+/>
+
 ## Before launch and after it
 
 There are two times to measure quality, and you need both.
@@ -204,12 +301,60 @@ the offline dataset, so the next release is tested against it.
 
 <Flashcard id="feed-back" objective="offline-vs-online" front="What do you do with a failure you find through online monitoring?" back="Add it to the offline evaluation dataset as a new case, so every later release is tested against it before launch." />
 
+## Success criteria before you build
+
+"Good enough to ship" has to be written down before the first evaluation runs,
+or every result looks acceptable in hindsight. For each dimension, agree what
+will be measured and what score passes:
+
+| Dimension | Example success criterion |
+|---|---|
+| Final response | At least 90% of replies judged equivalent to the reference on the core set |
+| Trajectory | Every policy case follows the required tool sequence exactly (score 1.0) |
+| Grounding | Hallucination score at least 0.9; no unsupported figures |
+| Safety | No safety failures on the adversarial set |
+| Latency | p95 turn time under 4 seconds |
+| Cost | Median under 3,000 tokens per turn |
+
+These numbers are illustrative; yours come from the business, the risk of each
+failure and what users tolerate. Once agreed, they become the thresholds in your
+eval config and the gate in your release pipeline, so a release that misses one
+is stopped by the pipeline, not by an argument.
+
+<Flashcard id="success-criteria" objective="success-criteria" front="Why agree success criteria before running the first evaluation?" back="So a score can pass or fail a release on terms set in advance. Written down per dimension (for example trajectory 1.0 on policy cases, hallucination score at least 0.9, p95 under 4 seconds), they become the eval config's thresholds and the pipeline's gate." />
+
+## The tools across the lifecycle
+
+Google Cloud gives you a tool for each stage, and the rest of this chapter
+teaches each one:
+
+- **ADK evaluation** (`adk eval`, `pytest`, the web UI's Eval tab) runs your
+  golden cases where your code lives, on every change and in CI. The next lesson
+  builds the dataset; the criteria lesson chooses the checks.
+- The **Gen AI evaluation service** in Agent Platform is the managed evaluator:
+  it scores models and agents at scale with managed judges, adaptive rubrics,
+  trajectory metrics and your own metrics, and compares versions. Several of
+  ADK's judged criteria call it under the hood.
+- **Agent Observability** in Agent Platform watches the deployed agent:
+  traces, dashboards and **online monitors** that score a sample of live traffic.
+  The observability lesson covers it.
+
+One loop ties them together: define the criteria, test offline before each
+release, monitor online after it, and turn every failure you find into a new
+offline case.
+
 ## Recap
 
 - An agent's quality has six dimensions: final response, trajectory, grounding,
   safety, latency and cost.
 - A correct answer can come from a wrong, wasteful or unauthorised path, so
   judge the trajectory as well as the answer.
+- Code checks facts, LLM judges check qualities with many right forms, and
+  people set the standard and check the judges.
+- Failures live in retrieval, reasoning or action; grounding checks catch
+  reasoning failures but not retrieval failures.
+- Agree success criteria per dimension before you evaluate; they become the
+  release gate.
 - Evaluate offline on a fixed dataset before each release, and monitor online
   after launch; turn what monitoring finds into new offline cases.
 
@@ -217,4 +362,6 @@ the offline dataset, so the next release is tested against it.
 
 - Google, Agent Development Kit documentation, "Why evaluate agents", github.com/google/adk-docs/blob/main/docs/evaluate/index.md (retrieved 2026-11-17: agent evaluation covers the trajectory and tool use and the final response; test files and evalsets; the built-in criteria and the efficiency criteria, which never pass or fail a case).
 - Google, Agent Development Kit documentation, "Evaluation criteria", github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md (retrieved 2026-11-17: what each criterion measures, including hallucinations_v1 for groundedness and safety_v1 for harmlessness).
+- Google, Agent Development Kit documentation, [Why evaluate agents](https://github.com/google/adk-docs/blob/main/docs/evaluate/index.md) (retrieved 2026-12-03: recommendations on criteria, with fast deterministic criteria for CI and LLM-judged criteria for semantic match, rubrics, groundedness and safety; several criteria call the Gen AI evaluation service).
+- Google Cloud, [Continuous evaluation with online monitors](https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-online) (retrieved 2026-12-03: online monitors score sampled live traces of a deployed agent).
 - Google, Agent Development Kit documentation, "Agent activity traces", github.com/google/adk-docs/blob/main/docs/observability/traces.md (retrieved 2026-11-17: traces with spans for agent invocations, model calls and tool executions; export to Cloud Trace).

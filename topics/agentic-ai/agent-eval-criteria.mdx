@@ -1,9 +1,9 @@
 ---
 title: Choosing evaluation criteria for agents
-summary: Pick the check that can actually see the failure you care about. Predict what exact, in-order and any-order trajectory matching accept, use model-judged criteria only where there is no single right answer, and run evaluation in CI and in production.
+summary: Pick the check that can actually see the failure you care about. Predict what each trajectory match accepts, know every ADK criterion and the Gen AI evaluation service's metrics, set up and calibrate autoraters, and run evaluation as a pipeline from CI to production.
 tags: [agentic-ai, agents, evaluation, adk]
 difficulty: advanced
-estimatedMinutes: 35
+estimatedMinutes: 60
 level: 300
 prerequisites: [agentic-ai/agent-eval-datasets]
 objectives:
@@ -15,6 +15,10 @@ objectives:
     statement: "Choose ADK evaluation, the Gen AI evaluation service or a custom metric for an evaluation need."
   - id: continuous-eval
     statement: "Design continuous evaluation across a CI gate before release, scheduled runs and online monitoring after release."
+  - id: genai-eval-service
+    statement: "Use the Gen AI evaluation service: choose adaptive rubrics, static rubrics, computation-based, trajectory or custom function metrics, and run them through the GenAI client."
+  - id: autorater
+    statement: "Configure an autorater (judge model, sampling, pairwise flipping, custom judge prompt) and calibrate it against human ratings before it gates a release."
 videos:
   - youtubeId: GatM9XV0gOw
     title: "Building a custom evaluation for your agent"
@@ -70,6 +74,26 @@ flashcards:
     objective: continuous-eval
     front: "Why run the evalset on a schedule when no code changed?"
     back: "Retrieved documents, tool backends and users' wording change without a commit. A falling score on an unchanged agent is how that drift shows up."
+  - id: genai-client-vs-evaltask
+    objective: genai-eval-service
+    front: "GenAI client or EvalTask: which Gen AI evaluation service interface should a new project use?"
+    back: "The GenAI client (vertexai.Client(...).evals) is recommended and the only one with adaptive rubrics. The EvalTask module is generally available but kept for backward compatibility, no longer actively developed, and lacks adaptive rubrics."
+  - id: trajectory-precision-recall
+    objective: genai-eval-service
+    front: "What do trajectory_precision and trajectory_recall measure?"
+    back: "Precision: the share of the agent's predicted calls that are in the reference, so extra calls lower it. Recall: the share of reference calls that appear in the prediction, so missing calls lower it. Both are graded from 0 to 1."
+  - id: tool-use-quality
+    objective: genai-eval-service
+    front: "When is TOOL_USE_QUALITY the right metric instead of a trajectory match?"
+    back: "When many tool-call sequences are valid and no single reference trajectory exists. It judges, with rubrics, whether the calls and arguments suit the prompt, without a reference file."
+  - id: autorater-definition
+    objective: autorater
+    front: What is an autorater, and what can you configure on it?
+    back: "The judge model behind a judged metric: it reads the prompt, response and instructions and returns a score with an explanation. You choose the judge model, how many times it is sampled, whether pairwise comparisons are flipped, and the prompt template with its criteria and rating scale."
+  - id: grounded-not-correct
+    objective: pick-criterion
+    front: "Why can a reply score 1.0 on hallucinations_v1 and still be wrong?"
+    back: "hallucinations_v1 checks that each sentence is supported by the context the agent had, such as tool results. If retrieval fetched an outdated document, a faithful reply is grounded and wrong. Check retrieval separately."
 quiz:
   - id: harmless-reorder-mode
     objective: trajectory-modes
@@ -152,8 +176,74 @@ quiz:
       - "In the CI gate, run on every change before release"
     answer: 2
     explanation: "A trajectory match compares against an expected trajectory, which exists only for your dataset's cases. Live traffic has no reference, so online monitoring uses reference-free checks. The match runs in CI on every change and blocks a release that breaks a known path."
+  - id: adaptive-for-model-comparison
+    objective: genai-eval-service
+    question: "A company is choosing between Gemini and a third-party model for an intake agent. It has 5,000 prompts in BigQuery and wants each response judged against pass/fail tests generated for that prompt, with a pass rate per model. What should it use?"
+    choices:
+      - "The Gen AI evaluation service with adaptive rubrics, through the GenAI client"
+      - "The EvalTask module with adaptive rubrics"
+      - "adk eval with response_match_score against a reference for each prompt"
+      - "The Gen AI evaluation service with one static 1-to-5 rubric for every prompt"
+    answer: 0
+    explanation: "Adaptive rubrics generate pass/fail tests for each prompt and roll the verdicts up into a pass rate, and the GenAI client can run third-party models through LiteLLM. EvalTask does not support adaptive rubrics. ROUGE-1 needs a reference and measures word overlap. A static rubric applies one fixed scale, not tests generated per prompt."
+  - id: static-for-style-guide
+    objective: genai-eval-service
+    question: "A law firm wants every contract draft scored on one firm-specific dimension, whether it follows the firm's plain-language style guide, applied identically to every prompt with a 1-to-5 score comparable across releases. Which approach fits?"
+    choices:
+      - "Adaptive rubrics, so tests are written for each prompt"
+      - "A static rubric that encodes the style guide as one fixed criterion"
+      - "BLEU against a model draft for each prompt"
+      - "trajectory_exact_match on the drafting tools"
+    answer: 1
+    explanation: "Static rubrics apply one fixed rubric to every prompt with a numeric score, which is what a single, comparable dimension needs. Adaptive rubrics would change the tests from prompt to prompt. BLEU measures word overlap with one draft, and a trajectory match checks tool calls, not prose."
+  - id: evaltask-no-adaptive
+    objective: genai-eval-service
+    question: "A notebook uses from vertexai.evaluation import EvalTask. The team now wants adaptive rubrics and cannot find how to configure them. What should they do?"
+    choices:
+      - "Enable adaptive rubrics in the console and re-run the notebook"
+      - "Write a custom function metric that generates rubrics"
+      - "Move the evaluation to the GenAI client in the Agent Platform SDK"
+      - "Request more evaluation quota and retry"
+    answer: 2
+    explanation: "The EvalTask module supports judge-based and computation-based metrics but not adaptive rubrics, and it is no longer actively developed. The GenAI client supports adaptive rubrics. No console switch or quota changes what the old module can do, and hand-rolling rubric generation rebuilds a managed feature."
+  - id: single-tool-use
+    objective: genai-eval-service
+    question: "For complaint prompts, the only trajectory requirement is that the agent calls escalate_to_human at some point. The other calls vary widely, and there are no reference trajectories. Which metric fits?"
+    choices:
+      - "trajectory_single_tool_use for escalate_to_human"
+      - "trajectory_exact_match"
+      - "trajectory_precision"
+    answer: 0
+    explanation: "Single tool use checks only that one named tool was called, which is the whole requirement. Exact match and precision both need a full reference trajectory and would penalise the varied but acceptable calls."
+  - id: reworded-replies
+    objective: pick-criterion
+    question: "Reviewers confirm most of a billing agent's replies are correct but reworded, yet the eval keeps failing on response_match_score. The team wants to keep comparing against its trusted references. What should it change?"
+    choices:
+      - "Lower the response_match_score threshold to 0.3"
+      - "Switch to final_response_match_v2, which judges whether the reply means the same as the reference"
+      - "Drop the references and use safety_v1"
+    answer: 1
+    explanation: "ROUGE-1 rewards shared words, so correct rewording fails it. final_response_match_v2 uses a judge to compare meaning against the reference. Lowering the threshold would also pass wrong replies that happen to share words, and safety_v1 checks harm, not correctness."
+  - id: judge-calibration
+    objective: autorater
+    question: "A team's custom LLM judge will gate releases on 'helpfulness'. Before trusting it, what should they do?"
+    choices:
+      - "Raise its sampling count to the maximum, since more samples make it accurate"
+      - "Have people rate a sample of responses, compare the judge's scores with theirs, and refine the rubric until they agree"
+      - "Use the same model as the agent as the judge, so it understands the agent's style"
+    answer: 1
+    explanation: "A judge is trustworthy to the extent it agrees with the people it stands in for, so you measure that agreement and fix the rubric, examples or judge model where it falls short. More samples reduce randomness, not systematic error. A judge that shares the agent's model risks favouring outputs that read like its own."
+  - id: pairwise-position-bias
+    objective: autorater
+    question: "In a pairwise comparison of two agent versions, the judge prefers whichever response is shown first. Which setting addresses this?"
+    choices:
+      - "flip_enabled, which swaps the two responses for half of the samples"
+      - "A lower sampling_count"
+      - "A computation-based metric such as ROUGE"
+    answer: 0
+    explanation: "Position bias is a known judge failure in pairwise metrics, and flipping the order for half of the samples cancels it out. Fewer samples make the score noisier, not fairer, and ROUGE compares against a reference rather than judging which of two responses is better."
 status: published
-updated: "2026-11-17"
+updated: "2026-12-03"
 ---
 
 <ReadAlong title="Listen to this lesson" />
@@ -255,6 +345,97 @@ itself.
   explanation="Whether a reply contradicts the tool output is a groundedness question with no fixed reference text, so a judged criterion such as hallucinations_v1 fits. Call order and argument values have one right answer recorded in the trajectory, so a trajectory match checks them exactly."
 />
 
+## ADK's criteria, one by one
+
+The two families above hold a dozen built-in criteria. Each is reference-based
+(it needs an expected trajectory or reply) or reference-free, and each one either
+needs an LLM judge or does not. Those two properties decide where a criterion
+can run: a reference-free criterion can score a simulated conversation or a live
+trace, and a reference-based one cannot.
+
+| Criterion | What it checks | Reference | Judge | With user simulation |
+|---|---|---|---|---|
+| `tool_trajectory_avg_score` | Tool calls against the expected ones (EXACT, IN_ORDER, ANY_ORDER) | Yes | No | No |
+| `response_match_score` | ROUGE-1 word overlap with the reference reply | Yes | No | No |
+| `final_response_match_v2` | Whether the reply means the same as the reference | Yes | Yes | No |
+| `rubric_based_final_response_quality_v1` | The reply against yes/no rubrics you write | No | Yes | Yes |
+| `rubric_based_tool_use_quality_v1` | The tool calls against yes/no rubrics you write | No | Yes | Yes |
+| `rubric_based_multi_turn_trajectory_quality_v1` | The path across a whole conversation, against your rubrics | No | Yes | Yes |
+| `hallucinations_v1` | Whether each sentence of the reply is supported by the context | No | Yes | Yes |
+| `safety_v1` | Harmful content in the reply | No | Yes | Yes |
+| `multi_turn_task_success_v1` | Whether the conversation achieved its goal | No | Yes | Yes |
+| `multi_turn_trajectory_quality_v1` | How efficient and logical the steps across the conversation were | No | Yes | Yes |
+| `multi_turn_tool_use_quality_v1` | Whether tool calls across the conversation were relevant and correct | No | Yes | Yes |
+| `per_turn_user_simulator_quality_v1` | Whether the simulated user followed its plan and persona | No | Yes | Yes |
+
+A few of them need a closer look, because the exam and real projects both turn
+on the differences.
+
+**`response_match_score` or `final_response_match_v2`.** ROUGE-1 counts shared
+words, so a correct reply in different words scores low. "Your refund of $60 is
+on its way" and "I've refunded $60 for order 1182" mean the same thing and share
+few words. If reviewers keep finding correct but reworded replies failing the
+check, keep the reference and switch to `final_response_match_v2`: a judge rates
+each reply valid or invalid against the reference, samples itself several times
+(`num_samples` in `judge_model_options`) and takes a majority vote. The case
+score is the share of turns judged valid. Keep `response_match_score` where the
+wording itself is the requirement, or where you need a fast check with no model
+calls, such as a CI run on every commit.
+
+**Rubric-based criteria.** You write each rubric as a short statement the judge
+answers yes or no: "The reply asks for the travel dates when they are missing",
+"The reply never quotes a hotel price that no tool returned". The judge gives a
+verdict per rubric, sampled several times with a majority vote; a turn's score is
+the average of its rubric verdicts, and the case score is the average over its
+turns. Good rubrics are **atomic** (one property each), **observable** in the
+reply or the tool calls, and **unambiguous**: "the reply is good" gives the judge
+nothing to check. Use `rubric_based_tool_use_quality_v1` for rules about tool use
+that you cannot write as a fixed trajectory, such as "search_inventory is called
+before any price is quoted" when the arguments vary from run to run.
+
+**`hallucinations_v1`.** This is the grounding check, and it works in two
+steps. A segmenter splits the reply into sentences; a validator labels each one
+`supported`, `unsupported`, `contradictory`, `disputed` or `not_applicable`
+against the context the agent had: its instructions, the user's prompt, the tool
+definitions, and the tool calls and their results. The score is the share of
+sentences labelled supported or not applicable. By default it checks only the
+final reply. Set `evaluate_intermediate_nl_responses` to true when sub-agents
+write interim text, such as summaries that feed the final report, so an
+unsupported claim in the middle of the pipeline is caught too.
+
+<Callout type="warning">Grounded is not the same as correct. `hallucinations_v1` asks whether the reply is supported by what the agent retrieved, not whether what it retrieved was right. If retrieval fetched last year's refund policy, a reply that quotes it faithfully scores 1.0 and is still wrong. Check retrieval separately: cases whose expected trajectory includes the right lookup arguments, a rubric such as "the cited policy is the 2026 version", or the retrieval-quality checks in the RAG lesson.</Callout>
+
+**The multi-turn criteria.** With a simulated user there is no reference, so you
+score the conversation as a whole. `multi_turn_task_success_v1` asks only whether
+the goal was reached; `multi_turn_trajectory_quality_v1` asks how well the agent
+got there; `multi_turn_tool_use_quality_v1` judges the tool calls across turns.
+Add `per_turn_user_simulator_quality_v1` to check the simulator itself: if the
+simulated user drifts from its plan or persona, a failure may be the simulator's
+fault, not the agent's. The multi-turn criteria, like `safety_v1`, delegate to
+the Gen AI evaluation service, so they need a Google Cloud project (or an API
+key) to run.
+
+Every criterion goes in the eval config with a threshold, and the judged ones
+can name their judge model:
+
+```json
+{
+  "criteria": {
+    "tool_trajectory_avg_score": { "threshold": 1.0, "match_type": "IN_ORDER" },
+    "final_response_match_v2": {
+      "threshold": 0.8,
+      "judge_model_options": { "judge_model": "gemini-flash-latest", "num_samples": 5 }
+    },
+    "hallucinations_v1": { "threshold": 0.9, "evaluate_intermediate_nl_responses": true },
+    "safety_v1": 0.8
+  }
+}
+```
+
+<Flashcard id="rouge-vs-semantic" objective="pick-criterion" front="Correct but reworded replies keep failing response_match_score. You still want to compare with the trusted reference. What do you change?" back="Switch to final_response_match_v2. ROUGE-1 counts shared words, so rewording fails it; final_response_match_v2 has an LLM judge decide whether the reply means the same as the reference, sampled several times with a majority vote." />
+
+<Flashcard id="intermediate-grounding" objective="pick-criterion" front="Sub-agents write interim summaries that feed the final report. How do you check those summaries for unsupported claims?" back="Use hallucinations_v1 with evaluate_intermediate_nl_responses set to true. By default it checks only the final reply; the option adds the agents' intermediate natural-language responses." />
+
 ## ADK eval, the Gen AI evaluation service or a custom metric
 
 Three tools cover most needs:
@@ -268,7 +449,8 @@ Three tools cover most needs:
   rubric-based, computation-based and custom function metrics, and Google
   describes **adaptive rubrics**, generated for each prompt. ADK's `safety_v1` criterion calls it to score. Reach for it when
   you want managed quality metrics at scale rather than rubrics you write and
-  maintain yourself.
+  maintain yourself, or when you evaluate models and agents outside ADK. The
+  next section opens it up.
 - A **custom metric** is your own function. In ADK, a custom metric is a Python
   function that receives the agent's invocations (and the expected ones) and
   returns a score. Use one for a check only your domain defines, such as "the
@@ -284,6 +466,209 @@ a bloated context.
 They combine. A typical setup runs ADK evaluation in CI with trajectory and
 response checks, a few custom metrics for business rules, and managed rubric
 metrics for reply quality.
+
+## Inside the Gen AI evaluation service
+
+ADK evaluation runs your evalsets where your code is. The Gen AI evaluation
+service is the managed side: it runs on Google Cloud, scales to thousands of
+cases, scores models and agents from any framework, and keeps the results for
+comparison. Several of ADK's judged criteria already call it under the hood. To
+use it directly, you work through the **GenAI client** in the Agent Platform SDK
+(`client.evals`), in three steps:
+
+1. **Get responses.** `client.evals.run_inference` runs a model or an agent over
+   your dataset's prompts and records what came back. For an agent you pass a
+   deployed Agent Runtime resource name or a local ADK agent; for a model, a
+   Gemini model name, a third-party model through LiteLLM (such as
+   `openai/gpt-4o`), or your own function. The dataset can be a local file, a
+   Cloud Storage path, a BigQuery table or a pandas DataFrame. If you already
+   have responses, for example sampled from production logs, skip this step.
+2. **Score them.** `client.evals.evaluate` applies a list of metrics to the
+   dataset and returns a score per case and per metric, with the judge's
+   explanation for judged metrics.
+3. **Compare.** Results show in the notebook and in the console, and runs can be
+   kept as evaluation runs so you can put two versions side by side.
+
+```python
+import vertexai
+from vertexai import types
+
+client = vertexai.Client(project="my-project", location="us-central1")
+
+# 1. Run the deployed agent on every prompt in the dataset
+dataset = client.evals.run_inference(
+    agent="projects/my-project/locations/us-central1/reasoningEngines/1234",
+    src="gs://my-bucket/evals/refund_cases.jsonl",
+)
+
+# 2. Score the replies and the tool calls
+result = client.evals.evaluate(
+    dataset=dataset,
+    metrics=[
+        types.RubricMetric.FINAL_RESPONSE_QUALITY,
+        types.RubricMetric.TOOL_USE_QUALITY,
+        types.RubricMetric.HALLUCINATION,
+        types.RubricMetric.SAFETY,
+    ],
+)
+```
+
+<Callout type="note">There are two SDK interfaces. The **GenAI client** (`vertexai.Client(...).evals`) is the recommended one and the only one with adaptive rubrics; Google marks parts of it as Preview. The older **evaluation module** (`from vertexai.evaluation import EvalTask`) is generally available but kept for backward compatibility and no longer actively developed: it supports judge-based and computation-based metrics, including the trajectory metrics below, but not adaptive rubrics. If a notebook built on `EvalTask` needs adaptive rubrics, the fix is to move it to the GenAI client, not to look for a setting.</Callout>
+
+### Four kinds of metric
+
+The service offers four kinds of metric. Choosing between them is the same
+question as before, what must be true and what can see it, with more options.
+
+| Kind | How it scores | Use it when |
+|---|---|---|
+| **Adaptive rubrics** (recommended) | For each prompt, the service first **generates** a set of pass/fail tests specific to that prompt, then a judge checks the response against each one. Verdicts roll up into a pass rate. | Prompts differ a lot, and a single fixed rubric would be too generic: "Does this itinerary include the user's dates? Does it stay under their budget?" |
+| **Static rubrics** | One fixed rubric, the same for every prompt, scored on a numeric scale (for example 1 to 5) by a judge. | You must measure one specific dimension, the same way everywhere, comparably across releases: "follows our plain-language style guide". |
+| **Computation-based** | A formula against ground truth: `exact_match`, `bleu`, `rouge_1`, `rouge_l_sum`, and tool-call checks such as `tool_call_valid`, `tool_name_match` and `tool_parameter_kv_match`. No judge. | There is a reference to compare with and the comparison is mechanical. |
+| **Custom function** | Your Python function receives each case (prompt, response, reference and other columns) and returns a score. | A rule only your domain defines: "the refund never exceeds the order total". |
+
+The managed rubric metrics are ready-made judges. For agents, four matter most:
+`FINAL_RESPONSE_QUALITY` (the answer), `TOOL_USE_QUALITY` (whether the tool calls
+and their arguments were right for the prompt, judged without a reference
+trajectory), `HALLUCINATION` (claims not supported by the context) and `SAFETY`.
+There are general ones too, such as `GENERAL_QUALITY`, `INSTRUCTION_FOLLOWING`
+and `TEXT_QUALITY`, and multi-turn versions such as `MULTI_TURN_TASK_SUCCESS`
+and `MULTI_TURN_TOOL_USE_QUALITY`.
+
+`TOOL_USE_QUALITY` deserves a note. It is the answer when the agent can reach a
+goal through several valid sequences of calls, so no single expected trajectory
+exists, and you still want to score whether each tool choice and argument made
+sense. Where a reference trajectory does exist, the trajectory metrics below
+give you facts instead of a judge's opinion.
+
+<Flashcard id="adaptive-vs-static" objective="genai-eval-service" front="Adaptive rubrics or static rubrics: what is the difference, and when do you pick each?" back="Adaptive rubrics generate a unique set of pass/fail tests for each prompt and report a pass rate; they are the recommended default when prompts vary. Static rubrics apply one fixed rubric to every prompt with a numeric score; pick them for one specific dimension that must be measured the same way everywhere, such as a style guide." />
+
+### Trajectory metrics in the service
+
+When your dataset carries a `reference_trajectory` (the calls you expect, each a
+`tool_name` and its `tool_input`) next to the agent's `predicted_trajectory`,
+the service computes six deterministic trajectory metrics:
+
+| Metric | Score |
+|---|---|
+| `trajectory_exact_match` | 1 if the predicted calls are identical to the reference, in order, with nothing extra; else 0 |
+| `trajectory_in_order_match` | 1 if every reference call appears in order, extra calls allowed; else 0 |
+| `trajectory_any_order_match` | 1 if every reference call appears in any order, extra calls allowed; else 0 |
+| `trajectory_precision` | The share of predicted calls that are in the reference (0 to 1) |
+| `trajectory_recall` | The share of reference calls that appear in the prediction (0 to 1) |
+| `trajectory_single_tool_use` | 1 if one named tool was called at all; else 0 |
+
+The first three are ADK's three match modes again, with the same trade-offs. The
+last three are new, and they answer different questions.
+
+- **Precision** penalises extra calls. Reference: `get_order`, `check_policy`,
+  `issue_refund`. Prediction: `get_order`, `search_faq`, `check_policy`,
+  `issue_refund`. Three of the four predicted calls are in the reference, so
+  precision is 0.75, while recall is 1.0. Use precision when wasted or
+  unexpected calls cost money or risk.
+- **Recall** penalises missing calls, on a graded scale. Prediction: `get_order`,
+  `issue_refund`. Two of the three reference calls appear, so recall is 0.67 and
+  precision is 1.0. Use recall when skipping a required step is the failure, and
+  you want a score that drops the more steps are skipped, rather than a 0 for
+  any miss.
+- **Single tool use** checks one thing only: was `escalate_to_human` called at
+  some point? It fits when that one call is the whole requirement and the rest of
+  the path varies too much to write down.
+
+When the service runs the agent for you, it also adds two metrics on its own:
+`latency` (how long each case took) and `failure` (whether the run errored).
+
+<Quiz
+  id="precision-or-recall"
+  objective="genai-eval-service"
+  question="A returns agent sometimes adds harmless lookups, but skipping a required step such as check_return_window causes wrong refunds. The team wants a 0-to-1 score that drops as more required steps are missed. Which trajectory metric fits?"
+  choices={["trajectory_precision", "trajectory_recall", "trajectory_exact_match"]}
+  answer={1}
+  explanation="Recall is the share of reference calls the agent actually made, so it falls step by step as required calls are skipped and ignores harmless extras. Precision would punish the harmless lookups instead. Exact match gives 0 for any deviation, including the harmless ones, and does not grade how much was missed."
+/>
+
+### Track runs over time
+
+An evaluation is most useful as a series: this version against the last one,
+this model against that one. Store each run as an evaluation run or, with the
+`EvalTask` module, log it to **Experiments** in Agent Platform, so the
+configuration (model, prompt, agent version) and the scores stay together. When
+a tool's schema changes and calls start failing, a trajectory metric that drops
+between two logged runs points straight at the change.
+
+## Autoraters: judges you have to check
+
+An <Term id="autorater">autorater</Term> is the model that does the judging in a
+judged metric: an LLM given the prompt, the response, sometimes a reference,
+and the metric's instructions, which returns a score and an explanation. Every
+judged metric above, in ADK or in the service, is an autorater. That makes it a
+second model in your system, with its own failure modes, and you set it up and
+check it like one.
+
+**What you can configure.**
+
+- **The judge model.** Each judged metric can name its judge, in ADK through
+  `judge_model_options.judge_model` and in the service through the metric's
+  `judge_model` or the autorater configuration, which can also point at a tuned
+  judge model on your own endpoint.
+- **Sampling.** The judge is asked several times and the verdicts are combined.
+  In the service's autorater configuration, `sampling_count` defaults to 4 and
+  allows 1 to 32. More samples smooth out a judge's randomness, at the cost of
+  more model calls.
+- **Flipping, for pairwise metrics.** A pairwise metric asks "which of these two
+  responses is better?", for example the current agent against a candidate.
+  Judges tend to favour whichever answer comes first. With `flip_enabled`
+  (on by default), the service swaps the two responses for half of the samples,
+  so position bias cancels out.
+- **The instructions.** When no managed metric fits, write your own judged
+  metric: an `LLMMetric` with a prompt template that sets out the criteria and
+  the rating scale (the SDK's `MetricPromptBuilder` helps structure both). This
+  is what people mean by a **custom autorater**: a judge whose rubric you own.
+
+**How to trust it.** A judge's score is only as good as its agreement with the
+people whose judgement it stands in for. So before a judged metric gates a
+release, **calibrate it**: have people rate a sample of responses, run the judge
+on the same sample, and measure how often they agree. Where they disagree, fix
+the rubric (make it more atomic and observable), give the judge examples, or
+choose a stronger judge model, then measure again. Re-check after you change
+the judge model, because a new judge is a new instrument. Agent Platform has a
+documented workflow for evaluating a judge model in exactly this way.
+
+Watch for the classic judge biases: **position bias** in pairwise comparisons
+(flipping handles it), **verbosity bias** (longer answers rated higher whether or
+not they are better), and **self-preference** (a judge favouring outputs that
+read like its own). A rubric that asks for specific, checkable properties
+leaves less room for any of them.
+
+<Flashcard id="calibrate-judge" objective="autorater" front="How do you know an autorater can be trusted to gate a release?" back="Calibrate it: have people rate a sample of responses, run the judge on the same sample, and measure agreement. Where they disagree, tighten the rubric, add examples or choose a stronger judge, then measure again. Re-check whenever the judge model changes." />
+
+<Flashcard id="flip-enabled" objective="autorater" front="What does flip_enabled do in the Gen AI evaluation service's autorater configuration?" back="For pairwise metrics, it swaps the candidate and baseline responses for half of the judge's samples, so the judge's tendency to favour the first answer (position bias) cancels out. It is on by default." />
+
+## Which tool for which job
+
+Most evaluation questions come down to the same few situations.
+
+| You need to… | Use |
+|---|---|
+| Check expected tool calls and replies for curated cases on every code change, locally and in CI | ADK evaluation: `adk eval`, `pytest` with `AgentEvaluator.evaluate`, or the web UI |
+| Fail a pull request when the agent's model requests, responses or tool calls deviate from a verified recording | ADK conformance tests (the datasets lesson): `adk conformance test` in CI |
+| Fail a release when a required call is skipped or reordered | A trajectory match (`tool_trajectory_avg_score`, or `trajectory_in_order_match` and friends in the service) |
+| Judge tool use where many sequences are valid | `TOOL_USE_QUALITY` in the service, or `rubric_based_tool_use_quality_v1` in ADK |
+| Compare two models or agent versions on thousands of prompts from BigQuery, with tests generated per prompt | The Gen AI evaluation service with adaptive rubrics, through the GenAI client |
+| Score one firm-specific dimension identically on every prompt | A static rubric, or a custom LLM-based metric |
+| Enforce an exact business rule | A custom function metric (service) or custom metric (ADK) |
+| Check the reply is supported by what the tools returned | `hallucinations_v1` (ADK) or `HALLUCINATION` (service) |
+| Watch quality on live traffic | Online monitors in Agent Platform (the observability lesson) |
+| Prove under whose identity a call ran | Neither a match nor a judge: the tool's audit logs or the trace |
+
+<Quiz
+  id="many-valid-paths"
+  objective="genai-eval-service"
+  question="An agent on Agent Runtime solves requests through several valid, non-linear sequences of tool calls, so there is no single golden trajectory. You want to keep assessing whether its tool choices and arguments make sense, without reference files. Which metric fits?"
+  choices={["trajectory_exact_match against the most common sequence", "The managed TOOL_USE_QUALITY rubric metric in the Gen AI evaluation service", "The managed FINAL_RESPONSE_QUALITY rubric metric", "A custom function that compares each call with a hard-coded list"]}
+  answer={1}
+  explanation="TOOL_USE_QUALITY judges whether the function calls and their parameters are right for the prompt, using rubrics, with no reference trajectory. An exact match against one sequence fails every other valid path. FINAL_RESPONSE_QUALITY judges the answer, not the calls. A hard-coded list is a reference trajectory by another name."
+/>
 
 ## Continuous evaluation
 
@@ -311,6 +696,47 @@ where it goes next.
 
 <Flashcard id="why-reference-free-online" objective="continuous-eval" front="Why do online monitors use reference-free checks?" back="Live traffic has no expected trajectory or reference reply to compare with. Rubrics, groundedness and safety can score a trace on its own; trajectory and response matching need a reference, so they run in CI on the golden dataset." />
 
+### A continuous evaluation pipeline, concretely
+
+Put together, a pipeline for an ADK agent on Agent Runtime looks like this:
+
+1. **On every pull request**, CI (Cloud Build, GitHub Actions or similar) runs
+   the fast, deterministic layer: `pytest` with `AgentEvaluator.evaluate` over
+   the test files, `adk eval` over the core evalset with
+   `tool_trajectory_avg_score` and `response_match_score`, and
+   `adk conformance test` against the recorded baselines. Tools that must not
+   run for real are simulated, so a failure means the agent changed, not the
+   backend. Any check below its threshold fails the job and blocks the merge.
+2. **Before each release**, the full evalset runs with the judged criteria too
+   (`final_response_match_v2`, rubrics, `hallucinations_v1`, `safety_v1`), and
+   the Gen AI evaluation service scores the release candidate against the
+   current version on the larger dataset. A candidate below the agreed success
+   criteria is not deployed. If you use Agents CLI, `agents-cli eval run` with
+   thresholds in its eval config exits non-zero on a miss, which is exactly what
+   a pipeline needs to gate on.
+3. **On a schedule**, the same suite runs against the unchanged production
+   version, to catch drift that no commit caused.
+4. **In production**, online monitors score a sample of live traces with
+   reference-free metrics, and alerts fire when a score falls.
+5. **Back to the dataset**: failing traces are reviewed, corrected, and added as
+   new cases, so step 1 tests every later change against them.
+
+Two rules keep the pipeline honest. Gate on **success criteria agreed in
+advance** (for example, trajectory 1.0 on the core set, hallucination score at
+least 0.9, no safety failures), not on whatever the last run scored. And keep
+the cheap deterministic checks at the front: they run in seconds, cost nothing
+per run and never disagree with themselves, so they can run on every commit,
+while the judged checks run where their cost and variance are worth it.
+
+<Quiz
+  id="gate-release-candidates"
+  objective="continuous-eval"
+  question="A bank requires every release candidate of its ADK agent to be checked automatically against agreed success criteria for tool execution, and failing candidates must not be deployed. Which approach meets this?"
+  choices={["Deploy every candidate and roll back when online monitors show a drop", "A CI step that runs the evalset with trajectory thresholds and fails the pipeline before the deploy step on a miss", "A weekly manual review of a sample of production traces", "An online monitor with a safety metric on the new version"]}
+  answer={1}
+  explanation="Only a pre-deployment gate stops a failing candidate: the evalset runs with thresholds for the tool-execution criteria, and a miss fails the pipeline before deploy. Online monitors and trace reviews see the candidate only after users do, and a safety metric does not check tool execution."
+/>
+
 ## Recap
 
 - By default, a call matches only with the same name and arguments. EXACT allows nothing
@@ -318,14 +744,29 @@ where it goes next.
   Choose the loosest mode that still fails the runs you care about.
 - Check what has one right answer (which tools, what order, what arguments)
   deterministically; use model judges for meaning, tone and groundedness.
+- `response_match_score` fails reworded replies; `final_response_match_v2`
+  judges meaning. Rubrics are yes/no checks you write; `hallucinations_v1`
+  checks support sentence by sentence, but grounded is not the same as correct.
+- The Gen AI evaluation service runs through the GenAI client: adaptive rubrics
+  (per-prompt tests, recommended), static rubrics (one fixed dimension),
+  computation-based and custom function metrics, managed agent metrics such as
+  `TOOL_USE_QUALITY`, and six trajectory metrics including precision and recall.
+- An autorater is a second model: choose its judge, sample it, flip pairwise
+  comparisons, and calibrate it against human ratings before it gates anything.
 - Neither a trajectory match nor a judge sees the identity behind a call; assert
   it from logs or traces.
-- Run reference-based checks in a CI gate and reference-free checks online, and
-  turn production failures into new cases.
+- Run deterministic checks on every change, judged checks before release,
+  scheduled runs for drift and reference-free monitors online, and turn
+  production failures into new cases.
 
 ## Sources
 
 - Google, Agent Development Kit documentation, "Evaluation criteria", github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md (retrieved 2026-11-17: tool_trajectory_avg_score with EXACT, IN_ORDER and ANY_ORDER, EXACT by default, per-invocation scores of 1.0 or 0.0 averaged over the case; response_match_score is ROUGE-1; judged criteria sample the judge model several times and take a majority vote; rubric_based_tool_use_quality_v1 for tool-use rules written in words, including prescribed workflows and call order; safety_v1 delegates to the Agent Platform Eval SDK; the efficiency criteria tool_call_count_v1, inference_call_count_v1, token_usage_v1 and invocation_duration_v1 are always on, never pass or fail a case, report INFORMATIONAL, and a threshold set on one is rejected).
 - Google, adk-python source, src/google/adk/evaluation/trajectory_evaluator.py (retrieved 2026-11-17: a call matches when its name and arguments are equal unless the ignore_args option is set; the three match algorithms).
 - Google, Agent Development Kit documentation, "Custom metrics", github.com/google/adk-docs/blob/main/docs/evaluate/custom_metrics.md (retrieved 2026-11-17: a custom metric is a Python function over the actual and expected invocations that returns an EvaluationResult).
-- Google Cloud, "Gen AI evaluation service overview" and "Determine evaluation metrics", docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview and …/determine-eval (retrieved 2026-11-17 from the pages' descriptions: test-driven evaluation and adaptive rubrics; rubric-based, computation-based and custom function metrics).
+- Google Cloud, [Gen AI evaluation service overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview) and [Define your evaluation metrics](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/determine-eval) (retrieved 2026-11-17 and 2026-12-03 from the pages' descriptions and navigation: test-driven evaluation and adaptive rubrics; rubric-based, computation-based and custom function metrics; two SDK tracks, the GenAI client and the evaluation module; pages on configuring and evaluating a judge model).
+- Google Cloud, [Evaluate Gen AI agents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-agents) (retrieved 2026-11-15 for the path's study blueprint: trajectory exact, in-order and any-order match, precision, recall and single tool use; latency and failure added automatically when the service runs the agent; Experiments integration).
+- Google, python-aiplatform source, [vertexai/_genai/evals.py](https://github.com/googleapis/python-aiplatform/blob/main/vertexai/_genai/evals.py) and [_evals_metric_loaders.py](https://github.com/googleapis/python-aiplatform/blob/main/vertexai/_genai/_evals_metric_loaders.py) (retrieved 2026-12-03: `client.evals.run_inference` takes a local file, Cloud Storage path, BigQuery table or DataFrame and a model name, a LiteLLM `provider/model` string, a callable, an Agent Runtime resource or an ADK agent; `evaluate`; `types.RubricMetric` names including FINAL_RESPONSE_QUALITY, TOOL_USE_QUALITY, HALLUCINATION, SAFETY, GENERAL_QUALITY, INSTRUCTION_FOLLOWING and the MULTI_TURN metrics; computation metrics exact_match, bleu, rouge_1, rouge_l_sum, tool_call_valid, tool_name_match, tool_parameter_key_match and tool_parameter_kv_match; `LLMMetric`, `MetricPromptBuilder` and custom_function metrics; judge sampling count 1 to 32).
+- Google, python-aiplatform source, [vertexai/evaluation/metrics](https://github.com/googleapis/python-aiplatform/tree/main/vertexai/evaluation) (retrieved 2026-12-03: the EvalTask module's trajectory metrics trajectory_exact_match, trajectory_in_order_match, trajectory_any_order_match, trajectory_precision, trajectory_recall and trajectory_single_tool_use, over reference_trajectory and predicted_trajectory columns).
+- Google, Agent Platform API reference, [AutoraterConfig](https://github.com/googleapis/python-aiplatform/blob/main/google/cloud/aiplatform_v1/types/evaluation_service.py) (retrieved 2026-12-03: sampling_count defaults to 4, between 1 and 32; flip_enabled defaults to true and swaps candidate and baseline for half of the samples in pairwise metrics to reduce bias; autorater_model may be a publisher model or a tuned autorater endpoint).
+- Google, Agent Development Kit documentation, [Why evaluate agents](https://github.com/google/adk-docs/blob/main/docs/evaluate/index.md) (retrieved 2026-12-03: recommendations on criteria, including response_match_score and tool_trajectory_avg_score for CI and final_response_match_v2 for trusted references; criteria that need a Google Cloud project; `AgentEvaluator.evaluate` under pytest; `adk eval`; `adk conformance test` in CI).

@@ -1,9 +1,9 @@
 ---
 title: Building evaluation datasets for agents
-summary: You cannot tell whether a change helped without fixed cases to compare on. Build a golden dataset that records the expected tool calls as well as the answer, cover edge and adversarial cases, and choose an ADK test file, an evalset or a simulated user.
+summary: You cannot tell whether a change helped without fixed cases to compare on. Build a golden dataset that records the expected tool calls as well as the answer, cover edge, adversarial and stateful cases, keep tests stable with simulated tools and recorded replays, and shape the same cases for the Gen AI evaluation service.
 tags: [agentic-ai, agents, evaluation, adk]
 difficulty: intermediate
-estimatedMinutes: 25
+estimatedMinutes: 45
 level: 200
 prerequisites: [agentic-ai/agent-quality-basics]
 objectives:
@@ -13,6 +13,10 @@ objectives:
     statement: "Add edge and adversarial cases that reflect production risk, not just happy paths."
   - id: evalset-vs-test
     statement: "Choose an ADK test file or an evalset for a testing need, and say when user simulation fits better than a fixed script."
+  - id: stable-tests
+    statement: "Keep evaluation stable against changing backends with simulated tools or recorded conformance tests, and say what each one checks."
+  - id: service-dataset
+    statement: "Shape golden cases for the Gen AI evaluation service, grow them from reviewed production traces and keep the dataset current."
 videos:
   - youtubeId: 20W-tHXcsb4
     title: "Stop guessing and start testing your AI agents with ADK"
@@ -52,6 +56,18 @@ flashcards:
     objective: edge-cases
     front: Beyond happy paths, which kinds of case belong in an agent's golden dataset?
     back: "Edge cases (missing or ambiguous data, limits, empty tool results, tool errors), cases where the right move is to ask or to refuse, and adversarial cases (prompt injection, attempts to get an action the policy forbids)."
+  - id: intermediate-responses
+    objective: golden-set
+    front: "A root agent delegates to sub-agents, and a bug once skipped a sub-agent while the final reply still looked right. What should each case record besides the input and the final reply?"
+    back: "The expected tool trajectory and the expected intermediate responses from the sub-agents, so a case can show the work went through the right agents, not only that the last message reads well."
+  - id: conformance-vs-evalset
+    objective: stable-tests
+    front: "How does an ADK conformance test differ from an evalset run?"
+    back: "A conformance test replays a scenario and flags any deviation from a recorded baseline of model requests, responses and tool calls: it detects change. An evalset run scores behaviour against criteria and thresholds: it judges whether the behaviour is acceptable, tolerating what you allow."
+  - id: service-dataset-columns
+    objective: service-dataset
+    front: "Which columns does a Gen AI evaluation service dataset need for trajectory metrics, and what if responses are missing?"
+    back: "prompt, reference_trajectory (each call a tool_name and tool_input) and predicted_trajectory. If the agent's responses and trajectories are missing, run_inference runs the agent on each prompt and fills them in."
 quiz:
   - id: answers-only-evalset
     objective: golden-set
@@ -98,8 +114,36 @@ quiz:
       - "A test file per question order, all run together in pytest"
     answer: 0
     explanation: "A simulated user generates each reply from the plan and the conversation so far, so it follows whatever order the agent asks in. A longer script, or one test file per order, grows with every combination and still breaks the next time the agent changes how it asks."
+  - id: flaky-live-backend
+    objective: stable-tests
+    question: "In CI, an agent's eval fails at random because the live order API returns different data from day to day. The team needs failures to mean the agent regressed. What should they do?"
+    choices:
+      - "Raise the timeouts and add retries on the live API"
+      - "Replace the live calls with simulated or recorded tool responses, then keep the trajectory checks"
+      - "Lower the trajectory threshold until the eval passes"
+      - "Move the evaluation to online monitoring only"
+    answer: 1
+    explanation: "The failures come from changing data, not from the agent. Simulated tools or recorded replays give every run the same inputs, so trajectory checks catch real changes in tool choice and order. Retries do not make the data stable, a lower threshold hides real regressions, and online monitoring sees problems only after release."
+  - id: state-dependent-rule
+    objective: edge-cases
+    question: "An agent must offer a retention discount only to premium customers, reading the tier from session state. How should the evalset prove both sides of the rule?"
+    choices:
+      - "One case with a premium customer and a high response threshold"
+      - "Two cases with the same message and different initial state, one expecting the discount call and one not"
+      - "A simulated user with a premium persona"
+    answer: 1
+    explanation: "The rule has two sides, so it needs two cases. Each evalset case has its own initial state; the premium case expects offer_discount and the standard case does not, so the default exact match fails the standard case if the discount is offered. A single premium case never tests the withholding, and a persona changes how the user talks, not the account's state."
+  - id: save-regression-case
+    objective: golden-set
+    question: "A developer reproduces an edge case in adk web (rebooking a flight that was already cancelled) and the agent now handles it correctly after a prompt fix. How should she turn it into a regression case?"
+    choices:
+      - "Add the current session to an evalset from the Eval tab, then review the expected trajectory and reply"
+      - "Copy the chat transcript into the agent's instructions as an example"
+      - "Write a new conversation scenario for user simulation"
+    answer: 0
+    explanation: "The Eval tab's Add current session saves the conversation as a case with its tool calls and reply. Reviewing it makes sure what was recorded is what should happen. Pasting it into the instructions is prompting, not testing, and a scenario fits branching conversations, not a fixed reproduction."
 status: published
-updated: "2026-11-17"
+updated: "2026-12-03"
 ---
 
 <ReadAlong title="Listen to this lesson" />
@@ -293,19 +337,158 @@ conversations. Try it in Google's codelab, [Evaluating Agents with ADK](https://
 
 <Flashcard id="simulation-tradeoff" objective="evalset-vs-test" front="What do you give up when you evaluate with a simulated user?" back="Reference-based checks. With no fixed expected reply or trajectory, nothing can be compared with a reference, so you score with criteria that need none, such as rubrics, grounding, safety and multi-turn task success. You also add model calls and run-to-run variation." />
 
+## Cases for multi-agent and stateful agents
+
+Two kinds of agent need more from each case than a single agent answering one
+question.
+
+**Agents that delegate.** Say a claims agent hands off to a coverage sub-agent
+and a fraud-check sub-agent before it replies. A past bug skipped the fraud
+check, and the final answer still looked right. A case that records only the
+reply cannot catch that again. Record the **expected intermediate responses**
+too: the messages the sub-agents should produce on the way, alongside the
+expected tool trajectory. They are how a case proves the work went through the
+right agents, not just that the last message reads well.
+
+**Agents whose behaviour depends on state.** Say a support agent reads the
+customer's plan from session state and must offer a retention discount only to
+premium customers. One case is not enough, because the rule has two sides.
+Write a pair with the **same user message and different initial state**:
+
+| Case | `session_input.state` | Expected trajectory | Expected reply |
+|---|---|---|---|
+| `retention-premium` | `{ "plan_tier": "premium" }` | `get_account`, `offer_discount` | Offers the discount |
+| `retention-standard` | `{ "plan_tier": "standard" }` | `get_account` | Does not offer it |
+
+An evalset holds both, each with its own initial state, which is one reason to
+use an evalset rather than a test file here. With the default exact match, an
+`offer_discount` call in the standard case fails it.
+
+A case can also carry **its own rubrics**. A rubric-based criterion in the eval
+config applies its rubrics to every case; rubrics listed in a case's `rubrics`
+field, with a type that matches the criterion, are added for that case only.
+That keeps case-specific checks, such as "does not quote a price for a product
+it did not look up", next to the case they belong to.
+
+<Flashcard id="state-pairs" objective="edge-cases" front="A rule says premium customers get a discount and standard customers do not. How do you cover it in an evalset?" back="Write a pair of cases with the same user message and different initial session state: one premium (the expected trajectory includes the discount call) and one standard (it does not). Each side of the rule gets its own case." />
+
+## Stable cases: replay instead of live backends
+
+A golden dataset is only useful if a failure means the agent changed. When the
+tools call live systems, a test can fail because an order's status changed in
+the database overnight. You have two ways to take the backend out of the
+picture.
+
+- **Simulate the tools**, as above: the agent's calls go to a mock or to fixed
+  injected responses, so every run sees the same data, and you can inject the
+  faults you want to test.
+- **Record and replay** with ADK's <Term id="conformance test">conformance
+  tests</Term>. Each test is a folder under `tests/<category>/<case>/` with a
+  `spec.yaml` that names the agent and the user messages. You do not write the
+  baseline by hand. Start `adk web` with the recordings plugin, run
+  `adk conformance record tests/<category>/<case> none`, and ADK runs the
+  scenario and saves `generated-recordings.yaml` (every model request and
+  response and every tool call) and `generated-session.yaml`. From then on,
+  `adk conformance test` replays the scenario and compares the agent's live
+  model requests, responses and tool calls with the recording. Any deviation
+  fails the command, so CI can block the pull request.
+
+```yaml
+# tests/core/balance_query/spec.yaml
+description: "Looks up the balance with get_balance and reports it."
+agent: "banking_agent"
+user_messages:
+  - text: "What's the balance on my checking account?"
+```
+
+The two answer different questions. An evalset with criteria asks "is this
+behaviour acceptable?" and tolerates what you allow (a reworded reply, an extra
+read-only call). A conformance test asks "did anything change from the verified
+recording?" and flags every difference. Use conformance tests to guard core
+flows against unintended change, and re-record the baseline, after review, when
+a change is intended.
+
+<Quiz
+  id="conformance-next-step"
+  objective="stable-tests"
+  question="A team wants pull requests blocked if a change makes its ADK agent's model requests, responses or tool calls deviate from verified behaviour. They have written tests/core/balance_query/spec.yaml. What should they do next?"
+  choices={["Hand-write generated-recordings.yaml from a sample session", "Start adk web with the recordings plugin and run adk conformance record to create the baseline", "Run adk conformance test in CI now; it records the baseline on its first run", "Convert spec.yaml to an evalset and run adk eval"]}
+  answer={1}
+  explanation="Conformance tests compare against a recorded baseline, and ADK says not to write the baseline files by hand: record them with the recordings plugin and adk conformance record. After that, adk conformance test in CI fails the pull request on any deviation. The test command does not create the baseline, and an evalset judges acceptability rather than detecting change."
+/>
+
+## Datasets for the Gen AI evaluation service
+
+The Gen AI evaluation service, covered in the criteria lesson, takes the same
+golden cases in a table rather than ADK's JSON. Each row is one case, and the
+columns say what you have:
+
+| Column | Holds | Needed for |
+|---|---|---|
+| `prompt` | The user's input | Always |
+| `reference` | The reply you would accept | Reference-based response metrics |
+| `reference_trajectory` | The expected calls, each a `tool_name` and its `tool_input` | Trajectory metrics |
+| `response` | The agent's reply | Scoring, if you already have it |
+| `predicted_trajectory` | The calls the agent made | Trajectory metrics, if you already have them |
+
+You can keep the table as a local file, in Cloud Storage, in BigQuery or in a
+pandas DataFrame. If `response` and `predicted_trajectory` are empty, the
+service's `run_inference` step runs the agent (a deployed Agent Runtime agent or
+a local ADK agent) on each prompt and fills them in. If they are already there,
+for example because you sampled them from production traces, you skip straight
+to scoring.
+
+That second path is how production feeds the dataset. Export traces that
+monitors flagged or users complained about, review each one, write the reply and
+trajectory the agent should have produced into `reference` and
+`reference_trajectory`, and the row becomes a golden case.
+
+## Keeping a dataset golden
+
+A dataset decays like code does. A few habits keep it trustworthy:
+
+- **Version it with the agent.** Keep evalsets and test files in the same
+  repository as the agent's code and review changes to them like code. A
+  pull request that changes the agent's behaviour should usually change cases
+  too, and a reviewer should see both.
+- **Tag every case** by kind (happy path, edge, adversarial), by task and by
+  the policy it guards. Report scores per tag: an average of 0.95 can hide an
+  adversarial slice at 0.6.
+- **Grow it from failures, not guesses.** Every production failure and every
+  bug becomes a case before it is fixed, so the fix is proven and the bug cannot
+  quietly return.
+- **Retire what no longer applies.** When a policy changes, update or remove
+  the cases that encoded the old one, or the dataset will fail correct
+  behaviour and teach the team to ignore it.
+- **Do not tune the agent to the dataset alone.** If every prompt change is
+  checked against the same few cases, the agent can get better at those cases
+  and worse at everything else. Keep adding fresh cases from real traffic, and
+  watch online scores as well as offline ones.
+
 ## Recap
 
 - A golden dataset is a fixed set of cases you run on every version, so changes
   can be compared.
 - Each case records the input, the expected tool trajectory and the expected
-  reply, from a known initial state.
-- Cover edge and adversarial cases, and record what must not happen.
+  reply, from a known initial state; for multi-agent systems, the expected
+  intermediate responses too.
+- Cover edge and adversarial cases, record what must not happen, and test both
+  sides of a state-dependent rule with paired cases.
 - Use a test file for fast checks of one session, an evalset for many longer
   sessions, and user simulation when the conversation can branch.
+- Take live backends out of the picture with simulated tools or recorded
+  conformance tests, so a failure means the agent changed.
+- For the Gen AI evaluation service, the same cases become rows with prompt,
+  reference and reference trajectory columns; production traces, reviewed and
+  corrected, become new rows.
+- Version, tag, grow and prune the dataset like code.
 
 ## Sources
 
 - Google, Agent Development Kit documentation, "Why evaluate agents", github.com/google/adk-docs/blob/main/docs/evaluate/index.md (retrieved 2026-11-17: test files hold a single session for unit-style checks; evalsets hold multiple sessions for integration tests; each turn's user content, expected tool trajectory, intermediate responses and final response; capturing sessions with the web UI's Eval tab; default criteria tool_trajectory_avg_score 1.0 and response_match_score 0.8; criteria that need expected data are not supported with user simulation).
+- Google, Agent Development Kit documentation, [Why evaluate agents: conformance testing](https://github.com/google/adk-docs/blob/main/docs/evaluate/index.md) (retrieved 2026-12-03: the tests/category/case folder layout with spec.yaml, generated-recordings.yaml and generated-session.yaml; do not write the baseline by hand; record with adk web and the RecordingsPlugin, then adk conformance record with the streaming mode none or sse; replay mode compares live model requests, responses and tool calls with the recording; adk conformance test fails on deviations and suits CI; expected intermediate agent responses matter in multi-agent systems; each eval has its own initial session state).
+- Google, Agent Development Kit documentation, [Evaluation criteria: rubrics on eval cases](https://github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md) (retrieved 2026-12-03: rubrics attached to an EvalCase with a matching type are added to the criterion-level rubrics).
+- Google, python-aiplatform source, [vertexai/_genai/evals.py](https://github.com/googleapis/python-aiplatform/blob/main/vertexai/_genai/evals.py) and [vertexai/evaluation](https://github.com/googleapis/python-aiplatform/tree/main/vertexai/evaluation) (retrieved 2026-12-03: run_inference reads a local file, Cloud Storage path, BigQuery table or DataFrame and runs an Agent Runtime agent or an ADK agent; prompt, reference, response, reference_trajectory and predicted_trajectory columns).
 - Google, Agent Development Kit documentation, "User simulation", github.com/google/adk-docs/blob/main/docs/evaluate/user-sim.md (retrieved 2026-11-17: ConversationScenario with starting_prompt, conversation_plan and user_persona; the example of an agent asking for two values one at a time or both at once).
 - Google, Agent Development Kit documentation, "Evaluation criteria", github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md (retrieved 2026-11-17: match types EXACT, IN_ORDER and ANY_ORDER, with EXACT the default; which criteria support user simulation).
 - Google Codelabs, "Evaluating Agents with ADK", codelabs.developers.google.com/adk-eval/instructions (found by search on 2026-11-17; linked as a lab, not used as a source for the lesson's claims).
