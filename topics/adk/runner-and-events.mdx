@@ -1,0 +1,252 @@
+---
+title: How ADK runs an agent
+summary: Drive an agent from Python with a Runner, read the stream of events one turn produces, and see when the Runner commits a state change to the session.
+tags: [adk, agents, runtime, events]
+difficulty: beginner
+estimatedMinutes: 45
+level: 100
+prerequisites: [adk/adk-project-anatomy]
+relatedTo: [agentic-ai/the-agent-loop]
+objectives:
+  - id: drive-runner
+    statement: "Run an agent from Python with a Runner and a session service."
+  - id: read-events
+    statement: "Identify each event in a turn and which one is the final response."
+  - id: explain-state-delta
+    statement: "Explain why state changes travel as event deltas and when they are committed."
+flashcards:
+  - id: invocation-vs-session
+    objective: drive-runner
+    front: What is the difference between a session and an invocation in ADK?
+    back: "A session is one conversation: its events and its state, kept by a session service. An invocation is everything ADK does in response to one user message in that session; every event it yields carries the same invocation id."
+  - id: who-commits-state
+    objective: explain-state-delta
+    front: Who saves a state change to the session, and when?
+    back: "The Runner. A tool or callback records the change in its context; the change rides on the next event it yields as `actions.state_delta`, and the Runner commits it through the session service when it processes that event. Partial (streaming) events are forwarded but their actions are not committed."
+  - id: final-response-rule
+    objective: read-events
+    front: When does `event.is_final_response()` return True for an ordinary model reply?
+    back: "When the event has no function calls, no function responses, is not a partial streaming chunk and does not end with a code execution result. It is also True when a tool asked to skip summarization, or a long-running tool was called."
+quiz:
+  - id: order-the-events
+    objective: read-events
+    question: "The helpdesk answers \"What's the status of T-1042?\" by calling lookup_ticket once. In what order does runner.run_async yield its events?"
+    choices:
+      - "Final text, then the function call, then the function response"
+      - "Function call, then function response, then final text"
+      - "Function response, then function call, then final text"
+    answer: 1
+    explanation: "The model first answers with a function call, which ADK yields as an event. ADK then runs the tool and yields its result as a function response event, sends that result back to the model, and yields the model's text, the only one of the three that is_final_response() marks as final. The user's message is added to the session before the agent starts, but run_async does not yield it."
+  - id: show-which-event
+    objective: read-events
+    question: "Your chat front end prints every event's text as the agent's answer, and users complain about seeing raw tool output. What should it do instead?"
+    choices:
+      - "Print only events whose author is the agent's name"
+      - "Print only the last event the Runner yields in the turn"
+      - "Print the text of events where is_final_response() is True"
+    answer: 2
+    explanation: "is_final_response() is the helper ADK provides for exactly this: it excludes function calls, function responses and partial streaming chunks. Filtering by author does not work, because the function call and function response events also carry the agent's name. The last event is usually the final text, but not always: with skip_summarization or a long-running tool, the turn's final event is a tool result. Rely on the helper rather than on position."
+  - id: delta-on-which-event
+    objective: explain-state-delta
+    question: "lookup_ticket runs tool_context.state[\"last_ticket\"] = ticket_id. On which event does that change appear, and when is it saved?"
+    choices:
+      - "On the function response event, saved when the Runner processes that event"
+      - "On the final text event, saved when the whole turn finishes"
+      - "On no event: the tool writes straight to the session service when the line runs"
+    answer: 0
+    explanation: "ADK attaches the tool's state changes to the event that carries the tool's result, as actions.state_delta. The Runner commits the delta through the session service when it processes that event, before the agent resumes. Tools never write to storage directly; that is what lets the same agent run on an in-memory, database or managed session service."
+  - id: lost-state-change
+    objective: explain-state-delta
+    question: "A tool sets a state value, then raises an exception before it returns. The turn fails. What happens to the value?"
+    choices:
+      - "It is saved, because the assignment ran before the exception"
+      - "It is lost, because no event carrying the delta reached the Runner"
+      - "It is saved on the user's next message, when the Runner retries the turn"
+    answer: 1
+    explanation: "A state change is only guaranteed once the event that carries it has been yielded and processed by the Runner. Code later in the same invocation could read the uncommitted value (a dirty read), but if the invocation fails first, the change never reaches the session service. Nothing replays a failed turn's state on the next message."
+status: draft
+updated: "2026-12-06"
+---
+
+## One question, one turn, many events
+
+In the last lesson `adk run`, `adk web` and `adk api_server` all ran your agent.
+None of them runs it directly: each creates a <Term>Runner</Term> and asks it to
+handle the message. Your own Python code does the same, and the Runner is where
+every later chapter (state, callbacks, evaluation, tracing, resume) plugs in.
+
+[The agent loop](/topics/agentic-ai/the-agent-loop/) traced a request through
+model calls and tool calls as an idea. This lesson is the same loop as ADK
+implements it, and the record it leaves behind.
+
+<Figure
+  src="/media/adk-runner-event-loop.svg"
+  alt="The Runner sends the user's message to the agent. The agent yields events one at a time: a function call, a function response carrying a state delta, and the final text. After each event the agent pauses while the Runner appends the event to the session through the session service and commits any state delta, then the agent resumes."
+  caption="The agent yields an event and pauses; the Runner records it in the session and commits its state delta; then the agent resumes."
+  width={720}
+/>
+
+- A <Term>session</Term> is one conversation: its history and its state, stored
+  by a session service.
+- An <Term>invocation</Term> is everything ADK does in response to one user
+  message.
+- An <Term>event</Term> is one record in the session's history: model output, a
+  tool call, a tool result, or a change of state.
+
+## Drive the helpdesk from Python
+
+<Steps>
+<Step id="create-runner" title="Create a session service and a Runner" objective="drive-runner">
+
+Reuse the helpdesk from the last lesson. A Runner needs the agent, an app name
+and somewhere to keep sessions; `InMemorySessionService` keeps them in the
+process, which is enough for now (chapter 3 makes them persistent).
+
+```python
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from helpdesk.agent import root_agent
+
+session_service = InMemorySessionService()
+runner = Runner(app_name="helpdesk_app", agent=root_agent, session_service=session_service)
+
+session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+```
+
+The session service is async, like the rest of ADK's runtime. In a notebook you
+can `await` at the top level; in a script, wrap the code in `asyncio.run`.
+
+</Step>
+<Step id="send-a-message" title="Send one message and print every event" objective="read-events">
+
+`run_async` takes the user's message and yields events as they happen.
+
+```python
+from google.genai import types
+
+message = types.Content(role="user", parts=[types.Part(text="What's the status of T-1042?")])
+
+async for event in runner.run_async(user_id="u_1", session_id=session.id, new_message=message):
+    for part in event.content.parts if event.content else []:
+        if part.function_call:
+            print(event.author, "CALL", part.function_call.name, part.function_call.args)
+        if part.function_response:
+            print(event.author, "RESULT", part.function_response.response)
+        if part.text:
+            print(event.author, "TEXT", part.text)
+    print("   state_delta:", event.actions.state_delta, "| final:", event.is_final_response())
+```
+
+</Step>
+<Step id="read-the-output" title="Read the stream" objective="read-events">
+
+For a question that needs one tool call, the Runner yields three events, all
+authored by the agent and all carrying the same `invocation_id`:
+
+```text
+helpdesk CALL lookup_ticket {'ticket_id': 'T-1042'}
+   state_delta: {} | final: False
+helpdesk RESULT {'status': 'success', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+   state_delta: {} | final: False
+helpdesk TEXT Ticket T-1042 is open: the VPN drops every hour. ...
+   state_delta: {} | final: True
+```
+
+1. **Function call.** The model's reply was a request to call `lookup_ticket`. ADK
+   yields it before running the tool.
+2. **Function response.** ADK ran your function and yields the result it will
+   send back to the model.
+3. **Final text.** The model's answer, the only event where
+   <Term id="is_final_response">is_final_response()</Term> is true.
+
+The model's wording varies from run to run; the shape of the stream does not.
+The user's message is in the session too: the Runner appends it before the agent
+starts, but `run_async` does not yield it back to you.
+
+</Step>
+<Step id="see-a-state-delta" title="Make a tool change state" objective="explain-state-delta">
+
+Give `lookup_ticket` access to its tool context, and remember which ticket the
+user asked about:
+
+```python
+from google.adk.tools.tool_context import ToolContext
+
+def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
+    """Returns the status and summary of one helpdesk ticket.
+
+    Args:
+        ticket_id: The ticket id, for example "T-1042".
+    """
+    tool_context.state["last_ticket"] = ticket_id
+    ...
+```
+
+ADK fills `tool_context` itself and hides it from the model, which still sees
+only `ticket_id`. Run the turn again and the function response event now reads
+`state_delta: {'last_ticket': 'T-1042'}`. Fetch the session afterwards and the
+value is in its state:
+
+```python
+session = await session_service.get_session(app_name="helpdesk_app", user_id="u_1", session_id=session.id)
+print(session.state)        # {'last_ticket': 'T-1042'}
+print(len(session.events))  # 4: the user's message and the three events above
+```
+
+</Step>
+<Step id="compare-dev-ui" title="Find the same events in adk web" objective="read-events">
+
+Ask the same question in `adk web`. Its event list shows the same function call,
+function response and text, each one clickable to see the full event, and its
+state panel shows `last_ticket`. The `/run` endpoint of `adk api_server` returns
+the same events as JSON. The CLI, the dev UI, the API server and your code all
+read one stream.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 2 of the chapter 1
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-01-first-agent.ipynb)
+runs this loop and prints the events, with a Gemini API key or the offline
+stand-in model.
+
+## Why state changes ride on events
+
+A tool that writes `tool_context.state["last_ticket"]` does not touch the
+database. The change is recorded in the invocation's context and attached to the
+next event the agent yields, as its <Term>state delta</Term>
+(`event.actions.state_delta`). The agent then **pauses**. The Runner hands the
+event to the session service, which appends it to the history and applies the
+delta. Only then does the agent **resume**, and from that point the committed
+value is guaranteed.
+
+That hand-off buys three things:
+
+- **One write path.** Your tools never know whether sessions live in memory, in a
+  database or in a managed service on Google Cloud. Swapping the session service
+  (chapter 3) changes nothing in the agent.
+- **A complete history.** Every change of state is an event, so the dev UI,
+  traces and evaluations can show what changed and when.
+- **Clean streaming.** When the model streams, ADK yields many `partial` events
+  for one reply. The Runner forwards them to the user at once but commits
+  actions only from the final, non-partial event, so a delta is applied once.
+
+<Callout type="warning">Code later in the same invocation can read a value you set before its event is committed (the ADK docs call it a dirty read). Don't build critical logic on it: if the invocation fails before the event reaches the Runner, the change is gone.</Callout>
+
+<Quiz
+  id="partial-events-delta"
+  objective="explain-state-delta"
+  question="With streaming on, the model's reply arrives as twelve partial events followed by one complete event. Which of them does the Runner commit actions from?"
+  choices={["All thirteen, so the state is always up to date with what the user sees", "Only the complete, non-partial event at the end", "Only the first partial event, so the change lands as early as possible"]}
+  answer={1}
+  explanation="The Runner forwards partial events upstream immediately, so the user sees text as it is generated, but it skips their actions. It commits the state and artifact deltas once, from the final non-partial event. Committing from every chunk would apply the same change repeatedly; committing from the first would apply it before the reply is complete."
+/>
+
+<Callout type="note">ADK 2.0 runs every agent as a node of its workflow runtime, so each event also carries a `node_info` field (for the helpdesk, a path like `helpdesk@1`). It becomes useful in chapter 5, when one turn runs several nodes.</Callout>
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Runtime event loop](https://github.com/google/adk-docs/blob/main/docs/runtime/event-loop.md) (retrieved 2026-12-06: the Runner's role, yield, pause and resume, state commitment timing, dirty reads, partial events skip action processing).
+- Google, Agent Development Kit documentation, [Events](https://github.com/google/adk-docs/blob/main/docs/events/index.md) (retrieved 2026-12-06: event structure, `actions.state_delta`, the rules for `is_final_response()`).
+- Google, Agent Development Kit documentation, [ADK 2.0](https://github.com/google/adk-docs/blob/main/docs/2.0/index.md) (retrieved 2026-12-06: the workflow runtime; events gain `node_info` and `output`).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson's code was run against with a scripted model: three events per one-tool turn, the delta on the function response event, four events in the session).

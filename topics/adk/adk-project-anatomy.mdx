@@ -1,0 +1,314 @@
+---
+title: ADK project anatomy
+summary: Scaffold an ADK agent project, point it at the Gemini API or Google Cloud, and run the same agent in the terminal, the dev UI and over HTTP.
+tags: [adk, agents, python, setup]
+difficulty: beginner
+estimatedMinutes: 40
+level: 100
+relatedTo: [agentic-ai/what-is-an-agent, agentic-ai/adk-agents-and-tools]
+objectives:
+  - id: scaffold-project
+    statement: "Scaffold an ADK project and name the file and symbol the CLI loads."
+  - id: choose-credentials
+    statement: "Configure a Gemini API key or a Google Cloud backend and say which variable selects it."
+  - id: run-three-ways
+    statement: "Run one agent with adk run, adk web and adk api_server, and say when each fits."
+  - id: code-or-config
+    statement: "Choose a Python agent or an Agent Config YAML agent for a requirement."
+flashcards:
+  - id: what-cli-loads
+    objective: scaffold-project
+    front: When you run `adk run helpdesk`, what does ADK look for?
+    back: "A variable named `root_agent`: first in `helpdesk/agent.py`, then in the `helpdesk` package itself, then a `helpdesk/root_agent.yaml` Agent Config file. If none exists, it stops with \"No root_agent found\"."
+  - id: backend-switch
+    objective: choose-credentials
+    front: Which environment variable switches an ADK agent between the Gemini API and Google Cloud?
+    back: "`GOOGLE_GENAI_USE_ENTERPRISE`: `0` (or false) uses the Gemini API with `GOOGLE_API_KEY`; `1` (or true) uses Google Cloud with `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and Application Default Credentials. Older ADK versions call it `GOOGLE_GENAI_USE_VERTEXAI`."
+  - id: entry-points
+    objective: run-three-ways
+    front: What is each of `adk run`, `adk web` and `adk api_server` for?
+    back: "`adk run`: chat in the terminal. `adk web`: a browser dev UI that shows every event, the state and traces, for development only. `adk api_server`: a FastAPI server so other code can create sessions and send messages over HTTP."
+quiz:
+  - id: no-root-agent
+    objective: scaffold-project
+    question: "`adk run helpdesk` stops with \"No root_agent found for 'helpdesk'\". The folder holds `agent.py`, which defines `helpdesk_agent = Agent(...)`. What is the fix?"
+    choices:
+      - "Rename the variable to root_agent, the name the CLI looks for"
+      - "Run the command from inside the helpdesk folder instead of its parent"
+      - "Add GOOGLE_API_KEY to the .env file so the agent can be created"
+    answer: 0
+    explanation: "The CLI imports the package and looks for a variable called root_agent (in agent.py, the package, or a root_agent.yaml). Any other name is invisible to it. The working directory is not the problem: the message shows ADK found the helpdesk folder and searched it. A missing API key fails later, when the model is first called, with a different message."
+  - id: switch-to-cloud
+    objective: choose-credentials
+    question: "Your agent works on a Gemini API key. Your company now requires all model calls to go through its Google Cloud project. What changes in the agent's Python code?"
+    choices:
+      - "The model string, which must name a Google Cloud model endpoint"
+      - "Nothing: you change the environment variables and sign in with gcloud"
+      - "The import, from the Gemini API client to the Google Cloud client"
+    answer: 1
+    explanation: "The backend is chosen by configuration: set GOOGLE_GENAI_USE_ENTERPRISE to 1 (or true), set GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION, and give it credentials (gcloud auth application-default login on your machine, a service account in production). The agent definition, including a Gemini model name such as gemini-flash-latest, stays the same."
+  - id: which-entry-point
+    objective: run-three-ways
+    question: "A teammate's web app must send helpdesk questions to your agent and show the replies. Which way of running the agent fits that?"
+    choices:
+      - "adk web, because it already has a chat interface the web app can embed"
+      - "adk run, piping the web app's messages into the terminal session"
+      - "adk api_server, which exposes sessions and runs as HTTP endpoints"
+    answer: 2
+    explanation: "adk api_server serves the agent over HTTP: the web app creates a session (POST /apps/{app}/users/{user}/sessions) and sends each message to /run or /run_sse. adk web is a development tool, and the ADK docs say not to use it in production. adk run is an interactive terminal for a person, not an interface for another program."
+  - id: yaml-limit
+    objective: code-or-config
+    question: "Which requirement means the helpdesk agent should stay a Python agent rather than move to an Agent Config YAML file?"
+    choices:
+      - "It needs a name, a model, a description and an instruction"
+      - "Product managers want to edit the instruction without touching code"
+      - "It must run on a model that needs constructor arguments in code, such as LiteLlm"
+    answer: 2
+    explanation: "A YAML agent's model key takes only a model name string; a model object such as LiteLlm must still be built in Python and referenced from model_code. Name, model, description and instruction are exactly what YAML handles well, and editing an instruction without code is a reason to choose YAML, not to avoid it. Agent Config is also still experimental in the Python CLI, so production agents in this path stay in Python."
+status: draft
+updated: "2026-12-06"
+---
+
+## The project you will build
+
+Across this path you build one agent: an IT helpdesk that answers questions from
+a knowledge base, looks up and files tickets, asks a person before it resets a
+password, splits work between specialists, and ends up evaluated and deployed on
+Google Cloud. Each chapter adds one capability to the same code.
+
+This lesson is the empty folder. Google's
+<Term id="adk">Agent Development Kit (ADK)</Term> is an open-source framework for
+building agents in code; it runs in Python, TypeScript, Go, Java and Kotlin, and
+this path uses Python. If agents are new to you, read
+[What is an agent?](/topics/agentic-ai/what-is-an-agent/) first: this path
+assumes the idea of a model calling tools in a loop and goes straight to code.
+
+## What ADK loads
+
+An ADK project is an ordinary Python package with one rule: it exposes a variable
+named <Term>root_agent</Term>. Everything the CLI does starts from that object.
+
+<Figure
+  src="/media/adk-project-anatomy.svg"
+  alt="A helpdesk folder holding agent.py with root_agent, __init__.py, .env and .gitignore, and a .adk folder of local session data. Arrows from the parent folder lead to adk run, adk web and adk api_server, which all load the same root_agent."
+  caption="One package, one root_agent, three ways to run it. The CLI runs from the folder that contains the agent package."
+  width={720}
+/>
+
+- **`agent.py`** defines `root_agent`. ADK searches `helpdesk.agent.root_agent`,
+  then `helpdesk.root_agent`, then `helpdesk/root_agent.yaml`, in that order.
+- **`__init__.py`** imports `agent`, so the package exposes it.
+- **`.env`** holds the model credentials. ADK loads it when it loads the agent.
+- **`.gitignore`** keeps `.env` and `.adk/` out of git. `.adk/` is where `adk web`
+  keeps local sessions and artifacts between restarts.
+
+## Build and run it
+
+<Steps>
+<Step id="install-adk" title="Install a pinned ADK" objective="scaffold-project">
+
+Create a virtual environment and install ADK. Pin the version: ADK ships a minor
+release about every two weeks, and this path's code is checked against 2.16.0,
+which needs Python 3.11 or later.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install "google-adk==2.16.0"
+adk --version
+```
+
+</Step>
+<Step id="adk-create" title="Scaffold the helpdesk package" objective="scaffold-project">
+
+`adk create` writes the package for you. Pass the model and your key to skip its
+prompts (get a free key on the [Google AI Studio API keys page](https://aistudio.google.com/app/apikey)):
+
+```bash
+adk create helpdesk --model gemini-flash-latest --api_key "$GEMINI_API_KEY"
+```
+
+It creates `helpdesk/agent.py`, `__init__.py`, `.env` and `.gitignore`, and warns
+you that the key now sits in `.env`. That is fine on your laptop and never fine
+in a repository or a container image.
+
+</Step>
+<Step id="pick-backend" title="Pick the model backend" objective="choose-credentials">
+
+The generated `.env` uses the Gemini API:
+
+```bash title="helpdesk/.env"
+GOOGLE_GENAI_USE_ENTERPRISE=0
+GOOGLE_API_KEY=your-key
+```
+
+To send the same calls through your Google Cloud project instead, sign in once
+with `gcloud auth application-default login` and change the file:
+
+```bash title="helpdesk/.env"
+GOOGLE_GENAI_USE_ENTERPRISE=1
+GOOGLE_CLOUD_PROJECT=your-project-id
+GOOGLE_CLOUD_LOCATION=us-central1
+```
+
+The agent code does not change. One variable picks the backend.
+<Term id="google_genai_use_enterprise">GOOGLE_GENAI_USE_ENTERPRISE</Term> was
+called `GOOGLE_GENAI_USE_VERTEXAI` in older ADK versions, and most tutorials
+still use the old name; both work. In production, credentials come from a
+service account or a secret manager, never from `.env` (chapter 7).
+
+</Step>
+<Step id="first-helpdesk-agent" title="Write the first helpdesk agent" objective="scaffold-project">
+
+Replace the generated agent with a helpdesk that has one stub tool. Chapter 2 is
+about tools; for now, note that a plain Python function in `tools` becomes a
+tool the model can call.
+
+```python title="helpdesk/agent.py"
+from google.adk.agents import Agent
+
+def lookup_ticket(ticket_id: str) -> dict:
+    """Returns the status and summary of one helpdesk ticket.
+
+    Args:
+        ticket_id: The ticket id, for example "T-1042".
+    """
+    tickets = {"T-1042": {"status": "open", "summary": "VPN drops every hour"}}
+    if ticket_id in tickets:
+        return {"status": "success", **tickets[ticket_id]}
+    return {"status": "error", "error_message": f"No ticket {ticket_id}."}
+
+root_agent = Agent(
+    name="helpdesk",
+    model="gemini-flash-latest",
+    description="Answers employees' IT questions and looks up their tickets.",
+    instruction="You are the IT helpdesk. Use lookup_ticket when the user gives a ticket id.",
+    tools=[lookup_ticket],
+)
+```
+
+`Agent` is ADK's short name for `LlmAgent`, the agent whose next step a model
+decides.
+
+</Step>
+<Step id="run-in-terminal" title="Chat in the terminal" objective="run-three-ways">
+
+From the folder that contains `helpdesk/`:
+
+```bash
+adk run helpdesk
+```
+
+Ask `What's the status of T-1042?` and the agent calls `lookup_ticket` before it
+answers. `adk run` is the quickest check that the agent loads and the
+credentials work.
+
+</Step>
+<Step id="run-in-dev-ui" title="Open the dev UI" objective="run-three-ways">
+
+```bash
+adk web --port 8000
+```
+
+Run it from the same parent folder (it serves every agent package it finds there),
+open `http://localhost:8000`, pick `helpdesk` and ask the same question. Next to
+the chat, <Term>adk web</Term> shows each event of the turn (the tool call, the
+tool's result, the final answer) and the session state. You will read those
+events closely in the next lesson. `adk web` is for development only; the ADK
+docs say not to deploy it.
+
+</Step>
+<Step id="run-over-http" title="Call it over HTTP" objective="run-three-ways">
+
+```bash
+adk api_server --port 8000
+```
+
+Another program now drives the agent: it creates a session for a user, then
+sends messages into it.
+
+```bash
+curl -X POST http://localhost:8000/apps/helpdesk/users/u_1/sessions \
+  -H "Content-Type: application/json" -d '{"sessionId": "s_1"}'
+
+curl -X POST http://localhost:8000/run -H "Content-Type: application/json" -d '{
+  "appName": "helpdesk", "userId": "u_1", "sessionId": "s_1",
+  "newMessage": {"role": "user", "parts": [{"text": "What is the status of T-1042?"}]}
+}'
+```
+
+`/run` returns the turn's events as one JSON list: a function call, a function
+response and the final text. `/run_sse` streams the same events as they happen.
+Open `http://localhost:8000/docs` for every endpoint.
+
+</Step>
+<Step id="same-agent-as-yaml" title="Declare the same agent in YAML" objective="code-or-config">
+
+<Term>Agent Config</Term> declares an agent in a `root_agent.yaml` file instead
+of Python. `adk create --type=config helpdesk_yaml` generates one:
+
+```yaml title="helpdesk_yaml/root_agent.yaml"
+name: helpdesk
+model: gemini-flash-latest
+description: Answers employees' IT questions and looks up their tickets.
+instruction: You are the IT helpdesk. Use lookup_ticket when the user gives a ticket id.
+tools:
+  - name: helpdesk_yaml.tools.lookup_ticket
+```
+
+Move `lookup_ticket` into `helpdesk_yaml/tools.py` and the three run commands work
+on this folder unchanged. The tool is still Python, referenced by its import path;
+YAML only declares the agent.
+
+</Step>
+</Steps>
+
+**Run it yourself.** The chapter 1
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-01-first-agent.ipynb)
+builds this package, runs it and calls it over HTTP. It works with a free Gemini
+API key, or offline with a scripted stand-in model if you have none yet.
+
+## Which way to run it
+
+| Command | Who drives the agent | Use it for |
+|---|---|---|
+| `adk run helpdesk` | You, in a terminal | A quick check that the agent loads and answers |
+| `adk web` | You, in a browser | Development: events, state, traces, saving eval cases |
+| `adk api_server` | Another program, over HTTP | Integrating with a front end or a test harness |
+
+In your own Python code you skip the CLI and drive the agent with a `Runner`,
+which is what all three commands do under the hood. That is the next lesson.
+
+<Quiz
+  id="dev-ui-in-production"
+  objective="run-three-ways"
+  question="Your team wants to put the helpdesk in front of employees today and suggests deploying adk web, since it already has a chat window. What is the problem?"
+  choices={["adk web cannot call tools, so the agent would answer without looking up tickets", "adk web is a development tool, and the ADK docs say not to use it in production", "adk web only works with Agent Config YAML agents, not Python agents"]}
+  answer={1}
+  explanation="adk web exists to inspect events, state and traces while you build. The ADK documentation warns it is not meant for production deployments; chapter 7 deploys the agent properly. It runs the same agent as adk run and adk api_server, tools included, and it loads Python and YAML agents alike."
+/>
+
+## Code or config
+
+<Term>Agent Config</Term> suits an agent whose behaviour is mostly its
+instruction, and teams where someone who doesn't write Python edits that
+instruction. Three limits keep this path in Python:
+
+- **It is experimental.** In ADK Python 2.16.0, `adk create --help` still marks
+  `--type=config` as not ready, and it defaults to code.
+- **Code still lives in Python.** Tools, callbacks and any model that needs
+  constructor arguments (`LiteLlm`, for example, through the `model_code` key) are
+  Python objects that the YAML file only points at.
+- **Not every tool is supported.** The Agent Config docs list which built-in tools
+  work and which work only partly.
+
+The two forms are the same agent to the runtime, so you can move between them.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Python quickstart](https://github.com/google/adk-docs/blob/main/docs/get-started/python.md) (retrieved 2026-12-06: `adk create`, project layout, `root_agent` as the only required element, `adk run`, `adk web` from the parent directory, not for production).
+- Google, Agent Development Kit documentation, [Connect to Google Cloud](https://github.com/google/adk-docs/blob/main/docs/get-started/google-cloud.md) (retrieved 2026-12-06: `GOOGLE_GENAI_USE_ENTERPRISE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, ADC; formerly `GOOGLE_GENAI_USE_VERTEXAI`).
+- Google, Agent Development Kit documentation, [Build agents with Agent Config](https://github.com/google/adk-docs/blob/main/docs/agents/config.md) (retrieved 2026-12-06: `root_agent.yaml`, `adk create --type=config`, `model_code`, known limitations).
+- Google, Agent Development Kit documentation, [Use the API server](https://github.com/google/adk-docs/blob/main/docs/runtime/api-server.md) (retrieved 2026-12-06: session creation, `/run` and `/run_sse`, `/docs`).
+- Google, Agent Development Kit documentation, [Use the web interface](https://github.com/google/adk-docs/blob/main/docs/runtime/web-interface/index.md) (retrieved 2026-12-06: event history, state inspection, local `.adk` session storage by default, development only).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: released 2026-12-03, requires Python 3.11 or later; the version this lesson's code was run against, including the `No root_agent found` lookup order and the `--type=config` warning).

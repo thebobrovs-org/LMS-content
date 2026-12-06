@@ -1,0 +1,30 @@
+[
+  {
+    "type": "link",
+    "topic": "adk/adk-project-anatomy",
+    "title": "ADK Python quickstart",
+    "url": "https://adk.dev/get-started/python/",
+    "note": "The official setup: install, adk create, adk run and adk web. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/adk-project-anatomy",
+    "title": "Codelab: ADK, from basics to multi-tool agents",
+    "url": "https://codelabs.developers.google.com/multi-tools-ai-agent-adk",
+    "note": "Optional extra practice: builds an agent with several function tools end to end. Runs on a Gemini API key or your Google Cloud project."
+  },
+  {
+    "type": "link",
+    "topic": "adk/runner-and-events",
+    "title": "ADK runtime event loop",
+    "url": "https://adk.dev/runtime/event-loop/",
+    "note": "The reference for how the Runner, events and state commits fit together, with the full step-by-step invocation."
+  },
+  {
+    "type": "link",
+    "topic": "adk/models-and-instructions",
+    "title": "AI models for ADK agents",
+    "url": "https://adk.dev/agents/models/",
+    "note": "Every supported model provider and how to connect it: Gemini, Claude, LiteLLM, Ollama, vLLM and model routing."
+  }
+]

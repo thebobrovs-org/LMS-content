@@ -1,0 +1,274 @@
+---
+title: Models and instructions
+summary: Write an instruction for the agent's model and a description for whoever routes to it, template state into the instruction, return validated structured output, and swap the model without touching the rest of the agent.
+tags: [adk, agents, prompts, models]
+difficulty: beginner
+estimatedMinutes: 40
+level: 100
+prerequisites: [adk/runner-and-events]
+relatedTo: [agentic-ai/choosing-a-model]
+objectives:
+  - id: write-instruction
+    statement: "Write an instruction and a description that each serve their reader: the agent's model, and the agent that routes to it."
+  - id: template-instruction
+    statement: "Insert state values into an instruction with templating."
+  - id: structured-output
+    statement: "Return a validated structured object with output_schema, and say what happens when the agent also has tools."
+  - id: swap-model
+    statement: "Run the same agent on a different model provider."
+flashcards:
+  - id: instruction-vs-description
+    objective: write-instruction
+    front: Who reads an ADK agent's `instruction`, and who reads its `description`?
+    back: "The instruction is the system prompt for the agent's own model: its job, limits and when to use each tool. The description is read by other agents deciding whether to route work to it, so it says what the agent handles in one line."
+  - id: template-syntax
+    objective: template-instruction
+    front: What do `{user_name}` and `{user_name?}` do in an ADK instruction?
+    back: "Both insert the session state value `user_name`. Without the `?`, a missing key raises an error and the turn fails; with it, a missing key inserts an empty string."
+  - id: output-schema-and-output-key
+    objective: structured-output
+    front: An agent has `output_schema=Triage` and `output_key="triage"`. What ends up in state?
+    back: "ADK validates the final response against the Pydantic model and stores the parsed value under `triage`, as a dict, not the raw JSON text."
+quiz:
+  - id: misrouted-to-helpdesk
+    objective: write-instruction
+    question: "A coordinator keeps sending laptop-order requests to the helpdesk agent instead of the procurement agent. Which field of the two specialists should you fix first?"
+    choices:
+      - "Their description, which the coordinator reads when it picks a target"
+      - "Their instruction, which tells each specialist which requests to accept"
+      - "Their model, because a larger model routes requests more accurately"
+    answer: 0
+    explanation: "The coordinator's model chooses where to send work from the specialists' names and descriptions. A specialist's instruction is only read by that specialist's own model, after the request has already arrived. A larger model cannot choose well between descriptions that do not tell the agents apart."
+  - id: missing-state-key
+    objective: template-instruction
+    question: "The helpdesk instruction says \"Reply in {language}.\" New users have no language in their state yet, and their first message fails with \"Context variable not found: `language`\". What is the smallest fix?"
+    choices:
+      - "Catch the KeyError in a try block around runner.run_async"
+      - "Write {language?} so a missing key inserts an empty string"
+      - "Move the sentence into the agent's description instead"
+    answer: 1
+    explanation: "A template variable without a question mark must exist in state, or ADK raises an error before calling the model. {language?} makes it optional. Catching the error loses the whole turn instead of answering it, and the description is not sent to this agent's model at all, so the instruction would lose the rule."
+  - id: parse-or-schema
+    objective: structured-output
+    question: "Code after the triage agent needs a category and an urgency for every ticket. The current instruction ends with \"Reply in JSON\", and the code parses the reply with a regular expression that sometimes fails. What should you change?"
+    choices:
+      - "Add three example JSON replies to the instruction"
+      - "Lower the temperature to 0 so the format never changes"
+      - "Set output_schema to a Pydantic model with those fields"
+    answer: 2
+    explanation: "output_schema makes ADK request structured output and validate the final response against the model, so code reads fields instead of guessing at text. Examples and a low temperature make well-formed replies more likely, but nothing checks them, so the parser can still fail."
+  - id: schema-with-tools
+    objective: structured-output
+    question: "The triage agent has output_schema set, and you now give it a lookup_ticket tool. On the Gemini API, what does ADK 2.16 do?"
+    choices:
+      - "It refuses to create the agent, because an agent with output_schema cannot also have tools"
+      - "It keeps the tools and adds a set_model_response tool the model must call with its final answer"
+      - "It drops output_schema silently and returns free text whenever a tool is used"
+    answer: 1
+    explanation: "Current ADK Python allows tools and output_schema together; the schema applies only to the final response. When the model and backend accept both in one request (Gemini on Google Cloud, for example), ADK sends them directly. Otherwise, including the Gemini API with an API key, ADK adds a set_model_response tool and instructs the model to give its final answer through it, which the docs warn may be less reliable. Older ADK versions disabled tools when output_schema was set, which is why many tutorials still say they can't be combined."
+  - id: swap-what
+    objective: swap-model
+    question: "You want to compare the helpdesk on Gemini and on Claude through the Anthropic API. What has to change in the agent?"
+    choices:
+      - "The model argument, from a model name string to an AnthropicLlm object, plus the Anthropic API key"
+      - "The tools, which must be rewritten in Anthropic's tool format"
+      - "The Runner, which must be replaced with one built for Claude"
+    answer: 0
+    explanation: "ADK translates requests, tools and responses for each model class, so tools, sessions, callbacks and the Runner stay the same. You install the extension (google-adk[extensions]), set ANTHROPIC_API_KEY and pass AnthropicLlm(model=...) as the model. Keeping the model in configuration makes this a one-line change, which chapter 6's evaluations rely on."
+status: draft
+updated: "2026-12-06"
+---
+
+## Most of an agent's behaviour is a few fields
+
+The helpdesk from the last two lessons answers ticket questions, but it doesn't
+know who it is talking to, its answers drift in tone, and nothing downstream can
+read them reliably. Before chapter 2 gives it real tools, this lesson tunes the
+four things that decide most of its behaviour: the instruction, the description,
+the model's settings and the model itself.
+
+<Figure
+  src="/media/adk-model-request.svg"
+  alt="What ADK sends to the model on each call: a system instruction built from the agent's instruction with state values filled in, plus a line naming the agent; the session's events as conversation history; the tool declarations; and the generation config with any response schema. The description is not sent to this agent's model; a parent agent reads it."
+  caption="Where each field ends up. The description never reaches this agent's own model: the agent that routes to it reads it."
+  width={720}
+/>
+
+## Tune the helpdesk
+
+<Steps>
+<Step id="rewrite-instruction" title="Rewrite the instruction" objective="write-instruction">
+
+The <Term>instruction</Term> is the system prompt for this agent's model. Say what
+the agent is for, what it must not do, how to answer, and when to use each tool;
+the ADK docs recommend explaining *when and why* to call a tool, not just listing
+it.
+
+```python title="helpdesk/agent.py"
+INSTRUCTION = """You are the IT helpdesk for Acme's employees.
+
+- Answer questions about laptops, accounts, VPN and software.
+- When the user gives a ticket id (like T-1042), call lookup_ticket before answering.
+- Never guess a ticket's status. If the lookup fails, say so and ask for the id again.
+- Keep answers under 80 words. Use numbered steps for instructions.
+"""
+```
+
+Then write the `description` for a different reader: the coordinator agent you
+build in chapter 5 will read it to decide whether a request belongs here. One
+line, saying what the agent handles:
+
+```python
+description="Answers employees' IT questions (laptops, accounts, VPN, software) and looks up helpdesk tickets."
+```
+
+</Step>
+<Step id="template-from-state" title="Fill the instruction from state" objective="template-instruction">
+
+An instruction is a template. `{key}` inserts the session state value `key` when
+the turn starts, and `{key?}` inserts an empty string if the key is missing.
+
+```python
+INSTRUCTION = """You are the IT helpdesk for Acme's employees.
+You are helping {user_name}. Reply in {language?}, or in English if that is empty.
+...
+"""
+```
+
+Create the session with the values your app already knows:
+
+```python
+session = await session_service.create_session(
+    app_name="helpdesk_app", user_id="u_1", state={"user_name": "Dana"},
+)
+```
+
+Without the `?`, a missing key stops the turn before the model is called, with
+``KeyError: Context variable not found: `language` in agent 'helpdesk'.``. That is the behaviour you
+want for a value the agent cannot work without, and the wrong one for an
+optional preference. (`{artifact.name}` inserts the text of an artifact the same
+way; chapter 3 covers artifacts.)
+
+</Step>
+<Step id="structured-triage" title="Return a structured triage" objective="structured-output">
+
+The helpdesk will soon route tickets by category, so add a small triage agent
+whose answer code can read. <Term>output_schema</Term> takes a Pydantic model;
+ADK asks the model for JSON in that shape and validates the reply.
+`output_key` saves the result in state.
+
+```python
+from typing import Literal
+from pydantic import BaseModel, Field
+
+class Triage(BaseModel):
+    category: Literal["access", "hardware", "software", "network"]
+    urgency: Literal["low", "normal", "high"] = Field(description="high only if the user cannot work at all")
+    summary: str = Field(description="The problem in one sentence")
+
+triage_agent = Agent(
+    name="triage",
+    model="gemini-flash-latest",
+    instruction="Classify the employee's IT problem.",
+    output_schema=Triage,
+    output_key="triage",
+)
+```
+
+Send it "I'm locked out of my laptop and have a client call in 10 minutes" and
+the session state afterwards holds a dict, not text:
+
+```python
+{'triage': {'category': 'access', 'urgency': 'high', 'summary': 'Locked out of laptop before a client call'}}
+```
+
+`Literal` types and `Field` descriptions are part of the schema the model sees,
+so they do the work a paragraph of formatting rules used to do.
+
+</Step>
+<Step id="tune-generation" title="Set generation config" objective="write-instruction">
+
+`generate_content_config` passes model settings through to the call: temperature,
+the maximum output length, safety settings.
+
+```python
+from google.genai import types
+
+triage_agent = Agent(
+    ...,  # as above
+    generate_content_config=types.GenerateContentConfig(temperature=0.1, max_output_tokens=256),
+)
+```
+
+A low temperature suits a classifier. Tools, the system instruction and the
+response schema are not set here: creating the agent fails with a validation
+error ("System instruction must be set via LlmAgent.instruction"), because they
+come from `tools`, `instruction` and `output_schema`.
+
+</Step>
+<Step id="swap-the-model" title="Swap the model" objective="swap-model">
+
+Keep the model in configuration, not in five places in the code:
+
+```python
+import os
+
+MODEL = os.getenv("HELPDESK_MODEL", "gemini-flash-latest")
+root_agent = Agent(name="helpdesk", model=MODEL, ...)
+```
+
+Gemini models are plain strings. Other providers are model objects:
+
+```python
+from google.adk.models.anthropic_llm import AnthropicLlm   # pip install "google-adk[extensions]"
+from google.adk.models.lite_llm import LiteLlm
+
+claude = AnthropicLlm(model="claude-sonnet-4-6")               # reads ANTHROPIC_API_KEY
+local_gemma = LiteLlm(model="ollama_chat/gemma3:latest")       # a model served by Ollama on your machine
+```
+
+Pass either as `model=` and nothing else changes: tools, sessions, callbacks and
+the Runner work the same, because ADK translates each request for the model
+class. [Choosing a model](/topics/agentic-ai/choosing-a-model/) covers how to
+pick one; this path's evaluations in chapter 6 are how you check the choice.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 3 of the chapter 1
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-01-first-agent.ipynb)
+templates the instruction, runs the triage agent and prints the structured state.
+
+## Structured output and tools
+
+For years the rule in ADK was that an agent with `output_schema` could not use
+tools, and many tutorials still say so. Current ADK Python allows both: the tools
+stay available while the agent works, and the schema applies only to its final
+response. How it does that depends on the model.
+
+| Model and backend | What ADK sends |
+|---|---|
+| Gemini on Google Cloud (`GOOGLE_GENAI_USE_ENTERPRISE=1`) | Tools and the response schema in one request |
+| Gemini API with an API key, and most other models | The tools plus a `set_model_response` tool, with an instruction to give the final answer through it |
+
+The second path works, but the ADK docs warn it may be less reliable. If a
+structured answer after tool use matters, test it on your model, or split the
+work: one agent uses the tools, and a second agent with `output_schema` and no
+tools formats the result.
+
+<Quiz
+  id="description-not-sent"
+  objective="write-instruction"
+  question="You put “Always answer in under 80 words” in the helpdesk's description and nowhere else. Does the helpdesk's model see the rule?"
+  choices={["Yes: ADK joins the description and the instruction into one system prompt", "No: the description is for agents that route to this one, so the rule belongs in the instruction", "Only when the helpdesk is a sub-agent, because its parent forwards the description"]}
+  answer={1}
+  explanation="ADK builds this agent's system instruction from its instruction (plus a line with the agent's name). The description is what a parent agent reads when it chooses where to send a request. A rule about how to answer belongs in the instruction."
+/>
+
+## Sources
+
+- Google, Agent Development Kit documentation, [LLM agents](https://github.com/google/adk-docs/blob/main/docs/agents/llm-agents.md) (retrieved 2026-12-06: instruction and description, `{var}`, `{var?}` and `{artifact.var}` templating, `generate_content_config` and the fields it refuses, `output_schema` with tools and `set_model_response`, `output_key` storing the parsed value).
+- Google, Agent Development Kit documentation, [AI models for ADK agents](https://github.com/google/adk-docs/blob/main/docs/agents/models/index.md) (retrieved 2026-12-06: model strings and the registry, model connectors such as `LiteLlm`).
+- Google, Agent Development Kit documentation, [Use Anthropic Claude models with ADK](https://github.com/google/adk-docs/blob/main/docs/agents/models/anthropic.md) (retrieved 2026-12-06: `AnthropicLlm`, `google-adk[extensions]`, `ANTHROPIC_API_KEY`).
+- Google, Agent Development Kit documentation, [Ollama model hosting](https://github.com/google/adk-docs/blob/main/docs/agents/models/ollama.md) (retrieved 2026-12-06: `LiteLlm(model="ollama_chat/gemma3:latest")`).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson's code was run against: the missing-variable error, `{var?}`, the parsed dict under `output_key`, the agent-name line in the system instruction, and `set_model_response` added outside Gemini on Google Cloud).
