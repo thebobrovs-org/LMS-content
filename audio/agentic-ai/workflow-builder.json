@@ -1,564 +1,570 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/workflow-builder.599b2edcc9d1.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/workflow-builder.e586330e583e.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "80cd1c0c9145ddb145cfbc16cd5b3bcc1a6612f0f40f813610c48e0ffd5266d1",
+  "textHash": "62c0c36b71c765c91f9dcae85f2f5051bba56c2e3f9659b0777813ce3b50e8d7",
   "cues": [
     {
       "start": 0,
-      "end": 1.892,
+      "end": 2.345,
       "text": "Two kinds of agent, no code.",
       "paragraph": 0
     },
     {
-      "start": 2.496,
-      "end": 13.351,
+      "start": 3.042,
+      "end": 14.071,
       "text": "Workflow Builder is the low-code tool inside Gemini Enterprise for building agents (it was called Agent Designer until it became generally available in September 2026).",
       "paragraph": 1
     },
     {
-      "start": 13.862,
-      "end": 15.464,
+      "start": 14.884,
+      "end": 16.382,
       "text": "It builds two kinds:",
       "paragraph": 1
     },
     {
-      "start": 15.848,
-      "end": 18.227,
+      "start": 16.707,
+      "end": 18.889,
       "text": "A chat agent holds a conversation.",
       "paragraph": 2
     },
     {
-      "start": 18.668,
-      "end": 25.936,
+      "start": 19.272,
+      "end": 26.819,
       "text": "The user drives: they ask, the agent works out how to answer, possibly with sub-agents for specialist tasks.",
       "paragraph": 2
     },
     {
-      "start": 26.377,
-      "end": 30.081,
+      "start": 27.422,
+      "end": 31.23,
       "text": "Google describes its responses as mainly non-deterministic.",
       "paragraph": 2
     },
     {
-      "start": 30.406,
-      "end": 34.621,
+      "start": 31.834,
+      "end": 36.107,
       "text": "It suits questions and answers, data lookup and personal help.",
       "paragraph": 2
     },
     {
-      "start": 35.434,
-      "end": 39.346,
+      "start": 36.617,
+      "end": 40.751,
       "text": "A workflow runs a sequence of steps that you lay out on a canvas.",
       "paragraph": 2
     },
     {
-      "start": 39.857,
-      "end": 46.742,
+      "start": 41.192,
+      "end": 48.065,
       "text": "Something starts it, the steps run in your order, conditions choose branches, and people can be asked to approve.",
       "paragraph": 2
     },
     {
-      "start": 47.253,
-      "end": 51.56,
+      "start": 48.576,
+      "end": 52.952,
       "text": "It suits multi-step processes with a defined order and human sign-off.",
       "paragraph": 2
     },
     {
-      "start": 52.163,
-      "end": 61.672,
+      "start": 53.556,
+      "end": 64.342,
       "text": "In the terms of the first lesson in this path, a chat agent is an agent the user leads, and a workflow is a workflow with model calls inside its steps.",
       "paragraph": 3
     },
     {
-      "start": 62.369,
-      "end": 71.564,
+      "start": 65.154,
+      "end": 75.324,
       "text": "The test is the same: if the path should be fixed and checked, build a workflow; if the user should lead an open conversation, build a chat agent.",
       "paragraph": 3
     },
     {
-      "start": 72.376,
-      "end": 85.275,
+      "start": 76.137,
+      "end": 87.863,
       "text": "Both reach business apps through connectors: Gemini Enterprise's links to apps such as Gmail, Google Drive, Jira and ServiceNow, connected to the Gemini Enterprise app as data stores.",
       "paragraph": 4
     },
     {
-      "start": 85.716,
-      "end": 87.481,
+      "start": 88.246,
+      "end": 89.848,
       "text": "One request, built twice.",
       "paragraph": 5
     },
     {
-      "start": 87.864,
-      "end": 89.478,
+      "start": 90.231,
+      "end": 91.833,
       "text": "Take a new-starter request.",
       "paragraph": 6
     },
     {
-      "start": 89.629,
-      "end": 95.91,
+      "start": 92.344,
+      "end": 98.137,
       "text": "A manager emails HR: \"Maria joins on 3 March as a support engineer, please set her up.\"",
       "paragraph": 6
     },
     {
-      "start": 96.514,
-      "end": 112.233,
+      "start": 98.578,
+      "end": 113.996,
       "text": "As a chat agent, you give the agent instructions (\"help managers onboard new starters: collect the name, role, start date and manager, then raise the IT ticket\"), and it works with the handbook and the apps connected to your Gemini Enterprise app.",
       "paragraph": 7
     },
     {
-      "start": 113.185,
-      "end": 116.448,
+      "start": 114.809,
+      "end": 118.025,
       "text": "The manager opens it in Gemini Enterprise and talks it through.",
       "paragraph": 7
     },
     {
-      "start": 116.889,
-      "end": 129.59,
+      "start": 118.466,
+      "end": 130.877,
       "text": "It is flexible and copes with odd requests, but it decides its own steps each time, so nothing guarantees the same checks happen for every new starter, or that the details are reviewed as a whole before anything is created.",
       "paragraph": 7
     },
     {
-      "start": 130.031,
-      "end": 136.196,
+      "start": 131.318,
+      "end": 136.996,
       "text": "As a workflow, the request starts the process itself and every request goes through the same steps:",
       "paragraph": 8
     },
     {
-      "start": 136.579,
-      "end": 138.146,
+      "start": 137.437,
+      "end": 139.225,
       "text": "Step through the canvas below.",
       "paragraph": 9
     },
     {
-      "start": 139.261,
-      "end": 145.542,
+      "start": 139.608,
+      "end": 146.203,
       "text": "First predict what happens when the request names no manager, then follow the condition down both of its branches.",
       "paragraph": 9
     },
     {
-      "start": 146.052,
-      "end": 146.633,
+      "start": 146.528,
+      "end": 147.143,
       "text": "Trigger.",
       "paragraph": 10
     },
     {
-      "start": 147.585,
-      "end": 153.146,
+      "start": 147.956,
+      "end": 153.389,
       "text": "An event trigger watches Gmail for received emails, filtered to the new-starter subject line.",
       "paragraph": 10
     },
     {
-      "start": 153.959,
-      "end": 155.445,
+      "start": 154.689,
+      "end": 156.234,
       "text": "Gemini Agent step.",
       "paragraph": 10
     },
     {
-      "start": 155.77,
-      "end": 160.518,
+      "start": 156.559,
+      "end": 160.97,
       "text": "Its instructions say to extract the name, role, start date and manager.",
       "paragraph": 10
     },
     {
-      "start": 160.96,
-      "end": 163.34,
+      "start": 161.481,
+      "end": 163.861,
       "text": "Its knowledge is the onboarding handbook.",
       "paragraph": 10
     },
     {
-      "start": 163.665,
-      "end": 169.679,
+      "start": 164.244,
+      "end": 170.955,
       "text": "Its output format is a JSON schema, a list of named fields the output must fill, here those four.",
       "paragraph": 10
     },
     {
-      "start": 170.12,
-      "end": 174.392,
+      "start": 171.466,
+      "end": 175.924,
       "text": "Each field becomes a variable: a named value later steps can read.",
       "paragraph": 10
     },
     {
-      "start": 174.833,
-      "end": 175.495,
+      "start": 176.876,
+      "end": 177.538,
       "text": "Condition.",
       "paragraph": 10
     },
     {
-      "start": 176.192,
-      "end": 185.073,
+      "start": 178.234,
+      "end": 188.068,
       "text": "If the manager field is empty, a separate branch replies to the sender asking for one (a connector write, so it needs review too), and that run ends.",
       "paragraph": 10
     },
     {
-      "start": 185.677,
-      "end": 186.408,
+      "start": 188.672,
+      "end": 189.461,
       "text": "Approval.",
       "paragraph": 10
     },
     {
-      "start": 186.919,
-      "end": 191.586,
+      "start": 190.158,
+      "end": 194.233,
       "text": "The run pauses and a reviewer checks the extracted details as a whole.",
       "paragraph": 10
     },
     {
-      "start": 192.19,
-      "end": 195.115,
+      "start": 194.836,
+      "end": 197.716,
       "text": "Gemini Agent step with connector actions.",
       "paragraph": 10
     },
     {
-      "start": 195.499,
-      "end": 198.552,
+      "start": 197.959,
+      "end": 200.99,
       "text": "It creates the IT ticket and sends the welcome email.",
       "paragraph": 10
     },
     {
-      "start": 198.877,
-      "end": 211.161,
+      "start": 201.686,
+      "end": 214.016,
       "text": "What the workflow guarantees, and the chat agent doesn't: every request is handled the same way, the details are checked against a schema, and nothing is created until a person has approved the request as a whole.",
       "paragraph": 11
     },
     {
-      "start": 211.857,
-      "end": 213.309,
+      "start": 214.62,
+      "end": 216.129,
       "text": "Configuring a workflow.",
       "paragraph": 12
     },
     {
-      "start": 213.75,
-      "end": 214.458,
+      "start": 216.454,
+      "end": 217.209,
       "text": "Triggers.",
       "paragraph": 13
     },
     {
-      "start": 214.969,
-      "end": 217.941,
+      "start": 217.592,
+      "end": 220.39,
       "text": "A trigger starts a workflow, in one of three ways:",
       "paragraph": 14
     },
     {
-      "start": 218.266,
-      "end": 225.743,
+      "start": 221.086,
+      "end": 229.225,
       "text": "Manual: someone types @ and the workflow's name in the Gemini Enterprise chat, and can be asked for input fields.",
       "paragraph": 15
     },
     {
-      "start": 226.184,
-      "end": 231.466,
+      "start": 230.177,
+      "end": 235.39,
       "text": "Schedule: a frequency (such as daily or weekly) and a time zone.",
       "paragraph": 15
     },
     {
-      "start": 232.163,
-      "end": 238.224,
-      "text": "Scheduled runs that affect other people, such as sending email, pause for approval in the chat.",
+      "start": 236.202,
+      "end": 251.609,
+      "text": "Runs started by a schedule or an event don't appear in the Chats menu (unlike scheduled runs of a plain chat agent): you follow them, and approve any that pause at a human-in-the-loop step with the status Needs Review, in the Runs tab under Agents.",
       "paragraph": 15
     },
     {
-      "start": 238.828,
-      "end": 249.184,
+      "start": 251.992,
+      "end": 262.442,
       "text": "Event: a change in a connected app: a new email in Gmail, for example, or a change in Google Calendar, Google Drive, ServiceNow or Jira Cloud.",
       "paragraph": 15
     },
     {
-      "start": 249.787,
-      "end": 260.677,
+      "start": 263.254,
+      "end": 274.052,
       "text": "An event trigger is configured as the workflow's trigger, not added as a step on the canvas: choose App event, then the connector, then its event, then filters.",
       "paragraph": 16
     },
     {
-      "start": 261.374,
-      "end": 267.968,
+      "start": 274.562,
+      "end": 280.472,
       "text": "Google's advice is to always add filters, so that only the emails or files you mean start runs.",
       "paragraph": 16
     },
     {
-      "start": 268.479,
-      "end": 275.201,
+      "start": 281.076,
+      "end": 288.227,
       "text": "Event triggers work by polling, checking the app at intervals, so a run can start 5 to 10 minutes after the change.",
       "paragraph": 16
     },
     {
-      "start": 275.643,
-      "end": 278.057,
+      "start": 288.506,
+      "end": 290.956,
       "text": "They only poll while the workflow is turned on.",
       "paragraph": 16
     },
     {
-      "start": 278.661,
-      "end": 279.404,
+      "start": 292.256,
+      "end": 292.999,
       "text": "Steps.",
       "paragraph": 17
     },
     {
-      "start": 279.578,
-      "end": 281.122,
+      "start": 293.812,
+      "end": 295.379,
       "text": "Gemini Agent step.",
       "paragraph": 18
     },
     {
-      "start": 281.448,
-      "end": 288.588,
+      "start": 295.82,
+      "end": 302.914,
       "text": "A model acts on instructions, knowledge (files, or chosen Drive or OneDrive folders) and connected apps.",
       "paragraph": 18
     },
     {
-      "start": 289.54,
-      "end": 295.646,
+      "start": 303.239,
+      "end": 309.334,
       "text": "For each connector you turn on search actions, and separately the actions that add or update data.",
       "paragraph": 18
     },
     {
-      "start": 296.343,
-      "end": 306.769,
+      "start": 310.031,
+      "end": 319.563,
       "text": "Write actions need the search actions too, because they find the record to change by searching first; without them the run fails with an ENTITY_NOT_FOUND error.",
       "paragraph": 18
     },
     {
-      "start": 307.28,
-      "end": 312.191,
+      "start": 320.259,
+      "end": 324.764,
       "text": "Adding or updating data through a connector also requires human review of that write.",
       "paragraph": 18
     },
     {
-      "start": 312.632,
-      "end": 318.344,
+      "start": 325.275,
+      "end": 330.546,
       "text": "The output format is plain text or a JSON schema, and the output becomes a variable.",
       "paragraph": 18
     },
     {
-      "start": 318.947,
-      "end": 325.101,
+      "start": 331.057,
+      "end": 337.257,
       "text": "A JSON field gives later steps an exact value to test; free text can be worded many ways.",
       "paragraph": 18
     },
     {
-      "start": 325.542,
-      "end": 326.517,
+      "start": 337.768,
+      "end": 338.708,
       "text": "Flow control.",
       "paragraph": 18
     },
     {
-      "start": 327.028,
-      "end": 333.158,
+      "start": 339.091,
+      "end": 345.326,
       "text": "Condition branches on a variable (equals, contains, greater than, joined with AND or OR).",
       "paragraph": 18
     },
     {
-      "start": 333.669,
-      "end": 336.13,
+      "start": 345.767,
+      "end": 348.147,
       "text": "Filter keeps only the list items that match.",
       "paragraph": 18
     },
     {
-      "start": 336.641,
-      "end": 339.532,
+      "start": 348.53,
+      "end": 351.56,
       "text": "Loop runs one or more steps for each item in a list.",
       "paragraph": 18
     },
     {
-      "start": 339.706,
-      "end": 340.844,
+      "start": 352.164,
+      "end": 353.43,
       "text": "Human in the loop.",
       "paragraph": 18
     },
     {
-      "start": 341.447,
-      "end": 349.075,
+      "start": 354.126,
+      "end": 361.58,
       "text": "Request info pauses to ask a person questions that you set when you build the step (short answer, date, yes or no and others).",
       "paragraph": 18
     },
     {
-      "start": 349.679,
-      "end": 354.543,
+      "start": 362.091,
+      "end": 366.978,
       "text": "Approval pauses until a person signs off on what the workflow has produced so far.",
       "paragraph": 18
     },
     {
-      "start": 355.24,
-      "end": 356.865,
+      "start": 367.582,
+      "end": 369.091,
       "text": "Steps that reach outside.",
       "paragraph": 18
     },
     {
-      "start": 357.376,
-      "end": 366.373,
+      "start": 369.37,
+      "end": 378.159,
       "text": "MCP steps call tools on an MCP server, and existing-agent steps run registered ADK or A2A agents built outside Workflow Builder.",
       "paragraph": 18
     },
     {
-      "start": 366.977,
-      "end": 369.102,
+      "start": 378.6,
+      "end": 380.852,
       "text": "A later lesson covers when to use them.",
       "paragraph": 18
     },
     {
-      "start": 369.345,
-      "end": 377.206,
+      "start": 381.178,
+      "end": 390.28,
       "text": "Put the approval step before the first step that is hard to undo: sending a message, creating an account, changing a record or moving money.",
       "paragraph": 19
     },
     {
-      "start": 378.018,
-      "end": 381.733,
+      "start": 390.721,
+      "end": 394.285,
       "text": "An approval after that step only reviews what has already happened.",
       "paragraph": 19
     },
     {
-      "start": 382.175,
-      "end": 390.441,
+      "start": 394.796,
+      "end": 403.399,
       "text": "It also does a different job from the review that connector writes require: the approval looks at the whole request once, before the actions start.",
       "paragraph": 19
     },
     {
-      "start": 391.254,
-      "end": 392.914,
+      "start": 404.212,
+      "end": 405.93,
       "text": "Building by conversation.",
       "paragraph": 20
     },
     {
-      "start": 393.355,
-      "end": 399.369,
+      "start": 406.209,
+      "end": 412.223,
       "text": "You can also describe a workflow, or a change to one, in plain language and let the designer build it.",
       "paragraph": 21
     },
     {
-      "start": 400.066,
-      "end": 409.226,
+      "start": 412.733,
+      "end": 421.453,
       "text": "At the time of writing, Google lists a known issue: it can't add approvals, event triggers or filters this way, so add those by hand.",
       "paragraph": 21
     },
     {
-      "start": 410.038,
-      "end": 411.606,
+      "start": 422.265,
+      "end": 423.821,
       "text": "Operating a workflow.",
       "paragraph": 22
     },
     {
-      "start": 412.117,
-      "end": 412.906,
+      "start": 424.065,
+      "end": 424.877,
       "text": "Versions.",
       "paragraph": 23
     },
     {
-      "start": 413.603,
-      "end": 415.785,
+      "start": 425.388,
+      "end": 427.722,
       "text": "When a workflow is ready, you turn it on.",
       "paragraph": 24
     },
     {
-      "start": 416.227,
-      "end": 424.086,
+      "start": 428.233,
+      "end": 436.453,
       "text": "That version becomes Live, and a new draft is created for your next edits, so changes never touch the running version until you update it.",
       "paragraph": 24
     },
     {
-      "start": 424.527,
-      "end": 427.221,
+      "start": 436.964,
+      "end": 439.727,
       "text": "You can also save a version without making it live.",
       "paragraph": 24
     },
     {
-      "start": 428.336,
-      "end": 438.39,
+      "start": 440.237,
+      "end": 450.675,
       "text": "Before turning a draft on, try it from the Preview tab, which runs it as a test without waiting for the trigger; for an event trigger, you pick a recent event as the sample input.",
       "paragraph": 24
     },
     {
-      "start": 439.504,
-      "end": 442.883,
+      "start": 451.186,
+      "end": 454.646,
       "text": "Version history lists each version with its name and time.",
       "paragraph": 25
     },
     {
-      "start": 443.324,
-      "end": 447.468,
+      "start": 455.342,
+      "end": 460.125,
       "text": "Restoring one copies it over the current draft, which you then make live with Update.",
       "paragraph": 25
     },
     {
-      "start": 447.979,
-      "end": 458.15,
+      "start": 460.636,
+      "end": 471.642,
       "text": "Deleting a version can't be undone, doesn't make any other version live, and removes the workflow graph from that version's runs, so you lose the graph those runs are debugged against.",
       "paragraph": 25
     },
     {
-      "start": 458.962,
-      "end": 465.232,
+      "start": 472.153,
+      "end": 479.049,
       "text": "Turning a workflow off removes its schedules and event triggers, so no new runs start, for everyone it is shared with.",
       "paragraph": 26
     },
     {
-      "start": 465.673,
-      "end": 467.554,
+      "start": 479.56,
+      "end": 481.348,
       "text": "Runs already under way finish.",
       "paragraph": 26
     },
     {
-      "start": 468.065,
-      "end": 468.971,
+      "start": 482.3,
+      "end": 483.194,
       "text": "Run logs.",
       "paragraph": 27
     },
     {
-      "start": 469.783,
-      "end": 476.935,
+      "start": 483.519,
+      "end": 490.892,
       "text": "The Runs tab lists every run of the workflow, both the test runs started from Preview and the real runs from its trigger.",
       "paragraph": 28
     },
     {
-      "start": 477.446,
-      "end": 482.032,
+      "start": 491.495,
+      "end": 495.768,
       "text": "Each run shows its input or trigger, its status and when it started.",
       "paragraph": 28
     },
     {
-      "start": 482.845,
-      "end": 492.551,
+      "start": 496.464,
+      "end": 506.333,
       "text": "Statuses include Running, Needs Review (paused at a human-in-the-loop step), Completed and Error, and you can filter by them and by date.",
       "paragraph": 28
     },
     {
-      "start": 493.247,
-      "end": 501.421,
+      "start": 507.146,
+      "end": 515.18,
       "text": "Opening a run shows its details, including which version ran, and Google describes the logs as step-by-step execution traces.",
       "paragraph": 28
     },
     {
-      "start": 501.932,
-      "end": 512.172,
+      "start": 515.877,
+      "end": 526.975,
       "text": "So to debug, find the failed run, see which step failed and with what message, fix that step in the draft, test it in Preview, then update the live version.",
       "paragraph": 29
     },
     {
-      "start": 512.985,
-      "end": 520.729,
+      "start": 527.788,
+      "end": 535.567,
       "text": "One caution from the known issues: event-triggered runs that fail because a quota ran out are not retried automatically.",
       "paragraph": 29
     },
     {
-      "start": 521.17,
-      "end": 521.762,
+      "start": 536.078,
+      "end": 536.717,
       "text": "Try it.",
       "paragraph": 30
     },
     {
-      "start": 522.273,
-      "end": 537.795,
+      "start": 537.32,
+      "end": 553.051,
       "text": "If your organisation's Gemini Enterprise has Workflow Builder turned on, build the new-starter workflow above with a filter on your own test subject line and a test ServiceNow instance or test inbox, since a test run may perform real actions.",
       "paragraph": 31
     },
     {
-      "start": 538.608,
-      "end": 547.246,
-      "text": "Send yourself a test email, then in the Preview tab (some pages call it Test) choose it with Select input and click Start manually.",
+      "start": 553.493,
+      "end": 565.102,
+      "text": "Send the test email from a second account: a When an email is received trigger does not fire for an email you send yourself (to test from one account, use When an email is sent instead).",
       "paragraph": 31
     },
     {
-      "start": 547.629,
-      "end": 553.608,
+      "start": 565.613,
+      "end": 571.941,
+      "text": "In the Preview tab (some pages call it Test) choose it with Select input and click Start manually.",
+      "paragraph": 31
+    },
+    {
+      "start": 572.382,
+      "end": 578.872,
       "text": "Then turn it on, send another email, and follow the run in the Runs tab, including the pause at the approval.",
       "paragraph": 31
     }

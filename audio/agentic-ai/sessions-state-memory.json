@@ -1,559 +1,577 @@
 {
-  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/sessions-state-memory.96ada6221dbb.mp3",
+  "src": "https://storage.googleapis.com/hyperstack-lms-audio/topics/agentic-ai/sessions-state-memory.5c91f3ecf1f3.mp3",
   "voice": "XfNU2rGpBa01ckF309OY",
   "model": "eleven_multilingual_v2",
-  "textHash": "01776da3de713973a0a0766f3dc9c8bf7a719856d9b3deada401c32c26bff50d",
+  "textHash": "58c984698207aa7ff1763b1a8bf113f56d14760a9b643ae64c64a5d785e0a4a3",
   "cues": [
     {
       "start": 0,
-      "end": 2.485,
+      "end": 1.916,
       "text": "Where does each piece of data belong?",
       "paragraph": 0
     },
     {
-      "start": 3.297,
-      "end": 7.396,
+      "start": 2.519,
+      "end": 6.235,
       "text": "Your support agent from the previous lesson now has real users.",
       "paragraph": 1
     },
     {
-      "start": 7.779,
-      "end": 17.113,
+      "start": 6.676,
+      "end": 16.243,
       "text": "A customer orders a lamp on Monday, asks you to ship it to their Lyon office, and picks French as their reply language (the agent has a set_language tool for that).",
       "paragraph": 1
     },
     {
-      "start": 18.065,
-      "end": 19.818,
+      "start": 16.684,
+      "end": 18.158,
       "text": "On Thursday they come back.",
       "paragraph": 1
     },
     {
-      "start": 20.201,
-      "end": 23.626,
+      "start": 18.6,
+      "end": 22.083,
       "text": "What should the agent still know, and where should it have kept it?",
       "paragraph": 1
     },
     {
-      "start": 24.23,
-      "end": 32.288,
+      "start": 22.408,
+      "end": 30.105,
       "text": "Get this wrong in one direction and the agent feels broken: it forgets what was said three turns ago, or asks for the language again.",
       "paragraph": 2
     },
     {
-      "start": 32.729,
-      "end": 38.023,
+      "start": 30.547,
+      "end": 36.015,
       "text": "Get it wrong in the other and it costs tokens on every call and keeps personal data it never needed.",
       "paragraph": 2
     },
     {
-      "start": 38.627,
-      "end": 43.561,
+      "start": 36.619,
+      "end": 42.319,
       "text": "ADK gives you three places, and the decision is which one each value belongs in.",
       "paragraph": 2
     },
     {
-      "start": 44.002,
-      "end": 46.324,
+      "start": 42.923,
+      "end": 45.117,
       "text": "Sessions: one conversation.",
       "paragraph": 3
     },
     {
-      "start": 46.765,
-      "end": 50.562,
+      "start": 45.628,
+      "end": 49.529,
       "text": "A session is one conversation thread between a user and your agent.",
       "paragraph": 4
     },
     {
-      "start": 50.945,
-      "end": 52.222,
+      "start": 49.912,
+      "end": 51.131,
       "text": "It holds two things:",
       "paragraph": 4
     },
     {
-      "start": 52.547,
-      "end": 59.676,
+      "start": 51.456,
+      "end": 59.037,
       "text": "Events, the history: every user message, model response, tool call and tool result, in order.",
       "paragraph": 5
     },
     {
-      "start": 60.117,
-      "end": 64.749,
+      "start": 59.548,
+      "end": 65.295,
       "text": "Each model call reads them, which is how the agent remembers what was said three turns ago.",
       "paragraph": 5
     },
     {
-      "start": 65.446,
-      "end": 75.465,
+      "start": 65.899,
+      "end": 74.885,
       "text": "State, a key-value scratchpad the agent and your code read and write during the conversation, such as order_id = \"B-77\".",
       "paragraph": 5
     },
     {
-      "start": 76.278,
-      "end": 78.274,
+      "start": 75.326,
+      "end": 77.462,
       "text": "A SessionService stores sessions.",
       "paragraph": 6
     },
     {
-      "start": 78.553,
-      "end": 80.387,
+      "start": 77.903,
+      "end": 79.935,
       "text": "ADK ships three kinds:",
       "paragraph": 6
     },
     {
-      "start": 80.77,
-      "end": 88.793,
+      "start": 80.376,
+      "end": 89.072,
       "text": "Agent Platform is Google Cloud's managed platform for building and running agents, and Agent Platform Sessions is its managed session store.",
       "paragraph": 7
     },
     {
-      "start": 89.397,
-      "end": 92.392,
+      "start": 89.676,
+      "end": 92.892,
       "text": "In production, use a persistent service.",
       "paragraph": 7
     },
     {
-      "start": 93.089,
-      "end": 107.404,
+      "start": 93.333,
+      "end": 107.485,
       "text": "An in-memory service on a platform that runs several copies of your app, such as Cloud Run (Google Cloud's serverless container service), loses the conversation whenever a request lands on another copy or a copy restarts.",
       "paragraph": 7
     },
     {
-      "start": 108.1,
-      "end": 116.866,
+      "start": 108.182,
+      "end": 116.553,
       "text": "Agent Platform Sessions removes the need to run your own store; every session has a time to live (365 days unless you set one).",
       "paragraph": 7
     },
     {
-      "start": 117.678,
-      "end": 134.582,
+      "start": 117.853,
+      "end": 134.212,
       "text": "On Google Cloud, the natural home for DatabaseSessionService is Cloud SQL (managed PostgreSQL or MySQL): it takes a database URL with an async driver, so the same code runs on SQLite locally and Cloud SQL in production.",
       "paragraph": 8
     },
     {
-      "start": 135.279,
-      "end": 146.865,
+      "start": 134.815,
+      "end": 147.133,
       "text": "Firestore and Memorystore (managed Redis) are in scope too, mainly as data stores your tools read and write, such as a customer profile in Firestore or a cache in Memorystore.",
       "paragraph": 8
     },
     {
-      "start": 147.307,
-      "end": 161.842,
+      "start": 147.83,
+      "end": 162.655,
       "text": "Neither is one of the three built-in session services above: ADK for Java offers a Firestore session service as a separate integration, but the ADK for Python package ships none, and no built-in session service runs on Memorystore.",
       "paragraph": 8
     },
     {
-      "start": 162.353,
-      "end": 165.685,
+      "start": 162.981,
+      "end": 165.976,
       "text": "State scopes: how far a value reaches.",
       "paragraph": 9
     },
     {
-      "start": 166.381,
-      "end": 168.912,
+      "start": 166.58,
+      "end": 168.96,
       "text": "The prefix on a state key sets its scope:",
       "paragraph": 10
     },
     {
-      "start": 169.295,
-      "end": 176.401,
+      "start": 169.285,
+      "end": 175.915,
       "text": "Your code reads and writes one merged state; the session service stores each key where its prefix says.",
       "paragraph": 11
     },
     {
-      "start": 177.005,
-      "end": 180.569,
+      "start": 176.425,
+      "end": 180.094,
       "text": "A tool writes state through its tool_context:",
       "paragraph": 11
     },
     {
-      "start": 181.173,
-      "end": 192.678,
+      "start": 180.477,
+      "end": 191.112,
       "text": "Scopes beyond the current session persist only if the session service does: with InMemorySessionService, a user: key disappears on restart along with everything else.",
       "paragraph": 12
     },
     {
-      "start": 193.375,
-      "end": 213.925,
+      "start": 191.622,
+      "end": 212.892,
       "text": "ADK's state guide says these scopes persist with the database and Vertex AI session services, but ADK's own tests of shared user: and app: state cover DatabaseSessionService only, so on Agent Platform Sessions check that a user: key written in one session reads back in a new one before you rely on it.",
       "paragraph": 12
     },
     {
-      "start": 214.366,
-      "end": 217.42,
+      "start": 213.333,
+      "end": 216.282,
       "text": "Try it: which values survive a new session?",
       "paragraph": 13
     },
     {
-      "start": 218.232,
-      "end": 219.916,
+      "start": 216.978,
+      "end": 218.685,
       "text": "The app is drawn as a building.",
       "paragraph": 14
     },
     {
-      "start": 220.241,
-      "end": 226.337,
+      "start": 218.964,
+      "end": 225.106,
       "text": "Each user has an apartment, each session is a room in it, and the agent works at a desk in the current room.",
       "paragraph": 14
     },
     {
-      "start": 226.94,
-      "end": 239.189,
+      "start": 225.547,
+      "end": 237.273,
       "text": "A key's prefix decides where the tool's note goes: the desk whiteboard (temp:), the room wall (no prefix), the apartment fridge (user:) or the lobby noticeboard (app:).",
       "paragraph": 14
     },
     {
-      "start": 239.7,
-      "end": 242.474,
+      "start": 237.969,
+      "end": 240.709,
       "text": "Whatever the agent can read right now is lit.",
       "paragraph": 14
     },
     {
-      "start": 242.985,
-      "end": 251.31,
+      "start": 241.313,
+      "end": 249.649,
       "text": "Before you press anything, predict: a tool writes language = \"fr\" once with no prefix and once as user:language.",
       "paragraph": 15
     },
     {
-      "start": 251.913,
-      "end": 256.615,
+      "start": 250.032,
+      "end": 254.444,
       "text": "In a new session for the same user, which of the two does the agent still read?",
       "paragraph": 15
     },
     {
-      "start": 256.859,
-      "end": 258.287,
+      "start": 254.827,
+      "end": 256.325,
       "text": "And for a different user?",
       "paragraph": 15
     },
     {
-      "start": 258.728,
-      "end": 262.432,
+      "start": 256.929,
+      "end": 260.145,
       "text": "Stick both notes, open a new session, then switch users.",
       "paragraph": 16
     },
     {
-      "start": 262.641,
-      "end": 264.139,
+      "start": 260.423,
+      "end": 261.909,
       "text": "Then compare restarts.",
       "paragraph": 16
     },
     {
-      "start": 264.58,
-      "end": 270.826,
+      "start": 262.351,
+      "end": 268.121,
       "text": "In the brick building (DatabaseSessionService), stick a note on the fridge and press Restart process.",
       "paragraph": 16
     },
     {
-      "start": 271.209,
-      "end": 277.397,
+      "start": 268.504,
+      "end": 274.866,
       "text": "Then switch to the tent (InMemorySessionService), which starts the exercise again with an empty store.",
       "paragraph": 16
     },
     {
-      "start": 277.908,
-      "end": 279.986,
+      "start": 275.307,
+      "end": 277.362,
       "text": "Stick the same note and restart again.",
       "paragraph": 16
     },
     {
-      "start": 280.369,
-      "end": 285.42,
+      "start": 277.804,
+      "end": 282.773,
       "text": "Scope decides who reads a key, but only a persistent service keeps it across a restart.",
       "paragraph": 16
     },
     {
-      "start": 286.232,
-      "end": 298.028,
+      "start": 283.469,
+      "end": 294.649,
       "text": "Explain it in one sentence: why is a temp: key gone on the very next turn of the same session, while a user: key reaches a session that did not exist when it was written?",
       "paragraph": 17
     },
     {
-      "start": 298.841,
-      "end": 302.625,
+      "start": 295.462,
+      "end": 299.026,
       "text": "Memory: what lasts across conversations.",
       "paragraph": 18
     },
     {
-      "start": 303.438,
-      "end": 304.785,
+      "start": 299.723,
+      "end": 301.139,
       "text": "A session ends.",
       "paragraph": 19
     },
     {
-      "start": 305.389,
-      "end": 311.843,
+      "start": 301.65,
+      "end": 308.094,
       "text": "Some of what the user said is worth keeping: where they work, what they bought, what went wrong last time.",
       "paragraph": 19
     },
     {
-      "start": 312.447,
-      "end": 317.497,
+      "start": 308.477,
+      "end": 312.947,
       "text": "That is long-term memory, and ADK reaches it through a memory service.",
       "paragraph": 19
     },
     {
-      "start": 318.194,
-      "end": 324.951,
+      "start": 313.551,
+      "end": 320.505,
       "text": "Session and state are short-term memory for one conversation; memory is a searchable store across many.",
       "paragraph": 19
     },
     {
-      "start": 325.392,
-      "end": 333.345,
+      "start": 320.946,
+      "end": 328.527,
       "text": "Memory Bank is Agent Platform's managed long-term memory, and ADK connects to it with VertexAiMemoryBankService.",
       "paragraph": 20
     },
     {
-      "start": 333.786,
-      "end": 335.586,
+      "start": 328.852,
+      "end": 330.745,
       "text": "It does not store transcripts.",
       "paragraph": 20
     },
     {
-      "start": 336.399,
-      "end": 336.793,
+      "start": 331.441,
+      "end": 331.859,
       "text": "It:",
       "paragraph": 20
     },
     {
-      "start": 337.235,
-      "end": 349.181,
+      "start": 332.242,
+      "end": 343.539,
       "text": "Extracts the meaningful facts from a conversation with an LLM, and consolidates them with what it already holds, so a changed fact updates a memory instead of piling up duplicates.",
       "paragraph": 21
     },
     {
-      "start": 349.877,
-      "end": 359.619,
+      "start": 344.05,
+      "end": 352.932,
       "text": "Isolates memories per scope, such as the app (or agent) and the user, so one user's memories never reach another's conversation.",
       "paragraph": 21
     },
     {
-      "start": 360.129,
-      "end": 362.579,
+      "start": 353.315,
+      "end": 355.927,
       "text": "Every session therefore needs a user id.",
       "paragraph": 21
     },
     {
-      "start": 363.09,
-      "end": 368.698,
+      "start": 356.438,
+      "end": 361.686,
       "text": "Retrieves either all memories for a scope or only the ones most relevant to the current message.",
       "paragraph": 21
     },
     {
-      "start": 369.394,
-      "end": 380.423,
+      "start": 362.289,
+      "end": 374.085,
       "text": "You can steer what it extracts with your own topics and few-shot examples, let the agent write a memory directly when it decides one is worth saving, and set a time to live on memories.",
       "paragraph": 22
     },
     {
-      "start": 381.375,
-      "end": 390.57,
+      "start": 374.898,
+      "end": 383.64,
       "text": "A default time to live is counted from each creation or update, so a memory that consolidation keeps updating stays longer than one written once.",
       "paragraph": 22
     },
     {
-      "start": 391.267,
-      "end": 393.937,
+      "start": 384.082,
+      "end": 386.752,
       "text": "Follow the same customer from Monday to Thursday.",
       "paragraph": 23
     },
     {
-      "start": 394.634,
-      "end": 404.352,
+      "start": 387.356,
+      "end": 397.886,
       "text": "Before you step into session 2, predict whether order_id is still there, then watch which values cross into the new session and which facts Memory Bank brings back.",
       "paragraph": 23
     },
     {
-      "start": 404.793,
-      "end": 417.297,
+      "start": 398.583,
+      "end": 411.678,
       "text": "So on Thursday the agent starts a new, empty conversation, yet still replies in French (a user: key its own tool wrote) and offers the Lyon office (a fact Memory Bank extracted and recalled).",
       "paragraph": 24
     },
     {
-      "start": 417.808,
-      "end": 421.709,
+      "start": 412.793,
+      "end": 416.241,
       "text": "The order id from Monday is not in the new session, as it should be.",
       "paragraph": 24
     },
     {
-      "start": 421.953,
-      "end": 430.707,
+      "start": 416.624,
+      "end": 425.285,
       "text": "It has not been deleted: Monday's session is still stored, and your app can load and resume it until you delete it or its time to live expires.",
       "paragraph": 24
     },
     {
-      "start": 431.218,
-      "end": 434.004,
+      "start": 426.399,
+      "end": 429.476,
       "text": "Wire Memory Bank into an ADK agent.",
       "paragraph": 25
     },
     {
-      "start": 434.492,
-      "end": 436.419,
+      "start": 429.859,
+      "end": 431.542,
       "text": "Three pieces, each a choice:",
       "paragraph": 26
     },
     {
-      "start": 436.721,
-      "end": 437.475,
+      "start": 431.716,
+      "end": 432.506,
       "text": "The service.",
       "paragraph": 27
     },
     {
-      "start": 437.673,
-      "end": 447.715,
+      "start": 433.017,
+      "end": 441.353,
       "text": "Pass a VertexAiMemoryBankService to the Runner, or start adk web with --memory_service_uri=\"agentengine://\".",
       "paragraph": 27
     },
     {
-      "start": 448.029,
-      "end": 453.868,
-      "text": "It needs an Agent Runtime instance in your project, though the agent itself need not be deployed there.",
+      "start": 442.305,
+      "end": 454.229,
+      "text": "The instance is either the Memory Bank built into an Agent Runtime instance, or a standalone Memory Bank instance with no deployed runtime, which can live in a multi-region (us, eu) or global.",
       "paragraph": 27
     },
     {
-      "start": 454.309,
-      "end": 463.226,
+      "start": 455.041,
+      "end": 466.001,
+      "text": "The difference matters for lifecycle: deleting an Agent Runtime instance also deletes the memories in its built-in Memory Bank, while a standalone instance outlives any one deployment.",
+      "paragraph": 27
+    },
+    {
+      "start": 466.605,
+      "end": 477.205,
       "text": "Agent Runtime is Agent Platform's managed runtime for agents; it was formerly called Agent Engine, which is why the parameter is agent_engine_id.",
       "paragraph": 27
     },
     {
-      "start": 463.667,
-      "end": 464.55,
+      "start": 477.53,
+      "end": 478.667,
       "text": "When to save.",
       "paragraph": 27
     },
     {
-      "start": 465.061,
-      "end": 470.819,
-      "text": "Memories are generated when you send session data to the service, for example at the end of each turn or session.",
+      "start": 479.271,
+      "end": 482.94,
+      "text": "Memories are generated when you send conversation events to the service.",
       "paragraph": 27
     },
     {
-      "start": 471.33,
-      "end": 477.46,
-      "text": "An after-agent callback that calls add_session_to_memory does it automatically.",
+      "start": 483.544,
+      "end": 490.01,
+      "text": "Google recommends add_events_to_memory in an after-agent callback to send the latest events after each turn.",
       "paragraph": 27
     },
     {
-      "start": 478.157,
-      "end": 479.271,
+      "start": 490.823,
+      "end": 499.414,
+      "text": "add_session_to_memory sends the whole session, so call it once, at the end of a session, or the same events are processed again on every turn.",
+      "paragraph": 27
+    },
+    {
+      "start": 500.227,
+      "end": 501.202,
       "text": "How to recall.",
       "paragraph": 27
     },
     {
-      "start": 479.968,
-      "end": 490.045,
+      "start": 501.898,
+      "end": 511.256,
       "text": "preload_memory retrieves relevant memories at the start of every turn; load_memory is a tool the model calls only when it decides memory would help.",
       "paragraph": 27
     },
     {
-      "start": 490.858,
-      "end": 499.855,
+      "start": 511.952,
+      "end": 520.265,
       "text": "Preload is predictable and costs a lookup on every model call in a turn; load saves lookups but depends on the model asking.",
       "paragraph": 27
     },
     {
-      "start": 500.459,
-      "end": 514.031,
-      "text": "The Runner's session service creates and loads each session by app_name, user_id and session_id (the ids you pass to run_async), and its memory service is what add_session_to_memory and the memory tools talk to.",
+      "start": 520.869,
+      "end": 536.972,
+      "text": "The Runner's session service creates and loads each session by app_name, user_id and session_id (the ids you pass to run_async), and its memory service is what add_events_to_memory and the memory tools talk to.",
       "paragraph": 28
     },
     {
-      "start": 514.983,
-      "end": 532.409,
-      "text": "An after-agent callback runs after every agent run, so this agent sends its session to Memory Bank after every turn, and Memory Bank consolidates what it already holds; to save once per conversation, call add_session_to_memory when your app decides the conversation is over.",
+      "start": 537.669,
+      "end": 549.163,
+      "text": "An after-agent callback runs after every agent run, so this agent sends its latest events to Memory Bank after every turn, and Memory Bank consolidates them with what it already holds.",
       "paragraph": 28
     },
     {
-      "start": 533.105,
-      "end": 535.567,
+      "start": 550.115,
+      "end": 557.51,
+      "text": "To save once per conversation instead, call add_session_to_memory when your app decides the conversation is over.",
+      "paragraph": 28
+    },
+    {
+      "start": 558.323,
+      "end": 560.935,
       "text": "Long-term memory is personal data.",
       "paragraph": 29
     },
     {
-      "start": 535.95,
-      "end": 542.208,
+      "start": 561.377,
+      "end": 567.89,
       "text": "Keep only what the agent needs, scope it to the user, and set a time to live that matches your retention rules.",
       "paragraph": 29
     },
     {
-      "start": 542.718,
-      "end": 543.984,
+      "start": 568.493,
+      "end": 569.736,
       "text": "Choosing the place.",
       "paragraph": 30
     },
     {
-      "start": 544.495,
-      "end": 546.016,
+      "start": 570.34,
+      "end": 571.745,
       "text": "Needed only for this turn?",
       "paragraph": 31
     },
     {
-      "start": 546.968,
-      "end": 548.129,
+      "start": 573.045,
+      "end": 574.694,
       "text": "temp: state.",
       "paragraph": 31
     },
     {
-      "start": 548.338,
-      "end": 549.719,
+      "start": 575.39,
+      "end": 576.783,
       "text": "Part of this conversation?",
       "paragraph": 31
     },
     {
-      "start": 550.102,
-      "end": 551.995,
+      "start": 577.225,
+      "end": 579.245,
       "text": "The session's events and plain state.",
       "paragraph": 31
     },
     {
-      "start": 552.146,
-      "end": 554.619,
+      "start": 579.523,
+      "end": 581.961,
       "text": "A setting your app owns, the same every time?",
       "paragraph": 31
     },
     {
-      "start": 555.315,
-      "end": 563.152,
+      "start": 582.658,
+      "end": 590.797,
       "text": "user: (or app:) state on a persistent session service that shares those scopes (verified on DatabaseSessionService).",
       "paragraph": 31
     },
     {
-      "start": 563.535,
-      "end": 565.822,
+      "start": 591.4,
+      "end": 594.187,
       "text": "Your code writes and reads it exactly.",
       "paragraph": 31
     },
     {
-      "start": 566.263,
-      "end": 569.433,
+      "start": 594.999,
+      "end": 598.273,
       "text": "A fact users mention that you did not model as a field?",
       "paragraph": 31
     },
     {
-      "start": 569.874,
-      "end": 574.471,
+      "start": 599.086,
+      "end": 604.079,
       "text": "Memory Bank, which extracts it, consolidates it and recalls it when relevant.",
       "paragraph": 31
     },
     {
-      "start": 574.982,
-      "end": 576.921,
+      "start": 604.775,
+      "end": 607.19,
       "text": "Everything, pasted into the prompt?",
       "paragraph": 31
     },
     {
-      "start": 577.362,
-      "end": 577.896,
+      "start": 607.887,
+      "end": 608.432,
       "text": "Never.",
       "paragraph": 31
     },
     {
-      "start": 578.14,
-      "end": 586.905,
-      "text": "Every token in the prompt costs latency and money on every call, distracts the model and spreads personal data; topic 3.8 measures it.",
+      "start": 608.943,
+      "end": 619.601,
+      "text": "Every token in the prompt costs latency and money on every call, distracts the model and spreads personal data; Context engineering at scale measures it.",
       "paragraph": 31
     }
   ]
