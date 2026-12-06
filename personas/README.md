@@ -9,7 +9,8 @@ Two kinds live here, distinguished by the `kind:` front-matter field:
   a reviewer agent adopts to read finished or draft content and report where that
   reader gets lost. They judge **comprehensibility, not correctness** (the SME owns
   correctness). See [`audience-infra-engineer.md`](audience-infra-engineer.md), the
-  reviewer for the `tpu-training-infra` path; it's wired to the `audience-reviewer`
+  reviewer for the `tpu-training-infra` path (and
+  [`audience-python-developer.md`](audience-python-developer.md) for `adk-development`); it's wired to the `audience-reviewer`
   subagent (`.claude/agents/audience-reviewer.md`). Pass any new topic, simulation,
   or notebook to that subagent before shipping to surface undefined jargon, missing
   host/chip framing, and "so what for my job" gaps.

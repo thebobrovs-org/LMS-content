@@ -1,6 +1,6 @@
 ---
 persona: agentic-ai-sme
-owns: [agentic-ai]
+owns: [agentic-ai, adk]
 ---
 
 # Agentic systems architect: SME for agentic AI on Google Cloud
