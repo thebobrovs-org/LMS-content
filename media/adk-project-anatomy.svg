@@ -30,8 +30,8 @@
       <text x="168" y="234">model credentials, loaded</text>
       <text x="168" y="250">with the agent; never commit</text>
       <text x="168" y="272">keeps .env and .adk/ out of git</text>
-      <text x="168" y="310">local sessions and artifacts</text>
-      <text x="168" y="326">that adk web keeps between runs</text>
+      <text x="168" y="310">local sessions and artifacts the</text>
+      <text x="168" y="326">CLI keeps between runs</text>
     </g>
 
     <!-- commands -->

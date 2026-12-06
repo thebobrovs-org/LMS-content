@@ -59,6 +59,7 @@
       <text x="505" y="354" text-anchor="middle" fill="#0f172a">final text</text>
       <line x1="450" y1="368" x2="309" y2="368" stroke="#475569" marker-end="url(#ar)"/>
       <line x1="307" y1="380" x2="671" y2="380" stroke="#475569" marker-end="url(#ar)"/>
+      <text x="590" y="374" text-anchor="middle">append event</text>
       <line x1="303" y1="394" x2="99" y2="394" stroke="#475569" marker-end="url(#ar)"/>
       <text x="199" y="388" text-anchor="middle" font-weight="600" fill="#1d4ed8">is_final_response() = True</text>
     </g>

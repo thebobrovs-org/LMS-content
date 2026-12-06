@@ -10,7 +10,7 @@ Google's Agent Development Kit. They have used an LLM API or chat app but have
 not built an agent framework app end to end. Google Cloud is needed only from
 chapter 7 (deploy); chapters 1 to 6 run on a free Gemini API key in Colab or locally.
 
-**Prerequisites:** Python 3.10+ and basic `async`; a Gemini API key. Recommended
+**Prerequisites:** Python 3.11+ and basic `async`; a Gemini API key. Recommended
 (linked, not repeated): Agentic Architect lessons `what-is-an-agent`,
 `the-agent-loop`, `choosing-a-model`.
 

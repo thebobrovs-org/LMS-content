@@ -49,5 +49,10 @@
   },
   "output_schema": {
     "definition": "An ADK agent setting, usually a Pydantic model, that its final response must match. ADK requests structured output and validates the reply."
+  },
+  "litellm": {
+    "definition": "An open-source library that calls many model providers (OpenAI, Anthropic, Ollama and others) through one interface. ADK's LiteLlm model class uses it.",
+    "href": "https://adk.dev/agents/models/litellm/",
+    "linkLabel": "LiteLLM models in ADK"
   }
 }

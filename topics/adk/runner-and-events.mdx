@@ -26,7 +26,7 @@ flashcards:
   - id: final-response-rule
     objective: read-events
     front: When does `event.is_final_response()` return True for an ordinary model reply?
-    back: "When the event has no function calls, no function responses, is not a partial streaming chunk and does not end with a code execution result. It is also True when a tool asked to skip summarization, or a long-running tool was called."
+    back: "When the event has no function calls and no function responses, and is not a partial streaming chunk. (A few special cases, such as a long-running tool call, also count as final; later chapters cover them.)"
 quiz:
   - id: order-the-events
     objective: read-events
@@ -39,13 +39,13 @@ quiz:
     explanation: "The model first answers with a function call, which ADK yields as an event. ADK then runs the tool and yields its result as a function response event, sends that result back to the model, and yields the model's text, the only one of the three that is_final_response() marks as final. The user's message is added to the session before the agent starts, but run_async does not yield it."
   - id: show-which-event
     objective: read-events
-    question: "Your chat front end prints every event's text as the agent's answer, and users complain about seeing raw tool output. What should it do instead?"
+    question: "Your chat front end shows every event the Runner yields (each part's text, function call or function response) as the agent's answer, and users complain about seeing tool calls and raw tool output. What should it show instead?"
     choices:
       - "Print only events whose author is the agent's name"
       - "Print only the last event the Runner yields in the turn"
       - "Print the text of events where is_final_response() is True"
     answer: 2
-    explanation: "is_final_response() is the helper ADK provides for exactly this: it excludes function calls, function responses and partial streaming chunks. Filtering by author does not work, because the function call and function response events also carry the agent's name. The last event is usually the final text, but not always: with skip_summarization or a long-running tool, the turn's final event is a tool result. Rely on the helper rather than on position."
+    explanation: "is_final_response() is the helper ADK provides for exactly this: it excludes function calls, function responses and partial streaming chunks. Filtering by author does not work, because the function call and function response events also carry the agent's name. Taking only the last event means waiting for the whole turn before showing anything, and position is not what marks an answer: in a multi-agent turn (chapter 5) each agent that answers yields its own final response. Rely on the helper, which tests the event itself."
   - id: delta-on-which-event
     objective: explain-state-delta
     question: "lookup_ticket runs tool_context.state[\"last_ticket\"] = ticket_id. On which event does that change appear, and when is it saved?"
@@ -99,10 +99,18 @@ implements it, and the record it leaves behind.
 <Step id="create-runner" title="Create a session service and a Runner" objective="drive-runner">
 
 Reuse the helpdesk from the last lesson. A Runner needs the agent, an app name
-and somewhere to keep sessions; `InMemorySessionService` keeps them in the
-process, which is enough for now (chapter 3 makes them persistent).
+and somewhere to keep sessions. `InMemorySessionService` keeps them in the
+process: enough for now, but every session is lost when the process stops
+(chapter 3 makes them persistent).
+
+Only the `adk` CLI reads `helpdesk/.env` for you. In your own script, load it
+before the agent makes its first model call, and run the script from the folder
+that contains `helpdesk/`:
 
 ```python
+from dotenv import load_dotenv   # python-dotenv comes with google-adk
+load_dotenv("helpdesk/.env")
+
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from helpdesk.agent import root_agent
@@ -119,7 +127,9 @@ can `await` at the top level; in a script, wrap the code in `asyncio.run`.
 </Step>
 <Step id="send-a-message" title="Send one message and print every event" objective="read-events">
 
-`run_async` takes the user's message and yields events as they happen.
+`run_async` takes the user's message and yields events as they happen. Messages
+and their parts use the `Content` and `Part` types of the `google-genai` SDK,
+which ADK builds on.
 
 ```python
 from google.genai import types
@@ -146,7 +156,7 @@ authored by the agent and all carrying the same `invocation_id`:
 ```text
 helpdesk CALL lookup_ticket {'ticket_id': 'T-1042'}
    state_delta: {} | final: False
-helpdesk RESULT {'status': 'success', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+helpdesk RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
    state_delta: {} | final: False
 helpdesk TEXT Ticket T-1042 is open: the VPN drops every hour. ...
    state_delta: {} | final: True
@@ -157,7 +167,9 @@ helpdesk TEXT Ticket T-1042 is open: the VPN drops every hour. ...
 2. **Function response.** ADK ran your function and yields the result it will
    send back to the model.
 3. **Final text.** The model's answer, the only event where
-   <Term id="is_final_response">is_final_response()</Term> is true.
+   <Term id="is_final_response">is_final_response()</Term> is true. That helper
+   is how a front end knows what to show as the answer: it is false for tool
+   calls, tool results and partial streaming chunks.
 
 The model's wording varies from run to run; the shape of the stream does not.
 The user's message is in the session too: the Runner appends it before the agent
@@ -166,10 +178,10 @@ starts, but `run_async` does not yield it back to you.
 </Step>
 <Step id="see-a-state-delta" title="Make a tool change state" objective="explain-state-delta">
 
-Give `lookup_ticket` access to its tool context, and remember which ticket the
-user asked about:
+In `helpdesk/agent.py`, give `lookup_ticket` access to its tool context and
+remember which ticket the user asked about:
 
-```python
+```python title="helpdesk/agent.py"
 from google.adk.tools.tool_context import ToolContext
 
 def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
@@ -179,13 +191,26 @@ def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
         ticket_id: The ticket id, for example "T-1042".
     """
     tool_context.state["last_ticket"] = ticket_id
-    ...
+    tickets = {"T-1042": {"state": "open", "summary": "VPN drops every hour"}}
+    if ticket_id not in tickets:
+        return {"status": "error", "error_message": f"No ticket {ticket_id}."}
+    t = tickets[ticket_id]
+    return {"status": "success", "ticket_id": ticket_id,
+            "ticket_status": t["state"], "summary": t["summary"]}
 ```
 
 ADK fills `tool_context` itself and hides it from the model, which still sees
-only `ticket_id`. Run the turn again and the function response event now reads
-`state_delta: {'last_ticket': 'T-1042'}`. Fetch the session afterwards and the
-value is in its state:
+only `ticket_id`. Re-import the agent (restart the notebook kernel or the
+script), build the Runner again, and send the question in a **new session**:
+
+```python
+session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+async for event in runner.run_async(user_id="u_1", session_id=session.id, new_message=message):
+    ...  # print as in step 2
+```
+
+The function response event now reads `state_delta: {'last_ticket': 'T-1042'}`.
+Fetch the session afterwards and the value is in its state:
 
 ```python
 session = await session_service.get_session(app_name="helpdesk_app", user_id="u_1", session_id=session.id)
@@ -198,7 +223,9 @@ print(len(session.events))  # 4: the user's message and the three events above
 
 Ask the same question in `adk web`. Its event list shows the same function call,
 function response and text, each one clickable to see the full event, and its
-state panel shows `last_ticket`. The `/run` endpoint of `adk api_server` returns
+state panel shows `last_ticket`. The trace view shows the same turn as timed
+spans: the first model call, the tool call, then the second model call, which is
+where you will look for slow steps in chapter 7. The `/run` endpoint of `adk api_server` returns
 the same events as JSON. The CLI, the dev UI, the API server and your code all
 read one stream.
 
