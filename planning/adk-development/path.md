@@ -1,6 +1,6 @@
 # ADK Development: path blueprint (TLDR)
 
-**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans written, awaiting sign-off
+**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · chapter 1 in progress
 **Topic ids (proposed):** `topics/adk/<slug>`
 **Persona (SME):** [`personas/agentic-ai.md`](../../personas/agentic-ai.md) · **Audience reviewer:** [`personas/audience-python-developer.md`](../../personas/audience-python-developer.md)
 
@@ -10,7 +10,7 @@ Google's Agent Development Kit. They have used an LLM API or chat app but have
 not built an agent framework app end to end. Google Cloud is needed only from
 chapter 7 (deploy); chapters 1 to 6 run on a free Gemini API key in Colab or locally.
 
-**Prerequisites:** Python 3.10+ and basic `async`; a Gemini API key. Recommended
+**Prerequisites:** Python 3.11+ and basic `async`; a Gemini API key. Recommended
 (linked, not repeated): Agentic Architect lessons `what-is-an-agent`,
 `the-agent-loop`, `choosing-a-model`.
 
@@ -72,7 +72,7 @@ and this path links to it for the "which and why"); not low-code agents
 > Chapters run in build order. Levels are depth: L100 run it, L200 build with it,
 > L300 design and integrate, L400 operate and harden. ★ = a hands-on step in the
 > chapter notebook. "Overlap" names the Architect lesson it goes deeper than.
-> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** every core topic and the capstone are `planned` (plan written, awaiting sign-off); the elective is `deferred`.
+> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** every core topic and the capstone are `plan-approved`; chapter 1 is `in progress`; the elective is `deferred`.
 
 ### Ch 1 · First agent and how ADK runs it (L100)
 

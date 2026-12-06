@@ -1,0 +1,58 @@
+{
+  "adk": {
+    "definition": "Agent Development Kit: Google's open-source framework for building, evaluating and deploying agents in code, in Python, TypeScript, Go, Java and Kotlin.",
+    "href": "https://adk.dev/",
+    "linkLabel": "ADK documentation"
+  },
+  "root_agent": {
+    "definition": "The variable an ADK agent package exposes, in agent.py or as root_agent.yaml. The CLI, the dev UI, the API server and deployments all start from it."
+  },
+  "google_genai_use_enterprise": {
+    "definition": "The environment variable that picks the model backend: 0 for the Gemini API with GOOGLE_API_KEY, 1 for Google Cloud with a project, a location and Application Default Credentials. Older ADK versions call it GOOGLE_GENAI_USE_VERTEXAI.",
+    "href": "https://adk.dev/get-started/google-cloud/",
+    "linkLabel": "Connect to Google Cloud"
+  },
+  "adk web": {
+    "definition": "ADK's browser dev UI: chat with an agent and inspect each event, the session state and traces. For development only, not production.",
+    "href": "https://adk.dev/runtime/web-interface/",
+    "linkLabel": "Web interface"
+  },
+  "agent config": {
+    "definition": "ADK's YAML format (root_agent.yaml) for declaring an agent without Python. Tools and model objects are still Python, referenced by import path. Experimental in ADK Python.",
+    "href": "https://adk.dev/agents/config/",
+    "linkLabel": "Agent Config"
+  },
+  "runner": {
+    "definition": "The ADK object that executes an agent for one user message in a session: it passes the message in, receives each event the agent yields, commits it through the session service and forwards it to the caller.",
+    "href": "https://adk.dev/runtime/event-loop/",
+    "linkLabel": "Runtime event loop"
+  },
+  "session": {
+    "definition": "One conversation between a user and an ADK app: its history of events and its state, kept by a session service."
+  },
+  "invocation": {
+    "definition": "Everything ADK does in response to one user message, from the first model call to the final response. Its events share one invocation id."
+  },
+  "event": {
+    "definition": "One record in an ADK session's history: a model's text, a tool call, a tool result or a change of state, with the author and invocation that produced it.",
+    "href": "https://adk.dev/events/",
+    "linkLabel": "Events"
+  },
+  "is_final_response": {
+    "definition": "The ADK event helper that marks an event as the agent's complete answer for the turn: no tool calls or results, not a partial streaming chunk."
+  },
+  "state delta": {
+    "definition": "The state changes an ADK event carries in actions.state_delta. The Runner applies them to the session when it processes the event."
+  },
+  "instruction": {
+    "definition": "The system prompt for an ADK agent's own model: its job, limits, output style and when to use each tool. It can insert session state with {key}."
+  },
+  "output_schema": {
+    "definition": "An ADK agent setting, usually a Pydantic model, that its final response must match. ADK requests structured output and validates the reply."
+  },
+  "litellm": {
+    "definition": "An open-source library that calls many model providers (OpenAI, Anthropic, Ollama and others) through one interface. ADK's LiteLlm model class uses it.",
+    "href": "https://adk.dev/agents/models/litellm/",
+    "linkLabel": "LiteLLM models in ADK"
+  }
+}

@@ -1,7 +1,7 @@
 # C.1 Capstone: ship the helpdesk agent
 
 **Topic id:** `adk/capstone-helpdesk-agent` · **Level:** 400 · **Difficulty:** advanced · **Est:** 120 min (mostly build)
-**Chapter:** Capstone · **Status:** planned
+**Chapter:** Capstone · **Status:** plan-approved
 
 ## Why / What / How
 - **Why:** Each chapter added one capability in a guided notebook. The capstone checks the learner can combine them without the guide rails and defend the choices.

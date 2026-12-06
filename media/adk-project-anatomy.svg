@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="ADK project anatomy: a parent folder holds the helpdesk package with agent.py defining root_agent, __init__.py, .env, .gitignore and a local .adk folder; adk run, adk web and adk api_server, run from the parent folder, all load the same root_agent">
+  <rect width="760" height="380" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380" y="30" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">One package, one root_agent, three ways to run it</text>
+
+    <!-- parent folder -->
+    <rect x="24" y="52" width="380" height="304" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="40" y="76" font-size="12.5" font-weight="600" fill="#475569">agents/   (run the CLI here)</text>
+
+    <!-- package -->
+    <rect x="44" y="90" width="340" height="250" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="60" y="114" font-size="14" font-weight="600" fill="#0f172a">helpdesk/</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#0f172a">
+      <text x="72" y="144">agent.py</text>
+      <text x="72" y="196">__init__.py</text>
+      <text x="72" y="234">.env</text>
+      <text x="72" y="272">.gitignore</text>
+      <text x="72" y="310">.adk/</text>
+    </g>
+    <g font-size="11.5" fill="#334155">
+      <text x="168" y="144">defines <tspan font-weight="600" fill="#1d4ed8">root_agent</tspan>, the</text>
+      <text x="168" y="160">only thing the CLI requires</text>
+      <text x="168" y="176">(or root_agent.yaml instead)</text>
+      <text x="168" y="196">imports agent</text>
+      <text x="168" y="234">model credentials, loaded</text>
+      <text x="168" y="250">with the agent; never commit</text>
+      <text x="168" y="272">keeps .env and .adk/ out of git</text>
+      <text x="168" y="310">local sessions and artifacts the</text>
+      <text x="168" y="326">CLI keeps between runs</text>
+    </g>
+
+    <!-- commands -->
+    <g font-size="12" fill="#334155">
+      <rect x="500" y="72" width="236" height="76" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="516" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#0f172a">adk run helpdesk</text>
+      <text x="516" y="116">You chat in a terminal.</text>
+      <text x="516" y="133">Quick check it loads and answers.</text>
+
+      <rect x="500" y="166" width="236" height="76" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="516" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#0f172a">adk web</text>
+      <text x="516" y="210">You chat in a browser and see</text>
+      <text x="516" y="227">events, state and traces. Dev only.</text>
+
+      <rect x="500" y="260" width="236" height="76" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="516" y="284" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#0f172a">adk api_server</text>
+      <text x="516" y="304">Another program sends messages</text>
+      <text x="516" y="321">over HTTP (/run, /run_sse).</text>
+    </g>
+
+    <line x1="388" y1="150" x2="496" y2="110" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <line x1="388" y1="150" x2="496" y2="204" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <line x1="388" y1="150" x2="496" y2="298" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="618" y="362" text-anchor="middle" font-size="11" fill="#475569">All three load the same root_agent</text>
+  </g>
+</svg>
