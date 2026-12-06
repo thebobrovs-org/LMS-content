@@ -64,7 +64,7 @@ quiz:
       - "It is saved on the user's next message, when the Runner retries the turn"
     answer: 1
     explanation: "A state change is only guaranteed once the event that carries it has been yielded and processed by the Runner. Code later in the same invocation could read the uncommitted value (a dirty read), but if the invocation fails first, the change never reaches the session service. Nothing replays a failed turn's state on the next message."
-status: draft
+status: published
 updated: "2026-12-06"
 ---
 
