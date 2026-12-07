@@ -26,29 +26,29 @@ quiz:
     objective: choose-artifact-or-state
     question: "A user attaches a 2 MB VPN log so the helpdesk can find the error. Where should the log go?"
     choices:
-      - "Into session state as a string, so every tool can read it"
-      - "Into an artifact, with a tool that loads it and returns only the error lines"
-      - "Into the instruction, so the model reads the whole log on every call"
-    answer: 1
-    explanation: "A file belongs in an artifact service: state is meant for small serializable values and is loaded with the session, and anything in the instruction or history is sent to the model on every call. The notebook's scan_log tool loads the 1.8 MB log from the artifact and returns a few dozen tokens: two errors and the first one's line."
+      - "In an artifact, with a tool that loads it and returns the error lines"
+      - "In session state as one string, so every tool can read it by key"
+      - "In the instruction, so the model can read the whole log on every call"
+    answer: 0
+    explanation: "A file belongs in an artifact service. State is meant for small serialisable values and is loaded with the session, and anything in the instruction or history is sent to the model on every call. The notebook's scan_log tool loads the 1.8 MB log from the artifact and returns a few dozen tokens: two errors and the first one's line."
   - id: wrong-version
     objective: save-load-artifact
     question: "The helpdesk regenerated incident_T-1042.md after the ticket closed (version 1). An audit asks for the report exactly as it was first sent to the user. Your code calls load_artifact(\"incident_T-1042.md\"). What does it get?"
     choices:
-      - "Version 0, because the first version is the original"
-      - "Version 1, because loading without a version returns the latest"
-      - "An error, because two versions share the name"
-    answer: 1
+      - "Version 0, because without a version ADK returns the first one saved"
+      - "An error, because two versions share the name and none was chosen"
+      - "Version 1, because loading without a version gives the latest"
+    answer: 2
     explanation: "Without a version, load_artifact returns the latest. To reproduce what was sent, store the version number when you send or link the file (save_artifact returns it, and the event's artifact_delta records it) and load it with version=0. Saving under an existing name never overwrites and never fails; it adds a version."
   - id: user-scoped-file
     objective: save-load-artifact
     question: "A tool saves the employee's laptop specification sheet as specs.pdf. In the employee's next conversation another tool calls load_artifact(\"specs.pdf\") and gets None. What fixes it?"
     choices:
-      - "Save it as user:specs.pdf, which is scoped to the user rather than the session"
-      - "Call load_artifact with version=0"
-      - "Store the PDF's bytes in user: state instead"
-    answer: 0
-    explanation: "A plain artifact name belongs to one session, so a new session cannot see it. A user: prefix on the filename scopes the artifact to the app and user, across all their sessions, the same idea as user: state. The version is not the problem, and state is the wrong place for file bytes."
+      - "Call load_artifact with version=0 to get the copy from the first session"
+      - "Save and load it as user:specs.pdf, scoped to the user, not the session"
+      - "Keep the PDF's bytes in a user: state key so every session can read it"
+    answer: 1
+    explanation: "A plain artifact name belongs to one session, so a new session cannot see it. A user: prefix on the filename scopes the artifact to the app and user, across all their sessions, the same idea as user: state. Both tools must use the prefixed name: load_artifact(\"specs.pdf\") looks only in the session's namespace, even when user:specs.pdf exists. The version is not the problem, and state is the wrong place for file bytes."
 status: published
 updated: "2026-12-06"
 ---
@@ -69,7 +69,7 @@ filename in state, the bytes in an artifact.**
 
 <Figure
   src="/media/adk-state-artifact-memory.svg"
-  alt="A table with columns session state, artifact and memory. Holds: small JSON values; files with a MIME type, versioned; past conversations, searchable. Example: user:language; vpn.log and incident_T-1042.md; the user's laptop sentence. Scope: by prefix; session or user: in the filename; app and user. Lifetime: as long as the session, temp: one invocation; until deleted, every save adds a version; until deleted or its time to live expires. How the agent reads it: by key and templates; loaded by a tool or load_artifacts; searched by load_memory or preload_memory. Written by: tools, callbacks, output_key, state_delta; save_artifact or the save-files plugin; your app with add_session_to_memory. Backends: in-memory, database, Agent Platform Sessions; in-memory, local files, Cloud Storage; in-memory, Memory Bank, RAG corpus."
+  alt="A table with columns session state, artifact and memory. Holds: small JSON values; files with a MIME type, versioned; past conversations, searchable. Example: user:language; vpn.log and incident_T-1042.md; the user's laptop sentence. Scope: by prefix; session or user: in the filename; app and user. Lifetime: session keys as long as the session, user: and app: keys beyond it, temp: one invocation; until deleted, every save adds a version; until deleted or its time to live expires. How the agent reads it: by key and templates; loaded by a tool or load_artifacts; searched by load_memory or preload_memory. Written by: tools, callbacks, output_key, state_delta; save_artifact or the save-files plugin; your app with add_session_to_memory. Backends: in-memory, database, Agent Platform Sessions; in-memory, local files, Cloud Storage; in-memory, Memory Bank, RAG corpus."
   caption="Where each kind of data lives in ADK. With an in-memory backend, all three are lost when the process stops."
   width={720}
 />
@@ -86,8 +86,8 @@ Uploads need one more piece. A chat front end sends a file as an `inline_data`
 part of the user's message, and by default that part would be stored in the
 session and sent to the model on every later call. `SaveFilesAsArtifactsPlugin`
 saves each such part as an artifact before the agent runs and replaces it with a
-placeholder such as `[Uploaded Artifact: "vpn.log"]`. A plugin is registered on an
-`App`, the object that bundles the root agent with app-wide settings
+placeholder such as `[Uploaded Artifact: "vpn.log"]`. A <Term>plugin</Term> is registered on an
+<Term id="app">App</Term>, the object that bundles the root agent with app-wide settings
 ([Plugins and the App](/topics/adk/plugins-and-apps/) in chapter 4 covers both
 properly).
 
@@ -131,7 +131,7 @@ async def write_incident_report(ticket_id: str, tool_context: ToolContext) -> di
 
 root_agent = helpdesk.agent.root_agent
 files_agent = root_agent.clone(update={"tools": root_agent.tools + [scan_log, write_incident_report]})
-app = App(name="helpdesk_app", root_agent=files_agent, plugins=[SaveFilesAsArtifactsPlugin()])
+app = App(name="helpdesk", root_agent=files_agent, plugins=[SaveFilesAsArtifactsPlugin()])
 artifact_service = InMemoryArtifactService()
 files_runner = Runner(app=app, session_service=session_service, artifact_service=artifact_service)
 ```
@@ -153,7 +153,7 @@ log = "\n".join([f"2026-12-05 09:{i % 60:02d}:00 INFO tunnel keepalive ok" for i
 data = log.encode()
 print(f"{len(data):,} bytes")
 
-f_session = await session_service.create_session(app_name="helpdesk_app", user_id="u_7")
+f_session = await session_service.create_session(app_name="helpdesk", user_id="u_7")
 message = types.Content(role="user", parts=[
     types.Part(text="My VPN keeps dropping, here is the log."),
     types.Part(inline_data=types.Blob(data=data, mime_type="text/plain", display_name="vpn.log")),
@@ -177,7 +177,7 @@ delta, plus a bookkeeping key of its own in state. Then look at what the session
 kept of the user's message:
 
 ```python
-stored = await session_service.get_session(app_name="helpdesk_app", user_id="u_7", session_id=f_session.id)
+stored = await session_service.get_session(app_name="helpdesk", user_id="u_7", session_id=f_session.id)
 print("the user's message as stored:", [p.text for p in stored.events[0].content.parts])
 ```
 
@@ -211,7 +211,7 @@ await ask(files_runner, f_session, "Write an incident report for T-1042.")
 helpdesk.tools.TICKETS["T-1042"]["status"] = "closed"          # the ticket moves on
 await ask(files_runner, f_session, "Write an incident report for T-1042 again, it's closed now.")
 
-ids = dict(app_name="helpdesk_app", user_id="u_7", session_id=f_session.id)
+ids = dict(app_name="helpdesk", user_id="u_7", session_id=f_session.id)
 print("\nfiles:", await artifact_service.list_artifact_keys(**ids))
 print("versions:", await artifact_service.list_versions(**ids, filename="incident_T-1042.md"))
 for v in [0, None]:
@@ -243,11 +243,11 @@ offers the report for download by loading it the same way.
 A filename can also carry the `user:` prefix, with the same meaning as in state:
 
 ```python
-await artifact_service.save_artifact(app_name="helpdesk_app", user_id="u_7", session_id=f_session.id,
+await artifact_service.save_artifact(app_name="helpdesk", user_id="u_7", session_id=f_session.id,
                                      filename="user:laptop_specs.txt",
                                      artifact=types.Part.from_bytes(data=b"ThinkPad X1 Carbon, 2023", mime_type="text/plain"))
-later = await session_service.create_session(app_name="helpdesk_app", user_id="u_7")
-print("a later session of u_7 sees:", await artifact_service.list_artifact_keys(app_name="helpdesk_app", user_id="u_7", session_id=later.id))
+later = await session_service.create_session(app_name="helpdesk", user_id="u_7")
+print("a later session of u_7 sees:", await artifact_service.list_artifact_keys(app_name="helpdesk", user_id="u_7", session_id=later.id))
 ```
 
 ```text
@@ -302,9 +302,9 @@ you have no key.
   id="filename-in-state"
   objective="choose-artifact-or-state"
   question="A later turn needs to know which report the user downloaded so it can attach it to an email. What should the download step record?"
-  choices={["The report's bytes, in a state key", "The report's filename and version, in a state key", "Nothing: the model will remember the report from the history"]}
+  choices={["The report's bytes, in a state key, so the email step has the file", "The report's filename and version, in a state key", "Nothing: the model will remember the report from the history"]}
   answer={1}
-  explanation="A filename and version are small, serializable and exact, so they belong in state; the bytes stay in the artifact service, which returns that exact version when the email step loads it. Bytes in state bloat the session. The history may hold a summary of the report, not the file, and compaction (lesson 3.4) may summarise even that away."
+  explanation="A filename and version are small, serialisable and exact, so they belong in state; the bytes stay in the artifact service, which returns that exact version when the email step loads it. Bytes in state bloat the session. The history may hold a summary of the report, not the file, and compaction ([Context compaction and caching](/topics/adk/context-compaction-and-caching/)) may summarise even that away."
 />
 
 ## Sources
