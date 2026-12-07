@@ -34,9 +34,9 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | B13 | Requirements to a model | choosing-a-model | open | | |
 | B14 | Low-code or code pressure test | low-code-or-code | open | | |
 | B15 | What autonomy costs (radar) | what-is-an-agent | preview | claude | |
-| ADK-ES | One question, one event stream | adk/runner-and-events | preview | claude | |
-| ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | preview | claude | |
-| ADK-WR | Workflow run (`workflow-run`) | adk/graph-workflows, adk/dynamic-workflows | preview | claude | |
+| ADK-ES | One question, one event stream | adk/runner-and-events | review | claude | |
+| ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | review | claude | |
+| ADK-WR | Workflow run (`workflow-run`) | adk/graph-workflows, adk/dynamic-workflows | review | claude | |
 
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
 the interactive-opportunities audit of 17 Nov 2026 (its top 10) and still need a concept note.

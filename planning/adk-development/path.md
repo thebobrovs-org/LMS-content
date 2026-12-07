@@ -1,6 +1,6 @@
 # ADK Development: path blueprint (TLDR)
 
-**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · chapters 1 to 7 and the capstone published (2026-12-07)
+**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · all chapters, the capstone and the path published (2026-12-07); end-of-path review by Shachar pending
 **Topic ids (proposed):** `topics/adk/<slug>`
 **Persona (SME):** [`personas/agentic-ai.md`](../../personas/agentic-ai.md) · **Audience reviewer:** [`personas/audience-python-developer.md`](../../personas/audience-python-developer.md)
 
