@@ -1071,7 +1071,7 @@ var SPEC = {
   ],
   nodes: [
     { id: "user", label: "Employee", sub: "vpn.log, 1.8 MB", icon: "person", at: [0, 0] },
-    { id: "stored", label: "Stored message", sub: "placeholder", icon: "chat", zone: "sess", at: [1, 0] },
+    { id: "stored", label: "Stored message", sub: "user's turn", icon: "chat", zone: "sess", at: [1, 0] },
     { id: "model", label: "Model", sub: "reads history", icon: "chip", hue: "violet", at: [2, 0] },
     { id: "plugin", label: "Upload plugin", sub: "saves the file", icon: "shield", zone: "run", at: [0, 1] },
     { id: "scan", label: "scan_log", sub: "load_artifact", icon: "tool", zone: "run", at: [1, 1] },
@@ -1097,7 +1097,7 @@ var SPEC = {
     { label: "Scan", edges: ["call", "ld"], at: "v0", text: "The model calls scan_log(\"vpn.log\"), which loads the Part with the bytes through tool_context.load_artifact.", readout: "Only the tool touches the bytes." },
     { label: "Summary", edges: ["sum"], at: "model", text: "scan_log returns lines, error_count and first_error. That small dict is what enters the history.", readout: "40,002 lines, 2 errors: a few dozen tokens." },
     { label: "Versions", edges: ["mk", "sr"], at: "rep", text: "The report is written for T-1042, then again once the ticket closes. Each save adds a version; a load without one returns the latest.", readout: "Versions [0, 1]: keep the number with any reference." },
-    { label: "No service", edges: ["up", "ph", "hist", "call"], at: "scan", text: "With no artifact service, the plugin only logs a warning: the bytes stay in the message, sent on every call. scan_log raises \"Artifact service is not initialized.\"", readout: "No service: 1.8 MB resent on every call." },
+    { label: "No service", edges: ["up", "ph", "hist"], at: "stored", text: "With no artifact service, the plugin only logs a warning and the bytes stay in the stored message. scan_log's load then raises \"Artifact service is not initialized.\"", readout: "No service: 1.8 MB resent on every call." },
   ],
   checkpoint: { id: "observe-placeholder-not-bytes", step: 2 },
   legend: "Gold: the session. Teal: the Runner, the App's plugin and the tools. Orange: the artifact service. Violet: the model. Blue: the step you are on.",

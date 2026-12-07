@@ -58,7 +58,7 @@ quiz:
       - "A new user message saying the user has signed in, so ADK reruns the paused tool call"
       - "The callback URL as a new user message, which ADK parses to exchange the code"
     answer: 0
-    explanation: "ADK waits for the answer to its own function call. The response, matched by id, carries the AuthConfig with auth_response_uri (the callback URL) and redirect_uri set; ADK exchanges the code for a token itself, stores it, and reruns the tool that asked. A plain message, with or without the callback URL in its text, starts a new turn without a credential, so the tool asks again, and the URL's code goes to the model."
+    explanation: "ADK waits for the answer to its own function call. The response, matched by id, carries the AuthConfig with auth_response_uri (the callback URL) and redirect_uri set; ADK reruns the tool that asked and, before its function runs, exchanges the code for a token itself and stores it. A plain message, with or without the callback URL in its text, starts a new turn without a credential, so the tool asks again, and the URL's code goes to the model."
   - id: asked-every-time
     objective: handle-consent-pause
     question: "In your own app, users have to consent to calendar access in every new session, though adk web only asked once. What is missing?"
@@ -364,9 +364,9 @@ async for event in runner.run_async(user_id="u_7", session_id=session.id, new_me
     ...
 ```
 
-ADK exchanges the code for a token at the token URL (authenticating with the
-client secret it kept), reruns `find_free_slots` with the credential, and the
-model answers:
+ADK reruns `find_free_slots`; before the function runs, ADK exchanges the code
+for a token at the token URL (authenticating with the client secret it kept)
+and stores the token, and the model answers:
 
 ```text
 helpdesk  RESULT {'status': 'success', 'calendar_of': 'u_7@acme.example', 'free': ['2026-12-08T10:00', '2026-12-08T14:30']}
