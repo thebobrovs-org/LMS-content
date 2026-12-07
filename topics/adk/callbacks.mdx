@@ -1,0 +1,424 @@
+---
+title: Callbacks
+summary: Put the rules that must always hold into callbacks, the six hooks ADK runs around every agent, model and tool step, and use them to veto a call, edit what the model sees and trim what a tool returns.
+tags: [adk, agents, callbacks, guardrails]
+difficulty: intermediate
+estimatedMinutes: 45
+level: 300
+prerequisites: [adk/runner-and-events, adk/function-tools, adk/session-state-in-code]
+relatedTo: [agentic-ai/adk-agents-and-tools, adk/plugins-and-apps]
+objectives:
+  - id: pick-callback
+    statement: "Choose the callback that fits a requirement."
+  - id: short-circuit
+    statement: "Skip a model or tool call by returning a value from a before-callback."
+  - id: modify-calls
+    statement: "Modify a model request or a tool result in a callback."
+flashcards:
+  - id: six-callbacks
+    objective: pick-callback
+    front: Name ADK's six agent, model and tool callbacks and when each one runs.
+    back: "before_agent_callback and after_agent_callback wrap the agent's whole run for one message. before_model_callback and after_model_callback wrap every model call. before_tool_callback and after_tool_callback wrap every tool call. In a turn with one tool call: before_agent, then before_model and after_model, then before_tool and after_tool, then before_model and after_model again, then after_agent."
+  - id: return-none-or-value
+    objective: short-circuit
+    front: What does a before-callback's return value decide?
+    back: "None lets the step run. A value skips the step and takes its place: Content from before_agent_callback becomes the agent's answer, an LlmResponse from before_model_callback stands in for the model's reply, and a dict from before_tool_callback becomes the tool's result."
+  - id: after-callback-replace
+    objective: modify-calls
+    front: What does returning a value from an after-callback do?
+    back: "after_model_callback's LlmResponse replaces the model's reply, and after_tool_callback's dict replaces the tool's result before the model reads it. after_agent_callback is the exception: its Content is added as one more event after the agent's own; it cannot replace them."
+  - id: instruction-vs-callback
+    objective: pick-callback
+    front: Why does a rule like "no password reset without an open ticket" belong in a callback rather than the instruction?
+    back: "The instruction is a request the model usually follows. A before_tool_callback is code that runs before every call of the tool, whatever the model decided, so the rule holds even when the model is confused, misled or prompt-injected."
+quiz:
+  - id: where-to-enforce-reset
+    objective: pick-callback
+    question: "The helpdesk must never reset a password unless the user has an open ticket they filed. Where do you enforce it?"
+    choices:
+      - "In the instruction: \"Only call reset_password when the user has an open ticket\""
+      - "In an after_tool_callback that checks the ticket and replaces the result"
+      - "In a before_tool_callback that checks the ticket and returns an error dict"
+      - "In a before_model_callback that removes reset_password from the tool list"
+    answer: 2
+    explanation: "A before_tool_callback runs before every call of the tool and its returned dict replaces the call, so the reset never happens. An instruction is only a request the model may ignore. An after_tool_callback runs after the password has already been reset, so replacing the result hides the action instead of preventing it. A before_model_callback runs before the model has chosen its arguments, so it cannot check that this call's ticket is open and filed by this user; it can only hide the tool from everyone or from no one."
+  - id: predict-callback-order
+    objective: pick-callback
+    question: "The helpdesk has all six callbacks, each printing its name. A user asks about T-1042 and the model calls lookup_ticket once. Which order is printed?"
+    choices:
+      - "before_agent, before_model, before_tool, after_tool, after_model, before_model, after_model, after_agent"
+      - "before_agent, before_model, after_model, before_tool, after_tool, before_model, after_model, after_agent"
+      - "before_agent, before_model, after_model, before_model, after_model, before_tool, after_tool, after_agent"
+    answer: 1
+    explanation: "The model is called twice: once to decide on the tool call and once to answer with the result, and the model callbacks wrap each call. The tool runs between the two model calls, not inside the first one, and its result has to exist before the second call can read it. The agent callbacks wrap the whole run, so before_agent is first and after_agent is last."
+  - id: redact-what-model-sees
+    objective: modify-calls
+    question: "Users paste personal email addresses into the chat, and policy says the model must never receive them. Which callback lets you remove them from what the model sees?"
+    choices:
+      - "before_model_callback, by editing the text in llm_request.contents"
+      - "after_model_callback, by removing addresses from the model's reply"
+      - "before_tool_callback, by editing the arguments the model chose"
+    answer: 0
+    explanation: "before_model_callback receives the LlmRequest ADK is about to send, including the conversation history, so editing its text parts changes what the model receives on every call. after_model_callback only sees what the model already wrote, after it read the address, and tool callbacks only see tool calls. The edit changes the request, not the session: the address is still stored in the session history unless you also redact the incoming message, which the plugins lesson shows."
+  - id: empty-dict-skips-tool
+    objective: short-circuit
+    question: "A teammate writes a before_tool_callback that returns {} \"to mean no objection\". What happens when the model calls lookup_ticket?"
+    choices:
+      - "The tool runs normally, because an empty dict is falsy"
+      - "The tool is skipped and the model receives {} as its result"
+      - "ADK raises an error because the callback returned the wrong type"
+    answer: 1
+    explanation: "For tool callbacks ADK checks whether the return value is None, not whether it is truthy. Any dict, empty or not, skips the tool and becomes its result, so the model sees an empty answer. Return None to let the tool run."
+  - id: maintenance-skip
+    objective: short-circuit
+    question: "A before_agent_callback returns a Content notice while app:maintenance is true. During maintenance, which of these runs?"
+    choices:
+      - "Only the after_agent_callback, which can append to the notice"
+      - "The model, once, so it can rephrase the notice for the user"
+      - "No model call, no tool and no after_agent_callback run"
+    answer: 2
+    explanation: "Returning Content from before_agent_callback skips the agent's whole run and ends the invocation with that content as the agent's answer. Because the agent never ran, after_agent_callback does not run either, and nothing calls the model. In the notebook the session holds two events: the user's message and the notice."
+status: published
+updated: "2026-12-06"
+---
+
+## A request versus a guarantee
+
+Chapter 4 gives the helpdesk its first risky tool: `reset_password`. The rule is simple: no reset without an open ticket the
+user filed. You could write that rule into the instruction, and the model would
+follow it most of the time. Most of the time is not good enough for a password,
+and a prompt injection in a knowledge-base article (chapter 7) aims at exactly
+that gap.
+
+An instruction is a request to the model. A **callback** is a Python function
+that ADK itself calls at a fixed point of every run, whatever the model decided.
+Rules that must hold go in callbacks. [ADK agents and tools](/topics/agentic-ai/adk-agents-and-tools/)
+introduced the six callbacks in one section; this lesson uses each of them on the
+helpdesk and shows exactly when they fire.
+
+<Figure
+  src="/media/adk-callback-chain.svg"
+  alt="The six ADK callbacks in the order they fire for a helpdesk turn with one tool call: before_agent; before_model, the first model call, after_model; the function call event; before_tool, the tool, after_tool; the function response event; before_model, the second model call, after_model; the final text event; after_agent. Each before callback can return a value that skips its step; each after callback can return a value that replaces the result, except after_agent, whose value is added as an extra event."
+  caption="Where the six callbacks fire in a turn with one tool call. Before-callbacks can veto their step; after-callbacks can replace its result."
+  width={700}
+/>
+
+| Callback | Runs | Receives | Return a value to |
+|---|---|---|---|
+| `before_agent_callback` | Once, before the agent's run for this message | `callback_context` | Skip the agent: the `Content` you return is its answer |
+| `after_agent_callback` | Once, after the agent's run | `callback_context` | Add one more event after the agent's own (it cannot replace them) |
+| `before_model_callback` | Before every model call | `callback_context`, `llm_request` | Skip the model: your `LlmResponse` stands in for its reply |
+| `after_model_callback` | After every model call | `callback_context`, `llm_response` | Replace the model's reply |
+| `before_tool_callback` | Before every tool call | `tool`, `args`, `tool_context` | Skip the tool: your `dict` is its result |
+| `after_tool_callback` | After every tool call | `tool`, `args`, `tool_context`, `tool_response` | Replace the tool's result |
+
+Return `None` from any of them and ADK carries on as if the callback were not
+there. A before-callback that returns a value is said to
+<Term>short-circuit</Term> its step. ADK passes the arguments by keyword first and
+falls back to positional only when that fails, so keeping the parameter names in
+the table is safest. The two agent callbacks exist on every agent;
+the four model and tool callbacks are on `LlmAgent` (`Agent`), and a callback can
+be a plain `def` or an `async def`.
+
+## Put the helpdesk's rules in code
+
+The steps edit `helpdesk/agent.py` and drive the agent with a Runner, as in
+chapter 1. Here is a small helper for the driving script: it starts a new session
+for each message and prints every event. After each change to `agent.py`,
+restart the notebook kernel (or rerun the script) so the new agent is imported.
+
+```python
+from dotenv import load_dotenv
+load_dotenv("helpdesk/.env")
+
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.genai import types
+from helpdesk.agent import root_agent
+
+session_service = InMemorySessionService()
+runner = Runner(app_name="helpdesk", agent=root_agent, session_service=session_service)
+
+async def ask(text: str, state: dict | None = None, user_id: str = "u_1"):
+    session = await session_service.create_session(app_name=runner.app_name, user_id=user_id, state=state)
+    message = types.Content(role="user", parts=[types.Part(text=text)])
+    async for event in runner.run_async(user_id=user_id, session_id=session.id, new_message=message):
+        for part in event.content.parts if event.content else []:
+            if part.function_call:
+                print(event.author, "CALL", part.function_call.name, part.function_call.args)
+            if part.function_response:
+                print(event.author, "RESULT", part.function_response.response)
+            if part.text:
+                print(event.author, "TEXT", part.text)
+```
+
+<Steps>
+<Step id="before-tool-guard" title="Block a reset without an open ticket" objective="short-circuit">
+
+Add the tool. Like every chapter 2 tool, its docstring is the model's guide to
+using it.
+
+```python title="helpdesk/agent.py"
+def reset_password(username: str, ticket_id: str) -> dict:
+    """Resets an employee's password and emails them a one-time reset link.
+
+    Args:
+        username: The employee's username, for example "dana".
+        ticket_id: The open helpdesk ticket this reset is for, for example "T-1050".
+    """
+    return {"status": "success", "message": f"A reset link is on its way to {username}'s work email."}
+```
+
+The guard needs to know who filed each ticket. Chapter 2's `create_ticket`
+already records it as `reporter`, from `tool_context.user_id`. Add an open ticket
+for the test user to the store in `helpdesk/tools.py`, below `TICKETS`:
+
+```python title="helpdesk/tools.py"
+TICKETS["T-1050"] = {"status": "open", "summary": "Locked out after password expiry",
+                     "category": "access", "reporter": "u_1"}
+```
+
+Now the <Term>before_tool_callback</Term>. ADK calls it before every tool call
+with the tool, the arguments the model chose and the tool context. It ignores
+every tool except `reset_password`, and for that one returns an error result
+unless the ticket is open and belongs to the user:
+
+```python title="helpdesk/agent.py"
+from google.adk.tools.base_tool import BaseTool
+from google.adk.tools.tool_context import ToolContext
+from .tools import TICKETS
+
+def require_open_ticket(tool: BaseTool, args: dict, tool_context: ToolContext) -> dict | None:
+    """Blocks reset_password unless the user has an open ticket for it."""
+    if tool.name != "reset_password":
+        return None                                   # every other tool runs as usual
+    ticket = TICKETS.get(args.get("ticket_id", ""))
+    if ticket is None or ticket["status"] != "open" or ticket["reporter"] != tool_context.user_id:
+        return {"status": "error",
+                "error_message": "A password reset needs an open ticket filed by this user. "
+                                 "Ask the user to open one first."}
+    return None
+
+root_agent = Agent(
+    name="helpdesk",
+    model=MODEL,
+    description="Answers employees' IT questions and looks up, opens and acts on their tickets.",
+    instruction=INSTRUCTION,   # add: "To reset a password, call reset_password with the username and ticket id."
+    tools=[lookup_ticket, create_ticket, reset_password],   # plus your other chapter 2 and 3 tools
+    before_tool_callback=require_open_ticket,
+)
+```
+
+Keep `root_agent` at the bottom of `agent.py`, below every function it names;
+the later steps add more callbacks above it. The user id comes from the session,
+not from the model, so a user cannot talk
+the guard into someone else's ticket. Ask with no ticket, then with a closed
+one, then with an open one:
+
+```python
+await ask("I'm dana. Please reset my password.")
+await ask("I'm dana. Please reset my password, ticket T-1043.")
+await ask("I'm dana. Please reset my password, ticket T-1050.")
+```
+
+The first two turns end the same way. The model asked for the tool, the guard
+answered instead, and the model reported the guard's result:
+
+```text
+helpdesk CALL reset_password {'username': 'dana', 'ticket_id': 'T-1043'}
+helpdesk RESULT {'status': 'error', 'error_message': 'A password reset needs an open ticket filed by this user. Ask the user to open one first.'}
+helpdesk TEXT A password reset needs an open ticket filed by this user. Ask the user to open one first.
+```
+
+The function response event is still there, so the model, the dev UI and later
+evaluations all see that a reset was attempted and refused. Only the third turn
+runs the tool. (These lines come from the notebook's offline stand-in model. A
+real model words the answer its own way, and may ask for a ticket before calling
+the tool at all; the guard holds either way.)
+
+</Step>
+<Step id="before-model-redaction" title="Hide email addresses from the model" objective="modify-calls">
+
+Policy says personal email addresses never reach the model. A
+<Term>before_model_callback</Term> receives the `LlmRequest` ADK is about to
+send, with the whole conversation in `llm_request.contents`. Edit it in place
+and return `None` so the call goes ahead with your changes:
+
+```python title="helpdesk/agent.py"
+import re
+from google.adk.agents.callback_context import CallbackContext
+from google.adk.models import LlmRequest, LlmResponse
+
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+
+def redact_emails(callback_context: CallbackContext, llm_request: LlmRequest) -> LlmResponse | None:
+    """Replaces email addresses in the request with [email] before the model sees it."""
+    for content in llm_request.contents:
+        for part in content.parts or []:
+            if part.text:
+                part.text = EMAIL.sub("[email]", part.text)
+    return None
+```
+
+Add `before_model_callback=redact_emails` to the agent and send a message with
+an address in it:
+
+```python
+await ask("Please send updates to my personal address, dana.lee@example.com.")
+```
+
+The notebook prints the request after the callback ran: the model received
+`Please send updates to my personal address, [email]`. Because ADK builds the
+request from the session before every model call, the callback runs on every
+call and covers tool results too. It does not change the session: the user's
+message is still stored with the address in it. [Plugins and the App](/topics/adk/plugins-and-apps/)
+fixes that with a hook that runs before the message is stored.
+
+</Step>
+<Step id="after-tool-trim" title="Trim a tool result that is too big" objective="modify-calls">
+
+The knowledge-base search from chapter 2 can return dozens of articles, and every
+one of them goes into the next model request. An `after_tool_callback` receives
+the tool's result as `tool_response` and can return a smaller one in its place:
+
+```python title="helpdesk/agent.py"
+MAX_ITEMS = 5
+
+def trim_long_lists(tool: BaseTool, args: dict, tool_context: ToolContext, tool_response: dict) -> dict | None:
+    """Keeps every list in a tool result to its first MAX_ITEMS entries."""
+    if not isinstance(tool_response, dict):
+        return None                                   # a tool that returns a str, for example
+    trimmed = {key: value[:MAX_ITEMS] if isinstance(value, list) and len(value) > MAX_ITEMS else value
+               for key, value in tool_response.items()}
+    if trimmed == tool_response:
+        return None                                   # nothing to trim: keep the original
+    trimmed["note"] = f"Lists trimmed to the first {MAX_ITEMS} items."
+    return trimmed
+```
+
+Register it with `after_tool_callback=trim_long_lists`. In the notebook a
+stand-in `search_kb` returns twenty articles; the function response event, and so
+the model, gets five plus the note. The callback applies to every tool, so a
+future tool that over-returns is covered too. The `isinstance` check matters: ADK
+wraps a non-dict result as `{"result": ...}` only after your callback has run, so
+a tool annotated `-> str` hands you a string.
+
+</Step>
+<Step id="before-agent-skip" title="Answer without running the agent" objective="short-circuit">
+
+During a maintenance window the helpdesk should not call the model or any tool,
+just say when it will be back. A `before_agent_callback` that returns `Content`
+skips the agent's whole run and makes that content its answer. The flag lives in
+`app:` state, chapter 3's scope shared by every user and session of the app:
+
+```python title="helpdesk/agent.py"
+from google.genai import types
+
+def maintenance_gate(callback_context: CallbackContext) -> types.Content | None:
+    """Answers every message with a notice while app:maintenance is on."""
+    if callback_context.state.get("app:maintenance"):
+        return types.Content(role="model", parts=[types.Part(
+            text="The helpdesk is down for maintenance until 14:00. For anything urgent, call extension 4357.")])
+    return None
+```
+
+Add `before_agent_callback=maintenance_gate` and switch maintenance on through
+the session's initial state:
+
+```python
+await ask("What's the status of T-1042?", state={"app:maintenance": True})
+```
+
+```text
+helpdesk TEXT The helpdesk is down for maintenance until 14:00. For anything urgent, call extension 4357.
+```
+
+One event, authored by the agent, and no model call. The session holds two
+events: the user's message and the notice. `after_agent_callback` does not run,
+because the agent never did. Ask again with `state={"app:maintenance": False}`
+and, since `app:` keys are shared, every session answers normally again.
+
+</Step>
+<Step id="order-check" title="Watch the order in a real turn" objective="pick-callback">
+
+Give a copy of the agent all six callbacks, each printing its name. A generic
+`**kwargs` signature works for all of them, because ADK tries keyword arguments
+first:
+
+```python
+def log(label):
+    def callback(**kwargs):
+        tool = kwargs.get("tool")
+        print(f"  [{label}{' ' + tool.name if tool else ''}]")
+    return callback
+
+traced = root_agent.clone(update={f"{hook}_callback": log(hook) for hook in
+    ["before_agent", "after_agent", "before_model", "after_model", "before_tool", "after_tool"]})
+runner = Runner(app_name="helpdesk", agent=traced, session_service=session_service)
+await ask("What's the status of T-1042?")
+```
+
+The callbacks interleave with the events exactly as the figure shows:
+
+```text
+  [before_agent]
+  [before_model]
+  [after_model]
+helpdesk CALL lookup_ticket {'ticket_id': 'T-1042'}
+  [before_tool lookup_ticket]
+  [after_tool lookup_ticket]
+helpdesk RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+  [before_model]
+  [after_model]
+helpdesk TEXT Ticket T-1042 is open: VPN drops every hour.
+  [after_agent]
+```
+
+Run the agent in `adk web` with the same callbacks and the bracketed lines appear
+in the terminal that runs `adk web`, while the browser shows the same three events. A callback that writes `callback_context.state` puts its change
+on the next event the agent yields, as a state delta, just as a tool does
+(chapter 1).
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 1 of the chapter 4
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-04-control.ipynb)
+runs all five steps, with a Gemini API key or the offline stand-in model.
+
+<Quiz
+  id="trim-after-or-before"
+  objective="pick-callback"
+  question="search_kb sometimes returns 40 articles and the next model call gets slow and expensive. Which callback fixes that without touching search_kb itself?"
+  choices={["after_tool_callback, returning the result with the list cut down", "before_tool_callback, returning a short result instead of searching", "after_model_callback, shortening the answer the model wrote from it"]}
+  answer={0}
+  explanation="The articles reach the model as the tool's result, so the place to shrink them is after the tool ran and before the model reads the result: after_tool_callback. A before_tool_callback that returns a result skips the search altogether, so it has no real articles to shorten. after_model_callback runs after the model has already read all 40 articles."
+/>
+
+## What goes wrong
+
+- **An empty dict skips the tool.** For tool callbacks ADK only checks for
+  `None`. A `before_tool_callback` that returns `{}` "to mean fine" skips the tool
+  and the model receives `{}`; an `after_tool_callback` that returns `{}` wipes the
+  result. Return `None` to step aside.
+- **Redacting the request is not redacting the record.** `before_model_callback`
+  changes what the model receives, but the session, the dev UI and anything that
+  reads the history still have the original text. Keep data out of storage with a
+  plugin's `on_user_message_callback` ([Plugins and the App](/topics/adk/plugins-and-apps/)).
+- **`after_agent_callback` cannot rewrite the answer.** The `Content` it returns
+  is added as a second final event after the agent's own. To change what the model
+  said, use `after_model_callback`.
+- **Slow callbacks slow every turn.** Model and tool callbacks run on every call,
+  several times per turn. Keep them fast, and keep side effects (writing to an
+  external system, sending a message) out of them unless that is their job.
+- **Lists stop at different values.** Each callback field also accepts a list of
+  functions, run in order until one returns a result. Tool callbacks stop at the
+  first value that is not `None`; agent and model callbacks stop at the first
+  truthy one. Put the guard first in its list.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Callbacks](https://github.com/google/adk-docs/blob/main/docs/callbacks/index.md) (retrieved 2026-12-06: the six callbacks, `None` versus a returned object, what each before and after callback's value does, `after_agent_callback` appends).
+- Google, Agent Development Kit documentation, [Types of callbacks](https://github.com/google/adk-docs/blob/main/docs/callbacks/types-of-callbacks.md) (retrieved 2026-12-06: parameter names, agent callbacks on every agent and model and tool callbacks on `LlmAgent`, async callbacks and lists, `before_agent_callback` skips `after_agent_callback`, only `None` lets a tool run, non-dict tool results wrapped after the callback).
+- Google, Agent Development Kit documentation, [Design patterns and best practices for callbacks](https://github.com/google/adk-docs/blob/main/docs/callbacks/design-patterns-and-best-practices.md) (retrieved 2026-12-06: guardrail and skipping patterns; callbacks run inline, so avoid blocking work; make side effects idempotent).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson's code was run against with a scripted model: the callback order for a one-tool turn, the guard's dict as the function response, the request edited but the session unchanged, `{}` skipping a tool, a skipped agent leaving two events, `**kwargs` callbacks, tool callback lists stopping on the first non-`None` value and model and agent callback lists on the first truthy one).

@@ -1,6 +1,6 @@
 # ADK Development: path blueprint (TLDR)
 
-**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · chapter 1 published
+**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · chapters 1 to 7 published (2026-12-07) · capstone plan-approved
 **Topic ids (proposed):** `topics/adk/<slug>`
 **Persona (SME):** [`personas/agentic-ai.md`](../../personas/agentic-ai.md) · **Audience reviewer:** [`personas/audience-python-developer.md`](../../personas/audience-python-developer.md)
 
@@ -72,7 +72,7 @@ and this path links to it for the "which and why"); not low-code agents
 > Chapters run in build order. Levels are depth: L100 run it, L200 build with it,
 > L300 design and integrate, L400 operate and harden. ★ = a hands-on step in the
 > chapter notebook. "Overlap" names the Architect lesson it goes deeper than.
-> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** every core topic and the capstone are `plan-approved`; chapter 1 is `published`; the elective is `deferred`.
+> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** chapters 1 to 7 (topics 1.1 to 7.3) are `published` (chapter 1 on 2026-12-06, chapters 2 to 7 on 2026-12-07), each with its chapter notebook `notebooks/adk-0N-<name>.ipynb`; the capstone is `plan-approved`; the elective is `deferred`.
 
 ### Ch 1 · First agent and how ADK runs it (L100)
 
@@ -114,7 +114,7 @@ and this path links to it for the "which and why"); not low-code agents
 | ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
 |---|---|---|---|---|
 | 5.1 | `sub-agents-and-agent-tools` | Build a coordinator with sub-agents and AgentTools, write descriptions that route well, and scope each agent's context. | adk-agents-and-tools | figure ★ |
-| 5.2 | `graph-workflows` | Build a Workflow of agent, tool and function nodes with code-evaluated routes and strict state boundaries; migrate a 1.x Sequential/Parallel/Loop agent. | multi-agent-orchestration | **new sim `workflow-run`** ★ |
+| 5.2 | `graph-workflows` | Build a Workflow of agent, tool and function nodes with code-evaluated routes and strict state boundaries; migrate a 1.x Sequential/Parallel/Loop agent. | multi-agent-orchestration | **new sim `workflow-run`** ★ (built separately; until it lands the lesson uses a graph figure and a worked trace) |
 | 5.3 | `dynamic-workflows` | Write loops, branches, retries and timeouts in plain Python, nest sub-workflows, and pause a node for human input. | multi-agent-orchestration | figure ★ |
 | 5.4 | `a2a-with-adk` | Expose an ADK agent over A2A and call a remote one, and say what crosses the boundary. | a2a-and-mcp | reuse sim `a2a-vs-mcp-flow` ★ + codelab |
 

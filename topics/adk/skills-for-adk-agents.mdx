@@ -1,0 +1,328 @@
+---
+title: Skills for ADK agents
+summary: Move a long procedure out of the agent's instruction into a skill the agent loads only when a task needs it, measure what that saves and what it costs, and decide when a skill beats a tool, a sub-agent or the instruction.
+tags: [adk, agents, skills, context]
+difficulty: intermediate
+estimatedMinutes: 30
+level: 200
+prerequisites: [adk/function-tools, adk/models-and-instructions]
+relatedTo: [agentic-ai/customizing-coding-agents, agentic-ai/context-engineering]
+objectives:
+  - id: package-skill
+    statement: "Package a procedure and its resources as a skill an ADK agent can load."
+  - id: choose-skill
+    statement: "Choose a skill, a tool, a sub-agent or the instruction for a requirement."
+flashcards:
+  - id: skill-vs-tool
+    objective: choose-skill
+    front: What is the difference between a skill and a tool?
+    back: "A tool does something: your code runs and returns a result. A skill tells the agent how to do something: loading it adds a procedure, and the files it points to, to the conversation, and the model then follows it with the tools it already has. Knowledge loaded on demand versus an action."
+  - id: three-levels
+    objective: package-skill
+    front: What does an ADK agent see of a skill before, during and after it loads it?
+    back: "Before: only the name and description from SKILL.md's frontmatter, through list_skills or, in eager mode, in the instruction. When it calls load_skill: the body of SKILL.md, as the tool's result. When the body points to a file: that file, through load_skill_resource. Each level is loaded only when the one before says it is needed."
+  - id: skill-stays
+    objective: choose-skill
+    front: Once loaded, why does a skill keep costing context for the rest of the session?
+    back: "ADK returns the skill's instructions as a function response, so they become part of the conversation history, which is sent with every later model call in that session. A skill saves context on the conversations that never load it, not on the ones that do."
+quiz:
+  - id: three-page-procedure
+    objective: choose-skill
+    question: "The helpdesk gets a three-page procedure for onboarding a new starter's equipment. It applies to about 5% of conversations and calls tools the helpdesk already has. Where should it go?"
+    choices:
+      - "In the instruction, so the model always knows the procedure without a lookup"
+      - "In a new function tool that returns the procedure as a string when asked"
+      - "In a skill, so only the conversations that need it load it"
+    answer: 2
+    explanation: "Three pages in the instruction ride along on every call of every conversation, 95% of which never use them. A skill costs its name and description until it is needed, then loads the procedure into that one conversation. A tool that returns text is a home-made skill without the discovery, the validation or the resource files."
+  - id: own-tools-and-model
+    objective: choose-skill
+    question: "Expense questions need their own three tools, a different instruction and a cheaper model, and should not see the helpdesk's ticket tools. Skill or sub-agent?"
+    choices:
+      - "A sub-agent or an AgentTool, since it needs its own tools, model and instruction"
+      - "A skill, since loading one can swap in its own instruction and a cheaper model"
+      - "Neither: add the three tools to the helpdesk and a paragraph to its instruction"
+    answer: 0
+    explanation: "A skill adds instructions to the same agent, with the same model and the helpdesk's tools still in view; loading it cannot change the model. When a task needs a different model, its own tool set or isolation from the rest, give it its own agent. Chapter 5 builds multi-agent systems; this is the line between the two."
+  - id: what-loads
+    objective: package-skill
+    question: "SKILL.md's body says \"For client 1.8.x, see references/known-issues.md\". When does the model get that file's content?"
+    choices:
+      - "When the toolset starts: ADK adds every file in the skill folder to the instruction"
+      - "When the model calls load_skill_resource for that file, after it reads the body"
+      - "Never: only SKILL.md reaches the model, and references are for human readers"
+    answer: 1
+    explanation: "Resources are the third level. load_skill_from_dir reads them into memory, but none is sent to the model until, following the body, it asks for one with load_skill_resource(skill_name, file_path). That is how a skill can carry long reference material without paying for it in every conversation that loads the skill."
+status: published
+updated: "2026-12-07"
+---
+
+## Procedures that only some conversations need
+
+The helpdesk's instruction is a list of short rules. Now the network team hands
+over a VPN runbook: ten sections, 3,657 characters, written for people. It is
+exactly what the helpdesk should follow for VPN problems, and irrelevant to the
+printer, the warranty and the calendar.
+
+Paste it into the instruction and every model call carries it. A
+<Term>skill</Term> is the alternative: a folder with the procedure and its
+resources that the agent loads only when a conversation needs it. ADK's skills
+follow the open Agent Skills format, the same one coding agents use (see
+[Customising coding agents](/topics/agentic-ai/customizing-coding-agents/)), and
+they work by <Term>progressive disclosure</Term>: the agent sees a short summary
+first and the full content only when it uses it.
+
+This lesson measures both versions, so the trade is in numbers rather than
+intuition.
+
+<Figure
+  src="/media/adk-skill-context.svg"
+  alt="Bar chart of request size in characters, measured with google-adk 2.16.0. Printer question with the runbook in the instruction: 3,849 (instruction 3,773, tools 2, history 74). Printer question with the runbook as a skill: 2,903 (instruction 1,918, tools 911, history 74). VPN question with the skill: call 1, 2,894; call 2 after load_skill, 7,114 (history 4,285); call 3 after load_skill_resource, 7,632 (history 4,803). The skill saves context on questions that don't need it and costs more on the ones that do, because the loaded runbook stays in the history."
+  caption="The same runbook in the instruction and as a skill. The skill wins on conversations that never need it."
+  width={720}
+/>
+
+## Move the VPN runbook into a skill
+
+<Steps>
+<Step id="runbook-inline" title="Start with the runbook in the instruction" objective="choose-skill">
+
+The runbook starts like this; the notebook has all ten sections:
+
+```markdown
+# VPN troubleshooting runbook
+
+Work through these steps in order. Stop at the first step that fixes the problem and tell the user what fixed it.
+
+## 1. Establish the symptom
+Ask exactly one question at a time. Find out which of these the user sees:
+- The client will not connect at all.
+- It connects, then drops (note how often: every few minutes, every hour, at random).
+...
+## 2. Check the client version
+Ask the user to open the VPN client and read the version under Help > About.
+- 1.8.x: certificate renewal drops the tunnel every hour. Ask them to upgrade to 1.9 from the software portal, then reconnect.
+...
+## 10. Escalate
+...
+```
+
+Save the whole runbook as `vpn_runbook.md` next to the `helpdesk` folder. To
+keep the comparison clean, use a small agent whose instruction is one line,
+then a copy with the runbook appended:
+
+```python
+import pathlib
+from google.adk.agents import Agent
+from helpdesk.agent import MODEL
+
+RUNBOOK = pathlib.Path("vpn_runbook.md").read_text()
+base = Agent(name="helpdesk", model=MODEL,
+             instruction="You are the IT helpdesk for Acme's employees. Answer briefly.")
+with_runbook = base.clone(update={"instruction": base.instruction + "\n\n" + RUNBOOK})
+```
+
+</Step>
+<Step id="measure-context" title="Measure what each request carries" objective="choose-skill">
+
+A <Term id="before_model_callback">before-model callback</Term> sees every request ADK builds just before it goes to
+the model. [Callbacks](/topics/adk/callbacks/) in chapter 4 covers them properly; this one only measures, in
+characters, the three parts of the request:
+
+```python
+import json
+
+sizes = []
+def measure(callback_context, llm_request):
+    instr = str(llm_request.config.system_instruction or "")
+    decls = [d.model_dump(mode="json", exclude_none=True)
+             for t in llm_request.config.tools or [] for d in t.function_declarations or []]
+    history = sum(len(json.dumps(c.model_dump(mode="json", exclude_none=True))) for c in llm_request.contents)
+    sizes.append((len(instr), len(json.dumps(decls)), history))
+    return None   # None lets the call go ahead unchanged
+
+probe = with_runbook.clone(update={"before_model_callback": measure})
+```
+
+Run `probe` with a Runner, as in
+[How ADK runs an agent](/topics/adk/runner-and-events/), and ask "The office printer shows
+offline.":
+
+```text
+runbook in instruction: call 1: instruction 3773 + tools 2 + history 74 = 3849 chars
+```
+
+Characters are a rough stand-in for tokens; the proportions are what matter.
+Almost all of the request is a runbook this question never needed.
+
+</Step>
+<Step id="create-skill" title="Package the runbook as a skill" objective="package-skill">
+
+A skill is a folder whose name is the skill's name, holding a `SKILL.md`. Its
+YAML frontmatter has a `name` (lowercase letters, digits and single hyphens, at
+most 64 characters, the same as the folder) and a `description` (at most 1,024
+characters); the body is the procedure. Optional `references/`, `assets/` and
+`scripts/` folders hold the rest. Create
+`helpdesk/skills/vpn-troubleshooting/`:
+
+```markdown title="helpdesk/skills/vpn-troubleshooting/SKILL.md"
+---
+name: vpn-troubleshooting
+description: Step-by-step runbook for VPN problems (cannot connect, drops, slow, sign-in fails). Load it whenever an employee reports a VPN issue.
+---
+# VPN troubleshooting runbook
+
+Work through these steps in order. Stop at the first step that fixes the problem and tell the user what fixed it.
+...
+## 2. Check the client version
+Ask the user to open the VPN client and read the version under Help > About.
+- 1.8.x: see references/known-issues.md.
+- Below 1.8: unsupported. File a ticket in category network and ask them to install 1.9.
+- 1.9.x: continue.
+...
+```
+
+```markdown title="helpdesk/skills/vpn-troubleshooting/references/known-issues.md"
+# Known VPN issues
+
+- Client 1.8.x renews its certificate every hour and drops the tunnel. Fix: upgrade to 1.9 from the software portal, then reconnect.
+```
+
+The description is the only part the model sees before it decides to load the
+skill, so it says when to load it, not just what is inside. The known issues
+moved to a reference file because they change often and only matter for one
+branch of the procedure.
+
+</Step>
+<Step id="attach-skill" title="Give the agent the skill toolset" objective="package-skill">
+
+Load the folder and hand it to a `SkillToolset`:
+
+```python
+from google.adk.skills import load_skill_from_dir
+from google.adk.tools.skill_toolset import SkillToolset
+
+vpn_skill = load_skill_from_dir(pathlib.Path("helpdesk/skills/vpn-troubleshooting"))
+print(vpn_skill.name, "|", vpn_skill.description)
+
+with_skill = base.clone(update={"tools": [SkillToolset(skills=[vpn_skill])]})
+```
+
+```text
+vpn-troubleshooting | Step-by-step runbook for VPN problems (cannot connect, drops, slow, sign-in fails). Load it whenever an employee reports a VPN issue.
+```
+
+`load_skill_from_dir` validates the frontmatter, and loading fails if the
+folder name and `name` differ. It also reads every file under `references/`,
+`assets/` and `scripts/` into memory; none of them reaches the model until it
+asks. The toolset adds a fixed instruction on how to
+use skills and these tools:
+
+- `list_skills`: the names and descriptions. Offered in the default mode,
+  `SkillDiscoveryMode.LAZY`. With `discovery_mode=SkillDiscoveryMode.EAGER` it
+  is dropped and the list goes into the instruction instead, which saves a
+  model call when the catalog is small and stable.
+- `load_skill(skill_name)`: returns the body of `SKILL.md`.
+- `load_skill_resource(skill_name, file_path)`: returns a file from
+  `references/`, `assets/` or `scripts/`.
+- `run_skill_script`: only when the toolset has a code executor or an
+  environment, or the agent has a code executor, and one of the toolset's
+  skills has a `scripts/` folder.
+
+</Step>
+<Step id="remeasure" title="Measure again, on both kinds of question" objective="choose-skill">
+
+The printer question first:
+
+```text
+with the skill: call 1: instruction 1918 + tools 911 + history 74 = 2903 chars
+first request: 3849 chars with the runbook inline, 2903 with the skill
+```
+
+The runbook is gone from the request. In its place is the toolset's own
+instruction and three tool declarations, about 2,700 characters together. That
+fixed cost is paid once however many skills the toolset holds, so skills pay
+off as procedures accumulate; for one short procedure they would not.
+
+Now "My VPN drops every hour.". The model loads the skill, then the reference
+file the body points to, then answers:
+
+```text
+helpdesk  CALL   load_skill {'skill_name': 'vpn-troubleshooting'}
+          state_delta={'_adk_activated_skill_helpdesk': ['vpn-troubleshooting']}
+helpdesk  CALL   load_skill_resource {'skill_name': 'vpn-troubleshooting', 'file_path': 'references/known-issues.md'}
+VPN question: call 1: instruction 1918 + tools 911 + history 65 = 2894 chars
+VPN question: call 2: instruction 1918 + tools 911 + history 4285 = 7114 chars
+VPN question: call 3: instruction 1918 + tools 911 + history 4803 = 7632 chars
+```
+
+The skill's body arrived as `load_skill`'s function response, so it is in the
+history now, and every later call in this session carries it. ADK records the
+activation in state, under `_adk_activated_skill_helpdesk`. A VPN conversation
+costs more with the skill than with the runbook inline: two extra model calls
+and the toolset's fixed cost. The skill wins when most conversations don't need
+it, which is the helpdesk's case.
+
+These runs used the notebook's offline stand-in model, which loads the skill
+straight away. A real model in the default lazy mode may call `list_skills`
+first, one more call, unless the instruction names the skill, as the helpdesk's
+does below.
+
+</Step>
+</Steps>
+
+The helpdesk's final `agent.py` for this chapter adds the toolset and one rule.
+The tools list also holds what the earlier lessons of this chapter added
+(`device_tools` from [Built-in and OpenAPI tools](/topics/adk/built-in-and-openapi-tools/),
+`kb_tools` from [MCP toolsets in ADK](/topics/adk/mcp-toolsets/) and
+`find_free_slots_tool` from [Authenticated tools](/topics/adk/authenticated-tools/));
+if you skipped those, leave them out:
+
+```python title="helpdesk/agent.py (additions)"
+from google.adk.skills import load_skill_from_dir
+from google.adk.tools.skill_toolset import SkillToolset
+
+skill_tools = SkillToolset(skills=[load_skill_from_dir(HERE / "skills" / "vpn-troubleshooting")])
+
+# In INSTRUCTION:
+# - For VPN problems, load the vpn-troubleshooting skill and follow it.
+
+# tools=[lookup_ticket, create_ticket, device_tools, kb_tools, find_free_slots_tool,
+#        skill_tools, GoogleSearchTool(bypass_multi_tools_limit=True)]
+```
+
+**Run it yourself.** Part 5 of the chapter 2
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-02-tools.ipynb)
+measures the runbook inline and as a skill, then runs the finished helpdesk,
+with a Gemini API key or the offline stand-in model. With a real model your
+numbers for the VPN question will differ, because the model's own replies are
+part of the history.
+
+## Skill, tool, sub-agent or instruction
+
+| The requirement | Put it in | Because |
+|---|---|---|
+| A rule every conversation needs ("never ask for a password") | The instruction | It is short and always relevant |
+| A long procedure only some conversations need, using tools the agent has | A skill | It costs a description until it is needed |
+| Doing something: reading a system, changing data | A tool | Code runs; the model gets a result |
+| A task that needs its own model, tools or instruction, or isolation | A sub-agent or an `AgentTool` | A skill shares the agent's model and tools |
+
+## What goes wrong
+
+- **The skill fails to load.** The folder name and `name` differ, the name has
+  capitals or underscores, or the description is empty or over 1,024
+  characters.
+- **The agent never loads the skill.** The description says what the skill is,
+  not when to use it. Write it as a trigger, and name the skill in the
+  instruction for the cases you are sure of.
+- **Context grows after a skill loads.** That is the design: the body stays in
+  the conversation. Keep bodies short and push detail into `references/`.
+- **Skills used to hold actions.** A skill that says "call the API like this"
+  with no tool to do it gets the model guessing. Skills describe how to use
+  tools; they don't replace them.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Skills for ADK agents](https://github.com/google/adk-docs/blob/main/docs/skills/index.md) (retrieved 2026-12-07: `SkillToolset` and `load_skill_from_dir`, the three levels of metadata, instructions and resources, `references/`, `assets/` and `scripts/`, the default skill instruction and tools, the name and description rules, the folder name matching the name, the Agent Skills specification).
+- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/skill_toolset.py`, `skills/` (read 2026-12-07: `SkillDiscoveryMode.LAZY` as the default with `list_skills`, `EAGER` injecting the catalog into the instruction, `run_skill_script` offered only with a code executor or environment and a skill that has scripts, every resource file read into memory at load, skills staying active for the session by default).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version this lesson's code was run against with the offline stand-in model: the request sizes with the runbook inline and as a skill, the `load_skill` and `load_skill_resource` calls, the activation state key).

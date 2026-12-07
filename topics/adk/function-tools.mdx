@@ -1,0 +1,485 @@
+---
+title: Function tools the model uses well
+summary: Write Python function tools whose name, docstring, types and return value the model reads correctly, use the tool context for state and identity, and let ADK retry a tool that fails.
+tags: [adk, agents, tools, python]
+difficulty: intermediate
+estimatedMinutes: 45
+level: 200
+prerequisites: [adk/runner-and-events, adk/models-and-instructions]
+relatedTo: [agentic-ai/adk-agents-and-tools]
+objectives:
+  - id: design-tool-schema
+    statement: "Write a function tool whose name, docstring, types and return shape the model uses correctly."
+  - id: use-tool-context
+    statement: "Read and write state and identify the user from a tool's context parameter."
+  - id: handle-tool-errors
+    statement: "Choose between returning an error result and raising, and configure retries."
+flashcards:
+  - id: what-model-sees
+    objective: design-tool-schema
+    front: What does the model see of a Python function tool in ADK?
+    back: "Only its declaration: the function's name, its whole docstring as one description, and a JSON schema of its parameters built from the type hints and defaults (no default means required). It never sees the code or a `ToolContext` parameter. With the Gemini API it doesn't see the return type either; on Vertex AI, ADK adds a response schema built from it."
+  - id: why-status
+    objective: design-tool-schema
+    front: Why should a function tool return a dict with a `status` key?
+    back: "The model reasons about whatever the tool returns. An explicit `status` (`success`, `not_found`, `error`) and a readable `error_message` tell it what happened and what to say next. A bare value or a numeric code leaves it guessing; a non-dict return is wrapped as `{\"result\": ...}`."
+  - id: return-or-raise
+    objective: handle-tool-errors
+    front: When should a tool return an error result, and when should it raise?
+    back: "Return a result for an expected outcome the model can act on, such as a ticket that does not exist. Raise for a failure the model cannot fix, such as a timeout, so ADK can retry it under a `RetryConfig` or fail the turn visibly."
+quiz:
+  - id: fix-wrong-arguments
+    objective: design-tool-schema
+    question: "The model keeps calling lookup_ticket with values like \"1042\" or \"the VPN one\" instead of \"T-1042\". The function is `def lookup_ticket(id):` with a one-line docstring, \"Get ticket.\" Which change fixes it?"
+    choices:
+      - "Add a sentence to the agent's description saying every ticket id starts with T-"
+      - "Catch the KeyError inside the function and return an empty dict instead"
+      - "Rename the parameter ticket_id: str and document its format in the docstring"
+    answer: 2
+    explanation: "The declaration is what the model sees of the tool, and it is built from the name, type hints and docstring. A named, typed parameter whose format the docstring spells out (\"T- followed by digits, for example T-1042\") is what makes the model fill it correctly. The agent's description does reach its model, as one identity line in the system instruction, but it describes the agent, not this parameter; the parameter's type and docstring travel with the tool and sit where the model fills the argument. Swallowing the error hides the problem instead of fixing the call."
+  - id: broad-except
+    objective: handle-tool-errors
+    question: "A tool wraps its call to the ticket service in `try: ... except Exception: return {}`. The agent has `retry_config=RetryConfig(max_attempts=3)`. The service times out. What happens?"
+    choices:
+      - "The tool returns {} once, and the model answers as if no ticket existed"
+      - "ADK retries the call up to three times, because the agent has a retry policy"
+      - "The turn fails with the timeout, because the retry policy only covers model calls"
+    answer: 0
+    explanation: "A retry policy reacts to an exception that leaves the tool. The broad except turns the timeout into an ordinary return value, so ADK sees a successful call and never retries; the model then reasons about an empty result. The ADK 2.0 migration guide warns about exactly this. Let transient errors propagate, or return an explicit error status the model can report."
+  - id: user-id-source
+    objective: use-tool-context
+    question: "create_ticket must record which employee filed the ticket. Where should the tool get the user id?"
+    choices:
+      - "From a reporter parameter the model fills in from the conversation"
+      - "From tool_context.user_id, which your app passes to run_async"
+      - "From the agent's instruction, templated with a {user_id} placeholder"
+    answer: 1
+    explanation: "Your application passes the user id to runner.run_async(user_id=...) after it has authenticated the caller (the Runner takes whatever it is given), and the tool reads it from its context. A parameter the model fills can be wrong or manipulated by whatever text the model read: the user could simply claim to be someone else. Identity comes from the runtime, never from the model."
+  - id: retry-reruns-model
+    objective: handle-tool-errors
+    question: "lookup_ticket raises TicketServiceUnavailable on the first two attempts. The agent has retry_config=RetryConfig(max_attempts=3, exceptions=[TicketServiceUnavailable]). How many times is the model called in that turn?"
+    choices:
+      - "Two: once to request the call and once to answer, because ADK retries only the tool"
+      - "One: the retry policy replays the cached function call without asking the model"
+      - "Four: each attempt reruns the agent, so three requests for the tool and one answer"
+    answer: 2
+    explanation: "In ADK 2 the agent is a workflow node, and the retry policy reruns the node in full. Each failed attempt yields the function call and an error event; the next attempt calls the model again, which requests the tool again. The third attempt's tool call succeeds and the model answers, so four model calls in all. That is why the retry list should name only transient errors, and why a tool that changes data must be safe to call twice."
+status: published
+updated: "2026-12-07"
+---
+
+## The model only sees the declaration
+
+[Building agents with ADK](/topics/agentic-ai/adk-agents-and-tools/) introduced
+tools as the parts of an agent that act. This lesson is about one kind of tool, the one you will write most: a
+<Term>function tool</Term>, a plain Python function ADK hands to the model. The
+model never reads your code. On every call ADK sends it a declaration built from
+the function, and that declaration is everything the model knows about when to
+call the tool and what to pass. Most "the agent won't call my tool" and "it
+called it with nonsense" bugs are declaration bugs.
+
+<Figure
+  src="/media/adk-function-tool-declaration.svg"
+  alt="On the left, the Python function create_ticket with its name, typed parameters summary, category as a Literal and urgency with a default, a ToolContext parameter and a docstring. On the right, the declaration ADK sends: the name, the whole docstring as the description, and a parameters schema with a string, two enums, a default and a required list of summary and category. The ToolContext parameter has no counterpart on the right, and with the Gemini API neither does the return type."
+  caption="What ADK sends the model for one function. The tool context never reaches it, and with the Gemini API neither does the return type; the docstring and the types do the explaining."
+  width={720}
+/>
+
+If you want the whole agent laid out again, find the tools box in the explorer
+below: this lesson is about that box.
+
+<Simulation id="adk-anatomy-explorer" />
+
+## Give the helpdesk real tools
+
+<Steps>
+<Step id="tools-module" title="Move the tools into their own module" objective="design-tool-schema">
+
+The helpdesk will soon have many tools, so give them a module. Install the MCP
+extra now too: [MCP toolsets in ADK](/topics/adk/mcp-toolsets/) needs it, and it
+pins the same ADK version. The extra also accepts `mcp` 1.x, and that lesson's
+server code needs `mcp` 2, so ask for it:
+
+```bash
+pip install "google-adk[mcp]==2.16.0" "mcp>=2"
+```
+
+Create `helpdesk/tools.py` with a ticket store and `lookup_ticket`. The store is
+a dict for now; `_ticket_service()` stands in for the call to the real
+ticketing system, and step 6 makes it fail on purpose.
+
+```python title="helpdesk/tools.py"
+"""The helpdesk's own function tools."""
+from typing import Literal
+from google.adk.tools.tool_context import ToolContext
+
+TICKETS = {
+    "T-1042": {"status": "open", "summary": "VPN drops every hour", "category": "network", "reporter": "u_1"},
+    "T-1043": {"status": "closed", "summary": "Printer driver reinstalled", "category": "hardware", "reporter": "u_2"},
+}
+SERVICE_OUTAGES = 0   # set above 0 to make the next lookups time out
+
+
+class TicketServiceUnavailable(Exception):
+    """The ticket service did not answer in time. Trying again may work."""
+
+
+def _ticket_service() -> dict:
+    """Stands in for a call to the ticketing system."""
+    global SERVICE_OUTAGES
+    if SERVICE_OUTAGES > 0:
+        SERVICE_OUTAGES -= 1
+        raise TicketServiceUnavailable("The ticket service timed out.")
+    return TICKETS
+
+
+def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
+    """Looks up one helpdesk ticket and returns its status and summary.
+
+    Call this whenever the user mentions a ticket id. Never guess a ticket's status.
+
+    Args:
+        ticket_id: The ticket id: "T-" followed by digits, for example "T-1042".
+    """
+    ticket_id = ticket_id.strip().upper()
+    ticket = _ticket_service().get(ticket_id)
+    if ticket is None:
+        return {"status": "not_found",
+                "error_message": f"There is no ticket {ticket_id}. Ask the user to check the id."}
+    tool_context.state["user:last_ticket"] = ticket_id   # user: = kept across this user's sessions (step 5)
+    return {"status": "success", "ticket_id": ticket_id,
+            "ticket_status": ticket["status"], "summary": ticket["summary"]}
+```
+
+Every line of the docstring is for the model: what the tool does, when to call
+it, and the exact format of its argument. Write it the way you would brief a new
+colleague who can't read the code.
+
+</Step>
+<Step id="print-declaration" title="Add create_ticket and print its declaration" objective="design-tool-schema">
+
+Append a second tool. Its parameters use `Literal` for the closed sets of values
+and a default for the optional one.
+
+```python title="helpdesk/tools.py"
+def create_ticket(
+    summary: str,
+    category: Literal["access", "hardware", "software", "network"],
+    tool_context: ToolContext,
+    urgency: Literal["low", "normal", "high"] = "normal",
+) -> dict:
+    """Files a new helpdesk ticket for the current user.
+
+    Call this only after the user has described the problem and asked for a ticket.
+
+    Args:
+        summary: The problem in one sentence, in the user's words.
+        category: The area the problem belongs to.
+        urgency: "high" only if the user cannot work at all.
+    """
+    tickets = _ticket_service()
+    ticket_id = f"T-{1042 + len(tickets)}"
+    tickets[ticket_id] = {"status": "open", "summary": summary, "category": category,
+                          "urgency": urgency, "reporter": tool_context.user_id}
+    tool_context.state["user:last_ticket"] = ticket_id
+    return {"status": "success", "ticket_id": ticket_id, "ticket_status": "open"}
+```
+
+ADK wraps each function in a `FunctionTool` when you put it in an agent's
+`tools`. Wrap one yourself to see the declaration it builds
+(`_get_declaration()` is internal, which is fine for a look):
+
+```python
+import json
+from google.adk.tools import FunctionTool
+from helpdesk.tools import create_ticket
+
+decl = FunctionTool(create_ticket)._get_declaration()
+print(json.dumps(decl.model_dump(mode="json", exclude_none=True), indent=1))
+```
+
+```text
+{
+ "description": "Files a new helpdesk ticket for the current user.\n\nCall this only after ... urgency: \"high\" only if the user cannot work at all.",
+ "name": "create_ticket",
+ "parameters_json_schema": {
+  "properties": {
+   "summary": {"title": "Summary", "type": "string"},
+   "category": {"enum": ["access", "hardware", "software", "network"], "title": "Category", "type": "string"},
+   "urgency": {"default": "normal", "enum": ["low", "normal", "high"], "title": "Urgency", "type": "string"}
+  },
+  "required": ["summary", "category"],
+  "title": "create_ticketParams",
+  "type": "object"
+ }
+}
+```
+
+(The output is reflowed here; the content is as printed.) Three things to notice:
+
+- **The whole docstring is one description.** ADK does not split the `Args:`
+  section into per-parameter descriptions, so the docstring is where each
+  parameter's meaning lives.
+- **Required means no default.** `summary` and `category` are required;
+  `urgency` is not, because it has a default. A type of `str | None` without a
+  default would still be required.
+- **`tool_context` and the return type are gone.** ADK fills in the context
+  itself. The return type is dropped with the Gemini API, so the model learns
+  the result's shape only by calling the tool. On Vertex AI
+  (`GOOGLE_GENAI_USE_ENTERPRISE=1`) ADK adds a `response_json_schema` built
+  from it, here `{'additionalProperties': True, 'type': 'object'}`, which tells
+  the model little more.
+
+</Step>
+<Step id="vague-tool" title="See what a vague tool gives the model" objective="design-tool-schema">
+
+Now the same lookup written without the model in mind:
+
+```python
+def get(id):
+    return TICKETS.get(id)
+
+print(FunctionTool(get)._get_declaration().model_dump(mode="json", exclude_none=True))
+```
+
+```text
+{'name': 'get', 'parameters_json_schema': {'properties': {'id': {'title': 'Id'}}, 'required': ['id'], 'title': 'getParams', 'type': 'object'}}
+```
+
+No description and no type. The model must guess from the word `get` when this
+tool applies, and from `id` what to pass, so it passes whatever the user said:
+`1042`, `t1042`, "the VPN one". With several tools, a vague one is also called
+for requests it was never meant for. Fix the declaration, not the instruction:
+the name, the types and the docstring travel with the tool to every agent that
+uses it.
+
+</Step>
+<Step id="status-results" title="Return results the model can reason about" objective="design-tool-schema">
+
+Give the agent both tools. Replace `helpdesk/agent.py`:
+
+```python title="helpdesk/agent.py"
+import os
+from google.adk.agents import Agent
+from .tools import lookup_ticket, create_ticket
+
+MODEL = os.environ.get("HELPDESK_MODEL", "gemini-flash-latest")
+
+INSTRUCTION = """You are the IT helpdesk for Acme's employees.
+- When the user gives a ticket id (like T-1042), call lookup_ticket before answering.
+- File a ticket with create_ticket only when the user asks for one.
+- If a tool returns an error, explain it and say what the user can do next.
+"""
+
+root_agent = Agent(
+    name="helpdesk",
+    model=MODEL,
+    description="Answers employees' IT questions and looks up and files helpdesk tickets.",
+    instruction=INSTRUCTION,
+    tools=[lookup_ticket, create_ticket],
+)
+```
+
+`HELPDESK_MODEL` lets the notebook swap in its offline stand-in model; without
+it the agent uses Gemini as in chapter 1.
+
+Run it from Python with a small helper that prints each event, as in
+[How ADK runs an agent](/topics/adk/runner-and-events/). In a notebook you can
+`await` at the top level; in a script, wrap the calls in `asyncio.run`.
+
+```python
+from dotenv import load_dotenv
+load_dotenv("helpdesk/.env")
+
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.genai import types
+from helpdesk.agent import root_agent
+
+def show(event):
+    if event.error_code:
+        print(f"{event.author:9} ERROR  {event.error_code}: {event.error_message}")
+    for part in event.content.parts if event.content else []:
+        if part.function_call:
+            print(f"{event.author:9} CALL   {part.function_call.name} {part.function_call.args}")
+        if part.function_response:
+            print(f"{event.author:9} RESULT {part.function_response.response}")
+        if part.text:
+            print(f"{event.author:9} TEXT   {part.text.strip()}")
+    if event.actions.state_delta:
+        print(f"{'':9} state_delta={event.actions.state_delta}")
+
+async def ask(runner, session, text):
+    msg = types.Content(role="user", parts=[types.Part(text=text)])
+    async for event in runner.run_async(user_id=session.user_id, session_id=session.id, new_message=msg):
+        show(event)
+
+session_service = InMemorySessionService()
+runner = Runner(app_name="helpdesk", agent=root_agent, session_service=session_service)
+session = await session_service.create_session(app_name="helpdesk", user_id="u_7")
+await ask(runner, session, "What's the status of T-1099?")
+```
+
+The ticket does not exist, so the tool returns `status: not_found` with a
+sentence the model can pass on: ask the user to check the id. Compare returning
+`None` or `{}`, which a model can easily read as "no problems found". That is
+the point of a status field: the model reasons about what you return, so make
+the outcome explicit. A missing ticket is
+an expected answer, not a crash, so the tool returns it rather than raising.
+
+ADK reports two other mistakes back to the model in the same way, as an
+`{"error": ...}` result it can correct: a call that leaves out a required
+argument, and a call to a tool name that does not exist. It does not check
+argument types by default (that check is an experimental feature, off in
+2.16.0), so a well-typed signature is what keeps the values right.
+
+</Step>
+<Step id="tool-context" title="Use the tool context for state and identity" objective="use-tool-context">
+
+Both tools take a <Term>tool context</Term>: ADK sees the `ToolContext` type
+annotation, passes the context in, and leaves the parameter out of the
+declaration. It gives a tool what the model must not supply:
+
+- `tool_context.state`: session state. A write here becomes a state delta on the
+  tool's result event, as in chapter 1. The `user:` prefix keeps the value across
+  all of this user's sessions; chapter 3 covers the scopes.
+- `tool_context.user_id`: who is asking, set by your application when it calls
+  `run_async(user_id=...)`. ADK does not authenticate anyone: your app checks
+  who the caller is and passes that id.
+- Artifacts, memory, credentials and actions, which later lessons use.
+
+Ask for a ticket:
+
+```python
+await ask(runner, session, "Please file a ticket: my laptop won't charge")
+from helpdesk.tools import TICKETS
+print("reporter:", TICKETS["T-1044"]["reporter"])
+```
+
+With the scripted stand-in model from the notebook, the run prints:
+
+```text
+helpdesk  CALL   create_ticket {'summary': "My laptop won't charge", 'category': 'hardware'}
+helpdesk  RESULT {'status': 'success', 'ticket_id': 'T-1044', 'ticket_status': 'open'}
+          state_delta={'user:last_ticket': 'T-1044'}
+helpdesk  TEXT   I filed T-1044 for you.
+reporter: u_7
+```
+
+A real model words the answer its own way and may ask a question first. The
+reporter is `u_7`, the user id your code gave the Runner. The model never had a
+chance to fill it in, which is the point: a `reporter` parameter would let any
+user file tickets in someone else's name just by saying so.
+
+</Step>
+<Step id="raise-and-retry" title="Raise a transient error and let ADK retry" objective="handle-tool-errors">
+
+A timeout is different from a missing ticket: the model can't fix it, and trying
+again may work. So the tool raises. Make the next lookup fail and see what
+happens without a retry policy:
+
+```python
+import helpdesk.tools as tools
+
+tools.SERVICE_OUTAGES = 1
+session = await session_service.create_session(app_name="helpdesk", user_id="u_7")
+try:
+    await ask(runner, session, "What's the status of T-1042?")
+except Exception as e:
+    print("The run raised", type(e).__name__, "-", e)
+```
+
+```text
+helpdesk  CALL   lookup_ticket {'ticket_id': 'T-1042'}
+helpdesk  ERROR  TicketServiceUnavailable: The ticket service timed out.
+The run raised TicketServiceUnavailable - The ticket service timed out.
+```
+
+ADK yields an error event, then the exception leaves `run_async`. Now add a
+<Term id="retryconfig">RetryConfig</Term>. In ADK 2 every agent runs as a node
+of the workflow runtime, and a node can carry a retry policy. `clone` copies the
+agent with only the fields you pass changed:
+
+```python
+from google.adk.workflow import RetryConfig
+
+retrying = root_agent.clone(update={"retry_config": RetryConfig(
+    max_attempts=3, initial_delay=0.2, exceptions=[tools.TicketServiceUnavailable])})
+runner = Runner(app_name="helpdesk", agent=retrying, session_service=session_service)
+
+tools.SERVICE_OUTAGES = 2
+session = await session_service.create_session(app_name="helpdesk", user_id="u_7")
+await ask(runner, session, "What's the status of T-1042?")
+```
+
+```text
+helpdesk  CALL   lookup_ticket {'ticket_id': 'T-1042'}
+helpdesk  ERROR  TicketServiceUnavailable: The ticket service timed out.
+helpdesk  CALL   lookup_ticket {'ticket_id': 'T-1042'}
+helpdesk  ERROR  TicketServiceUnavailable: The ticket service timed out.
+helpdesk  CALL   lookup_ticket {'ticket_id': 'T-1042'}
+helpdesk  RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+          state_delta={'user:last_ticket': 'T-1042'}
+helpdesk  TEXT   Ticket T-1042 is open: VPN drops every hour.
+```
+
+Each attempt reruns the agent from the start of the turn: the model is called
+again and requests the tool again, and ADK drops the failed calls from the
+history it sends. To keep the fix in your agent code, set `retry_config=` in the
+`Agent(...)` constructor instead of cloning. `max_attempts` counts the first
+attempt, and `exceptions` limits retries to errors a second try can fix; leave it
+out and almost every exception is retried (all but ADK's own workflow errors). When a field is unset, ADK uses 5 attempts,
+a 1 second first delay doubling up to 60 seconds, with jitter. In a graph
+workflow ([chapter 5](/topics/adk/graph-workflows/)) each tool node can carry its own policy.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 1 of the chapter 2
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-02-tools.ipynb)
+builds these tools, prints their declarations and runs the retry, with a Gemini
+API key or the offline stand-in model.
+
+<Quiz
+  id="optional-without-default"
+  objective="design-tool-schema"
+  question="You declare `def lookup_ticket(ticket_id: str, include_history: bool | None):`. What does the declaration tell the model about include_history?"
+  choices={["It is required, because it has no default value", "It is optional, because its type allows None", "It is hidden, because ADK drops parameters that allow None"]}
+  answer={0}
+  explanation="ADK marks a parameter required when it has no default, whatever its type. Allowing None in the type does not make it optional; `include_history: bool | None = None` does. Use defaults only for values that are truly optional, so the model isn't tempted to skip information it should ask the user for."
+/>
+
+## Return or raise
+
+| Situation | Do this | Why |
+|---|---|---|
+| The input is fine but the answer is "no" (no such ticket, no permission) | Return `{"status": "not_found" or "error", "error_message": ...}` | The model can tell the user and ask for something else |
+| The model passed a bad value | Return an error that says what a good value looks like | The model can correct the call in the same turn |
+| A dependency failed and may recover (timeout, 503) | Raise a specific exception and list it in `RetryConfig(exceptions=...)` | ADK retries; if all attempts fail, the turn fails visibly |
+| A bug in your code | Let it raise | A retry won't fix it, and hiding it hides the bug |
+
+## What goes wrong
+
+- **The model never calls the tool.** The docstring is missing, vague, or
+  describes the implementation ("Queries table tkt_v2") instead of when to use
+  it. Print the declaration and read it as the model would.
+- **A broad `except` that returns an empty result.** ADK sees a successful call,
+  so a retry policy never fires, and the model treats "nothing came back" as an
+  answer. The ADK 2.0 migration guide calls this out: let standard exceptions
+  propagate, and never catch `BaseException`, which also traps the signal ADK
+  uses to pause a run for human input.
+- **Retrying a tool that changes data.** A retry reruns the whole agent turn. If
+  `create_ticket` filed the ticket and then raised while reading the response,
+  the retry files a second one. Make such tools idempotent (pass a request id the
+  service deduplicates on), or leave their exceptions out of `exceptions`.
+- **Identity in a parameter.** A `user_id` or `reporter` argument lets the
+  conversation choose whose data the tool touches. Read it from
+  `tool_context.user_id`.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Function tools](https://github.com/google/adk-docs/blob/main/docs/tools-custom/function-tools.md) (retrieved 2026-12-06: the signature becomes the schema, the whole docstring is the single description, required means no default and `Optional` alone does not make a parameter optional, `ToolContext` injection by type, dict returns with a `status` key, non-dict results wrapped as `result`).
+- Google, Agent Development Kit documentation, [ADK 2.0](https://github.com/google/adk-docs/blob/main/docs/2.0/index.md) (retrieved 2026-12-06: automatic retries in ADK 2.0, a broad `except Exception` disables them, never catch `BaseException`, `RetryConfig(max_attempts=3)`).
+- Google, Agent Development Kit documentation, [Handle node failures with retries and timeouts](https://github.com/google/adk-docs/blob/main/docs/graphs/retry.md) (retrieved 2026-12-06: `RetryConfig` fields, nodes without a policy are not retried, retrying only listed exceptions).
+- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `workflow/_retry_config.py`, `tools/function_tool.py`, `tools/_automatic_function_calling_util.py` and `flows/llm_flows/prompt/_identity.py` (read 2026-12-06: the response schema from the return type kept only for Vertex AI; the agent's description added to its own system instruction; the `RetryConfig` defaults of 5 attempts, 1 s, 60 s, factor 2 and jitter 1; `retry_config` on every node including `LlmAgent`; missing required arguments returned to the model as an error; argument type validation behind an experimental flag that is off by default).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version this lesson's code was run against with a scripted model: the printed declarations, the user id from the tool context, the error event and exception without a retry policy, and three attempts with two error events under `RetryConfig`).

@@ -16,6 +16,8 @@ touches:
   - item:agentic-ai/a2a-and-mcp#agent-card-contents
   - item:agentic-ai/a2a-and-mcp#find-the-card
   - item:agentic-ai/a2a-and-mcp#card-auth
+  - adk/a2a-with-adk
+  - item:adk/a2a-with-adk#card-is-contract
 tags: [agents, a2a, agent-registry, google-cloud]
 terms: [agent card, securitySchemes, Agent Registry, Gemini Enterprise]
 related: [concept/a2a-vs-mcp]

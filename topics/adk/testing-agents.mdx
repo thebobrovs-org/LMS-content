@@ -1,0 +1,473 @@
+---
+title: Testing agents without a model
+summary: Unit-test the helpdesk's tools, callback and workflow router with pytest, run the whole agent against a stubbed model, and catch a behaviour change with conformance tests that replay a recorded baseline.
+tags: [adk, agents, testing, pytest, ci]
+difficulty: intermediate
+estimatedMinutes: 40
+level: 300
+prerequisites: [adk/function-tools, adk/callbacks, adk/graph-workflows]
+relatedTo: [agentic-ai/agent-quality-basics, adk/adk-eval]
+objectives:
+  - id: unit-test-code
+    statement: "Unit-test a tool, a callback and a router without calling a model."
+  - id: stub-model
+    statement: "Run an agent end to end against a stubbed model."
+  - id: conformance-test
+    statement: "Record a baseline and detect a behaviour regression with conformance tests."
+flashcards:
+  - id: unit-test-or-eval
+    objective: unit-test-code
+    front: Which parts of an ADK agent do you unit-test, and which do you evaluate?
+    back: "Unit-test the code: tools, callbacks, plugins and workflow routers. Given the same input they always return the same output, so a pytest test pins them down in milliseconds. Evaluate what the model decides: which tool it picks, what it says. That varies from run to run and needs a model, so it belongs in evals."
+  - id: fake-tool-context
+    objective: unit-test-code
+    front: How do you get a ToolContext for a unit test without a Runner?
+    back: "Build a Session, wrap it in an InvocationContext with an InMemorySessionService and a placeholder Agent, and pass that to ToolContext. Call the tool with it, then assert on the return value and on tool_context.actions.state_delta, where its state writes land."
+  - id: stubbed-model-what
+    objective: stub-model
+    front: What does a stubbed model let you test that a unit test cannot?
+    back: "The wiring. The agent runs for real (tool declarations, callbacks, the Runner, state commits), but the model's turns are scripted, so the test is fast and repeatable. You can assert which tools ran, what results went back to the model, and what ended up in the session."
+  - id: conformance-baseline
+    objective: conformance-test
+    front: What does an ADK conformance test compare, and what produces its baseline?
+    back: "It replays each recorded model response and checks that the agent sends the same model requests, produces the same events (including state deltas) and ends with the same session. The baseline is recorded, not written: run adk web with the RecordingsPlugin and then adk conformance record."
+quiz:
+  - id: router-bug
+    objective: unit-test-code
+    question: "After a refactor, the triage workflow sends every billing question to the hardware team. Where should a test have caught this first?"
+    choices:
+      - "A unit test of the router with a billing triage"
+      - "An eval with a billing conversation and its expected route"
+      - "A conformance test replaying an earlier recorded run"
+    answer: 0
+    explanation: "The router is plain code: given {\"category\": \"billing\"} it must emit the billing route, every time. A parametrized unit test checks all three categories in milliseconds with no model. An eval would also notice, but slowly, at API cost, and mixed with whatever the classifier happened to answer. A conformance test would flag that something changed, not that the router is wrong."
+  - id: upgrade-regression
+    objective: conformance-test
+    question: "You upgrade ADK. Unit tests pass, and nobody changed a prompt. Which test tells you whether the agent now behaves differently?"
+    choices:
+      - "A unit test of each tool, since tools run on every turn"
+      - "None: behaviour only changes when a prompt or the model changes"
+      - "A conformance test that replays the recorded baseline run"
+    answer: 2
+    explanation: "A conformance test fails if the agent's model requests, events or final session differ from the recording. An upgrade can change what the framework sends to the model or which events and state it produces, with your code untouched. Conformance replay compares exactly that against a recording, without a model call. Tool unit tests cannot see it because the tools did not change."
+status: published
+updated: "2026-12-06"
+---
+
+## Most of an agent is code
+
+An agent's model decides things you can't predict exactly. Almost everything
+around it is ordinary code: tools, callbacks, plugins, the router of a workflow.
+That code takes an input and returns an output, the same way every time, and it
+should be tested the way any code is: with fast, deterministic tests that run on
+every commit.
+
+Teams that only run evaluations get slow, flaky feedback on bugs a unit test
+would catch in milliseconds. When a router sends billing questions to the
+hardware team, that is a bug in a function, not a finding about model quality.
+
+<Figure
+  src="/media/adk-test-pyramid.svg"
+  alt="A test pyramid for an ADK agent. The base is unit tests of tools, callbacks, plugins and routers: no model, milliseconds, every commit. The middle is whole-agent replays with a stubbed model or conformance recordings: seconds, no API key, every pull request. The top is evals with adk eval: a real model, minutes and API cost, run when prompts, models or tools change and before a release."
+  caption="Each layer catches what the one below it cannot. Evals (the next lesson) sit on top and run least often."
+  width={720}
+/>
+
+This lesson builds the bottom two layers for the helpdesk. The chapter's
+notebook writes a compact helpdesk with the pieces earlier chapters built, in a
+simpler form than your own project so that the tests stay short.
+`helpdesk/tools.py` has the `lookup_ticket(ticket_id, tool_context)` tool from
+[Function tools the model uses well](/topics/adk/function-tools/), which
+returns a ticket's status and records it as `user:last_ticket`, two tickets
+(T-1042 open, T-1043 closed), and a `reset_password(username)` without the
+`ticket_id` argument that [Callbacks](/topics/adk/callbacks/) added.
+
+The guard is a simpler version of that lesson's `require_open_ticket`. Instead
+of checking a `ticket_id` argument and its reporter, it refuses a reset unless
+the ticket in `user:last_ticket` is open. It lives in its own module so a test
+can import it without building the whole agent:
+
+```python title="helpdesk/guards.py"
+from typing import Any
+from google.adk.tools.base_tool import BaseTool
+from google.adk.tools.tool_context import ToolContext
+from .tools import TICKETS
+
+def block_reset_without_ticket(tool: BaseTool, args: dict[str, Any], tool_context: ToolContext) -> dict | None:
+    """Before-tool callback: no password reset without an open ticket."""
+    if tool.name != "reset_password":
+        return None
+    ticket_id = tool_context.state.get("user:last_ticket")
+    if ticket_id and TICKETS.get(ticket_id, {}).get("status") == "open":
+        return None
+    return {"status": "error", "error_message": "Open a ticket before I can reset a password."}
+```
+
+The triage workflow is cut down from
+[Graph workflows](/topics/adk/graph-workflows/): a classifier agent, then a code
+router. Its router differs from that lesson's `route_ticket` in three ways. It
+takes the triage as a dict, not a `Triage` model; its categories are billing,
+access and hardware, not access, hardware, software and network; and the
+fallback is inside the router (anything unrecognised goes to hardware) instead
+of a `DEFAULT_ROUTE` entry in the edge map. The part the tests use:
+
+```python title="helpdesk/triage.py (the router)"
+from typing import Literal
+from pydantic import BaseModel
+from google.adk import Event
+
+class Triage(BaseModel):
+    category: Literal["billing", "access", "hardware"]
+    summary: str
+
+BRANCHES = {"billing", "access", "hardware"}
+
+def route_by_category(node_input: dict):
+    """Routes a triage result to its branch; anything unrecognised goes to hardware."""
+    category = node_input.get("category", "")
+    return Event(route=category if category in BRANCHES else "hardware", output=node_input)
+```
+
+The rest of the file wires `Agent(..., output_schema=Triage)`, the router and
+three branch functions into a `Workflow`, as in that lesson.
+
+The tests carry over to your own project. For the guard, point them at
+`require_open_ticket` and put the `ticket_id` in `args`. For the router in
+[Graph workflows](/topics/adk/graph-workflows/), build `Triage(category=..., urgency="normal", summary="x")` values for its four
+categories and assert that `route_ticket` emits each category as the route
+("billing" would fail `Triage` validation there). Its fallback lives in the edge
+map, so the test for it is that `software` and `network` have no edge of their
+own and the map has a `DEFAULT_ROUTE` entry.
+
+Install pytest and its asyncio plugin next to ADK, and tell pytest where your
+code is and to run `async def` tests:
+
+```bash
+pip install "google-adk[eval]==2.16.0" pytest pytest-asyncio
+```
+
+```ini title="pytest.ini"
+[pytest]
+pythonpath = .
+asyncio_mode = auto
+```
+
+## Test the code, then the wiring
+
+<Steps>
+<Step id="test-a-tool" title="Test a tool with a real tool context" objective="unit-test-code">
+
+A tool that takes a `tool_context` needs one in the test. You don't need a
+Runner or a model to make one: a `ToolContext` wraps an `InvocationContext`,
+which needs a session, a session service and an agent to own it.
+
+```python title="tests/fakes.py"
+from google.adk.agents import Agent
+from google.adk.agents.invocation_context import InvocationContext
+from google.adk.sessions import InMemorySessionService, Session
+from google.adk.tools.tool_context import ToolContext
+
+def make_tool_context(state: dict | None = None) -> ToolContext:
+    """A real ToolContext over an in-memory session, with no model and no Runner."""
+    session = Session(id="s_test", app_name="helpdesk", user_id="u_test", state=dict(state or {}))
+    invocation = InvocationContext(
+        session_service=InMemorySessionService(),
+        invocation_id="inv_test",
+        agent=Agent(name="helpdesk"),   # never called: it only gives the context an owner
+        session=session,
+    )
+    return ToolContext(invocation)
+```
+
+Expose it as a fixture:
+
+```python title="tests/conftest.py"
+import pytest
+from tests.fakes import make_tool_context
+
+@pytest.fixture
+def tool_context():
+    return make_tool_context()
+```
+
+Then test what the tool returns and what it writes. A state write does not reach
+the session inside a unit test, because no Runner commits it. It lands in
+`tool_context.actions.state_delta`, which is exactly what the Runner would
+commit.
+
+```python title="tests/unit/test_tools.py"
+from helpdesk.tools import lookup_ticket
+
+def test_lookup_known_ticket(tool_context):
+    result = lookup_ticket("T-1042", tool_context)
+    assert result == {"status": "success", "ticket_id": "T-1042",
+                      "ticket_status": "open", "summary": "VPN drops every hour"}
+
+def test_lookup_records_the_ticket_as_a_state_delta(tool_context):
+    lookup_ticket("T-1042", tool_context)
+    assert tool_context.actions.state_delta == {"user:last_ticket": "T-1042"}
+
+def test_unknown_ticket_is_a_result_not_an_exception(tool_context):
+    result = lookup_ticket("T-9999", tool_context)
+    assert result["status"] == "not_found"
+    assert tool_context.actions.state_delta == {}
+```
+
+The last test pins a decision the helpdesk made in
+[Function tools the model uses well](/topics/adk/function-tools/): an unknown ticket
+is a `not_found` result the model can explain, not an exception, and it changes
+no state.
+
+</Step>
+<Step id="test-a-callback" title="Test the guard callback" objective="unit-test-code">
+
+A before-tool callback is a function of the tool, its arguments and the tool
+context. The guard only reads `tool.name`, so a `SimpleNamespace` stands in for
+the tool, and the fake context carries whatever state the case needs:
+
+```python title="tests/unit/test_guards.py"
+from types import SimpleNamespace
+from helpdesk.guards import block_reset_without_ticket
+from tests.fakes import make_tool_context
+
+RESET = SimpleNamespace(name="reset_password")
+LOOKUP = SimpleNamespace(name="lookup_ticket")
+
+def test_blocks_reset_without_a_ticket():
+    result = block_reset_without_ticket(RESET, {"username": "dana"}, make_tool_context())
+    assert result["status"] == "error"
+
+def test_blocks_reset_when_the_ticket_is_closed():
+    ctx = make_tool_context({"user:last_ticket": "T-1043"})
+    assert block_reset_without_ticket(RESET, {"username": "dana"}, ctx) is not None
+
+def test_allows_reset_with_an_open_ticket():
+    ctx = make_tool_context({"user:last_ticket": "T-1042"})
+    assert block_reset_without_ticket(RESET, {"username": "dana"}, ctx) is None
+
+def test_ignores_other_tools():
+    assert block_reset_without_ticket(LOOKUP, {"ticket_id": "T-1"}, make_tool_context()) is None
+```
+
+Returning `None` lets the tool run; returning a dict replaces the tool's result
+([Callbacks](/topics/adk/callbacks/)). Test both outcomes, and test that the guard leaves other tools
+alone. ADK calls an agent's callback with keyword arguments `tool`, `args` and
+`tool_context`, so keep those parameter names. A plugin's `before_tool_callback`
+names the arguments `tool_args` instead.
+
+</Step>
+<Step id="test-a-router" title="Test the workflow router" objective="unit-test-code">
+
+A router is a function that returns an `Event` with a `route`. The route is
+stored on `event.actions.route`, and whatever you pass as `output` becomes the
+next node's input:
+
+```python title="tests/unit/test_triage.py"
+import pytest
+from helpdesk.triage import route_by_category
+
+@pytest.mark.parametrize("category", ["billing", "access", "hardware"])
+def test_router_sends_each_category_to_its_branch(category):
+    event = route_by_category({"category": category, "summary": "x"})
+    assert event.actions.route == category
+
+def test_router_passes_the_triage_on():
+    triage = {"category": "billing", "summary": "Charged twice"}
+    assert route_by_category(triage).output == triage
+
+def test_router_falls_back_to_hardware():
+    assert route_by_category({"category": "printer?", "summary": "x"}).actions.route == "hardware"
+```
+
+Break it to see the value: have the router read `node_input.get("Category")`
+instead, and the billing case fails at once with
+`assert 'hardware' == 'billing'`. The second test guards a quieter bug: a
+router that sets a route but no `output` hands its branch `None`.
+
+Run the unit tests:
+
+```bash
+python -m pytest -q tests/unit
+```
+
+They take well under a second and need no API key.
+
+</Step>
+<Step id="stub-the-model" title="Run the whole agent against a stubbed model" objective="stub-model">
+
+Unit tests can't see the wiring: whether the tool is declared to the model,
+whether the callback is attached, whether the tool's result goes back to the
+model. For that, run the real agent with a <Term>stubbed model</Term>.
+
+A model in ADK is a `BaseLlm` subclass, and outside live streaming the agent
+only ever calls its `generate_content_async`. A fake one replays scripted turns and records every
+request it was sent:
+
+```python title="tests/fakes.py (continued)"
+from typing import AsyncGenerator
+from pydantic import Field
+from google.adk.models import BaseLlm, LlmRequest, LlmResponse
+from google.genai import types
+
+def call(name: str, **args) -> types.Content:
+    return types.Content(role="model", parts=[types.Part(function_call=types.FunctionCall(name=name, args=args))])
+
+def text(s: str) -> types.Content:
+    return types.Content(role="model", parts=[types.Part(text=s)])
+
+class FakeLlm(BaseLlm):
+    """Replays scripted model turns in order and records every request it was sent."""
+    model: str = "fake"
+    turns: list[types.Content] = Field(default_factory=list)
+    requests: list[LlmRequest] = Field(default_factory=list)
+
+    async def generate_content_async(self, llm_request: LlmRequest, stream: bool = False) -> AsyncGenerator[LlmResponse, None]:
+        self.requests.append(llm_request)
+        if not self.turns:
+            raise AssertionError("The agent called the model more times than the test scripted.")
+        yield LlmResponse(content=self.turns.pop(0))
+```
+
+`root_agent.clone(update={"model": fake})` copies the agent with its tools and
+callbacks and swaps only the model. `InMemoryRunner` is the `Runner` from
+[How ADK runs an agent](/topics/adk/runner-and-events/) with in-memory
+session, artifact and memory services built in, and its `run_debug` runs one
+message and returns the events:
+
+```python title="tests/integration/test_agent_offline.py"
+from google.adk.runners import InMemoryRunner
+from helpdesk.agent import root_agent
+from tests.fakes import FakeLlm, call, text
+
+async def test_status_question_runs_lookup_and_answers():
+    fake = FakeLlm(turns=[call("lookup_ticket", ticket_id="T-1042"),
+                          text("Ticket T-1042 is open: VPN drops every hour.")])
+    runner = InMemoryRunner(agent=root_agent.clone(update={"model": fake}), app_name="helpdesk")
+    events = await runner.run_debug("What's the status of T-1042?", quiet=True)
+
+    calls = [(c.name, c.args) for e in events for c in e.get_function_calls()]
+    assert calls == [("lookup_ticket", {"ticket_id": "T-1042"})]
+    assert events[-1].is_final_response()
+    sent_back = fake.requests[1].contents[-1].parts[0].function_response
+    assert sent_back.response["ticket_status"] == "open"
+
+async def test_guard_blocks_reset_end_to_end():
+    fake = FakeLlm(turns=[call("reset_password", username="dana"),
+                          text("Please open a ticket first.")])
+    runner = InMemoryRunner(agent=root_agent.clone(update={"model": fake}), app_name="helpdesk")
+    events = await runner.run_debug("Reset my password, my username is dana.", quiet=True)
+
+    results = [r.response for e in events for r in e.get_function_responses()]
+    assert results == [{"status": "error", "error_message": "Open a ticket before I can reset a password."}]
+```
+
+The scripted model decides *what* to call; the test checks that the agent
+around it did the rest correctly. The second test proves the guard is attached
+to the agent, which its unit test could not. `run_debug` uses the user id
+`debug_user_id` and session id `debug_session_id`, if you want to fetch the
+session afterwards and assert on its state.
+
+</Step>
+<Step id="conformance" title="Record a baseline and replay it" objective="conformance-test">
+
+A <Term>conformance test</Term> records how the agent behaved once, then checks
+on every run that it still behaves the same: the same model requests, the same
+events and state changes, the same final session. It replays the recorded model
+responses, so it needs no model and no API key.
+
+Each case is a folder under `tests/conformance/<category>/<case>/` with a
+`spec.yaml`:
+
+```yaml title="tests/conformance/helpdesk/reset_after_lookup/spec.yaml"
+description: "After a lookup of an open ticket, the guard lets a password reset through."
+agent: helpdesk
+user_messages:
+  - text: "What's the status of T-1042?"
+  - text: "Please reset my password, my username is dana."
+```
+
+The spec can also set `initial_state` and a `state_delta` per message.
+Recording and replay both go through a running `adk web` on
+`http://127.0.0.1:8000` (the address is fixed in 2.16.0), started with the
+plugins that record and replay. Load both and leave the server running:
+
+```bash
+adk web --extra_plugins=google.adk.cli.plugins.recordings_plugin.RecordingsPlugin \
+        --extra_plugins=google.adk.cli.plugins.replay_plugin.ReplayPlugin
+```
+
+In a second terminal, record once, then replay. Recording calls whatever model
+the agent uses (the notebook records against its scripted model, so it needs no
+key); replay calls none:
+
+```bash
+adk conformance record tests/conformance none   # none or sse: the streaming mode
+adk conformance test tests/conformance
+```
+
+Recording writes `generated-recordings.yaml` and `generated-session.yaml` next
+to each spec. Commit them: they are the baseline. Replay is the default (and in
+2.16.0 the only working) mode. It feeds the agent the recorded model responses
+and, although your tools still run, the recorded tool results, then compares
+what the agent sent and produced with the recording.
+
+Now make a "harmless" edit: change "Keep answers under 80 words." in the
+instruction to "Keep answers short.", restart `adk web` so it loads the new
+code, and replay. The command exits with an error:
+
+```text
+ReplayVerificationError: LLM request mismatch in turn 0 for agent 'helpdesk' (index 0)
+```
+
+Rename the state key `user:last_ticket` instead, and the failure names the
+event: `Event mismatch: event 2 mismatch`, with the `state_delta` difference,
+then a session mismatch. If the change was intended, record again and the new
+baseline shows up in the pull request diff for a reviewer to read.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 1 of the chapter 6
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-06-test-eval.ipynb)
+writes the helpdesk and these tests, runs them, records the conformance
+baseline and breaks it. None of part 1 needs an API key.
+
+<Quiz
+  id="stub-vs-unit"
+  objective="stub-model"
+  question="The unit test of block_reset_without_ticket passes, but in adk web the helpdesk resets passwords without a ticket. Which test would have caught it?"
+  choices={["Another unit test of the guard, covering more state combinations", "A stubbed-model test that scripts a reset_password call", "Only an eval with the live model can show this"]}
+  answer={1}
+  explanation="The guard itself works; it was never attached to the agent. Only a test that runs the real agent sees the wiring. With a stubbed model that asks for reset_password, the test is deterministic and needs no API key, and asserting the error result makes it fail if the callback is missing."
+/>
+
+## What goes wrong
+
+- **The test calls Gemini.** A test that imports `root_agent` and runs it
+  without swapping the model makes a real API call, or fails without a key.
+  Clone the agent with a stubbed model, or switch the model with an environment
+  variable as the notebook does.
+- **Replay fails without the replay plugin.** The ADK documentation names only
+  the RecordingsPlugin. `adk conformance test` also needs `adk web` to run with
+  `google.adk.cli.plugins.replay_plugin.ReplayPlugin`. Pass `--extra_plugins`
+  twice to load both.
+- **Port 8000 is taken.** The conformance client always calls
+  `127.0.0.1:8000`. Stop whatever else uses that port while you record or
+  replay.
+- **The server runs old code.** `adk web` loads the agent when it starts. After
+  you change the agent, restart it before replaying, or you test the old
+  version.
+- **The command hangs in a notebook.** The first interactive `adk`
+  command asks whether to enable telemetry and waits for an answer. Run
+  `adk telemetry disable` once first.
+- **Asserting on the wording.** A stubbed model's text is your own script. Assert
+  on tool calls, tool results and state, not on the final sentence.
+
+<Callout type="note">ADK also has `adk test`, listed in the CLI reference: it replays session files saved under the agent's `tests/` folder through pytest with the model patched out. It works in 2.16.0, but the documentation covers only `adk conformance`, which is what this lesson uses.</Callout>
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Why evaluate agents](https://github.com/google/adk-docs/blob/main/docs/evaluate/index.md) (retrieved 2026-12-06: conformance testing, `spec.yaml`, the RecordingsPlugin, `adk conformance record` and `test`, replay mode).
+- Google, Agent Development Kit, [adk-python source: `cli/conformance` and `cli/plugins/replay_plugin.py`](https://github.com/google/adk-python/tree/main/src/google/adk/cli) (read at version 2.16.0 on 2026-12-06: the fixed `127.0.0.1:8000` client, the replay plugin, the request, event and session comparisons).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version every test in this lesson was run against: 15 pytest tests offline, a conformance record and replay, and both regressions with the error text quoted above).
+- pytest-asyncio, [Configuration: asyncio_mode](https://pytest-asyncio.readthedocs.io/en/latest/reference/configuration.html) (retrieved 2026-12-06: `auto` mode runs `async def` tests without a marker).

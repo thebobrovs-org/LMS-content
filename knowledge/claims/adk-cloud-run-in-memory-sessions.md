@@ -10,6 +10,8 @@ sources:
   - "Google Cloud, \"Billing settings\", docs.cloud.google.com/run/docs/configuring/billing-settings (last updated 2026-11-12: request-based instances are charged only when they process requests, start and shut down; instance-based instances are charged for their entire lifecycle)"
 touches:
   - agentic-ai/deploying-agents
+  - adk/deploying-adk-agents
+  - item:adk/deploying-adk-agents#sessions-lost-on-scale-out
 tags: [agents, deployment, cloud-run, adk]
 terms: [session service, in-memory, min instances, request-based billing, instance-based billing]
 related: [concept/agent-runtime-choice]

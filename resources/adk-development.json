@@ -26,5 +26,306 @@
     "title": "AI models for ADK agents",
     "url": "https://adk.dev/agents/models/",
     "note": "Every supported model provider and how to connect it: Gemini, Claude, LiteLLM, Ollama, vLLM and model routing."
+  },
+  {
+    "type": "link",
+    "topic": "adk/function-tools",
+    "title": "ADK function tools",
+    "url": "https://adk.dev/tools-custom/function-tools/",
+    "note": "The reference for function tools: parameters, return values, ToolContext, long-running tools and agents as tools."
+  },
+  {
+    "type": "link",
+    "topic": "adk/function-tools",
+    "title": "Retries and timeouts",
+    "url": "https://adk.dev/graphs/retry/",
+    "note": "RetryConfig in ADK 2: which errors to retry, attempts and backoff. Read with this lesson's warning that a retry reruns the model call."
+  },
+  {
+    "type": "link",
+    "topic": "adk/built-in-and-openapi-tools",
+    "title": "Limitations for ADK tools",
+    "url": "https://adk.dev/tools/limitations/",
+    "note": "Which built-in tools can't be combined with others, and the AgentTool and bypass_multi_tools_limit workarounds."
+  },
+  {
+    "type": "link",
+    "topic": "adk/built-in-and-openapi-tools",
+    "title": "OpenAPI tools",
+    "url": "https://adk.dev/tools-custom/openapi-tools/",
+    "note": "How OpenAPIToolset turns a spec into tools, with authentication for every generated tool."
+  },
+  {
+    "type": "link",
+    "topic": "adk/mcp-toolsets",
+    "title": "Model Context Protocol tools in ADK",
+    "url": "https://adk.dev/tools-custom/mcp-tools/",
+    "note": "McpToolset over stdio and streamable HTTP, tool filters, authentication headers and the deployment rule for defining toolsets."
+  },
+  {
+    "type": "link",
+    "topic": "adk/mcp-toolsets",
+    "title": "Agent-exposed MCP server",
+    "url": "https://adk.dev/tools-custom/mcp-tools/agent-as-server/",
+    "note": "to_mcp_server for a whole agent, and a hand-written server for single ADK tools."
+  },
+  {
+    "type": "link",
+    "topic": "adk/authenticated-tools",
+    "title": "Authenticating with tools",
+    "url": "https://adk.dev/tools-custom/authentication/",
+    "note": "Auth schemes and credentials, service accounts and ID tokens, and the client side of the interactive OAuth flow. About 20 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/authenticated-tools",
+    "title": "Secret Manager for ADK",
+    "url": "https://adk.dev/integrations/secret-manager/",
+    "note": "Reading API keys and client secrets from Google Cloud Secret Manager. Needs a Google Cloud project."
+  },
+  {
+    "type": "link",
+    "topic": "adk/skills-for-adk-agents",
+    "title": "Skills for ADK agents",
+    "url": "https://adk.dev/skills/",
+    "note": "SkillToolset, the skill folder layout, the three loading levels and the validation rules."
+  },
+  {
+    "type": "link",
+    "topic": "adk/skills-for-adk-agents",
+    "title": "Agent Skills specification",
+    "url": "https://agentskills.io/specification",
+    "note": "The open format ADK skills follow, shared with coding agents."
+  },
+  {
+    "type": "link",
+    "topic": "adk/session-state-in-code",
+    "title": "ADK docs: State",
+    "url": "https://adk.dev/sessions/state/",
+    "note": "The official reference for state prefixes, templating and output_key. About 15 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/memory-services",
+    "title": "ADK docs: Memory",
+    "url": "https://adk.dev/sessions/memory/",
+    "note": "The memory service interface, the in-memory and Memory Bank services and the two recall tools. Memory Bank needs a Google Cloud project. About 15 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/artifacts",
+    "title": "ADK docs: Artifacts",
+    "url": "https://adk.dev/artifacts/",
+    "note": "Saving, loading, versioning and listing artifacts, and the artifact services. About 15 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/context-compaction-and-caching",
+    "title": "ADK docs: Context compaction",
+    "url": "https://adk.dev/context/compaction/",
+    "note": "The two compaction triggers and their settings. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/context-compaction-and-caching",
+    "title": "Gemini API: Context caching",
+    "url": "https://ai.google.dev/gemini-api/docs/caching",
+    "note": "Implicit and explicit caching on Gemini, minimum sizes and pricing. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/callbacks",
+    "title": "ADK callbacks: types of callbacks",
+    "url": "https://adk.dev/callbacks/types-of-callbacks/",
+    "note": "Each of the six callbacks with what it receives and what its return value does, with examples."
+  },
+  {
+    "type": "link",
+    "topic": "adk/callbacks",
+    "title": "Design patterns and best practices for callbacks",
+    "url": "https://adk.dev/callbacks/design-patterns-and-best-practices/",
+    "note": "Guardrails, caching, state management and skipping steps with callbacks, and how to keep them fast."
+  },
+  {
+    "type": "link",
+    "topic": "adk/plugins-and-apps",
+    "title": "ADK plugins",
+    "url": "https://adk.dev/plugins/",
+    "note": "Every plugin hook, the prebuilt plugins and how plugins and agent callbacks interact."
+  },
+  {
+    "type": "link",
+    "topic": "adk/human-confirmation",
+    "title": "Get action confirmation for ADK tools",
+    "url": "https://adk.dev/tools-custom/confirmation/",
+    "note": "Boolean and advanced confirmation, and answering a confirmation over the REST API."
+  },
+  {
+    "type": "link",
+    "topic": "adk/sub-agents-and-agent-tools",
+    "title": "Build collaborative agent teams",
+    "url": "https://adk.dev/workflows/collaboration/",
+    "note": "The ADK guide to sub-agents, transfers and the chat, task and single-turn modes, with the operating considerations for each."
+  },
+  {
+    "type": "link",
+    "topic": "adk/sub-agents-and-agent-tools",
+    "title": "ADK multi-agent patterns",
+    "url": "https://adk.dev/workflows/patterns/",
+    "note": "Coordinator, pipeline, fan-out and review patterns, each with a short code sketch."
+  },
+  {
+    "type": "link",
+    "topic": "adk/graph-workflows",
+    "title": "Graph workflows in ADK",
+    "url": "https://adk.dev/graphs/",
+    "note": "The reference for Workflow, nodes, edges and how the graph runs. Read alongside graph routes and data handling."
+  },
+  {
+    "type": "link",
+    "topic": "adk/graph-workflows",
+    "title": "Graph routes",
+    "url": "https://adk.dev/graphs/routes/",
+    "note": "How a node picks a branch with Event(route=...), multiple routes per edge and the default route."
+  },
+  {
+    "type": "link",
+    "topic": "adk/graph-workflows",
+    "title": "Data handling between nodes",
+    "url": "https://adk.dev/graphs/data-handling/",
+    "note": "What a node receives as node_input, typed inputs and how agent outputs pass on."
+  },
+  {
+    "type": "link",
+    "topic": "adk/dynamic-workflows",
+    "title": "Dynamic workflows",
+    "url": "https://adk.dev/graphs/dynamic/",
+    "note": "ctx.run_node, loops and nested workflows decided in code at run time."
+  },
+  {
+    "type": "link",
+    "topic": "adk/dynamic-workflows",
+    "title": "Retries and timeouts",
+    "url": "https://adk.dev/graphs/retry/",
+    "note": "RetryConfig fields, which exceptions retry and how a node timeout works."
+  },
+  {
+    "type": "link",
+    "topic": "adk/dynamic-workflows",
+    "title": "Human input in workflows",
+    "url": "https://adk.dev/graphs/human-input/",
+    "note": "RequestInput, the pause and how a client answers to resume the run."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-with-adk",
+    "title": "A2A quickstart: exposing an agent",
+    "url": "https://adk.dev/a2a/quickstart-exposing/",
+    "note": "Serve an ADK agent over A2A with to_a2a or adk api_server --a2a, and check its agent card."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-with-adk",
+    "title": "A2A quickstart: consuming a remote agent",
+    "url": "https://adk.dev/a2a/quickstart-consuming/",
+    "note": "Call a remote A2A agent from an ADK agent with RemoteA2aAgent as a sub-agent."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-with-adk",
+    "title": "Codelab: ADK and A2A on Agent Runtime",
+    "url": "https://codelabs.developers.google.com/adk-a2a-agent-runtime",
+    "note": "Optional extra practice on A2A between ADK agents, hosted on Agent Runtime. Agent Runtime is a Google Cloud service, so this needs a Google Cloud project with billing."
+  },
+  {
+    "type": "link",
+    "topic": "adk/testing-agents",
+    "title": "ADK docs: Why evaluate agents (conformance testing)",
+    "url": "https://adk.dev/evaluate/",
+    "note": "The official page for spec.yaml, adk conformance record and adk conformance test. Remember the replay plugin this lesson adds. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/testing-agents",
+    "title": "pytest-asyncio documentation",
+    "url": "https://pytest-asyncio.readthedocs.io/en/latest/",
+    "note": "How async tests, fixtures and asyncio_mode work, for the stubbed-model tests. Reference."
+  },
+  {
+    "type": "link",
+    "topic": "adk/adk-eval",
+    "title": "ADK docs: Evaluation criteria",
+    "url": "https://adk.dev/evaluate/criteria/",
+    "note": "Every built-in criterion with its config, when to use it and how to read the score. Reference."
+  },
+  {
+    "type": "link",
+    "topic": "adk/adk-eval",
+    "title": "ADK docs: Why evaluate agents",
+    "url": "https://adk.dev/evaluate/",
+    "note": "Test files, evalsets, the dev UI's Eval tab, adk eval and AgentEvaluator. About 20 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/user-simulation-and-rubrics",
+    "title": "ADK docs: User simulation",
+    "url": "https://adk.dev/evaluate/user-sim/",
+    "note": "Conversation scenarios, pre-built and custom personas, and the simulator config. About 15 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/user-simulation-and-rubrics",
+    "title": "ADK docs: Custom metrics",
+    "url": "https://adk.dev/evaluate/custom_metrics/",
+    "note": "Write a code metric and register it in the eval config. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/deploying-adk-agents",
+    "title": "Codelab: deploy, manage and observe an ADK agent on Cloud Run",
+    "url": "https://codelabs.developers.google.com/deploy-manage-observe-adk-cloud-run",
+    "note": "Optional extra practice in your own Google Cloud project (billing needed): deploys an ADK agent to Cloud Run, manages it and observes it."
+  },
+  {
+    "type": "link",
+    "topic": "adk/deploying-adk-agents",
+    "title": "Codelab: Agents CLI from development to production",
+    "url": "https://codelabs.developers.google.com/agents-cli-agent-platform/agents-cli-agent-platform",
+    "note": "Optional: the Agents CLI path to Agent Runtime, with generated CI/CD and an evaluation step. Needs a Google Cloud project with billing."
+  },
+  {
+    "type": "link",
+    "topic": "adk/deploying-adk-agents",
+    "title": "Deploy to Agent Runtime",
+    "url": "https://adk.dev/deploy/agent-runtime/",
+    "note": "The ADK reference for `adk deploy agent_engine`, the Agents CLI path, and testing a deployed agent over REST."
+  },
+  {
+    "type": "link",
+    "topic": "adk/tracing-adk-agents",
+    "title": "ADK agent activity traces",
+    "url": "https://adk.dev/observability/traces/",
+    "note": "The span names ADK emits, OTLP and Google Cloud export, and the programmatic setup used in this lesson."
+  },
+  {
+    "type": "link",
+    "topic": "adk/tracing-adk-agents",
+    "title": "ADK agent activity metrics",
+    "url": "https://adk.dev/observability/metrics/",
+    "note": "Every metric ADK records (durations, token usage, tool and model calls per invocation) and the experimental per-turn token metrics."
+  },
+  {
+    "type": "link",
+    "topic": "adk/securing-adk-agents",
+    "title": "ADK safety and security",
+    "url": "https://adk.dev/safety/",
+    "note": "Google's guide to the same layers this lesson applies: identity and authorization, in-tool guardrails, callbacks and plugins, sandboxed code execution."
+  },
+  {
+    "type": "link",
+    "topic": "adk/securing-adk-agents",
+    "title": "Model Armor plugin for ADK",
+    "url": "https://adk.dev/integrations/model-armor/",
+    "note": "Setup and configuration of `ModelArmorPlugin`: templates, blocked messages and what happens when screening fails."
   }
 ]

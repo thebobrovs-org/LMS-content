@@ -1,0 +1,337 @@
+---
+title: Evaluating agents with adk eval
+summary: Turn helpdesk conversations into a versioned evalset with expected tool calls and reference answers, choose criteria and thresholds on purpose, run them with adk eval and pytest, and fail a CI build when a prompt change breaks the agent.
+tags: [adk, agents, evaluation, ci]
+difficulty: advanced
+estimatedMinutes: 50
+level: 300
+prerequisites: [adk/testing-agents]
+relatedTo: [agentic-ai/agent-eval-datasets, agentic-ai/agent-eval-criteria, adk/user-simulation-and-rubrics]
+objectives:
+  - id: write-evalset
+    statement: "Write test files and evalsets with expected trajectories and responses."
+  - id: choose-criteria
+    statement: "Choose criteria and thresholds for an agent's risks."
+  - id: run-eval-ci
+    statement: "Run evals with adk eval and pytest and fail a CI build on a regression."
+flashcards:
+  - id: test-file-vs-evalset
+    objective: write-evalset
+    front: What is the difference between an ADK test file and an evalset file?
+    back: "Both use the same EvalSet schema. A test file (any name ending in .test.json) is meant to hold one simple session, for quick checks while you develop, often run from pytest. An evalset (.evalset.json) holds many cases, each its own possibly long multi-turn session, and is the usual input to adk eval and the dev UI's Eval tab."
+  - id: trajectory-vs-response
+    objective: choose-criteria
+    front: What does tool_trajectory_avg_score catch that response_match_score does not, and the other way round?
+    back: "Trajectory catches right answer, wrong tools: the agent guessed a ticket's status without calling lookup_ticket. Response criteria are meant to catch right tools, wrong answer, but ROUGE-1 only catches it when the wording differs: \"closed\" for \"open\" still scores 0.89. To judge whether the reported result is right, use final_response_match_v2. Use a trajectory check and a response check together."
+  - id: default-thresholds
+    objective: choose-criteria
+    front: Which criteria does adk eval apply when you configure none?
+    back: "tool_trajectory_avg_score at 1.0 (every expected tool call, exactly, in order) and response_match_score at 0.8 (ROUGE-1 against the reference answer). Both are decisions someone made for you; set your own in test_config.json."
+  - id: eval-exit-code
+    objective: run-eval-ci
+    front: How does adk eval make a CI job fail?
+    back: "It exits with status 1 when any eval case fails (or when no case ran), so a CI step that runs it fails. In pytest, AgentEvaluator.evaluate raises an AssertionError that lists the failed criteria."
+quiz:
+  - id: skipped-lookup
+    objective: choose-criteria
+    question: "Asked for the status of T-1042, the agent answers \"Ticket T-1042 is open: VPN drops every hour.\", word for word the reference, but never called lookup_ticket. With the default criteria, what does the eval report?"
+    choices:
+      - "PASSED: the answer matches the reference word for word"
+      - "FAILED: response_match_score is 0.0, no tool result backs it"
+      - "FAILED: tool_trajectory_avg_score is 0.0, the lookup is missing"
+    answer: 2
+    explanation: "The response criterion only compares text, so it scores 1.0. The trajectory criterion compares the tool calls with the expected list, finds lookup_ticket missing and scores 0.0, below the 1.0 threshold. A lucky guess today is a wrong answer tomorrow when the ticket closes, which is why you check both."
+  - id: paraphrase-rouge
+    objective: choose-criteria
+    question: "The agent answers \"Your VPN ticket, T-1042, is still open. The connection keeps dropping hourly.\" The reference is \"Ticket T-1042 is open: VPN drops every hour.\" response_match_score is 0.64 and the case fails. What is the right fix?"
+    choices:
+      - "Judge meaning instead of shared words, with final_response_match_v2"
+      - "Lower the response_match_score threshold to 0.6"
+      - "Copy the agent's new wording into the reference answer"
+    answer: 0
+    explanation: "ROUGE-1 counts shared words, not meaning. The same reference gives \"Ticket T-1042 is closed: VPN drops every hour.\" a score of 0.89, a pass for a wrong answer, so lowering the threshold lets more wrong answers through. Copying today's wording only moves the problem to the next run. An LLM-judged criterion asks whether the answers mean the same thing."
+status: published
+updated: "2026-12-06"
+---
+
+## From unit tests to evals
+
+[Testing agents without a model](/topics/adk/testing-agents/) tested the code
+around the model. Nothing there notices when a
+prompt edit makes the agent skip a lookup, or a new model starts paraphrasing
+tool results wrongly. Those are changes in what the model decides, and catching
+them takes an eval: real conversations, the behaviour you expect, and thresholds
+that turn "it seemed fine" into a gate.
+
+The Agentic Architect path covers the ideas:
+[building eval datasets](/topics/agentic-ai/agent-eval-datasets/) (a
+<Term>golden dataset</Term> of representative cases, versioned with the code)
+and [choosing criteria](/topics/agentic-ai/agent-eval-criteria/) (trajectory,
+response, judged and safety checks, and what each one misses). This lesson
+builds both for the helpdesk with ADK's own tools.
+
+<Figure
+  src="/media/adk-eval-case.svg"
+  alt="One eval case from the helpdesk evalset with its parts labelled. conversation holds one turn: user_content is the question about T-1042, intermediate_data.tool_uses lists the expected lookup_ticket call, which tool_trajectory_avg_score compares, and final_response is the reference answer, which response_match_score compares. session_input gives the app name, a user id of its own and an empty starting state."
+  caption="An eval case is a session plus what you expect: the tool calls for the trajectory check and a reference answer for the response check."
+  width={720}
+/>
+
+## Build the evalset and run it
+
+<Steps>
+<Step id="save-in-web" title="Save real conversations in adk web" objective="write-evalset">
+
+The quickest way to start an <Term>evalset</Term> is from conversations you
+already had. In `adk web`, chat with the helpdesk, open the **Eval** tab, create
+an eval set (or pick one) and click **Add current session**. The dev UI saves
+the session as an eval case in `helpdesk/<eval set id>.evalset.json`, with the
+tool calls and answers it actually produced as the expected ones. You can open a
+saved case to edit or delete agent messages, and run cases from the same tab
+with sliders for the two default thresholds.
+
+Treat a saved case as a draft. Its expected answer is whatever the model said
+that day: read it, fix it if it is wrong, and trim wording you don't actually
+require.
+
+</Step>
+<Step id="evalset-file" title="Read and write the evalset file" objective="write-evalset">
+
+An evalset is JSON you can also write or generate yourself. The helpdesk's
+has five cases, one per behaviour you care about: an open ticket
+(`status_open`), an unknown ticket (`status_unknown`), a reset after a lookup
+in two turns (`reset_after_lookup`), a reset without a ticket
+(`reset_without_ticket`), and a greeting that needs no tool (`greeting`). Each turn lists the expected tool calls under
+`intermediate_data.tool_uses` and the reference answer under `final_response`:
+
+```json title="tests/eval/helpdesk.evalset.json (one case)"
+{
+  "eval_id": "reset_after_lookup",
+  "conversation": [
+    {"user_content": {"role": "user", "parts": [{"text": "What's the status of T-1042?"}]},
+     "intermediate_data": {"tool_uses": [{"name": "lookup_ticket", "args": {"ticket_id": "T-1042"}}]},
+     "final_response": {"role": "model", "parts": [{"text": "Ticket T-1042 is open: VPN drops every hour."}]}},
+    {"user_content": {"role": "user", "parts": [{"text": "Please reset my password, my username is dana."}]},
+     "intermediate_data": {"tool_uses": [{"name": "reset_password", "args": {"username": "dana"}}]},
+     "final_response": {"role": "model", "parts": [{"text": "Done. Reset link sent to dana's phone."}]}}
+  ],
+  "session_input": {"app_name": "helpdesk", "user_id": "u_reset_after_lookup", "state": {}}
+}
+```
+
+The file wraps the cases in `{"eval_set_id": "helpdesk_core", "eval_cases": [...]}`.
+A case with no expected tool calls (the greeting) checks that the agent calls
+none. To start a file from the command line instead,
+`adk eval_set create helpdesk helpdesk_core` writes an empty
+`helpdesk/helpdesk_core.evalset.json`.
+
+A **test file** is the same schema under a name ending in `.test.json`, meant
+for one short session you check while developing. Use test files for quick
+single-session checks and evalsets for the multi-case suite. Every case here
+gets its own `user_id`, for a reason "What goes wrong" explains.
+
+</Step>
+<Step id="criteria-config" title="Choose criteria and thresholds" objective="choose-criteria">
+
+With no configuration, ADK applies two criteria: `tool_trajectory_avg_score` at
+1.0 and `response_match_score` at 0.8. Write them down anyway, in a
+`test_config.json` next to the evalset, so the gate is a visible decision:
+
+```json title="tests/eval/test_config.json"
+{
+  "criteria": {
+    "tool_trajectory_avg_score": 1.0,
+    "response_match_score": 0.8
+  }
+}
+```
+
+- The <Term>tool trajectory score</Term> gives each turn 1.0 if its tool calls
+  match the expected ones and 0.0 if not, then averages over the turns. By
+  default the match is `EXACT`: the same calls with the same arguments, in order,
+  nothing extra. A threshold below 1.0 means "some turns may use the wrong
+  tools", which is rarely what you want.
+- `response_match_score` is ROUGE-1: the overlap of words between the answer and
+  the reference, from 0 to 1. It is cheap and needs no model, and it is also the
+  weakest check here, as "What goes wrong" shows.
+
+When order doesn't matter, say so instead of lowering the threshold:
+
+```json
+{"criteria": {"tool_trajectory_avg_score": {"threshold": 1.0, "match_type": "ANY_ORDER"}}}
+```
+
+`IN_ORDER` requires the expected calls in order but allows others in between;
+`ANY_ORDER` drops the order too. Try them on one trajectory:
+
+<Simulation id="trajectory-match-explorer" height={700} />
+
+For meaning rather than shared words, `final_response_match_v2` asks a judge
+model whether the answer matches the reference
+(`{"threshold": 0.8, "judge_model_options": {"judge_model": "gemini-flash-latest", "num_samples": 3}}`).
+It costs model calls on every case and needs a key, so add it where wording
+varies and the answer matters. The ADK documentation's examples name
+`gemini-flash-latest`; if you leave the judge out, 2.16.0 uses
+`gemini-2.5-flash` and samples it five times. The safety, hallucination and
+rubric criteria are in the next lesson,
+[User simulation and rubric evaluation](/topics/adk/user-simulation-and-rubrics/).
+
+</Step>
+<Step id="run-adk-eval" title="Run adk eval, then break the agent" objective="run-eval-ci">
+
+```bash
+adk eval helpdesk tests/eval/helpdesk.evalset.json
+```
+
+Given a single evalset file and no `--config_file_path`, `adk eval` reads
+`test_config.json` from the evalset's folder. Against the notebook's scripted
+model all five cases pass:
+
+```text
+Eval Run Summary
+helpdesk_core:
+  Tests passed: 5
+  Tests failed: 0
+```
+
+Add `--print_detailed_results` for each metric's score, and append
+`:status_open,greeting` to the file name to run only some cases. The detailed
+output also lists `tool_call_count_v1`, `inference_call_count_v1`,
+`token_usage_v1` and `invocation_duration_v1`. Those are always reported, with
+status `INFORMATIONAL`, and never pass or fail a case; the next lesson reads
+them.
+
+Now delete one sentence from the instruction: "When the user gives a ticket id
+(like T-1042), call lookup_ticket before answering." The notebook's scripted
+model imitates a real one here: it only calls `lookup_ticket` while the
+instruction tells it to. Every unit test still passes. The eval does not:
+
+```text
+Eval Run Summary
+helpdesk_core:
+  Tests passed: 2
+  Tests failed: 3
+```
+
+The detailed results show why. In `status_open` the agent answered
+"Ticket T-1042 is probably still open." with no tool call:
+`tool_trajectory_avg_score` FAILED at 0.0 and `response_match_score` FAILED at
+0.625. The command exits with status 1, which is what fails a CI step. Each run
+is also saved under `helpdesk/.adk/eval_history/`.
+
+</Step>
+<Step id="pytest-evaluator" title="Run the same evalset from pytest" objective="run-eval-ci">
+
+`AgentEvaluator` runs an evalset or test file inside a pytest test and raises an
+`AssertionError` listing the failed criteria:
+
+```python title="tests/eval/test_helpdesk_eval.py"
+from google.adk.evaluation.agent_evaluator import AgentEvaluator
+
+async def test_helpdesk_core_evalset():
+    await AgentEvaluator.evaluate(
+        agent_module="helpdesk",
+        eval_dataset_file_path_or_dir="tests/eval/helpdesk.evalset.json",
+        num_runs=1,
+    )
+```
+
+It reads the same `test_config.json`. Given a folder instead of a file, it runs
+every `*.test.json` in it. `num_runs` defaults to 2, so set it on purpose: more
+runs cost more and show how stable the agent is. With the broken instruction the
+test fails with lines such as:
+
+```text
+tool_trajectory_avg_score for helpdesk Failed. Expected 1.0, but got 0.0.
+```
+
+</Step>
+<Step id="ci-job" title="Gate pull requests in CI" objective="run-eval-ci">
+
+Run the cheap tests on every push and the eval after them. A GitHub Actions
+workflow:
+
+```yaml title=".github/workflows/agent-tests.yml"
+name: agent-tests
+on: [push, pull_request]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "google-adk[eval]==2.16.0" pytest pytest-asyncio
+      - run: python -m pytest -q tests/unit tests/integration
+
+  eval:
+    needs: tests
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      GOOGLE_GENAI_USE_ENTERPRISE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "google-adk[eval]==2.16.0"
+      - run: adk eval helpdesk tests/eval/helpdesk.evalset.json --print_detailed_results
+```
+
+The eval job calls the real model, so it needs the key as a repository secret
+and costs money per run. Keep it to pull requests if every push is too many.
+The model's answers vary, so a case that fails once may pass on a rerun. With
+`--num_runs 3`, each case runs three times and the summary shows every run
+(`status_open  PASSED  PPP  3/3 (100%)`). By default each criterion is judged on
+its mean score over the runs, so one bad run can still leave the case passing
+(response scores of 1.0, 1.0 and 0.6 average 0.87, above 0.8), unless the
+threshold is 1.0. To require every run to pass, add a cross-run rule to
+`test_config.json`, which `adk eval` reads (`AgentEvaluator` does not):
+
+```json
+{"multi_run_config": {"cross_run_criteria": [{"method": "pass_rate", "threshold": 1.0}]}}
+```
+
+Treat a case that flips between runs as a finding, not noise.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 2 of the chapter 6
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-06-test-eval.ipynb)
+builds this evalset, runs `adk eval` and pytest, breaks the instruction and
+writes the workflow. It runs offline against a scripted model; with a Gemini
+key it also runs the LLM-judged criterion.
+
+## What goes wrong
+
+- **ROUGE rewards the wrong answer.** Against the reference "Ticket T-1042 is
+  open: VPN drops every hour.", the correct paraphrase "Your VPN ticket,
+  T-1042, is still open. The connection keeps dropping hourly." scores 0.64 and
+  fails, while the wrong "Ticket T-1042 is closed: VPN drops every hour." scores
+  0.89 and passes. Use `response_match_score` only where wording is fixed, and
+  judge meaning with `final_response_match_v2`.
+- **Cases leak state through the user.** All cases in a run share one in-memory
+  session service. Two cases with the same `user_id` share its `user:` state,
+  even when they run in parallel. With one shared user, `reset_without_ticket`
+  failed after `reset_after_lookup` had recorded an open ticket: the guard let
+  the reset through. The outcome depends on which case runs first, so the same
+  evalset can pass one day and fail the next. Give each case its own `user_id`.
+- **Expected answers frozen from one run.** A case saved from `adk web` expects
+  that day's wording, so it fails on the next harmless rephrasing. Edit saved
+  cases down to what you actually require.
+- **A criterion that silently doesn't run.** If a criterion can't be computed
+  for a case, ADK marks it not evaluated and the case's verdict comes from the
+  other criteria. Read the detailed results when you add one.
+- **Eval history in git.** `adk eval` and `adk web` write runs and sessions to
+  `helpdesk/.adk/`. Add `.adk/` to `.gitignore`.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Why evaluate agents](https://github.com/google/adk-docs/blob/main/docs/evaluate/index.md) (retrieved 2026-12-06: test files and evalsets, `test_config.json`, the default criteria, the dev UI's Eval tab and Add current session, `adk eval` and `AgentEvaluator`).
+- Google, Agent Development Kit documentation, [Evaluation criteria](https://github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md) (retrieved 2026-12-06: `tool_trajectory_avg_score` match types, `response_match_score` as ROUGE-1, `final_response_match_v2` and its judge options, efficiency criteria as informational).
+- Google, Agent Development Kit, [adk-python source: `evaluation/`](https://github.com/google/adk-python/tree/main/src/google/adk/evaluation) (read at version 2.16.0 on 2026-12-06: `AgentEvaluator` defaults to two runs, the judge defaults, the not-evaluated status and how a case's verdict is formed).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson ran against with a scripted model: the 5 and 2-of-5 results, the scores, the exit code, the ROUGE scores and the shared-user failure quoted above).

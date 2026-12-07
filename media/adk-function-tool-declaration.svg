@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="The Python function create_ticket on the left and the declaration ADK sends the model on the right. The function name becomes the declaration name, the whole docstring becomes the single description, summary becomes a required string, category typed as a Literal becomes a required enum, urgency with a default becomes an optional enum with that default. The ToolContext parameter has no counterpart in the declaration, and neither does the return type annotation with the Gemini API; on Vertex AI ADK adds a response schema built from it.">
+  <rect width="760" height="400" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Your function, and what the model receives</text>
+
+    <rect x="16" y="46" width="350" height="336" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="32" y="70" font-size="13" font-weight="600" fill="#0f172a">helpdesk/tools.py</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#1e293b">
+      <text x="32" y="100">def <tspan fill="#1d4ed8" font-weight="600">create_ticket</tspan>(</text>
+      <text x="48" y="122"><tspan fill="#1d4ed8" font-weight="600">summary</tspan>: str,</text>
+      <text x="48" y="144"><tspan fill="#1d4ed8" font-weight="600">category</tspan>: Literal["access", ...],</text>
+      <text x="48" y="166" fill="#94a3b8">tool_context: ToolContext,</text>
+      <text x="48" y="188"><tspan fill="#1d4ed8" font-weight="600">urgency</tspan>: Literal[...] = "normal",</text>
+      <text x="32" y="210">) <tspan fill="#94a3b8">-&gt; dict</tspan>:</text>
+      <text x="48" y="236" fill="#0f766e">"""Files a new helpdesk ticket</text>
+      <text x="48" y="254" fill="#0f766e">for the current user.</text>
+      <text x="48" y="276" fill="#0f766e">Call this only after ...</text>
+      <text x="48" y="298" fill="#0f766e">Args:</text>
+      <text x="64" y="316" fill="#0f766e">summary: The problem in ...</text>
+      <text x="64" y="334" fill="#0f766e">urgency: "high" only if ..."""</text>
+    </g>
+    <text x="32" y="358" font-size="11.5" fill="#64748b">Grey: not sent to the model. On Vertex AI only,</text>
+    <text x="32" y="374" font-size="11.5" fill="#64748b">ADK also sends a response schema from -&gt; dict.</text>
+
+    <rect x="430" y="46" width="314" height="336" rx="14" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="446" y="70" font-size="13" font-weight="600" fill="#0f172a">Function declaration</text>
+    <g font-size="12" fill="#334155">
+      <text x="446" y="100"><tspan font-weight="600" fill="#0f172a">name</tspan>: create_ticket</text>
+      <text x="446" y="122"><tspan font-weight="600" fill="#0f172a">summary</tspan>: string, required</text>
+      <text x="446" y="144"><tspan font-weight="600" fill="#0f172a">category</tspan>: enum of 4, required</text>
+      <text x="446" y="188"><tspan font-weight="600" fill="#0f172a">urgency</tspan>: enum, default "normal"</text>
+      <text x="446" y="236"><tspan font-weight="600" fill="#0f172a">description</tspan>: the whole docstring,</text>
+      <text x="446" y="254">Args section included, as one string.</text>
+      <text x="446" y="276">There are no per-parameter</text>
+      <text x="446" y="294">descriptions: say what each</text>
+      <text x="446" y="312">parameter means here.</text>
+    </g>
+
+    <g stroke="#475569" stroke-width="1.3">
+      <line x1="212" y1="96" x2="426" y2="96" marker-end="url(#ar)"/>
+      <line x1="150" y1="118" x2="426" y2="118" marker-end="url(#ar)"/>
+      <line x1="300" y1="140" x2="426" y2="140" marker-end="url(#ar)"/>
+      <line x1="330" y1="184" x2="426" y2="184" marker-end="url(#ar)"/>
+      <line x1="300" y1="270" x2="426" y2="250" marker-end="url(#ar)"/>
+    </g>
+  </g>
+</svg>

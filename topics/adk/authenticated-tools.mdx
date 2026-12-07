@@ -1,0 +1,419 @@
+---
+title: Authenticated tools
+summary: Give ADK tools the right credential (an API key, a service account or the user's own OAuth consent), keep secrets out of code and prompts, and handle the pause while a user grants access, then resume the run.
+tags: [adk, agents, tools, oauth, security]
+difficulty: advanced
+estimatedMinutes: 45
+level: 300
+prerequisites: [adk/built-in-and-openapi-tools, adk/mcp-toolsets]
+relatedTo: [agentic-ai/agent-auth-oauth, agentic-ai/agent-identity-and-access]
+objectives:
+  - id: pick-credential-type
+    statement: "Choose an API key, service account or user OAuth for a tool and justify it."
+  - id: configure-tool-auth
+    statement: "Configure a tool's auth scheme and credential in ADK."
+  - id: handle-consent-pause
+    statement: "Handle the request-credential event and resume the run after consent."
+flashcards:
+  - id: three-identities
+    objective: pick-credential-type
+    front: "API key, service account or user OAuth: what does each one say about who is acting?"
+    back: "An API key identifies the application, usually with one fixed set of permissions. A service account is the agent's own Google Cloud identity, with IAM roles you grant and audit. User OAuth lets the agent act as the signed-in person, within the scopes they consented to, on data only they can reach. Use the agent's identity for shared, read-mostly systems and the user's for anything that is theirs."
+  - id: request-credential
+    objective: handle-consent-pause
+    front: What does an ADK client have to do when it sees an adk_request_credential function call?
+    back: "Treat it as a pause. Read the AuthConfig from the call's authConfig argument, send the user to exchanged_auth_credential.oauth2.auth_uri with your registered redirect_uri added, and when the provider redirects back, put the full callback URL in auth_response_uri, set redirect_uri, and send a FunctionResponse named adk_request_credential, with the call's id and the AuthConfig as its response, as the next message. ADK exchanges the code and reruns the tool."
+  - id: where-secrets-live
+    objective: configure-tool-auth
+    front: Where do an agent's API keys and OAuth client secret come from?
+    back: "From a secret store (Secret Manager in Google Cloud, a local .env file in development) at startup, into the tool's auth credential. Never from the instruction, the code or session state: the model reads the instruction, code ends up in repositories, and state is stored with the conversation. User tokens come from the consent flow and are kept by the credential service."
+quiz:
+  - id: status-vs-calendar
+    objective: pick-credential-type
+    question: "The helpdesk needs two new tools: one reads the company-wide service status API, and one reads the employee's own calendar to book a laptop swap. Which credentials fit?"
+    choices:
+      - "An API key or service account for the status API, user OAuth for the calendar"
+      - "User OAuth for both, so every call is tied to the person who asked"
+      - "One service account with domain-wide calendar access, used for both tools"
+    answer: 0
+    explanation: "The status API holds the same data for everyone, so the agent's own identity is enough and no one has to consent. The calendar is the employee's: user OAuth scopes access to that one person and to what they agreed to. A service account that can read every calendar would work technically, but then the agent, and anyone who steers it, can read any employee's calendar."
+  - id: token-in-state
+    objective: configure-tool-auth
+    question: "To save a step, a developer puts the calendar access token in session state and has the instruction mention it, so the model can pass it to the tool. What is wrong?"
+    choices:
+      - "Nothing serious with InMemorySessionService, since state never leaves the server process"
+      - "Session state is read-only inside tools, so the tool can never receive the token that way"
+      - "The token reaches the model and is stored with the conversation, in logs and traces"
+    answer: 2
+    explanation: "Anything in the instruction or the history is sent to the model on every call and recorded wherever the conversation is, so logs, traces and anyone with session access can read it. An in-memory session service doesn't help: the token still goes to the model provider with every request. And tools can read and write state through tool_context.state, so read-only state is not the problem. A credential belongs in the tool's auth config and the credential service, where ADK attaches it to the call and the model never sees it. The ADK docs warn specifically against keeping access and refresh tokens in session state."
+  - id: resume-message
+    objective: handle-consent-pause
+    question: "The run paused with an adk_request_credential call, and the user has consented. What does your client send next?"
+    choices:
+      - "A function response adk_request_credential, with the call's id and the AuthConfig"
+      - "A new user message saying the user has signed in, so ADK reruns the paused tool call"
+      - "The callback URL as a new user message, which ADK parses to exchange the code"
+    answer: 0
+    explanation: "ADK waits for the answer to its own function call. The response, matched by id, carries the AuthConfig with auth_response_uri (the callback URL) and redirect_uri set; ADK exchanges the code for a token itself, stores it, and reruns the tool that asked. A plain message, with or without the callback URL in its text, starts a new turn without a credential, so the tool asks again, and the URL's code goes to the model."
+  - id: asked-every-time
+    objective: handle-consent-pause
+    question: "In your own app, users have to consent to calendar access in every new session, though adk web only asked once. What is missing?"
+    choices:
+      - "access_type=offline in the auth URL, so the provider issues a refresh token"
+      - "A credential service on the Runner, such as InMemoryCredentialService in development"
+      - "A session service that persists state, so the stored token survives into the next session"
+    answer: 1
+    explanation: "Without a credential service ADK keeps the exchanged token only in temp: state, which no session service saves, so each new session asks again. Pass one with Runner(credential_service=...); a persistent session service changes nothing here. ADK already adds access_type=offline to the authorization URL it builds, as step 3's authUri shows. adk web and the API server create an in-memory credential service for you; your own Runner has none unless you pass one. In production use a persistent, encrypted store, and keep refresh tokens in a secret manager."
+status: published
+updated: "2026-12-07"
+---
+
+## Whose permission is the agent using?
+
+So far the helpdesk's tools called services that let anyone in. Real tools act
+on real accounts, and every authenticated tool answers one question: who is
+acting? [Authenticating agent tool calls with OAuth 2.0](/topics/agentic-ai/agent-auth-oauth/)
+covered the options. Revisit the consent pause here, then build it.
+
+<Simulation id="oauth-consent-pause" />
+
+In ADK every tool's authentication has two parts. The
+<Term>auth scheme</Term> says how the service expects to be called: an API key in
+a header, OAuth 2.0 with an authorization URL and a token URL, a service
+account. The credential is what you supply for it: the key, the OAuth client id
+and secret, the service account. For the first two kinds, ADK attaches the
+credential to each call. For user OAuth, it has no token until the user grants
+one, so the run has to stop and ask.
+
+| Credential | Who acts | Use it for | In this lesson |
+|---|---|---|---|
+| API key | The application | A service that issues keys, data that is the same for every user | The device inventory API |
+| Service account | The agent's own cloud identity | Google Cloud APIs and services secured by IAM, read-mostly shared data | Shown, needs Google Cloud |
+| User OAuth (authorization code) | The signed-in user, within their consent | Anything that belongs to the user: mail, calendar, files | The employee's calendar |
+
+## Add credentials to the helpdesk
+
+<Steps>
+<Step id="api-key" title="Attach an API key to the OpenAPI tools" objective="configure-tool-auth">
+
+The device inventory API now requires an `X-API-Key` header. Without it, the
+generated tool gets a 401, logs `API call failed for tool get_warranty: Status
+401 - {"detail":"Missing or wrong API key"}`, and returns the error to the
+model. Build the scheme and credential with ADK's helper and pass them to the
+toolset:
+
+```python title="helpdesk/agent.py (device tools)"
+from google.adk.tools.openapi_tool.auth.auth_helpers import token_to_scheme_credential
+
+device_scheme, device_credential = token_to_scheme_credential(
+    "apikey", "header", "X-API-Key", os.environ["DEVICE_API_KEY"])
+device_tools = OpenAPIToolset(
+    spec_str=(HERE / "device_api.yaml").read_text(),
+    spec_str_type="yaml",
+    tool_filter=["get_device", "get_warranty"],
+    auth_scheme=device_scheme,
+    auth_credential=device_credential,
+    allow_private_network_access=True,
+)
+```
+
+Every tool the toolset generates now sends the key, and `get_warranty` answers
+again. The key comes from the environment: locally from `helpdesk/.env`, which
+stays out of version control. The notebook's stand-in service accepts whatever
+key `DEVICE_API_KEY` held when the service started, so for local work any
+made-up value will do, such as `DEVICE_API_KEY=dev-device-key`.
+
+An `McpToolset` takes credentials the same two ways. For a remote server that
+wants a fixed token, pass the header with the connection:
+
+```python
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
+
+kb_tools = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url=os.environ["KB_MCP_URL"],
+        headers={"Authorization": f"Bearer {os.environ['KB_MCP_TOKEN']}"}),
+    tool_filter=["search_kb", "read_article"],
+)
+```
+
+For a server that should act as the user, give the toolset `auth_scheme=` and
+`auth_credential=`, as with `OpenAPIToolset`. An OAuth 2.0 scheme there pauses
+the run for consent exactly as the calendar tool below does, and ADK then sends
+the user's token as a `Bearer` header. `header_provider=` covers the remaining
+case, a function that builds headers from the context on each request.
+
+Deployed, read it from a secret store at startup. In Google Cloud that is
+Secret Manager; ADK's client needs the `google-adk[gcp]` extra (in 2.16.0 that
+is where `google-cloud-secret-manager` is declared; the ADK docs say
+`[extensions]`), a project, and a runtime identity allowed to read the secret.
+This lesson does not run it:
+
+```python
+# Needs Google Cloud: a project, the secret, and Secret Manager access for the agent's identity.
+from google.adk.integrations.secret_manager.secret_client import SecretManagerClient
+
+secrets = SecretManagerClient()   # Application Default Credentials
+api_key = secrets.get_secret("projects/my-project/secrets/device-api-key/versions/latest")
+```
+
+For a Google Cloud API, or a service of your own behind IAM, skip the key and
+let the agent use its service account:
+`service_account_scheme_credential(ServiceAccount(use_default_credential=True, scopes=[...]))`
+from the same `auth_helpers` module, with only the scopes the tool needs. That
+too needs Google Cloud.
+
+</Step>
+<Step id="oauth-scheme" title="Give a tool a user OAuth scheme" objective="configure-tool-auth">
+
+Booking a laptop swap needs the employee's free times, which only their own
+calendar has. The tool must act as the user. The chapter notebook runs a small
+test OAuth provider on port 8002 that issues codes and tokens and serves a
+calendar endpoint that requires a token. It approves everyone at once, which is
+the step a real user does on a consent screen, so it is a stand-in, never a
+provider.
+
+Write the tool with `AuthenticatedFunctionTool`, which the ADK docs mark
+experimental. Its `AuthConfig` holds the scheme (an OAuth 2.0
+authorization-code flow) and the raw credential (your app's client id and
+secret):
+
+```python title="helpdesk/calendar_tools.py"
+"""A calendar tool that acts as the signed-in employee (OAuth 2.0 authorization code flow)."""
+import os
+import httpx
+from fastapi.openapi.models import OAuth2, OAuthFlowAuthorizationCode, OAuthFlows
+from google.adk.auth import AuthConfig, AuthCredential, AuthCredentialTypes, OAuth2Auth
+from google.adk.tools.authenticated_function_tool import AuthenticatedFunctionTool
+
+OAUTH_BASE = os.environ.get("OAUTH_BASE", "http://127.0.0.1:8002")
+
+calendar_auth = AuthConfig(
+    auth_scheme=OAuth2(flows=OAuthFlows(authorizationCode=OAuthFlowAuthorizationCode(
+        authorizationUrl=f"{OAUTH_BASE}/authorize",
+        tokenUrl=f"{OAUTH_BASE}/token",
+        scopes={"calendar.read": "See when you are free"},
+    ))),
+    raw_auth_credential=AuthCredential(
+        auth_type=AuthCredentialTypes.OAUTH2,
+        oauth2=OAuth2Auth(client_id=os.environ["CALENDAR_CLIENT_ID"],
+                          client_secret=os.environ["CALENDAR_CLIENT_SECRET"]),
+    ),
+)
+
+
+async def find_free_slots(credential: AuthCredential) -> dict:
+    """Finds times this week when the user is free, to book a laptop swap appointment."""
+    async with httpx.AsyncClient() as client:
+        r = await client.get(f"{OAUTH_BASE}/calendar/free",
+                             headers={"Authorization": f"Bearer {credential.oauth2.access_token}"})
+    if r.status_code != 200:
+        return {"status": "error", "error_message": f"The calendar answered {r.status_code}."}
+    return {"status": "success", **r.json()}
+
+
+find_free_slots_tool = AuthenticatedFunctionTool(
+    func=find_free_slots,
+    auth_config=calendar_auth,
+    response_for_auth_required={"status": "pending", "message": "Waiting for the user to allow calendar access."},
+)
+```
+
+The module reads three settings at import. Add them to `helpdesk/.env` next to
+`DEVICE_API_KEY`: `OAUTH_BASE=http://127.0.0.1:8002`,
+`CALENDAR_CLIENT_ID=helpdesk-app` and `CALENDAR_CLIENT_SECRET=dev-client-secret`
+for the test provider. `adk web` and `adk run` load that file; a script of your
+own calls `load_dotenv("helpdesk/.env")` before importing the agent, as in
+chapter 1.
+
+The `credential` parameter is filled in by ADK and, like `tool_context`, never
+appears in the declaration: the model sees a tool with no parameters. Add
+`find_free_slots_tool` to the helpdesk's tools and a line to the instruction:
+"To book a laptop swap, call find_free_slots and offer the user the times it
+returns."
+
+With a real Google API the shape is the same. The authorization URL is
+`https://accounts.google.com/o/oauth2/auth`, the token URL
+`https://oauth2.googleapis.com/token`, the scope a Google one such as
+`https://www.googleapis.com/auth/calendar.readonly`, and the client id and
+secret come from an OAuth client you create in a Google Cloud project, with
+your app's redirect URI registered on it. That part needs Google Cloud and a
+test account.
+
+</Step>
+<Step id="request-event" title="Watch the run pause" objective="handle-consent-pause">
+
+Ask the helpdesk for an appointment. The model calls `find_free_slots`, ADK
+finds no token for this user, and instead of running the function it emits a
+<Term>credential request</Term>: a function call named `adk_request_credential`,
+marked as a <Term id="long-running tool">long-running tool</Term> call, which
+tells the client that the answer will come later, in a message of its own. The
+tool's result is the `response_for_auth_required`
+value, and the run ends there. This is the request the notebook printed:
+
+```text
+helpdesk  CALL   find_free_slots {}
+helpdesk  CALL   adk_request_credential {'functionCallId': 'adk-505fbe71-...', 'authConfig': {
+    'authScheme': {'type': 'oauth2', 'flows': {'authorizationCode': {'scopes': {'calendar.read': 'See when you are free'},
+        'authorizationUrl': 'http://127.0.0.1:8002/authorize', 'tokenUrl': 'http://127.0.0.1:8002/token'}}},
+    'rawAuthCredential': {'authType': 'oauth2', 'oauth2': {'clientId': 'helpdesk-app', 'tokenEndpointAuthMethod': 'client_secret_basic'}},
+    'exchangedAuthCredential': {'authType': 'oauth2', 'oauth2': {'clientId': 'helpdesk-app',
+        'authUri': 'http://127.0.0.1:8002/authorize?response_type=code&client_id=helpdesk-app&scope=calendar.read&state=OUmus7P9...&access_type=offline&prompt=consent',
+        'state': 'OUmus7P9...', 'tokenEndpointAuthMethod': 'client_secret_basic'}},
+    'credentialKey': 'adk_oauth2_3e542ab76faf0ca6_oauth2_1389ccfe2c4a8921'}}
+helpdesk  RESULT {'status': 'pending', 'message': 'Waiting for the user to allow calendar access.'}
+```
+
+ADK has already built the authorization URL with a fresh `state`. The client
+secret is not in the event: the client app only ever sees the client id. Your
+client runs the agent and finds the request like this (step 6 explains the
+credential service):
+
+```python
+from google.adk.auth.credential_service.in_memory_credential_service import InMemoryCredentialService
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.genai import types
+from helpdesk.agent import root_agent
+
+session_service = InMemorySessionService()
+runner = Runner(app_name="helpdesk", agent=root_agent, session_service=session_service,
+                credential_service=InMemoryCredentialService())
+session = await session_service.create_session(app_name="helpdesk", user_id="u_7")
+
+msg = types.Content(role="user", parts=[types.Part(text="Can I book an appointment to swap it? When am I free?")])
+auth_request = None
+async for event in runner.run_async(user_id="u_7", session_id=session.id, new_message=msg):
+    for part in event.content.parts if event.content else []:
+        if (part.function_call and part.function_call.name == "adk_request_credential"
+                and part.function_call.id in (event.long_running_tool_ids or set())):
+            auth_request = part.function_call
+```
+
+In `adk web` you never write this: the dev UI recognises the request and opens
+the consent window itself.
+
+<Figure
+  src="/media/adk-oauth-consent-sequence.svg"
+  alt="Sequence of a user OAuth tool call in ADK. 1: the model calls find_free_slots; ADK has no token for this user. 2: ADK emits an adk_request_credential function call, marked long-running, with an auth config, and a pending result; the run ends. 3: the client app opens the auth_uri with its registered redirect_uri in the user's browser. 4: the user signs in and consents at the provider. 5: the provider redirects the browser to the redirect_uri with a code. 6: the client sends a function response named adk_request_credential with the callback URL in a new run. 7: ADK exchanges the code for a token at the token URL and stores it in the credential service. 8: ADK runs find_free_slots again with the credential, and the model answers."
+  caption="The run stops at step 2 and starts again at step 6. Everything in between is your client app and the user's browser."
+  width={720}
+/>
+
+</Step>
+<Step id="consent" title="Send the user to consent" objective="handle-consent-pause">
+
+Your client sends the user to the `auth_uri`, adding its own `redirect_uri`,
+which must be registered with the provider. The provider shows its consent
+screen and redirects back with a `code`. In the notebook a direct HTTP request
+plays the user's browser:
+
+```python
+import httpx
+from google.adk.auth import AuthConfig
+
+auth_config = AuthConfig.model_validate(auth_request.args["authConfig"])
+redirect_uri = "http://127.0.0.1:8002/callback"     # registered with the provider
+auth_uri = auth_config.exchanged_auth_credential.oauth2.auth_uri
+
+consent = httpx.get(auth_uri + "&redirect_uri=" + redirect_uri, follow_redirects=False)
+callback_url = consent.headers["location"]
+print("provider redirected to:", callback_url)
+```
+
+The notebook printed:
+
+```text
+provider redirected to: http://127.0.0.1:8002/callback?code=14JzUuvB6lM&state=OUmus7P9Hpz9GcT5uZIKCvhHtJ0KmO
+```
+
+In a web app this is a redirect or a pop-up, and the callback is a page of your
+app that receives the code. Check that `state` matches the request before you
+go on.
+
+</Step>
+<Step id="resume" title="Resume the run" objective="handle-consent-pause">
+
+Answer ADK's function call. Put the full callback URL and your redirect URI in
+the auth config, and send it back as a function response with the request's
+id:
+
+```python
+auth_config.exchanged_auth_credential.oauth2.auth_response_uri = callback_url
+auth_config.exchanged_auth_credential.oauth2.redirect_uri = redirect_uri
+
+reply = types.Content(role="user", parts=[types.Part(function_response=types.FunctionResponse(
+    id=auth_request.id, name="adk_request_credential", response=auth_config.model_dump()))])
+async for event in runner.run_async(user_id="u_7", session_id=session.id, new_message=reply):
+    ...
+```
+
+ADK exchanges the code for a token at the token URL (authenticating with the
+client secret it kept), reruns `find_free_slots` with the credential, and the
+model answers:
+
+```text
+helpdesk  RESULT {'status': 'success', 'calendar_of': 'u_7@acme.example', 'free': ['2026-12-08T10:00', '2026-12-08T14:30']}
+```
+
+The model never saw the code, the token or the secret. It saw a tool with no
+parameters that first answered "pending" and then answered with free times.
+
+</Step>
+<Step id="credential-service" title="Keep the token for the next session" objective="handle-consent-pause">
+
+Where the token goes after the exchange is up to the Runner's credential
+service. The Runner from step 3 has one, `InMemoryCredentialService()`. Start a
+second session and ask again:
+
+```python
+session2 = await session_service.create_session(app_name="helpdesk", user_id="u_7")
+msg = types.Content(role="user", parts=[types.Part(text="When am I free for the laptop swap?")])
+async for event in runner.run_async(user_id="u_7", session_id=session2.id, new_message=msg):
+    ...
+```
+
+With the credential service, the new session for the same user and app calls `find_free_slots` and
+gets free times straight away, with no second consent. Without it, every new
+session asks again. `adk web` and the API server create an in-memory one for
+you. ADK also offers `SessionStateCredentialService`, which keeps tokens in
+session state; the docs mark credential services experimental and warn that
+anything in state needs encrypted storage that untrusted clients can't read.
+In production, keep long-lived refresh tokens in a secret manager and only
+short-lived access tokens in memory.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 4 of the chapter 2
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-02-tools.ipynb)
+restarts the device service with a key, attaches it, starts the test OAuth
+provider, and walks through the pause, consent and resume, with a Gemini API
+key or the offline stand-in model. No Google Cloud project is needed; the
+Secret Manager and service account snippets above are the parts that do.
+
+## What goes wrong
+
+- **The tool keeps answering "pending".** The client sent a plain user message
+  after consent instead of the `adk_request_credential` function response, or
+  sent it with a different id.
+- **The token exchange fails.** The `redirect_uri` you set before resuming is
+  not the one you sent the user with, or not the one registered with the
+  provider. They must match exactly.
+- **Users consent in every session.** The Runner has no credential service.
+- **A secret shows up in a trace.** It was put in the instruction, the user
+  message or state. Credentials go in the tool's auth config, from a secret
+  store.
+- **`ImportError` from `SecretManagerClient`.** `google-cloud-secret-manager`
+  is not installed; install the extra that includes it.
+- **One identity for everything.** A service account with broad scopes "to make
+  it work" lets anyone who can steer the agent use all of it. Give each tool
+  the narrowest credential that works, and prefer the user's own for their data.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Authenticating with tools](https://github.com/google/adk-docs/blob/main/docs/tools-custom/authentication.md) (retrieved 2026-12-07: `AuthScheme` and `AuthCredential`, `token_to_scheme_credential`, service account helpers and scopes, the Google OAuth URLs, the `adk_request_credential` event, appending a registered `redirect_uri`, sending back `auth_response_uri`, `Runner(credential_service=...)` with `InMemoryCredentialService` and `SessionStateCredentialService` as experimental, the warning about tokens in session state, the experimental `AuthenticatedFunctionTool`).
+- Google, Agent Development Kit documentation, [Secret Manager](https://github.com/google/adk-docs/blob/main/docs/integrations/secret-manager.md) (retrieved 2026-12-07: `SecretManagerClient` and `get_secret` with a secret version resource name, installed through an ADK extra).
+- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/authenticated_function_tool.py`, `auth/auth_handler.py`, `auth/credential_service/in_memory_credential_service.py`, `integrations/secret_manager/secret_client.py`, `tools/mcp_tool/mcp_toolset.py`, `tools/mcp_tool/mcp_tool.py`, `cli/fast_api.py` and the bundled dev UI, and the package metadata (read 2026-12-07: `McpToolset`'s `auth_scheme`, `auth_credential` and `header_provider` and the `Bearer` header it sends, the hidden `credential` parameter, `response_for_auth_required`, the authorization URL parameters, `google-cloud-secret-manager` declared in the `gcp`, `all` and `test` extras, the in-memory credential service the API server creates, the dev UI opening the `authUri` itself).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version this lesson's code was run against with a test OAuth provider and the offline stand-in model: the 401 without a key, the `adk_request_credential` event and its arguments, the redirect with a code, the resumed result, and no second consent with a credential service).

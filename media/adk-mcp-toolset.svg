@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="The helpdesk agent holds an McpToolset with a tool filter. Over stdio, the toolset starts kb_server.py as a child process and exchanges messages over its standard input and output; the child gets only a few inherited environment variables plus any env you pass. Over streamable HTTP, the toolset connects to a server already running at a URL ending in /mcp. Both servers offer four tools, search_kb, read_article, update_article and delete_article; the filter lets only search_kb and read_article through to the model.">
+  <rect width="760" height="380" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">One toolset, two transports, one filter</text>
+
+    <!-- agent -->
+    <rect x="16" y="56" width="200" height="300" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="116" y="82" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">helpdesk agent</text>
+    <text x="32" y="112" font-size="12" fill="#334155">The model is offered:</text>
+    <g font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#1d4ed8">
+      <text x="44" y="136">search_kb</text>
+      <text x="44" y="156">read_article</text>
+    </g>
+    <rect x="32" y="186" width="168" height="150" rx="10" fill="#ffffff" stroke="#2563eb"/>
+    <text x="116" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">McpToolset</text>
+    <text x="44" y="232" font-size="11.5" fill="#334155">tool_filter=</text>
+    <text x="44" y="250" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#1d4ed8">["search_kb",</text>
+    <text x="52" y="266" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#1d4ed8">"read_article"]</text>
+    <text x="44" y="292" font-size="11.5" fill="#334155">connection_params:</text>
+    <text x="44" y="310" font-size="11.5" fill="#334155">stdio or HTTP</text>
+
+    <!-- stdio server -->
+    <rect x="420" y="56" width="324" height="140" rx="14" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="436" y="80" font-size="13" font-weight="600" fill="#0f172a">stdio: a child process</text>
+    <text x="436" y="102" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#0f766e">python helpdesk/kb_server.py</text>
+    <text x="436" y="124" font-size="11.5" fill="#334155">Started and stopped by the toolset. Runs</text>
+    <text x="436" y="140" font-size="11.5" fill="#334155">where the agent runs, so the command must</text>
+    <text x="436" y="156" font-size="11.5" fill="#334155">exist there. Inherits only PATH, HOME and a</text>
+    <text x="436" y="172" font-size="11.5" fill="#334155">few others, plus the env you pass.</text>
+
+    <!-- http server -->
+    <rect x="420" y="216" width="324" height="140" rx="14" fill="#faf5ff" stroke="#6d28d9" stroke-width="1.5"/>
+    <text x="436" y="240" font-size="13" font-weight="600" fill="#0f172a">Streamable HTTP: a running service</text>
+    <text x="436" y="262" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#6d28d9">http://127.0.0.1:8003/mcp</text>
+    <text x="436" y="284" font-size="11.5" fill="#334155">Deployed and scaled on its own, shared by</text>
+    <text x="436" y="300" font-size="11.5" fill="#334155">many agents. Needs a network path and,</text>
+    <text x="436" y="316" font-size="11.5" fill="#334155">outside localhost, authentication.</text>
+    <text x="436" y="340" font-size="11.5" fill="#64748b">Both offer: search_kb, read_article, update_article, delete_article</text>
+
+    <g stroke="#475569" stroke-width="1.4">
+      <line x1="202" y1="250" x2="416" y2="130" marker-end="url(#ar)"/>
+      <line x1="202" y1="290" x2="416" y2="286" marker-end="url(#ar)"/>
+    </g>
+    <text x="300" y="176" text-anchor="middle" font-size="11.5" fill="#334155">stdin / stdout</text>
+    <text x="310" y="304" text-anchor="middle" font-size="11.5" fill="#334155">HTTP POST to /mcp</text>
+  </g>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 492" width="760" height="492" role="img" aria-label="A table comparing session state, artifacts and memory: what each holds, an example, its scope, how the agent reads it, what writes it, and its storage backends.">
+<rect width="760" height="492" fill="#ffffff"/>
+<g font-family="Inter, system-ui, sans-serif">
+<text x="380.0" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Three places for an agent's data</text>
+<rect x="140" y="50" width="197" height="30" rx="7" fill="#eff6ff" stroke="#2563eb"/>
+<text x="238.5" y="70" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Session state</text>
+<rect x="345" y="50" width="197" height="30" rx="7" fill="#f0fdfa" stroke="#0f766e"/>
+<text x="443.5" y="70" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Artifact</text>
+<rect x="550" y="50" width="197" height="30" rx="7" fill="#faf5ff" stroke="#6d28d9"/>
+<text x="648.5" y="70" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Memory</text>
+<rect x="10" y="88" width="740" height="52" fill="#f8fafc"/>
+<text x="18" y="110" font-size="12" font-weight="600" fill="#334155">Holds</text>
+<text x="148" y="110" font-size="11.5" fill="#0f172a">small JSON values: ids,</text>
+<text x="148" y="125" font-size="11.5" fill="#0f172a">settings, flags</text>
+<text x="353" y="110" font-size="11.5" fill="#0f172a">files: bytes plus a</text>
+<text x="353" y="125" font-size="11.5" fill="#0f172a">MIME type, versioned</text>
+<text x="558" y="110" font-size="11.5" fill="#0f172a">past conversations,</text>
+<text x="558" y="125" font-size="11.5" fill="#0f172a">searchable</text>
+<text x="18" y="162" font-size="12" font-weight="600" fill="#334155">Example</text>
+<text x="148" y="162" font-size="11.5" fill="#0f172a">user:language = "French"</text>
+<text x="353" y="162" font-size="11.5" fill="#0f172a">vpn.log (1.8 MB),</text>
+<text x="353" y="177" font-size="11.5" fill="#0f172a">incident_T-1042.md</text>
+<text x="558" y="162" font-size="11.5" fill="#0f172a">"My laptop is a 2023</text>
+<text x="558" y="177" font-size="11.5" fill="#0f172a">ThinkPad X1 Carbon"</text>
+<rect x="10" y="192" width="740" height="52" fill="#f8fafc"/>
+<text x="18" y="214" font-size="12" font-weight="600" fill="#334155">Scope</text>
+<text x="148" y="214" font-size="11.5" fill="#0f172a">prefix: session, user:,</text>
+<text x="148" y="229" font-size="11.5" fill="#0f172a">app:, temp:</text>
+<text x="353" y="214" font-size="11.5" fill="#0f172a">session, or user: in</text>
+<text x="353" y="229" font-size="11.5" fill="#0f172a">the filename</text>
+<text x="558" y="214" font-size="11.5" fill="#0f172a">app and user</text>
+<text x="18" y="266" font-size="12" font-weight="600" fill="#334155">Lifetime</text>
+<text x="148" y="260" font-size="11.5" fill="#0f172a">session keys: the session;</text>
+<text x="148" y="274" font-size="11.5" fill="#0f172a">user:, app: keys: beyond it;</text>
+<text x="148" y="288" font-size="11.5" fill="#0f172a">temp: one invocation</text>
+<text x="353" y="266" font-size="11.5" fill="#0f172a">until deleted; every</text>
+<text x="353" y="281" font-size="11.5" fill="#0f172a">save adds a version</text>
+<text x="558" y="266" font-size="11.5" fill="#0f172a">until deleted or its</text>
+<text x="558" y="281" font-size="11.5" fill="#0f172a">time to live expires</text>
+<rect x="10" y="296" width="740" height="52" fill="#f8fafc"/>
+<text x="18" y="318" font-size="12" font-weight="600" fill="#334155">How the agent</text>
+<text x="18" y="333" font-size="12" font-weight="600" fill="#334155">reads it</text>
+<text x="148" y="318" font-size="11.5" fill="#0f172a">read by key, inserted</text>
+<text x="148" y="333" font-size="11.5" fill="#0f172a">by {key} templates</text>
+<text x="353" y="318" font-size="11.5" fill="#0f172a">loaded by a tool or</text>
+<text x="353" y="333" font-size="11.5" fill="#0f172a">load_artifacts on demand</text>
+<text x="558" y="318" font-size="11.5" fill="#0f172a">searched by load_memory</text>
+<text x="558" y="333" font-size="11.5" fill="#0f172a">or preload_memory</text>
+<text x="18" y="370" font-size="12" font-weight="600" fill="#334155">Written by</text>
+<text x="148" y="370" font-size="11.5" fill="#0f172a">tools, callbacks,</text>
+<text x="148" y="385" font-size="11.5" fill="#0f172a">output_key, state_delta</text>
+<text x="353" y="370" font-size="11.5" fill="#0f172a">save_artifact, or the</text>
+<text x="353" y="385" font-size="11.5" fill="#0f172a">save-files plugin</text>
+<text x="558" y="370" font-size="11.5" fill="#0f172a">your app, with</text>
+<text x="558" y="385" font-size="11.5" fill="#0f172a">add_session_to_memory</text>
+<rect x="10" y="400" width="740" height="52" fill="#f8fafc"/>
+<text x="18" y="422" font-size="12" font-weight="600" fill="#334155">Backends</text>
+<text x="148" y="422" font-size="11.5" fill="#0f172a">in-memory, database,</text>
+<text x="148" y="437" font-size="11.5" fill="#0f172a">Agent Platform Sessions</text>
+<text x="353" y="422" font-size="11.5" fill="#0f172a">in-memory, local files,</text>
+<text x="353" y="437" font-size="11.5" fill="#0f172a">Cloud Storage</text>
+<text x="558" y="422" font-size="11.5" fill="#0f172a">in-memory, Memory Bank,</text>
+<text x="558" y="437" font-size="11.5" fill="#0f172a">RAG corpus</text>
+<text x="380.0" y="474" text-anchor="middle" font-size="11.5" fill="#475569">With an in-memory backend, all three are lost when the process stops.</text>
+</g></svg>

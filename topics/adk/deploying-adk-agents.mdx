@@ -1,0 +1,395 @@
+---
+title: Deploying ADK agents
+summary: Deploy the helpdesk to Agent Runtime and to Cloud Run with persistent sessions, see exactly what adk deploy builds, and promote a release only when the evalset passes.
+tags: [adk, agents, deployment, cloud-run, agent-runtime]
+difficulty: advanced
+estimatedMinutes: 50
+level: 400
+prerequisites: [adk/session-state-in-code, adk/memory-services, adk/mcp-toolsets, adk/adk-eval]
+relatedTo: [agentic-ai/deploying-agents, agentic-ai/agents-cli]
+objectives:
+  - id: deploy-agent-runtime
+    statement: "Deploy an agent to Agent Runtime with managed sessions and memory."
+  - id: deploy-cloud-run
+    statement: "Deploy the same agent to Cloud Run and say what you now manage yourself."
+  - id: production-checklist
+    statement: "Apply the pre-deploy checklist: sessions, secrets, MCP transports, identity and an eval gate."
+flashcards:
+  - id: who-manages-what
+    objective: deploy-cloud-run
+    front: After `adk deploy`, who provides the helpdesk's sessions on Agent Runtime, and who on Cloud Run?
+    back: "Agent Runtime: `adk deploy agent_engine` points the session and memory services at the new instance itself (`agentengine://<its resource name>`), so Agent Platform Sessions and Memory Bank come with it. Cloud Run: you do. Without `--session_service_uri` the container runs with `memory://`, and sessions live in one instance's memory."
+  - id: what-cloud-run-gets
+    objective: deploy-cloud-run
+    front: What does `adk deploy cloud_run` actually hand to Google Cloud?
+    back: "A copy of the agent folder (minus what `.gitignore`, `.gcloudignore` or `.ae_ignore` exclude, and `.adk/`) plus a generated Dockerfile: `python:3.11-slim`, `pip install google-adk[a2a]==<your version>` and your `requirements.txt`, and a `CMD` that runs `adk api_server` with your service URIs. It then runs `gcloud run deploy --source` on that folder; flags after `--` go to gcloud unchanged."
+  - id: eval-gate-exit-code
+    objective: production-checklist
+    front: How does `adk eval` stop a bad release in CI?
+    back: "It exits with status 1 when any eval case fails its criteria (0 when all pass), so a job that runs `adk eval` before `adk deploy` with `set -e` never reaches the deploy step after a regression."
+quiz:
+  - id: sessions-lost-on-scale-out
+    objective: deploy-cloud-run
+    question: "The helpdesk runs on Cloud Run, deployed with `adk deploy cloud_run --project=... --region=... helpdesk`. Under load, users say the agent forgets what they said a minute ago. What is the cause?"
+    choices:
+      - "Cloud Run caps each container's memory, so ADK trims the oldest turns from the session to fit"
+      - "Cloud Run's load balancer strips the session id header, so every request opens a new session"
+      - "With no session flag the server runs with memory://, so each instance holds its own sessions"
+    answer: 2
+    explanation: "The generated CMD reads --session_service_uri=memory:// when you pass no session URI, so sessions live in one instance's memory. As Cloud Run adds instances, a user's next request can land on one that has never seen their session, and a recycled instance loses everything it held. Pass --session_service_uri (agentengine://<id> or a managed database). ADK does not trim history to fit memory, and the session id travels in the request path, which Cloud Run does not touch."
+  - id: stdio-mcp-in-cloud-run
+    objective: production-checklist
+    question: "Locally the helpdesk reads files through an MCP server started over stdio with `npx`. After `adk deploy cloud_run`, every request that needs those tools fails. Why?"
+    choices:
+      - "The generated image is python:3.11-slim with Python packages only, so npx does not exist"
+      - "Cloud Run's sandbox forbids child processes, so the toolset cannot start any stdio server"
+      - "adk deploy drops McpToolset from the agent unless you pass --with_ui to include dev tools"
+    answer: 0
+    explanation: "A stdio MCP server is a child process the agent launches, so its command must exist in the container. The image ADK generates starts from python:3.11-slim and installs Python packages only. Run the server as its own service and connect over streamable HTTP, or build your own image that includes it. Cloud Run containers can start subprocesses, and --with_ui only adds the web interface; it changes nothing about the agent's tools."
+  - id: promote-without-evals
+    objective: production-checklist
+    question: "A teammate changed the instruction, ran three questions by hand in adk web, and wants to run adk deploy agent_engine to update production. What does the release process in this lesson require first?"
+    choices:
+      - "Nothing more: adk deploy runs the folder's evalset itself and refuses a failing agent"
+      - "A passing adk eval run on the evalset, in the same job, before the deploy step"
+      - "A deploy to a second Agent Runtime instance first, so production keeps the old version"
+    answer: 1
+    explanation: "adk deploy packages and ships whatever is in the folder; it runs no evaluation. The gate is yours: adk eval exits 1 when a case fails, so running it before the deploy (with set -e, or chained with &&) stops the release. Three hand-tried questions are not a regression test. A new instance would sidestep production but promote nothing."
+  - id: env-file-on-agent-runtime
+    objective: deploy-agent-runtime
+    question: "Your helpdesk/.env still holds GOOGLE_GENAI_USE_ENTERPRISE=0 and GOOGLE_API_KEY from development when you run adk deploy agent_engine --project=... --region=... helpdesk. What happens to those two values?"
+    choices:
+      - "They are dropped: adk deploy agent_engine reads only the GOOGLE_CLOUD_* keys from .env"
+      - "The deploy fails, because .gitignore lists .env and the command refuses any ignored files"
+      - "They become the deployed agent's environment, so it calls Gemini with your personal key"
+    answer: 2
+    explanation: "adk deploy agent_engine reads the agent folder's .env and sends every value except GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_SERVICE_ACCOUNT as the agent's environment variables, so the agent calls Gemini with the key instead of its own identity. .gitignore keeps the file out of the copied source, not out of this step. Keep only configuration in the .env you deploy with (GOOGLE_GENAI_USE_ENTERPRISE=1, project and location) and put secrets in Secret Manager."
+status: published
+updated: "2026-12-07"
+---
+
+## Same code, different runtime
+
+For six chapters the helpdesk has run on your laptop, in `adk web`, a notebook or
+`adk api_server`. Production adds problems that never show up there: a user's
+second message lands on a different server, a secret sitting in `.env` ends up in
+an image, an MCP server's command is not installed, and a change ships because it
+"seemed fine". This lesson deploys the same code twice and closes each of those
+gaps.
+
+[Deploying agents](/topics/agentic-ai/deploying-agents/) compares the runtimes and
+when each fits; [Agents CLI](/topics/agentic-ai/agents-cli/) covers Google's tool
+for the whole build, evaluate and deploy loop. Here you run the ADK commands
+underneath. The agent definition does not change at all: what changes is who
+provides sessions, memory, artifacts, credentials, identity and scaling.
+
+<Figure
+  src="/media/adk-deploy-runtimes.svg"
+  alt="Table comparing local, Agent Runtime and Cloud Run. Sessions: memory or .adk files locally; Agent Platform Sessions wired in on Agent Runtime; memory:// on Cloud Run unless you pass a session URI. Memory: in-memory locally; Memory Bank on Agent Runtime; none on Cloud Run unless configured. Artifacts: not durable on either runtime unless you pass a gs:// URI. Credentials: an API key or your login locally, the agent's or service's identity in the cloud. Identity: you, the Reasoning Engine service agent or a custom service account, the Compute default account or a custom one. Scaling: one process, managed query methods, container instances."
+  caption="What the runtime provides and what you must configure. Amber cells are lost or missing in production unless you set them."
+  width={760}
+/>
+
+<Term id="agent runtime">Agent Runtime</Term> (formerly Agent Engine; the ADK
+command and the API resource keep the old name) is the managed option: it runs
+your agent, and `adk deploy` connects it to Agent Platform Sessions and Memory
+Bank for you. Cloud Run runs the ADK API server as a container: more control,
+more to configure. Both need a Google Cloud project with billing; the steps
+that create resources say so, and the chapter notebook runs everything else
+offline.
+
+## Ship the helpdesk
+
+<Steps>
+<Step id="audit-checklist" title="Audit the project before you deploy" objective="production-checklist">
+
+Run through five questions with the chapter 6 helpdesk in front of you. Each one
+is a failure that only appears after deployment.
+
+| Check | Local habit | Production answer |
+|---|---|---|
+| **Sessions** (and memory, artifacts) | in-memory or `.adk/` files | a persistent service: Agent Platform Sessions, a managed database, `gs://` for artifacts |
+| **Secrets** | `GOOGLE_API_KEY` in `.env` | no key at all: the deployed agent calls Gemini as its identity; other secrets from Secret Manager |
+| **MCP transports** | stdio servers started with `npx` or `uvx` | servers the container can start, or remote servers over streamable HTTP |
+| **Identity** | your own `gcloud` login | a service account with only the roles the agent needs ([Securing ADK agents in code](/topics/adk/securing-adk-agents/)) |
+| **Eval gate** | "I tried a few questions" | `adk eval` on the evalset, passing, before every deploy |
+
+Two files make the folder deployable. `requirements.txt` lists what the container
+must install beyond ADK; the services you are about to configure need the `gcp`
+extra. The `.env` you deploy with holds configuration only:
+
+```text title="helpdesk/requirements.txt"
+google-adk[gcp]==2.16.0
+```
+
+```bash title="helpdesk/.env"
+GOOGLE_GENAI_USE_ENTERPRISE=1
+GOOGLE_CLOUD_PROJECT=your-project-id
+GOOGLE_CLOUD_LOCATION=us-central1
+```
+
+The development key is gone from `.env` for a reason you will see in step 3.
+Keep a separate local file for development if you need one.
+
+</Step>
+<Step id="see-what-deploy-builds" title="See what adk deploy builds" objective="deploy-cloud-run">
+
+<Term>adk deploy</Term> is a packager. `adk deploy cloud_run` copies the agent
+folder (skipping `.adk/` and whatever `.gitignore`, `.gcloudignore` or
+`.ae_ignore` lists, which is how `.env` stays out), writes a Dockerfile, and runs
+`gcloud run deploy --source` on the result. The notebook swaps in a stand-in
+`gcloud` that prints what it receives and keeps the generated source. For the bare command:
+
+```bash
+adk deploy cloud_run --project=your-project-id --region=us-central1 \
+  --service_name=helpdesk helpdesk
+```
+
+The stand-in prints the `gcloud` command ADK ran; under it are the `pip` and
+`CMD` lines of the Dockerfile ADK generated:
+
+```text title="gcloud command"
+gcloud run deploy helpdesk --source /tmp/deploy_src/20261206_235804 --project your-project-id --region us-central1 --port 8000 --update-env-vars GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_PROJECT=your-project-id,GOOGLE_CLOUD_LOCATION=us-central1 --verbosity info --labels created-by=adk
+```
+
+```text title="Dockerfile (excerpt)"
+RUN ["pip", "install", "google-adk[a2a]==2.16.0"]
+RUN ["pip", "install", "-r", "/app/agents/helpdesk/requirements.txt"]
+CMD ["adk", "api_server", "--port=8000", "--host=0.0.0.0", "--session_service_uri=memory://", "--artifact_service_uri=memory://", "/app/agents"]
+```
+
+Three things to read in it:
+
+- **`--session_service_uri=memory://`.** With no session flag, every session
+  lives in one container's memory.
+- **`GOOGLE_GENAI_USE_ENTERPRISE=1`.** The service calls Gemini through your
+  project as its own identity. No API key is involved.
+- **The image** starts from `python:3.11-slim` and installs only Python
+  packages: ADK, then your `requirements.txt`.
+
+</Step>
+<Step id="deploy-agent-runtime" title="Deploy to Agent Runtime" objective="deploy-agent-runtime">
+
+This step needs a Google Cloud project with billing and the Agent Platform API
+enabled, after `gcloud auth login` and `gcloud auth application-default login`.
+From the folder that contains `helpdesk/`:
+
+```bash
+adk deploy agent_engine --project=your-project-id --region=us-central1 \
+  --display_name=helpdesk helpdesk
+```
+
+The command creates an Agent Runtime instance, builds the container on Google
+Cloud and prints `Created a new instance: projects/.../reasoningEngines/<id>`.
+Several things happen without flags:
+
+- **Sessions and memory are wired in.** The generated server runs with
+  `--session_service_uri` and `--memory_service_uri` set to
+  `agentengine://` plus the new instance's resource name, so Agent Platform
+  Sessions and Memory Bank are the helpdesk's backends. Artifacts are not: pass
+  `--artifact_service_uri=gs://your-bucket` if the agent saves files (chapter 3).
+- **`.env` becomes the agent's environment.** Every value except
+  `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_SERVICE_ACCOUNT` is sent as an
+  environment variable of the deployed agent. A development key left in `.env` would ship with it, which is
+  why step 1 removed it.
+- **It runs as a service agent** shared by every agent in the project, unless you
+  pass `--service_account` ([Securing ADK agents in code](/topics/adk/securing-adk-agents/)
+  does). A service agent is a service account that Google creates and manages
+  for a Google Cloud service; here, the AI Platform Reasoning Engine Service
+  Agent.
+
+To ship a new version later, update the same instance instead of creating
+another one: `--agent_engine_id=<id>`, or `--update_if_exists` to find it by
+display name.
+
+</Step>
+<Step id="call-agent-runtime" title="Call the deployed agent" objective="deploy-agent-runtime">
+
+Agent Runtime exposes the agent through `:query` and `:streamQuery` methods on
+the instance's URL. Create a session, then send a message into it:
+
+```bash
+URL="https://us-central1-aiplatform.googleapis.com/v1/projects/your-project-id/locations/us-central1/reasoningEngines/RESOURCE_ID"
+
+curl -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "Content-Type: application/json" "$URL:query" \
+  -d '{"class_method": "async_create_session", "input": {"user_id": "u_1"}}'
+
+curl -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "Content-Type: application/json" "$URL:streamQuery?alt=sse" \
+  -d '{"class_method": "async_stream_query",
+       "input": {"user_id": "u_1", "session_id": "SESSION_ID", "message": "What is the status of T-1042?"}}'
+```
+
+The first call returns the new session; its `id` is the `SESSION_ID` for the
+second. The stream carries the same three events you read in chapter 1: the
+`lookup_ticket` call, its result and the answer. The session now lives in Agent
+Platform Sessions, so it survives any restart or scale-out of the runtime.
+
+</Step>
+<Step id="deploy-cloud-run" title="Deploy the same folder to Cloud Run" objective="deploy-cloud-run">
+
+On Cloud Run you choose the services. The simplest persistent choice reuses
+the Agent Runtime instance from step 3 for sessions, and a bucket for artifacts:
+
+```bash
+adk deploy cloud_run --project=your-project-id --region=us-central1 \
+  --service_name=helpdesk \
+  --session_service_uri=agentengine://RESOURCE_ID \
+  --artifact_service_uri=gs://your-helpdesk-artifacts \
+  helpdesk -- --no-allow-unauthenticated
+```
+
+The generated `CMD` now carries both URIs, and `--no-allow-unauthenticated` went
+to `gcloud run deploy` unchanged. Callers need an identity token
+(`curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" ...`) and
+use the same `/apps/helpdesk/users/{user}/sessions` and `/run` endpoints as
+`adk api_server` in chapter 1.
+
+The service URIs are written into the container's command line, so a database
+URL with a password in it would sit in the image definition. Prefer
+`agentengine://` or a database that authenticates the service account. If you
+use PostgreSQL, the image also needs the `db` extra and an async driver in
+`requirements.txt`.
+
+<Callout type="note">`adk deploy gke --project=... --region=... --cluster_name=... helpdesk` deploys the same container to an existing GKE cluster, with a `ClusterIP` service by default (`--service_type=LoadBalancer` exposes a public IP). Choose it when you already run Kubernetes or need models served next to the agent.</Callout>
+
+</Step>
+<Step id="gate-on-evals" title="Promote only on a passing evalset" objective="production-checklist">
+
+Neither deploy command evaluates anything. The gate is an evalset, run by
+`adk eval` before the deploy. In your project that is chapter 6's
+`helpdesk_core` set from [Evaluating agents with adk eval](/topics/adk/adk-eval/), five
+cases at `tests/eval/helpdesk.evalset.json`. The chapter 7 notebook's condensed
+helpdesk has a different reset tool, so it writes its own two-case release
+evalset at the same path, `helpdesk_release`: a ticket lookup with
+`lookup_ticket` and a how-to question answered with `search_kb`, the
+knowledge-base search from [MCP toolsets in ADK](/topics/adk/mcp-toolsets/). It runs
+offline:
+
+```bash
+adk eval helpdesk tests/eval/helpdesk.evalset.json --config_file_path tests/eval/test_config.json
+```
+
+```text
+Eval Run Summary
+helpdesk_release:
+  Tests passed: 2
+  Tests failed: 0
+```
+
+Then it makes a change that looks harmless (the `search_kb` tool is dropped from
+the agent's list) and runs the same command:
+
+```text
+Eval Run Summary
+helpdesk_release:
+  Tests passed: 1
+  Tests failed: 1
+```
+
+The exit code goes from 0 to 1. A CI job that evaluates first and deploys only
+after a pass stops that change:
+
+```yaml title=".github/workflows/release.yml"
+name: release-helpdesk
+on:
+  push:
+    branches: [main]
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write          # keyless sign-in to Google Cloud
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "google-adk[gcp,eval]==2.16.0"
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+      - name: Evaluate
+        env:
+          GOOGLE_GENAI_USE_ENTERPRISE: "1"
+          GOOGLE_CLOUD_PROJECT: ${{ vars.PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: us-central1
+        run: adk eval helpdesk tests/eval/helpdesk.evalset.json --config_file_path tests/eval/test_config.json
+      - name: Deploy
+        run: >
+          adk deploy agent_engine --project=${{ vars.PROJECT_ID }} --region=us-central1
+          --agent_engine_id=${{ vars.AGENT_ENGINE_ID }} helpdesk
+```
+
+Each `run` step fails the job when its command exits non-zero, so the deploy step
+never runs after a failed evaluation. Evaluation calls the real model, so the job
+needs model credentials (here the same Google Cloud identity), and it costs a
+little on every push.
+
+[Agents CLI](/topics/agentic-ai/agents-cli/) packages the same loop with more
+around it: `agents-cli scaffold enhance --deployment-target agent_runtime` adds
+deployment files, CI/CD and Terraform to an existing ADK project, `agents-cli eval
+run` exits 1 when a metric misses its threshold, and `agents-cli deploy` ships.
+It reads its own dataset format. `agents-cli scaffold upgrade` converts legacy
+evalsets automatically only when they sit in `tests/eval/evalsets/`, which the
+helpdesk's file does not; move it there first or convert it by hand as the
+Agents CLI "Migrate eval datasets" page describes.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 1 of the chapter 7
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-07-ship.ipynb)
+shows what `adk deploy` generates, restarts a local API server with in-memory and
+then persistent sessions, and runs the eval gate, all offline. Its cloud cells
+(deploy, call, clean up) are switched off until you set `RUN_CLOUD = True` in a
+project with billing.
+
+## What goes wrong
+
+- **Users are forgotten between messages.** The Cloud Run service runs with
+  `memory://` because no `--session_service_uri` was passed. The notebook shows
+  it locally: a session created before a restart answers `Session not found`
+  after it, while the same session in a database survives.
+- **The service fails to start.** Its log ends with `ImportError: The
+  'google-cloud-agentplatform' package is required to use this feature. Please
+  install it by running: pip install google-adk[gcp]`. The image installs `google-adk[a2a]` and your `requirements.txt` only (plus
+  `gcp` when you pass `--otel_to_cloud`). `agentengine://` sessions and `gs://`
+  artifacts need the `gcp` extra, MCP toolsets the `mcp` extra, PostgreSQL the
+  `db` extra and a driver. List them in `requirements.txt`.
+- **An MCP toolset that worked locally fails in the cloud.** A stdio server is a
+  process the agent starts, and `python:3.11-slim` has no Node.js for `npx`. Run
+  the server separately and connect over streamable HTTP (chapter 2).
+- **A personal key in production.** `adk deploy agent_engine` sent `.env`'s
+  `GOOGLE_API_KEY` to the deployed agent. Deploy with a configuration-only `.env`.
+- **A second instance instead of an update.** Re-running `adk deploy agent_engine`
+  without `--agent_engine_id` (or `--update_if_exists`) creates a new instance and
+  warns that others with the same display name exist. Clients still call the old
+  one.
+- **`--update-env-vars` is rejected.** ADK sets that gcloud flag itself; pass
+  environment variables with `--env KEY=value` and secrets with
+  `-- --set-secrets=KEY=secret:latest`.
+
+<Quiz
+  id="agentengine-needs-gcp-extra"
+  objective="production-checklist"
+  question="You deploy to Cloud Run with --session_service_uri=agentengine://123 and no requirements.txt. The revision never becomes healthy, and its log says google-cloud-agentplatform is required. What is the fix?"
+  choices={["Add google-adk[gcp]==2.16.0 to helpdesk/requirements.txt and deploy again", "Pass --with_ui, whose dev server image installs the Google Cloud client libraries", "Grant the service account roles/aiplatform.user so the sessions client can load"]}
+  answer={0}
+  explanation="The generated image installs google-adk[a2a] only, and the Agent Platform sessions client ships in the gcp extra, so the server fails while creating its session service. A requirements.txt in the agent folder is installed into the image after ADK. --with_ui only adds the web interface, and the error is a missing Python package, which no IAM role installs; agentengine:// sessions work from Cloud Run once the client is installed."
+/>
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Deploy to Cloud Run](https://github.com/google/adk-docs/blob/main/docs/deploy/cloud-run.md) (retrieved 2026-12-06: `adk deploy cloud_run` options, in-memory fallback without service URIs, gcloud flags after `--`, `requirements.txt`, identity-token access, Cloud Build permissions).
+- Google, Agent Development Kit documentation, [Deploy to Agent Runtime](https://github.com/google/adk-docs/blob/main/docs/deploy/agent-runtime/deploy.md) (retrieved 2026-12-06: `adk deploy agent_engine`, project setup, the resource id and query URL).
+- Google, Agent Development Kit documentation, [Test deployed agents in Agent Runtime](https://github.com/google/adk-docs/blob/main/docs/deploy/agent-runtime/test.md) (retrieved 2026-12-06: `async_create_session` on `:query`, `async_stream_query` on `:streamQuery?alt=sse`, deleting with `force=True`).
+- Google, Agent Development Kit documentation, [Deploy to Agent Runtime with Agents CLI](https://github.com/google/adk-docs/blob/main/docs/deploy/agent-runtime/agents-cli.md) (retrieved 2026-12-06: `agents-cli scaffold enhance --deployment-target agent_runtime`, `agents-cli deploy`).
+- Google, Agent Development Kit documentation, [Deploy to GKE](https://github.com/google/adk-docs/blob/main/docs/deploy/gke.md) (retrieved 2026-12-06: `adk deploy gke`, the default Kubernetes service account and the Agent Platform User role).
+- Google, Agent Development Kit, [`cli_deploy.py` and `_dockerfile_template.py` in google-adk 2.16.0](https://github.com/google/adk-python/tree/main/src/google/adk/cli) (read 2026-12-06 in the installed package: `memory://` defaults on Cloud Run, `agentengine://<resource>` for sessions and memory on Agent Runtime, `.env` forwarded as runtime environment variables, ignore files, the `python:3.11-slim` base image and the `google-adk[a2a]` install, `--update-env-vars` managed by ADK).
+- Google, Agents CLI documentation, [CLI reference](https://google.github.io/agents-cli/cli/) (retrieved 2026-12-06: `eval run` exits 1 on a missed threshold).
+- Google, Agents CLI documentation, Migrate eval datasets (`docs/src/reference/eval-dataset-migration.md` in the [agents-cli repository](https://github.com/google/agents-cli), read 2026-12-07: `scaffold upgrade` converts legacy `*.evalset.json` files under `tests/eval/evalsets/` only).
+- Verified by running against [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (2026-12-06: the generated `gcloud` command and Dockerfile, session loss after a restart with `memory://`, `adk eval` exit codes 0 and 1, the missing-`gcp` startup error).

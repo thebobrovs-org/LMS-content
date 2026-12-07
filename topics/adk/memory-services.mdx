@@ -1,0 +1,322 @@
+---
+title: Long-term memory with memory services
+summary: "Give the helpdesk a memory that outlives each conversation: save a finished session to a memory service, recall it on demand or by preload, and decide what must never be stored."
+tags: [adk, agents, memory, sessions]
+difficulty: intermediate
+estimatedMinutes: 40
+level: 300
+prerequisites: [adk/session-state-in-code]
+relatedTo: [agentic-ai/sessions-state-memory, adk/artifacts]
+objectives:
+  - id: add-to-memory
+    statement: "Save a session to a memory service and recall it in a new session."
+  - id: choose-recall-mode
+    statement: "Choose preload or on-demand memory recall for a use case."
+  - id: scope-memory
+    statement: "Decide what may and may not go into long-term memory."
+flashcards:
+  - id: state-vs-memory
+    objective: add-to-memory
+    front: When does a value belong in `user:` state, and when in long-term memory?
+    back: "`user:` state holds values your code owns, reads by exact key and writes on purpose, such as a language setting. Memory holds what users said in past conversations that you did not model as fields; the agent finds it by searching, so recall depends on what was saved and on the query."
+  - id: preload-vs-load
+    objective: choose-recall-mode
+    front: How do `preload_memory` and `load_memory` differ in when they search memory and what it costs?
+    back: "`preload_memory` searches with the user's message before every model call and adds the results to the request: predictable, but every model call pays a search, plus the tokens of anything it finds, even when memory is irrelevant. `load_memory` is a tool the model calls with its own query only when it decides to: no cost when unused, but an extra model round trip when used, and it depends on the model asking."
+  - id: memory-is-user-data
+    objective: scope-memory
+    front: Name three rules for what goes into an agent's long-term memory.
+    back: "Store only what the agent needs later; never store secrets, credentials or one-time codes; and treat it as personal data with a retention period and a way to delete a user's memories."
+quiz:
+  - id: every-turn-fact
+    objective: choose-recall-mode
+    question: "Most questions employees ask relate to things they mentioned in earlier conversations: their laptop, their preferred contact channel, fixes they already tried. Which recall fits best?"
+    choices:
+      - "load_memory, so memory is searched only when the model decides it helps"
+      - "Every earlier session of the user, pasted into the instruction"
+      - "preload_memory, so each model call starts with a search on the message"
+    answer: 2
+    explanation: "When most turns benefit from memory, preload is the fit: it searches with the user's message before each model call and adds what it finds to the request, so the model never has to remember to ask. load_memory saves searches for occasional needs, but here the model would call it on most turns, adding a round trip each time. Pasting whole sessions into the instruction grows the prompt without limit. Preload finds only what the search matches, so a fixed fact that nearly every answer needs, such as the laptop model, is better promoted to a user: state field."
+  - id: occasional-fact
+    objective: choose-recall-mode
+    question: "Users only occasionally ask about what happened in earlier conversations (\"did we already try reinstalling the VPN client?\"). Most turns are about current tickets. Which recall keeps cost lowest?"
+    choices:
+      - "load_memory, because it runs only when the model calls it"
+      - "preload_memory, because it searches without the model having to ask"
+      - "Copy every past session into user: state at the start of each chat"
+    answer: 0
+    explanation: "With load_memory, turns that don't need memory pay nothing extra; turns that do pay one tool call and one more model call. preload_memory searches before every model call of every turn and adds whatever it finds, which the notebook showed happening on a plain ticket question. Copying past sessions into state puts them all in the request on every turn."
+  - id: reset-code-in-memory
+    objective: scope-memory
+    question: "During a password reset, the user pastes the one-time code from the reset portal into the chat. At the end of the conversation your app calls add_session_to_memory. What is wrong?"
+    choices:
+      - "Nothing: memory is scoped per user, so only this user can ever recall it"
+      - "The code is now stored and searchable in memory that outlives the session"
+      - "Nothing: add_session_to_memory leaves out user messages that hold codes"
+    answer: 1
+    explanation: "add_session_to_memory stores what the session contains (the in-memory service keeps the events verbatim; Memory Bank extracts facts from them), with no filter for secrets. A secret in long-term memory outlives the session, can be recalled into later prompts and is exposed if memory is ever leaked or poisoned. Scope per user limits who can recall it, not the risk. Conversations like this must not be saved as they are: send only chosen events with add_events_to_memory, restrict Memory Bank's topics, or skip saving that session."
+status: published
+updated: "2026-12-06"
+---
+
+## State remembers fields; memory remembers conversations
+
+`user:language` from the last lesson works because you decided in advance that
+language is a field and wrote code to set it. But users mention many things you
+never modelled: "my laptop is a 2023 ThinkPad", "I prefer chat over calls", "we
+already reinstalled the VPN client last month". Months later, in a new conversation,
+the helpdesk should still know. That is long-term memory: a store of past
+conversations that the agent **searches**, not a set of keys it reads.
+
+[Sessions, state and Memory Bank](/topics/agentic-ai/sessions-state-memory/)
+explains the idea and Memory Bank's extraction and consolidation. In ADK the store
+is a <Term>memory service</Term> on the Runner, and three things are yours to
+decide: what you save, when you save it, and how the agent recalls it.
+
+Follow one user from Monday to Thursday before you write any code. The simulation
+uses a shop's order id; read it as a helpdesk ticket id. Predict whether Monday's
+`order_id` is still there on Thursday, then step through.
+
+<Simulation id="memory-timeline-flow" />
+
+## Give the helpdesk a memory
+
+<Steps>
+<Step id="memory-service" title="Add a memory service to the Runner" objective="add-to-memory">
+
+Continue from the last lesson's notebook: the same `session_service`, `ask` and
+`helpdesk.agent`. `InMemoryMemoryService` keeps memory in the process and matches
+words, which is enough to learn the flow. The small subclass below counts
+searches, so you can compare recall modes in step 4.
+
+```python
+from google.adk.memory import InMemoryMemoryService
+
+class CountingMemory(InMemoryMemoryService):
+    """InMemoryMemoryService that counts searches, so you can compare recall modes."""
+    searches = 0
+    async def search_memory(self, **kwargs):
+        CountingMemory.searches += 1
+        return await super().search_memory(**kwargs)
+
+memory_service = CountingMemory()
+runner = Runner(app_name="helpdesk", agent=helpdesk.agent.root_agent,
+                session_service=session_service, memory_service=memory_service)
+```
+
+A memory service holds nothing until your app puts something in it.
+
+</Step>
+<Step id="save-session" title="Save a finished conversation" objective="add-to-memory">
+
+On Monday the user mentions their laptop. When the conversation is over, your app
+adds the session to memory, then you search it directly:
+
+```python
+monday = await session_service.create_session(app_name="helpdesk", user_id="u_5")
+await ask(runner, monday, "My laptop is a 2023 ThinkPad X1 Carbon, and I prefer chat over phone calls.")
+
+monday = await session_service.get_session(app_name="helpdesk", user_id="u_5", session_id=monday.id)
+await memory_service.add_session_to_memory(monday)
+
+result = await memory_service.search_memory(app_name="helpdesk", user_id="u_5", query="laptop")
+for m in result.memories:
+    print(m.author, "|", m.content.parts[0].text)
+print("u_6 finds:", len((await memory_service.search_memory(app_name="helpdesk", user_id="u_6", query="laptop")).memories))
+print("'notebook' finds:", len((await memory_service.search_memory(app_name="helpdesk", user_id="u_5", query="notebook")).memories))
+```
+
+```text
+TEXT   Hi! Noted. Anything else I can help with?
+user | My laptop is a 2023 ThinkPad X1 Carbon, and I prefer chat over phone calls.
+u_6 finds: 0
+'notebook' finds: 0
+```
+
+Three properties to notice. Memory is scoped by app and user: `u_6` finds nothing.
+`add_session_to_memory` stored the session's events as they were, including the
+user's own words. And the in-memory service matches words, not meaning: "notebook"
+finds nothing although the user meant one. Memory Bank, in step 5, searches by
+meaning and stores extracted facts instead of raw messages.
+
+`add_session_to_memory` sends the **whole** session. Call it once, when a
+conversation ends; calling it after every turn makes a managed service process
+the same events again. To save incrementally, send only the latest events with
+`add_events_to_memory(app_name=..., user_id=..., events=[...], session_id=...)`.
+Chapter 4 shows how a callback can do that after every turn.
+
+</Step>
+<Step id="load-memory" title="Recall on demand with load_memory" objective="choose-recall-mode">
+
+On Thursday, in a new session, the user asks about their laptop. ADK ships two
+recall tools in `google.adk.tools`. `load_memory` is an ordinary tool: ADK adds a
+short instruction ("You have memory...") and the model decides when to call it,
+with a query of its own.
+
+```python
+from google.adk.tools import load_memory, preload_memory
+
+for tool in [load_memory, preload_memory]:
+    agent = helpdesk.agent.root_agent.clone(update={"tools": helpdesk.agent.root_agent.tools + [tool]})
+    mem_runner = Runner(app_name="helpdesk", agent=agent,
+                        session_service=session_service, memory_service=memory_service)
+    thursday = await session_service.create_session(app_name="helpdesk", user_id="u_5")
+    for question in ["Which laptop do I have?", "What's the status of T-1042?"]:
+        CountingMemory.searches = 0
+        print(f"--- {tool.name}: {question}")
+        events = await ask(mem_runner, thursday, question)
+        model_calls = sum(1 for e in events if e.usage_metadata)
+        print(f"    model calls: {model_calls}, memory searches: {CountingMemory.searches}")
+```
+
+The `load_memory` half of the output:
+
+```text
+--- load_memory: Which laptop do I have?
+CALL   load_memory {'query': 'laptop'}
+RESULT {'result': LoadMemoryResponse(memories=[MemoryEntry(content=Content( parts=[ Part( text='My laptop is a 2023 ThinkPad X1 Carbon, and I prefer chat over phone ca
+TEXT   From an earlier conversation: "My laptop is a 2023 ThinkPad X1 Carbon, and I prefer chat over phone calls."
+    model calls: 2, memory searches: 1
+--- load_memory: What's the status of T-1042?
+CALL   lookup_ticket {'ticket_id': 'T-1042'}
+RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+       state_delta={'user:last_ticket': 'T-1042'}
+TEXT   T-1042 is open: VPN drops every hour.
+    model calls: 2, memory searches: 0
+```
+
+(Each model event carries `usage_metadata`, so counting them counts model calls.)
+The memory question cost a tool call and a second model call; the ticket question
+cost no search at all. The model chose the query "laptop": with a real model,
+recall is only as good as the queries it writes.
+
+</Step>
+<Step id="preload-memory" title="Recall every turn with preload_memory" objective="choose-recall-mode">
+
+`preload_memory` is never called by the model. Before **each** model call it
+searches memory with the text of the user's message and adds what it finds to the
+request as a block headed "The following content is from your previous
+conversations with the user", inside `<PAST_CONVERSATIONS>` tags. The second half
+of the same output:
+
+```text
+--- preload_memory: Which laptop do I have?
+TEXT   You told me before: "My laptop is a 2023 ThinkPad X1 Carbon, and I prefer chat over phone calls."
+    model calls: 1, memory searches: 1
+--- preload_memory: What's the status of T-1042?
+CALL   lookup_ticket {'ticket_id': 'T-1042'}
+RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+       state_delta={'user:last_ticket': 'T-1042'}
+TEXT   T-1042 is open: VPN drops every hour.
+    model calls: 2, memory searches: 2
+```
+
+The memory question took one model call instead of two. The ticket question, which
+memory could not help with, still paid a search before each of its two model
+calls, plus the tokens of whatever was found. The preloaded block is added to the
+request only: it is not an event, so it never appears in the session's history,
+the event stream or a compaction summary ([Context compaction and caching](/topics/adk/context-compaction-and-caching/)).
+
+| | `preload_memory` | `load_memory` |
+|---|---|---|
+| When it searches | before every model call | when the model calls it |
+| Query | the user's message | written by the model |
+| Cost when memory is irrelevant | a search on every call, plus the tokens of anything it finds | nothing |
+| Cost when memory is needed | no extra model call | one tool call and one more model call |
+| Fits | facts most turns need | facts a few turns need |
+
+If some fact turns out to be needed on nearly every turn, that is also a sign it
+should become a field: a `user:` state key your code writes when it learns the
+value.
+
+</Step>
+<Step id="memory-bank" title="Swap in Memory Bank (needs Google Cloud)" objective="add-to-memory">
+
+This step needs a Google Cloud project with the Agent Platform API, an
+<Term id="agent runtime">Agent Runtime</Term> instance (you don't have to deploy the agent to it), Application Default
+Credentials and `pip install "google-adk[gcp]"`. It does not run on a free Gemini
+API key, and it was checked against the ADK source and docs, not run.
+
+```python
+from google.adk.memory import VertexAiMemoryBankService
+
+preload_agent = helpdesk.agent.root_agent.clone(
+    update={"tools": helpdesk.agent.root_agent.tools + [preload_memory]})
+memory_service = VertexAiMemoryBankService(
+    project="PROJECT_ID", location="us-central1", agent_engine_id="AGENT_RUNTIME_ID")
+runner = Runner(app_name="helpdesk", agent=preload_agent,
+                session_service=session_service, memory_service=memory_service)
+```
+
+With the CLI, the same switch is `adk web --memory_service_uri="agentengine://AGENT_RUNTIME_ID"`.
+The agent, its tools and your `add_session_to_memory` call stay the same.
+<Term>Memory Bank</Term> changes what is stored: instead of raw events, it extracts
+facts with an LLM ("the user's laptop is a 2023 ThinkPad X1 Carbon"), consolidates
+them with what it already holds for that user, and searches by meaning. Its
+`add_events_to_memory` accepts `custom_metadata={"allowed_topics": [...]}` to limit
+extraction to the topics you choose.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 2 of the chapter 3
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-03-state-memory.ipynb)
+runs steps 1 to 4 and the secret-in-memory check below; step 5 is shown as code.
+
+## What goes wrong: a secret in memory
+
+Memory outlives the session, so treat it as user data. Here a user pastes a
+one-time reset code, and the app saves the session as usual:
+
+```python
+leak = await session_service.create_session(app_name="helpdesk", user_id="u_5")
+await ask(runner, leak, "The reset portal gave me code 482913, is that right?", quiet=True)
+await memory_service.add_session_to_memory(
+    await session_service.get_session(app_name="helpdesk", user_id="u_5", session_id=leak.id))
+
+found = (await memory_service.search_memory(app_name="helpdesk", user_id="u_5", query="code")).memories
+for m in found:
+    print("found:", m.content.parts[0].text)
+    await memory_service.delete_memory(app_name="helpdesk", user_id="u_5", memory_id=m.id)
+print("after delete:", len((await memory_service.search_memory(app_name="helpdesk", user_id="u_5", query="code")).memories))
+```
+
+```text
+found: The reset portal gave me code 482913, is that right?
+after delete: 0
+```
+
+The code was searchable, and with `preload_memory` any later message containing
+"code" would have put it back into a prompt. `delete_memory` removed it here, but
+deleting after the fact is the fallback, and not every service supports it: in ADK
+2.16, `VertexAiMemoryBankService` does not implement `delete_memory` (the base class
+raises `NotImplementedError`), so you delete Memory Bank memories through its own
+API. The fixes come before saving:
+
+- **Choose what you send.** Pass `add_events_to_memory` only the events worth
+  keeping, or skip saving conversations that handled credentials (the password
+  reset flow in chapter 4 is one).
+- **Narrow extraction.** With Memory Bank, limit the topics it extracts.
+- **Plan retention and deletion.** Memory is personal data: set a time to live
+  that matches your retention rules, and know how you will delete one user's
+  memories on request.
+- **Expect poisoning.** Whatever a user says can come back into a future prompt as
+  "previous conversations". Chapter 7 treats memory as an injection path.
+
+<Quiz
+  id="memory-or-state"
+  objective="scope-memory"
+  question="The helpdesk must always reply in the user's chosen language, and the choice is made by an explicit set_language call. Where should the choice live?"
+  choices={["In memory, saved with the session and recalled by preload_memory", "In both, so the template and preload_memory each give it to the model", "In user: state, written by the tool and read by the template"]}
+  answer={2}
+  explanation="A value your code sets on purpose and reads by exact key is a field: user: state reads it on every turn with no search and no chance of a missed match. Memory is for things users said that you did not model; recall depends on the search finding it. Storing it twice creates two sources of truth that can disagree."
+/>
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Memory](https://github.com/google/adk-docs/blob/main/docs/sessions/memory.md) (retrieved 2026-12-06: `BaseMemoryService` operations, `add_session_to_memory`, `add_events_to_memory`, `search_memory`, `InMemoryMemoryService` keyword matching, `VertexAiMemoryBankService` prerequisites and `--memory_service_uri`, the `preload_memory` and `load_memory` tools).
+- Google, Agent Development Kit, [adk-python preload_memory_tool.py](https://github.com/google/adk-python/blob/main/src/google/adk/tools/preload_memory_tool.py) (version 2.16.0: searches with the user's message on every model request and inserts a `<PAST_CONVERSATIONS>` block as transient request content).
+- Google, Agent Development Kit, [adk-python base_memory_service.py](https://github.com/google/adk-python/blob/main/src/google/adk/memory/base_memory_service.py) (version 2.16.0: `delete_memory` raises `NotImplementedError` unless a service overrides it; `InMemoryMemoryService` does, `VertexAiMemoryBankService` does not).
+- Google, Agent Development Kit, [adk-python vertex_ai_memory_bank_service.py](https://github.com/google/adk-python/blob/main/src/google/adk/memory/vertex_ai_memory_bank_service.py) (version 2.16.0: `agent_engine_id` required, the `gcp` extra, `allowed_topics` in `custom_metadata`; its `ttl` key is an alias for `revision_ttl`, the lifetime of memory revisions, not of the memories themselves).
+- Google Cloud, [Use Memory Bank with ADK](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk) (retrieved 2026-12-02: send the whole session once at the end, or only the latest events for incremental processing).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the steps were run against with a scripted model: user scoping, word matching, the model-call and search counts for each recall tool, deleting a memory).

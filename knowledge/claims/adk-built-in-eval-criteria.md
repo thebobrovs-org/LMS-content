@@ -9,6 +9,10 @@ sources:
   - "ADK documentation, \"Evaluation criteria\", github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md (retrieved 2026-11-17: what each criterion measures; efficiency criteria are always on, their status is always INFORMATIONAL, and a threshold set on one is rejected)"
 touches:
   - agentic-ai/agent-quality-basics
+  - adk/adk-eval
+  - objective:adk/adk-eval#choose-criteria
+  - item:adk/adk-eval#default-thresholds
+  - item:adk/user-simulation-and-rubrics#efficiency-report-only
 tags: [agents, evaluation, adk]
 terms: [tool_trajectory_avg_score, response_match_score, final_response_match_v2, hallucinations_v1, safety_v1, efficiency criteria]
 related: [concept/agent-quality-dimensions]

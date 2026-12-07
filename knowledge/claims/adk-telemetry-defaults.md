@@ -9,6 +9,8 @@ sources:
   - "ADK documentation, \"Runtime configuration\", github.com/google/adk-docs/blob/main/docs/runtime/runconfig.md (retrieved 2026-11-17: \"max_llm_calls: Caps the total number of LLM calls per run (default: 500)\")"
 touches:
   - agentic-ai/agent-observability-troubleshooting
+  - adk/tracing-adk-agents
+  - item:adk/tracing-adk-agents#what-not-to-log
 tags: [agents, observability, adk]
 terms: [max_llm_calls]
 related: [concept/agent-failure-modes]
