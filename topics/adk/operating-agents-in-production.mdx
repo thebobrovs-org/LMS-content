@@ -229,10 +229,10 @@ burn rate of 1 over three days. The PromQL keeps the same shape, with `[1h]` and
 <Quiz
   id="burn-rate-window"
   objective="define-slos"
-  question="The success SLO is 99.5% over 30 days. For one hour, 7.2% of turns fail, then the failures stop. About how much of the month's error budget did that hour spend?"
-  choices={["About 7%, because that is the share of turns that failed during the hour", "About 2%: a burn rate of 14.4 for 1 of the window's 720 hours", "All of it, because 7.2% is far above the 0.5% that the SLO allows", "None, because the 30-day success ratio still rounds up to 99.5%"]}
+  question="The success SLO is 99.5% over 30 days. For six hours, 2.5% of turns fail, then the failures stop. About how much of the month's error budget did those hours spend?"
+  choices={["About 2.5%, because that is the share of turns that failed in those hours", "About 4%: a burn rate of 5 for 6 of the window's 720 hours", "All of it, because 2.5% is far above the 0.5% that the SLO allows", "None, because the 30-day success ratio still rounds up to 99.5%"]}
   answer={1}
-  explanation="Burn rate is the error ratio divided by the budgeted ratio: 7.2% / 0.5% = 14.4. One hour is 1/720 of a 30-day window, so the hour spent 14.4/720, or 2%, of the budget. The budget is a share of all turns in the window, not of one hour's, so an hour above 0.5% does not exhaust it, and it is not free either: it counts against what the rest of the month may spend."
+  explanation="Burn rate is the error ratio divided by the budgeted ratio: 2.5% / 0.5% = 5. Six hours are 6/720 of a 30-day window, so they spent 5 × 6/720, about 4%, of the budget. The budget is a share of all turns in the window, not of a few hours', so hours above 0.5% do not exhaust it, and they are not free either: they count against what the rest of the month may spend. A burn rate of 5 stays under the 14.4 page threshold, so this would reach the team as a ticket, not a page."
 />
 
 </Step>
@@ -359,17 +359,26 @@ the BigQuery Storage Write API (a paid service). It needs the
 
 ```python
 import re
+from google.adk.models import LlmRequest
 from google.adk.plugins.bigquery_agent_analytics_plugin import BigQueryAgentAnalyticsPlugin, BigQueryLoggerConfig
+from google.genai import types
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 def redact(content, event_type):
-    """Masks email addresses in a row's content and keeps its JSON shape, which the views read."""
+    """Masks email addresses in a row's content and keeps its shape, which the views read."""
     if isinstance(content, str):
         return EMAIL.sub("<email>", content)
     if isinstance(content, dict):
         return {k: redact(v, event_type) for k, v in content.items()}
     if isinstance(content, list):
         return [redact(v, event_type) for v in content]
+    if isinstance(content, (types.Content, LlmRequest)):    # the user's message; a model request
+        copy = content.model_copy(deep=True)
+        for c in [copy] if isinstance(copy, types.Content) else copy.contents:
+            for part in c.parts or []:
+                if part.text:
+                    part.text = EMAIL.sub("<email>", part.text)
+        return copy
     return content
 
 bq_plugin = BigQueryAgentAnalyticsPlugin(
@@ -381,6 +390,12 @@ bq_plugin = BigQueryAgentAnalyticsPlugin(
     ))
 app = App(name="helpdesk", root_agent=root_agent, plugins=[bq_plugin])
 ```
+
+The formatter gets a different type per event: a string or dict for most rows,
+but the employee's own message arrives as a `types.Content` and a model request
+as an `LlmRequest`. A formatter that handles only strings and dicts passes those
+two through unchanged, which are exactly the rows that hold what people typed,
+so it masks the text parts of a copy instead.
 
 It creates the `agent_events` table and per-event views (`v_llm_response`,
 `v_tool_error` and more) on first use, one row per event, with `invocation_id`,

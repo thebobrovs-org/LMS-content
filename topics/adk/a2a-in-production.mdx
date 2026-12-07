@@ -354,7 +354,7 @@ procurement's records:
 ```python title="helpdesk/procurement_client.py (continued)"
 from google.adk.agents.callback_context import CallbackContext
 from google.genai import types
-from helpdesk.agent import create_ticket
+from helpdesk.tools import create_ticket
 
 NOT_SENT = ("Failed to initialize remote A2A agent", "Failed to authenticate remote A2A agent")
 
@@ -372,7 +372,7 @@ def fall_back_to_ticket(callback_context: CallbackContext):
     sent = not errors[-1].startswith(NOT_SENT)
     ticket = create_ticket(
         summary=f"Hardware order for {callback_context.user_id} needs a person ({req}): {errors[-1][:80]}",
-        category="hardware")
+        category="hardware", tool_context=callback_context)   # the same Context class a tool gets
     status = ("Procurement may already have placed it, so the hardware team will check before ordering again."
               if sent else "Procurement could not be reached, so nothing was ordered yet.")
     return types.Content(role="model", parts=[types.Part(
@@ -561,13 +561,12 @@ The service URL exists only after the first deploy, so the second command
 writes it into the card. Add `SESSIONS_ENGINE_ID=<an Agent Runtime instance id>`
 to the env vars for shared sessions, and give `$PROC_SA` access to that instance.
 
-Then the coordinator. It runs on Agent Runtime as its own service account,
-which is the one principal procurement admits:
+Then the coordinator. It runs on Agent Runtime as the `helpdesk-agent`
+service account that [Securing ADK agents in code](/topics/adk/securing-adk-agents/)
+created, which is the one principal procurement admits:
 
 ```bash
-HELP_SA=helpdesk-agent@$PROJECT.iam.gserviceaccount.com
-gcloud iam service-accounts create helpdesk-agent --project=$PROJECT
-gcloud projects add-iam-policy-binding $PROJECT --member=serviceAccount:$HELP_SA --role=roles/aiplatform.user
+HELP_SA=helpdesk-agent@$PROJECT.iam.gserviceaccount.com   # created and granted its roles in that lesson
 gcloud run services add-iam-policy-binding procurement --project=$PROJECT --region=$REGION \
   --member=serviceAccount:$HELP_SA --role=roles/run.invoker
 adk deploy agent_engine --project=$PROJECT --region=$REGION --display_name=helpdesk \
@@ -576,7 +575,7 @@ adk deploy agent_engine --project=$PROJECT --region=$REGION --display_name=helpd
 
 Before that deploy, `helpdesk/requirements.txt` lists
 `google-adk[a2a,gcp]==2.16.0` (the image needs the A2A SDK for `RemoteA2aAgent`),
-and `helpdesk/.env` adds `PROCUREMENT_URL=$PROCUREMENT_URL` to the
+and `helpdesk/.env` adds `PROCUREMENT_URL=` followed by the service URL to the
 configuration-only values from chapter 8's first lesson; `adk deploy agent_engine`
 sends it to the deployed agent as an environment variable, and `agent.py` builds
 the remote agent with `resilient_hardware_orders(os.environ["PROCUREMENT_URL"])`.
@@ -654,7 +653,9 @@ hardware_orders = RemoteA2aAgent(name="hardware_orders", description=DESCRIPTION
                                  agent_card=parse_agent_card(card),
                                  a2a_client_factory=ClientFactory(ClientConfig(httpx_client=http)),
                                  a2a_request_meta_provider=request_id, after_agent_callback=fall_back_to_ticket)
-``` The import needs more than the `a2a` extra: the ADK page lists `a2a` and
+```
+
+The import needs more than the `a2a` extra: the ADK page lists `a2a` and
 `agent-identity`, and in 2.16.0 the module also imports ADK's MCP toolset, so
 install `google-adk[a2a,agent-identity,mcp]`.
 

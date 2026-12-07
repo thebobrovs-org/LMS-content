@@ -132,7 +132,7 @@ quotas, its own Agent Runtime instance and its own identity, and a misbehaving
 canary cannot exhaust the model quota production depends on.
 
 **Secrets follow the same line.** Create the secret with the same id in each
-project (`tickets-api-key` in staging and in prod) and different values. Grant
+project (`ticket-api-key` in staging and in prod) and different values. Grant
 each environment's agent identity `roles/secretmanager.secretAccessor` on its own
 project's secret and nothing else. The deploy command is then identical in every
 environment; only `--project` changes:
@@ -140,11 +140,11 @@ environment; only `--project` changes:
 ```bash
 # Agent Runtime, through Agents CLI: ENV_VAR=SECRET_ID:VERSION
 agents-cli deploy --project=$PROJECT --region=us-central1 \
-  --secrets=TICKETS_API_KEY=tickets-api-key:3
+  --secrets=TICKETS_API_KEY=ticket-api-key:3
 
 # Cloud Run, through adk deploy: gcloud's flag after --
 adk deploy cloud_run --project=$PROJECT --region=us-central1 --service_name=helpdesk \
-  helpdesk -- --set-secrets=TICKETS_API_KEY=tickets-api-key:3
+  helpdesk -- --set-secrets=TICKETS_API_KEY=ticket-api-key:3
 ```
 
 Pin a version number rather than `latest`. Then a release always means the same
@@ -222,7 +222,7 @@ as variables and the pool and service account as secrets, so no service account
 key exists anywhere. `--dev-project` also applies the single-project Terraform to
 the dev project.
 
-Now the gaps. Read the generated files with these questions and you find three:
+Now the gaps. Read the generated files with these questions and you find four:
 
 1. **No evaluation.** No workflow runs `adk eval` or `agents-cli eval run`, and
    `tests/eval/eval_config.yaml` ships with its `thresholds` commented out.
@@ -232,8 +232,20 @@ Now the gaps. Read the generated files with these questions and you find three:
    Environments, `production`.
 3. **No smoke test.** The staging load test sends a greeting and counts errors; it
    never checks an answer, a tool call or the confirmation path.
+4. **Broad roles for each agent.** `deployment/terraform/cicd/iam.tf` grants every
+   agent's Agent Identity the roles in `agent_identity_roles`
+   (`variables.tf`), on the whole project, and the list starts with
+   `roles/aiplatform.user`. Google's Agent Identity guide says not to grant that
+   role to an agent identity, because it lets the agent change other agents in
+   the project ([Securing ADK agents in code](/topics/adk/securing-adk-agents/)).
+   An agent identity already has its own model access, sessions, memory, logs and
+   metrics. Trim the list to what the generated pieces still need, test the
+   staging deploy with it, and grant what the tools add on the one resource each
+   needs. (`agents-cli deploy` grants the same first six roles by itself, so check
+   its result too.)
 
-The next two steps close the first and third gaps.
+The next two steps close the first and third gaps; fix the second and fourth by
+hand before the first production deploy.
 
 </Step>
 <Step id="add-eval-gate" title="Make the evalset a required check" objective="scaffold-cicd">
