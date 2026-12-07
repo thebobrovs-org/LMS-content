@@ -32,6 +32,7 @@ const TEXT_REGIONS = {
 };
 /** Wrappers that scroll only when their drawing is wider than the screen: each is a focusable, named region too. */
 const WIDTH_GUARDS = {
+  "adk-event-stream": [".scroll"],
   "guardrail-visibility": [".scroll"],
   "hybrid-agent-flow": [".scroll"],
   "gateway-registry-flow": [".scroll"],
@@ -63,6 +64,8 @@ const WIDTH_GUARDS = {
   "backprop-explorer": [".diagram"],
   "neuron-explorer": [".diagram"],
   "oauth-consent-pause": [".scroll"],
+  "callback-chain": [".scroll"],
+  "workflow-run": [".scroll"],
   "rag-retrieval-tuner": [".scroll"],
   "state-scope-explorer": [".scroll"],
   "systolic-array": [".grid-panel"],

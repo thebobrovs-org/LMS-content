@@ -13,6 +13,9 @@
       "adk/function-tools",
       "agentic-ai/adk-agents-and-tools"
     ],
+    "adk-event-stream": [
+      "adk/runner-and-events"
+    ],
     "agent-credential-flow": [
       "agentic-ai/agent-identity-and-access"
     ],
@@ -39,6 +42,9 @@
     ],
     "backprop-explorer": [
       "math-infra/what-a-neuron-learns"
+    ],
+    "callback-chain": [
+      "adk/callbacks"
     ],
     "capacity-constraint-explorer": [
       "math-infra/systems-of-equations"
@@ -196,6 +202,10 @@
     ],
     "workflow-canvas-flow": [
       "agentic-ai/workflow-builder"
+    ],
+    "workflow-run": [
+      "adk/dynamic-workflows",
+      "adk/graph-workflows"
     ],
     "workflow-vs-agent-stepper": [
       "agentic-ai/what-is-an-agent"

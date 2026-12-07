@@ -65,7 +65,7 @@ quiz:
     answer: 1
     explanation: "A state change is only guaranteed once the event that carries it has been yielded and processed by the Runner. Code later in the same invocation could read the uncommitted value (a dirty read), but if the invocation fails first, the change never reaches the session service. Nothing replays a failed turn's state on the next message."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## One question, one turn, many events
@@ -78,13 +78,6 @@ every later chapter (state, callbacks, evaluation, tracing, resume) plugs in.
 [The agent loop](/topics/agentic-ai/the-agent-loop/) traced a request through
 model calls and tool calls as an idea. This lesson is the same loop as ADK
 implements it, and the record it leaves behind.
-
-<Figure
-  src="/media/adk-runner-event-loop.svg"
-  alt="The Runner sends the user's message to the agent. The agent yields events one at a time: a function call, a function response carrying a state delta, and the final text. After each event the agent pauses while the Runner appends the event to the session through the session service and commits any state delta, then the agent resumes."
-  caption="The agent yields an event and pauses; the Runner records it in the session and commits its state delta; then the agent resumes."
-  width={720}
-/>
 
 - A <Term>session</Term> is one conversation: its history and its state, stored
   by a session service.
@@ -247,6 +240,21 @@ event to the session service, which appends it to the history and applies the
 delta. Only then does the agent **resume**, and from that point the committed
 value is guaranteed.
 
+**One question, one event stream** shows that hand-off for the same helpdesk
+turn, one event at a time. It starts with streaming on
+(`RunConfig(streaming_mode=StreamingMode.SSE)`), so the model's reply also
+arrives as partial chunks. Answer its question first, then press **Next event**
+and watch three things: where `last_ticket` sits right after the tool runs, what
+the Runner does with each partial chunk, and which row in your code's list is
+marked final. Then switch streaming **Off**: you get the three events shown in
+step 3.
+
+<Simulation id="adk-event-stream" />
+
+**Explain it.** In the streamed turn your code received six events, yet the
+session holds four. Which events account for the difference, and why does each
+one end up where it does?
+
 That hand-off buys three things:
 
 - **One write path.** Your tools never know whether sessions live in memory, in a
@@ -268,6 +276,33 @@ That hand-off buys three things:
   answer={1}
   explanation="The Runner forwards partial events upstream immediately, so the user sees text as it is generated, but it skips their actions. It commits the state and artifact deltas once, from the final non-partial event. Committing from every chunk would apply the same change repeatedly; committing from the first would apply it before the reply is complete."
 />
+
+**Put it together** in One question, one event stream:
+
+<Steps>
+<Step id="sim-find-the-commit" title="Find the commit" objective="explain-state-delta">
+
+With streaming on, press **Next event** three times, until `lookup_ticket` has
+run. The invocation context holds `last_ticket = 'T-1042'`, marked pending, and
+the session's state is still `{}`. Press once more. Which event changes the
+session's state, and what does the event card show under `state_delta`?
+
+</Step>
+<Step id="sim-follow-a-chunk" title="Follow a partial chunk" objective="explain-state-delta">
+
+Press **Next event** again to reach the first partial chunk. Your code's list
+grows by one row; what happens to the session's history, and what does the
+Runner do with the chunk's actions?
+
+</Step>
+<Step id="sim-pick-the-answer" title="Pick the event to show" objective="read-events">
+
+Press **End**, then switch streaming **Off** and press **End** again. In each
+run, how many events did your code receive, and which single row is marked
+final? That is the row a chat front end shows as the answer.
+
+</Step>
+</Steps>
 
 <Callout type="note">ADK 2.0 runs every agent as a node of its workflow runtime, so each event also carries a `node_info` field (for the helpdesk, a path like `helpdesk@1`). It becomes useful in chapter 5, when one turn runs several nodes.</Callout>
 

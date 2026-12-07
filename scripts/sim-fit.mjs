@@ -25,6 +25,7 @@ const MAX_STEPS = 40;
 /** Sims held to the rule. A new sim joins when it fits; the skill's design checklist asks for it. */
 export const FIT = [
   "adk-anatomy-explorer",
+  "adk-event-stream",
   "agent-loop-stepper",
   "agents-cli-loop",
   "autonomy-cost-radar",
@@ -59,6 +60,8 @@ export const FIT = [
   "enterprise-data-flow",
   "agent-credential-flow",
   "auth-manager-flow",
+  "callback-chain",
+  "workflow-run",
 ];
 /** On-kit sims still taller than the screen, each with its owner, until they're refitted and move to FIT. */
 export const NOT_YET = {
