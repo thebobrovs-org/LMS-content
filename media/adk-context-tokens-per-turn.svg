@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="Line chart of prompt tokens per turn over a 30-turn helpdesk session. Without compaction the count climbs steadily from about 400 to about 2,800. With a sliding window of 5 invocations and overlap 1, it drops back after turns 5, 10, 15, 20 and 25 and stays under 1,000. With a token threshold of 1,500 and 4 retained events, it climbs to about 1,430 at turn 14, whose last model call crossed the threshold, drops to about 540 at turn 15, climbs again and drops at turn 27.">
+<rect width="760" height="400" fill="#ffffff"/>
+<g font-family="Inter, system-ui, sans-serif">
+<text x="320.0" y="26" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">Prompt tokens per turn, 30 ticket questions in one session</text>
+<line x1="70" y1="340.0" x2="570" y2="340.0" stroke="#e2e8f0"/>
+<text x="62" y="344.0" text-anchor="end" font-size="11" fill="#475569">0</text>
+<line x1="70" y1="291.7" x2="570" y2="291.7" stroke="#e2e8f0"/>
+<text x="62" y="295.7" text-anchor="end" font-size="11" fill="#475569">500</text>
+<line x1="70" y1="243.3" x2="570" y2="243.3" stroke="#e2e8f0"/>
+<text x="62" y="247.3" text-anchor="end" font-size="11" fill="#475569">1,000</text>
+<line x1="70" y1="195.0" x2="570" y2="195.0" stroke="#e2e8f0"/>
+<text x="62" y="199.0" text-anchor="end" font-size="11" fill="#475569">1,500</text>
+<line x1="70" y1="146.7" x2="570" y2="146.7" stroke="#e2e8f0"/>
+<text x="62" y="150.7" text-anchor="end" font-size="11" fill="#475569">2,000</text>
+<line x1="70" y1="98.3" x2="570" y2="98.3" stroke="#e2e8f0"/>
+<text x="62" y="102.3" text-anchor="end" font-size="11" fill="#475569">2,500</text>
+<line x1="70" y1="50.0" x2="570" y2="50.0" stroke="#e2e8f0"/>
+<text x="62" y="54.0" text-anchor="end" font-size="11" fill="#475569">3,000</text>
+<text x="70.0" y="358" text-anchor="middle" font-size="11" fill="#475569">1</text>
+<text x="139.0" y="358" text-anchor="middle" font-size="11" fill="#475569">5</text>
+<text x="225.2" y="358" text-anchor="middle" font-size="11" fill="#475569">10</text>
+<text x="311.4" y="358" text-anchor="middle" font-size="11" fill="#475569">15</text>
+<text x="397.6" y="358" text-anchor="middle" font-size="11" fill="#475569">20</text>
+<text x="483.8" y="358" text-anchor="middle" font-size="11" fill="#475569">25</text>
+<text x="570.0" y="358" text-anchor="middle" font-size="11" fill="#475569">30</text>
+<text x="320.0" y="378" text-anchor="middle" font-size="12" fill="#334155">turn</text>
+<text x="18" y="195.0" text-anchor="middle" font-size="12" fill="#334155" transform="rotate(-90 18 195.0)">prompt tokens (first model call)</text>
+<line x1="70" y1="195.0" x2="570" y2="195.0" stroke="#b45309" stroke-dasharray="5 4"/>
+<text x="566" y="189.0" text-anchor="end" font-size="10.5" fill="#b45309">token_threshold = 1,500</text>
+<polyline points="70.0,301.5 87.2,295.8 104.5,289.8 121.7,284.1 139.0,275.9 156.2,267.7 173.4,259.5 190.7,251.3 207.9,243.0 225.2,234.8 242.4,226.6 259.7,218.4 276.9,210.2 294.1,202.0 311.4,193.7 328.6,185.5 345.9,177.3 363.1,169.1 380.3,160.9 397.6,152.7 414.8,144.4 432.1,136.2 449.3,128.0 466.6,119.8 483.8,111.6 501.0,103.4 518.3,95.1 535.5,86.9 552.8,78.7 570.0,70.5" fill="none" stroke="#64748b" stroke-width="2.2"/>
+<line x1="586" y1="70" x2="610" y2="70" stroke="#64748b" stroke-width="3"/>
+<text x="616" y="74" font-size="11" fill="#0f172a">no compaction</text>
+<polyline points="70.0,301.5 87.2,295.8 104.5,289.8 121.7,284.1 139.0,275.9 156.2,297.4 173.4,289.2 190.7,280.9 207.9,272.7 225.2,264.5 242.4,293.0 259.7,284.8 276.9,276.6 294.1,268.4 311.4,260.2 328.6,288.7 345.9,280.5 363.1,272.2 380.3,264.0 397.6,255.8 414.8,284.3 432.1,276.1 449.3,267.9 466.6,259.7 483.8,251.5 501.0,280.0 518.3,271.8 535.5,263.5 552.8,255.3 570.0,247.1" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+<line x1="586" y1="122" x2="610" y2="122" stroke="#2563eb" stroke-width="3"/>
+<text x="616" y="126" font-size="11" fill="#0f172a">compaction_interval=5,</text>
+<text x="616" y="140" font-size="11" fill="#0f172a">overlap_size=1</text>
+<polyline points="70.0,301.5 87.2,295.8 104.5,289.8 121.7,284.1 139.0,275.9 156.2,267.7 173.4,259.5 190.7,251.3 207.9,243.0 225.2,234.8 242.4,226.6 259.7,218.4 276.9,210.2 294.1,202.0 311.4,287.6 328.6,279.4 345.9,271.2 363.1,263.0 380.3,254.7 397.6,246.5 414.8,238.3 432.1,230.1 449.3,221.9 466.6,213.7 483.8,205.4 501.0,197.2 518.3,283.1 535.5,274.8 552.8,266.6 570.0,258.4" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+<line x1="586" y1="174" x2="610" y2="174" stroke="#0f766e" stroke-width="3"/>
+<text x="616" y="178" font-size="11" fill="#0f172a">token_threshold=1500,</text>
+<text x="616" y="192" font-size="11" fill="#0f172a">event_retention_size=4</text>
+<text x="586" y="240" font-size="10.5" fill="#475569">Offline stand-in model:</text>
+<text x="586" y="254" font-size="10.5" fill="#475569">counts are estimates</text>
+<text x="586" y="268" font-size="10.5" fill="#475569">(characters / 4).</text>
+</g></svg>

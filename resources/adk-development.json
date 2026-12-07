@@ -96,5 +96,40 @@
     "title": "Agent Skills specification",
     "url": "https://agentskills.io/specification",
     "note": "The open format ADK skills follow, shared with coding agents."
+  },
+  {
+    "type": "link",
+    "topic": "adk/session-state-in-code",
+    "title": "ADK docs: State",
+    "url": "https://adk.dev/sessions/state/",
+    "note": "The official reference for state prefixes, templating and output_key. About 15 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/memory-services",
+    "title": "ADK docs: Memory",
+    "url": "https://adk.dev/sessions/memory/",
+    "note": "The memory service interface, the in-memory and Memory Bank services and the two recall tools. Memory Bank needs a Google Cloud project. About 15 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/artifacts",
+    "title": "ADK docs: Artifacts",
+    "url": "https://adk.dev/artifacts/",
+    "note": "Saving, loading, versioning and listing artifacts, and the artifact services. About 15 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/context-compaction-and-caching",
+    "title": "ADK docs: Context compaction",
+    "url": "https://adk.dev/context/compaction/",
+    "note": "The two compaction triggers and their settings. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/context-compaction-and-caching",
+    "title": "Gemini API: Context caching",
+    "url": "https://ai.google.dev/gemini-api/docs/caching",
+    "note": "Implicit and explicit caching on Gemini, minimum sizes and pricing. About 10 min."
   }
 ]

@@ -1,0 +1,359 @@
+---
+title: Context compaction and caching
+summary: Measure what each turn sends to the model, shrink long histories with event compaction, and make a stable prompt prefix cheaper with context caching, knowing what each one costs.
+tags: [adk, agents, context, performance]
+difficulty: advanced
+estimatedMinutes: 40
+level: 400
+prerequisites: [adk/session-state-in-code, adk/artifacts]
+relatedTo: [agentic-ai/context-engineering, adk/memory-services]
+objectives:
+  - id: measure-context
+    statement: "Measure the tokens each turn sends and find what dominates."
+  - id: configure-compaction
+    statement: "Configure compaction and say what is lost."
+  - id: configure-caching
+    statement: "Configure context caching and say when it pays off."
+flashcards:
+  - id: compaction-vs-caching
+    objective: configure-compaction
+    front: What do context compaction and context caching each change?
+    back: "Compaction changes what is sent: older events are replaced by a summary, so the prompt has fewer tokens and some detail is gone. Caching changes what the sent tokens cost: an identical prefix is reused, so the same tokens are billed at a discount and processed faster, and nothing is lost."
+  - id: compaction-triggers
+    objective: configure-compaction
+    front: What are the two ways to trigger compaction in `EventsCompactionConfig`?
+    back: "A sliding window, `compaction_interval` with `overlap_size` (summarise every N new invocations, overlapping the previous summary by M), and a token threshold, `token_threshold` with `event_retention_size` (summarise when the prompt reaches the threshold, keeping the last N events raw). Each pair must be set together; if both are set, the token threshold takes priority."
+  - id: cache-prefix
+    objective: configure-caching
+    front: Why does a value that changes every turn at the start of the system instruction defeat caching?
+    back: "A cache is matched on an identical prefix: ADK fingerprints the system instruction, the tools and the earlier contents, and a change anywhere in that prefix means no match, so nothing is reused. Keep fixed text in `static_instruction` and put per-user or per-turn values in `instruction`, which ADK then sends after the prefix."
+quiz:
+  - id: big-stable-instruction
+    objective: configure-caching
+    question: "A support agent has a 12,000-token policy manual in its instruction and dozens of tools. Chats are short, three or four turns, and many users chat every hour. What cuts its cost most directly?"
+    choices:
+      - "Compaction with compaction_interval=2"
+      - "Context caching of the stable prefix, with the manual in static_instruction"
+      - "A token threshold of 4,000 on compaction"
+    answer: 1
+    explanation: "The cost is a large prefix that is identical on every call and reused often: that is what caching discounts, without losing anything. Compaction summarises conversation history, which is short here, and cannot touch the instruction or the tool declarations. Keep the manual in static_instruction so per-user values don't break the prefix."
+  - id: two-hundred-turns
+    objective: configure-compaction
+    question: "An IT agent stays in one session all day with an engineer: 200 turns of logs, commands and results. Late turns are slow and the model starts mixing up early and recent results. What should you configure?"
+    choices:
+      - "Context caching, so the long history is cheaper to send"
+      - "Event compaction, so old turns are summarised and the prompt stays bounded"
+      - "A larger model with a longer context window"
+    answer: 1
+    explanation: "History is what grows, and compaction is the lever that shrinks it: older events are replaced by a summary, so the prompt stops growing and the model focuses on recent turns. Caching discounts a stable prefix but sends the same, ever-growing tokens, and it cannot help the model's focus. A longer window postpones the problem and keeps paying for every token. Put anything that must survive exactly (ids, decisions) in state, which compaction does not touch."
+  - id: timestamp-first
+    objective: configure-caching
+    question: "Caching is configured, the instruction is 6,000 tokens, yet usage_metadata never shows cached tokens. The instruction begins \"Current time: {current_time}.\" with the time updated by a callback on every turn. What is the fix?"
+    choices:
+      - "Raise ttl_seconds so caches live longer"
+      - "Move the fixed text into static_instruction and keep the time in instruction, after the prefix"
+      - "Lower min_tokens to 0"
+    answer: 1
+    explanation: "A cache matches only an identical prefix. With the time in the system instruction, the fingerprint of the prefix changes on every call, so ADK never finds a match to cache. With static_instruction set, ADK sends the fixed text as the system instruction and moves the templated instruction into the request contents, after the cacheable part. TTL and min_tokens cannot help a prefix that never repeats."
+status: published
+updated: "2026-12-06"
+---
+
+## Two levers for two different problems
+
+A long helpdesk conversation gets slow and expensive, and past a point the model
+loses focus. [Context engineering at scale](/topics/agentic-ai/context-engineering/)
+teaches how to find the biggest part of a turn's context and which technique cuts
+each part. This lesson configures two of them in ADK:
+
+- <Term>context compaction</Term> **sends fewer tokens.** Older events are replaced
+  by a summary. Cheaper and faster, and some detail is gone.
+- <Term>context caching</Term> **makes the same tokens cheaper.** A prefix that is
+  identical from call to call is processed once and reused. Nothing is lost, and
+  it only pays when the prefix is large, stable and reused.
+
+Neither is worth configuring blind. Measure first.
+
+Predict before you start: after the history and tool cuts, you cache the prefix.
+How many tokens does the model still read? Then step through **Context budget
+explorer**.
+
+<Simulation id="context-budget-explorer" props={{ mode: "guided" }} />
+
+## Measure, compact, cache
+
+<Steps>
+<Step id="long-session" title="Run a long session" objective="measure-context">
+
+Continue in the chapter's notebook. Thirty ticket questions in one session make
+the history grow the way a long conversation does. A `before_model_callback` keeps
+a copy of each model request so you can look inside it (chapter 4 covers callbacks;
+returning `None` lets the call go ahead).
+
+```python
+import json
+from google.adk.apps.app import EventsCompactionConfig
+
+root_agent = helpdesk.agent.root_agent
+for i in range(1045, 1075):
+    helpdesk.agent.TICKETS[f"T-{i}"] = {"status": "open",
+        "summary": f"Request {i}: software install for the design team, needs licence approval"}
+
+requests = []
+def keep_request(callback_context, llm_request):
+    requests.append(llm_request)
+    return None                                  # None: carry on with the model call
+
+async def long_session(compaction=None, turns=30):
+    agent = root_agent.clone(update={"before_model_callback": keep_request})
+    app = App(name="helpdesk_app", root_agent=agent, events_compaction_config=compaction)
+    service = InMemorySessionService()
+    r = Runner(app=app, session_service=service)
+    s = await service.create_session(app_name="helpdesk_app", user_id="u_1", state={"user:language": "English"})
+    per_turn = []
+    for t in range(turns):
+        events = await ask(r, s, f"What's the status of T-{1042 + t}?", quiet=True)
+        per_turn.append(next(e.usage_metadata.prompt_token_count for e in events if e.usage_metadata))
+    return per_turn, await service.get_session(app_name="helpdesk_app", user_id="u_1", session_id=s.id)
+```
+
+</Step>
+<Step id="read-token-usage" title="Read token usage per turn" objective="measure-context">
+
+Every event produced by a model call carries `usage_metadata`, the counts the model
+reported: `prompt_token_count` (what was sent), `candidates_token_count` (what came
+back) and, when a cache was used, `cached_content_token_count`. The function above
+records the prompt size of each turn's first model call. A rough breakdown of a
+saved request shows which part dominates:
+
+```python
+def chars(content):
+    n = 0
+    for p in content.parts or []:
+        n += len(p.text or "")
+        if p.function_call:
+            n += len(json.dumps(p.function_call.args or {}))
+        if p.function_response:
+            n += len(json.dumps(p.function_response.response, default=str))
+    return n
+
+def breakdown(req):
+    """Rough size of each part of a request, in characters / 4."""
+    system = len(str(req.config.system_instruction or "")) // 4
+    tools = sum(len(json.dumps(t.model_dump(mode="json", exclude_none=True))) for t in req.config.tools or []) // 4
+    history = sum(chars(c) for c in req.contents) // 4
+    return {"instruction": system, "tools": tools, "history": history}
+
+requests.clear()
+baseline, base_session = await long_session()
+print("prompt tokens per turn:", baseline)
+print("first request:", breakdown(requests[0]))
+print("last request: ", breakdown(requests[-1]))
+```
+
+```text
+prompt tokens per turn: [398, 457, 519, 578, 663, 748, 833, 918, 1003, 1088, 1173, 1258, 1343, 1428, 1513, 1598, 1683, 1768, 1853, 1938, 2023, 2108, 2193, 2278, 2363, 2448, 2533, 2618, 2703, 2788]
+first request: {'instruction': 126, 'tools': 264, 'history': 7}
+last request:  {'instruction': 126, 'tools': 264, 'history': 2151}
+```
+
+These numbers come from the notebook's offline stand-in model, which estimates
+four characters per token; a real Gemini run reports different absolute counts with
+the same shape. On the first turn the instruction and the tool declarations are
+almost the whole request. By turn 30 the history is about 85% of it and grows by
+the same amount every turn, so history is the part to cut. The `adk web` trace view
+shows the same counts per model call.
+
+</Step>
+<Step id="configure-compaction" title="Turn on compaction" objective="configure-compaction">
+
+Compaction is configured on the `App` with `EventsCompactionConfig`, in one of two
+ways (each pair must be set together):
+
+- **Sliding window:** `compaction_interval` (summarise after every N new
+  invocations) and `overlap_size` (how many already-summarised invocations to
+  include again, so consecutive summaries connect).
+- **Token threshold:** `token_threshold` (summarise once the latest prompt, plus
+  what was added after it, reaches this size) and `event_retention_size` (how many
+  recent events to keep raw). If both pairs are set, the token threshold wins for
+  that turn.
+
+The summary is written by an LLM: by default the agent's own model through
+`LlmEventSummarizer`; pass `summarizer=LlmEventSummarizer(llm=...)` to use a
+cheaper one. Run the same 30 turns with each trigger:
+
+```python
+sliding, s_sliding = await long_session(EventsCompactionConfig(compaction_interval=5, overlap_size=1))
+by_tokens, s_tokens = await long_session(EventsCompactionConfig(token_threshold=1500, event_retention_size=4))
+print("sliding window:", sliding)
+print("token threshold:", by_tokens)
+print("events kept in the session:", len(base_session.events), len(s_sliding.events))
+summary = [e for e in s_sliding.events if e.actions.compaction][-1]
+print("latest summary:", summary.actions.compaction.compacted_content.parts[0].text)
+print("state after compaction:", s_sliding.state)
+```
+
+```text
+sliding window: [398, 457, 519, 578, 663, 441, 526, 611, 696, 781, 486, 571, 656, 741, 826, 531, 616, 701, 786, 871, 576, 661, 746, 831, 916, 621, 706, 791, 876, 961]
+token threshold: [398, 457, 519, 578, 663, 748, 833, 918, 1003, 1088, 1173, 1258, 1343, 1428, 542, 627, 712, 797, 882, 967, 1052, 1137, 1222, 1307, 1392, 1477, 589, 674, 759, 844]
+events kept in the session: 120 126
+latest summary: Conversation language: English. The user asked about tickets T-1066, T-1067, T-1068, T-1069, T-1070, T-1071; the agent looked each one up with lookup_ticket. Nothing is unresolved.
+state after compaction: {'user:language': 'English'}
+```
+
+<Figure
+  src="/media/adk-context-tokens-per-turn.svg"
+  alt="Line chart of prompt tokens per turn over a 30-turn helpdesk session. Without compaction the count climbs steadily from about 400 to about 2,800. With a sliding window of 5 invocations and overlap 1, it drops back after turns 5, 10, 15, 20 and 25 and stays under 1,000. With a token threshold of 1,500 and 4 retained events, it climbs to about 1,430 at turn 14, whose last model call crossed the threshold, drops to about 540 at turn 15, climbs again and drops at turn 27."
+  caption="The three runs above, from the chapter 3 notebook. The stand-in model's counts are estimates; the shape is what matters."
+  width={720}
+/>
+
+Read the result:
+
+- **The sliding window** compacted after invocations 5, 10, 15, 20 and 25, so the
+  prompt never passed 1,000 estimated tokens. It summarises on schedule, even when
+  the history is still small.
+- **The token threshold** let the history grow until the last model call of turn
+  14 crossed 1,500, then compacted, keeping the newest events raw. It summarises
+  only when size demands it, which suits sessions whose turns vary a lot (a pasted
+  log can cross the threshold in one turn).
+- **The session kept every event.** Compaction appends summary events (120 events
+  became 126) and changes what is sent: older events are replaced by the summary in
+  the request. The full history stays available to your code, the dev UI and
+  evaluations.
+- **State was untouched.** Compaction works on events only, so `user:language`, a
+  ticket id kept in state, artifacts and memory all survive it.
+
+What is lost is whatever the summary leaves out. The stand-in's summary above
+lists which tickets were looked up but not their statuses, so after compaction the
+model would have to look a ticket up again to answer about it. A real model writes
+fuller summaries, following ADK's default prompt (keep the user's request, key
+decisions, information obtained, open questions, the language and the tool names
+used), but any summary is lossy. Keep facts that must survive exactly in state.
+
+`ContextFilterPlugin(num_invocations_to_keep=N)`, a prebuilt plugin (chapter 4),
+is the blunt alternative: it drops all but the last N invocations from each request
+and writes no summary.
+
+</Step>
+<Step id="configure-caching" title="Configure caching on a stable prefix" objective="configure-caching">
+
+`ContextCacheConfig` on the `App` turns on Gemini's **explicit** context caching
+for every agent in the app (the class is marked experimental). Its settings:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `min_tokens` | 0 | Cache only if the previous request's prompt had at least this many tokens. |
+| `ttl_seconds` | 1800 | How long a cache lives before it is recreated. |
+| `cache_intervals` | 10 | How many invocations may reuse one cache before it is refreshed (1 to 100). |
+
+How ADK uses it, from the 2.16 source: on each request it fingerprints the system
+instruction, the tool declarations and the contents before the latest user
+messages. The first request of a session only records the fingerprint. When a
+later request has the same fingerprint and the prefix reaches the model's minimum
+(2,048 tokens for Gemini 2.5 models, 4,096 for Gemini 3), ADK creates a cache and
+sends only the rest of the request with it.
+
+So anything that changes per user or per turn must not sit in that prefix. Put the
+fixed rules in `static_instruction`: ADK then sends them as the system instruction
+and moves the templated `instruction` into the request contents, after the
+cacheable part.
+
+```python
+from google.adk.agents.context_cache_config import ContextCacheConfig
+
+STATIC_RULES = """You are the IT helpdesk for Acme's employees.
+- When the user gives a ticket id (like T-1042), call lookup_ticket before answering.
+- When the user asks you to reply in another language, call set_language.
+- Keep answers under 80 words.
+"""
+cached_agent = root_agent.clone(update={
+    "static_instruction": STATIC_RULES,                    # identical for every user and turn
+    "instruction": "Reply in {user:language?}, or in English if that is empty.\n"
+                   "Service notice for everyone: {app:service_notice?}",     # changes per user
+    "before_model_callback": keep_request,
+})
+cache_app = App(name="helpdesk_app", root_agent=cached_agent,
+                context_cache_config=ContextCacheConfig(min_tokens=4096, ttl_seconds=600, cache_intervals=10))
+cache_runner = Runner(app=cache_app, session_service=session_service)
+c_session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+
+requests.clear()
+for q in ["What's the status of T-1042?", "And T-1043?"]:
+    for e in await ask(cache_runner, c_session, q, quiet=True):
+        if e.usage_metadata:
+            print(q, "| prompt:", e.usage_metadata.prompt_token_count,
+                  "| cached:", e.usage_metadata.cached_content_token_count)
+req = requests[-1]
+print("\nsystem instruction starts:", repr(str(req.config.system_instruction)[:60]))
+print("contents roles:", [c.role for c in req.contents])
+print("templated instruction is in contents:", any("Reply in" in (p.text or "") for c in req.contents for p in c.parts))
+```
+
+```text
+What's the status of T-1042? | prompt: 524 | cached: None
+What's the status of T-1042? | prompt: 566 | cached: None
+And T-1043? | prompt: 579 | cached: None
+And T-1043? | prompt: 622 | cached: None
+
+system instruction starts: "You are the IT helpdesk for Acme's employees.\n- When the use"
+contents roles: ['user', 'model', 'user', 'model', 'user', 'model', 'user', 'user']
+templated instruction is in contents: True
+```
+
+The structure is what this run proves: the fixed rules are the system instruction,
+and the per-user line travels as a user content just before the latest message
+(the two `user` entries at the end), outside the prefix. `cached` is `None` here
+for two reasons. The stand-in model makes no caches: only ADK's Gemini model class
+does. And even on Gemini, the helpdesk's prefix is a few hundred tokens, far below
+the minimum, so ADK would not create a cache. This is a measurement, not a failure:
+caching would pay for this agent only once its fixed part (a long runbook, a policy
+manual, many tool declarations) runs into thousands of tokens.
+
+</Step>
+<Step id="compare-levers" title="Decide with the numbers" objective="configure-caching">
+
+Compare runs by the counts on the events, not by feel: prompt tokens per turn,
+`cached_content_token_count` once caching applies, latency, and whether the answers
+are still right (chapter 6 turns that last check into evaluations). Then choose:
+
+| Symptom in the numbers | Lever |
+|---|---|
+| History dominates late turns and grows without bound | Compaction (a token threshold for uneven turns, a sliding window for steady ones) |
+| A large instruction and tool block, identical on every call, many calls per hour | Caching, with the fixed part in `static_instruction` |
+| Both | Both: compaction bounds the history, caching discounts the fixed prefix |
+| Tool declarations dominate | Neither: give the agent fewer tools (filter MCP toolsets, chapter 2) or move procedures into skills |
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 4 of the chapter 3
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-03-state-memory.ipynb)
+runs all three sessions, draws the chart and inspects the cached agent's request.
+With a key, the counts are Gemini's own.
+
+## What goes wrong
+
+- **Something per-turn at the top of the prompt.** A timestamp, a user name or a
+  request id in the system instruction changes the prefix fingerprint on every
+  call, so nothing is ever reused. Keep the fixed part in `static_instruction`.
+- **A model that only caches implicitly.** Gemini 4 models support implicit caching
+  only; ADK logs a warning ("does not support explicit context caching") and sends
+  requests uncached, so `ContextCacheConfig` has no effect. Implicit caching, on by
+  default for Gemini 2.5 and newer, still rewards a stable prefix.
+- **Expecting caching on short sessions.** No cache is created on a session's first
+  request, and a prefix under the model's minimum is never cached.
+- **A fact that lived only in history.** After compaction the model sees the
+  summary, not the old events. Ticket ids, decisions and settings the agent must
+  get exactly right belong in state.
+- **Tuning blind.** Without per-turn counts you cannot tell which part dominates
+  or whether a change helped. Read `usage_metadata` before and after.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Compress agent context for performance](https://github.com/google/adk-docs/blob/main/docs/context/compaction.md) (retrieved 2026-12-06: `EventsCompactionConfig` on the `App`, sliding window and token threshold, token threshold priority, `LlmEventSummarizer`, the interval 3 and overlap 1 example).
+- Google, Agent Development Kit documentation, [Context caching with Gemini](https://github.com/google/adk-docs/blob/main/docs/context/caching.md) (retrieved 2026-12-06: `ContextCacheConfig` on the `App`, experimental, `min_tokens`, `ttl_seconds`, `cache_intervals` and their defaults, first request never cached, `static_instruction`).
+- Google, Agent Development Kit, [adk-python gemini_context_cache_manager.py](https://github.com/google/adk-python/blob/main/src/google/adk/models/gemini_context_cache_manager.py) (version 2.16.0: the fingerprint of system instruction, tools and leading contents; minimum cache sizes of 2,048 tokens for Gemini 2.5 and 4,096 for Gemini 3; the warning for models without explicit caching).
+- Google, Agent Development Kit, [adk-python _configs.py](https://github.com/google/adk-python/blob/main/src/google/adk/apps/_configs.py) (version 2.16.0: the paired compaction settings and their validation).
+- Google, Gemini API documentation, [Context caching](https://ai.google.dev/gemini-api/docs/caching) (retrieved 2026-12-06: implicit caching on by default for Gemini 2.5 and newer, minimum input tokens per model, cache hits billed at a discounted input rate, Gemini 4 models support implicit caching only, put large common content at the start of the prompt).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the steps were run against with a scripted model: the per-turn counts, the compaction runs, the summary events, the request layout with `static_instruction`).

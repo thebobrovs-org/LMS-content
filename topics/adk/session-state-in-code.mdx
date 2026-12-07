@@ -1,0 +1,487 @@
+---
+title: Session state in code
+summary: "Read and write session state from instructions, tools and output_key, pick the scope a value needs with the user:, app: and temp: prefixes, and choose a session service that keeps state across restarts."
+tags: [adk, agents, state, sessions]
+difficulty: intermediate
+estimatedMinutes: 45
+level: 200
+prerequisites: [adk/runner-and-events]
+relatedTo: [agentic-ai/sessions-state-memory]
+objectives:
+  - id: read-write-state
+    statement: "Read and write state from an instruction, a tool and output_key."
+  - id: choose-state-scope
+    statement: "Choose the session, user:, app: or temp: scope for a value."
+  - id: pick-session-service
+    statement: "Pick a session service for local development, a single server and a managed deployment."
+flashcards:
+  - id: prefix-scopes
+    objective: choose-state-scope
+    front: What does each state key prefix mean in ADK?
+    back: "No prefix: this session only. `user:`: this user, shared by all their sessions in the app. `app:`: every user and every session of the app. `temp:`: this invocation only, never saved."
+  - id: why-through-events
+    objective: read-write-state
+    front: Why must state changes go through `tool_context.state`, a callback's context or `output_key`, and not through a session object you fetched?
+    back: "Those paths record the change in the next event's `actions.state_delta`, and the session service saves state only when the Runner appends that event. A change made on a fetched `Session` object has no event, so the service never stores it: an in-memory service hands you a copy, and a database service never writes it."
+  - id: services-by-stage
+    objective: pick-session-service
+    front: Which session service fits local experiments, one server you run, and a deployment on Google Cloud?
+    back: "`InMemorySessionService` for experiments and tests (lost on restart). `DatabaseSessionService` with a SQLAlchemy URL (SQLite for one machine, PostgreSQL or MySQL for a server) when you run the database. `VertexAiSessionService` (Agent Platform Sessions, `agentengine://` on the CLI) for a managed deployment."
+quiz:
+  - id: feature-flag-scope
+    objective: choose-state-scope
+    question: "Operations wants every helpdesk conversation, for every employee, to mention this weekend's VPN maintenance until they remove the notice. Which key fits?"
+    choices:
+      - "user:service_notice, written into each employee's state"
+      - "app:service_notice, written once"
+      - "temp:service_notice, written at the start of each turn"
+    answer: 1
+    explanation: "An app: key is one value shared by every user and session of the app, so one write reaches everyone and one write removes it. A user: key is per user: you would have to write it for every employee, and new employees would miss it. A temp: key disappears after each invocation, so something would have to rewrite it on every turn."
+  - id: gone-after-restart
+    objective: pick-session-service
+    question: "A Python script runs the helpdesk with Runner(..., session_service=InMemorySessionService()). Users set their language with set_language, which writes user:language. After every deploy the language is gone. Why?"
+    choices:
+      - "user: keys expire after each session, so the language must be set again"
+      - "InMemorySessionService keeps state in the process, and a deploy starts a new process"
+      - "set_language must return the language so the Runner can save it"
+    answer: 1
+    explanation: "The prefix decides who shares a value; the session service decides whether it survives. InMemorySessionService holds sessions and user and app state in the Python process, so a restart loses all of it. Use DatabaseSessionService or Agent Platform Sessions. user: keys do not expire with a session; they reach the user's other sessions. The tool's write is already recorded through tool_context.state; what it returns is for the model."
+  - id: direct-edit-lost
+    objective: read-write-state
+    question: "An admin endpoint runs: s = await session_service.get_session(...); s.state[\"user:language\"] = \"German\". The next turn still replies in French. What should the endpoint do?"
+    choices:
+      - "Call get_session again so the new value is loaded from storage"
+      - "Write the value through an event, for example runner.run_async(..., state_delta={\"user:language\": \"German\"})"
+      - "Use a temp: key, which takes effect immediately"
+    answer: 1
+    explanation: "Session services save state when an event carrying a state_delta is appended. Editing the state of a fetched Session object creates no event, so nothing is stored: the in-memory service returned a copy, and a database service never sees the write. Sending the change as the state_delta of a run (or setting it from a tool or callback) records it in an event. A temp: key would not be saved at all."
+  - id: temp-next-turn
+    objective: choose-state-scope
+    question: "lookup_ticket stores the raw ticket record in temp:ticket_record. On the user's next message, another tool reads temp:ticket_record and gets nothing. What happened?"
+    choices:
+      - "temp: keys last for one invocation, and the next message is a new invocation"
+      - "temp: keys can only be read by the tool that wrote them"
+      - "The session service failed to commit the event"
+    answer: 0
+    explanation: "A temp: key is shared by every step of one invocation (all tool calls, model calls and sub-agents handling one user message) and is stripped before events are saved. The next message starts a new invocation with no temp: values. If the record is needed later, store a small session key such as last_ticket_id, and look the ticket up again."
+status: published
+updated: "2026-12-06"
+---
+
+## State is the agent's scratchpad, and the prefix is its scope
+
+Chapter 1 showed that a tool's `tool_context.state["last_ticket"] = ...` rides on
+an event as a state delta, and the Runner commits it. Chapter 2 gave the helpdesk
+tools that write state, such as `create_ticket` recording `user:last_ticket`. This
+lesson is about the two decisions every value in state needs: **who should see it**
+and **how long it must last**. Get either wrong and the bug is silent: a value set in
+the wrong scope leaks between users or vanishes from the next conversation, and a
+value kept by the wrong session service is gone after a restart.
+
+[Sessions, state and Memory Bank](/topics/agentic-ai/sessions-state-memory/) covers
+the concepts. Here you set them in code.
+
+<Term>session state</Term> is a dictionary attached to a session. Its keys carry
+their scope in a prefix:
+
+<Figure
+  src="/media/adk-state-scopes.svg"
+  alt="A grid of three users, each with two sessions. Row app: shows one box spanning all six sessions: app:service_notice is one value for everyone. Row user: shows one box per user spanning that user's two sessions: user:language. Row no prefix shows a separate step box in each of the six sessions. Row temp: shows dashed boxes in each session for temp:lookups, which exist during one invocation and are never saved."
+  caption="One app, three users, two sessions each. Each box is one stored value: the prefix decides how many sessions share it."
+  width={720}
+/>
+
+| Prefix | Who shares the value | Typical helpdesk value |
+|---|---|---|
+| none | this session only | the step of the current conversation |
+| `user:` | one user, across all their sessions in the app | `user:language`, `user:last_ticket` |
+| `app:` | every user and every session of the app | `app:service_notice` |
+| `temp:` | every step of one invocation, then discarded | `temp:lookups` |
+
+## Put state to work in the helpdesk
+
+<Steps>
+<Step id="template-state" title="Read state in the instruction" objective="read-write-state">
+
+The instruction is a template (chapter 1): `{key?}` inserts a state value, or an
+empty string if the key is missing. Prefixed keys work the same way. In
+`helpdesk/agent.py`, rewrite the start of the instruction:
+
+```python title="helpdesk/agent.py"
+INSTRUCTION = """You are the IT helpdesk for Acme's employees.
+Reply in {user:language?}, or in English if that is empty.
+The user's most recent ticket is {user:last_ticket?}.
+Service notice for everyone: {app:service_notice?}
+- When the user gives a ticket id (like T-1042), call lookup_ticket before answering.
+- Keep answers under 80 words.
+"""
+```
+
+Use the `?` form for all three: a new user has none of them yet, and without the
+`?` their first message would fail with `Context variable not found`.
+
+Now drive the agent from a notebook or script, as in chapter 1, with a helper that
+prints each event and any state or artifact change it carries:
+
+```python
+from dotenv import load_dotenv
+load_dotenv("helpdesk/.env")
+
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.genai import types
+from helpdesk.agent import root_agent
+
+def show(event):
+    for part in event.content.parts if event.content else []:
+        if part.function_call:
+            print(f"CALL   {part.function_call.name} {part.function_call.args}")
+        if part.function_response:
+            print(f"RESULT {str(part.function_response.response)[:160]}")
+        if part.text:
+            print(f"TEXT   {part.text.strip()[:160]}")
+    if event.actions.state_delta:
+        print(f"       state_delta={event.actions.state_delta}")
+    if event.actions.artifact_delta:
+        print(f"       artifact_delta={event.actions.artifact_delta}")
+
+async def ask(runner, session, text, quiet=False, state_delta=None):
+    msg = types.Content(role="user", parts=[types.Part(text=text)])
+    events = []
+    async for event in runner.run_async(user_id=session.user_id, session_id=session.id,
+                                        new_message=msg, state_delta=state_delta):
+        events.append(event)
+        if not quiet:
+            show(event)
+    return events
+
+async def state_of(service, session):
+    s = await service.get_session(app_name=session.app_name, user_id=session.user_id, session_id=session.id)
+    return s.state
+
+session_service = InMemorySessionService()
+runner = Runner(app_name="helpdesk_app", agent=root_agent, session_service=session_service)
+```
+
+An operations script can set the notice once, from any session. An `app:` key
+belongs to the app, so a session of a different user sees it immediately:
+
+```python
+ops = await session_service.create_session(app_name="helpdesk_app", user_id="ops",
+                                           state={"app:service_notice": "VPN maintenance Saturday 22:00-23:00."})
+s3 = await session_service.create_session(app_name="helpdesk_app", user_id="u_2")
+print("u_2 sees:", s3.state)
+```
+
+```text
+u_2 sees: {'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.'}
+```
+
+</Step>
+<Step id="tool-writes-user-state" title="Write a user: key from a tool" objective="choose-state-scope">
+
+A language preference belongs to the person, not to one conversation. Add a tool
+that stores it under `user:`, put it in the agent's tools, and add one line to the
+instruction's list: `- When the user asks you to reply in another language, call set_language.`
+
+```python title="helpdesk/agent.py"
+def set_language(language: str, tool_context: ToolContext) -> dict:
+    """Saves the language the user wants replies in, for this and future conversations.
+
+    Args:
+        language: The language name in English, for example "French".
+    """
+    tool_context.state["user:language"] = language
+    return {"status": "success", "language": language}
+
+root_agent = Agent(
+    name="helpdesk",
+    model=MODEL,
+    description="Answers employees' IT questions and looks up and files their tickets.",
+    instruction=INSTRUCTION,
+    tools=[lookup_ticket, create_ticket, set_language],   # plus your other chapter 2 tools
+)
+```
+
+Reload the agent module and build the Runner again on the **same** session
+service, so the sessions you already created stay:
+
+```python
+import importlib, helpdesk.agent
+importlib.reload(helpdesk.agent)
+runner = Runner(app_name="helpdesk_app", agent=helpdesk.agent.root_agent, session_service=session_service)
+
+s1 = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+await ask(runner, s1, "Please reply in French from now on.")
+```
+
+```text
+CALL   set_language {'language': 'French'}
+RESULT {'status': 'success', 'language': 'French'}
+       state_delta={'user:language': 'French'}
+TEXT   Done. I'll reply in French from now on.
+```
+
+The delta rides on the function response event, as `last_ticket` did in
+chapter 1. The reply's wording is the model's and will differ. Now open a new
+session for the same user and one for a different user:
+
+```python
+s2 = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+other = await session_service.create_session(app_name="helpdesk_app", user_id="u_2")
+print("u_1, new session:", s2.state)
+print("u_2, new session:", other.state)
+```
+
+```text
+u_1, new session: {'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.', 'user:language': 'French'}
+u_2, new session: {'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.'}
+```
+
+Both users see the app's notice; only `u_1` sees `user:language`. The session
+service merges the user's `user:` keys and the app's `app:` keys into every
+session it returns for that user, so `{user:language?}` fills in even in
+a conversation that did not exist when the value was written. Had the tool written
+plain `language`, the new session would start without it.
+
+</Step>
+<Step id="output-key" title="Save a final response with output_key" objective="read-write-state">
+
+<Term>output_key</Term> is the third way to write state: the agent saves its own
+final response under that key, on the event that carries the response. You used it
+for the triage agent in chapter 1. The prefix rules apply to it too. Run the same
+triage agent with a plain key and with a `temp:` key:
+
+```python
+from typing import Literal
+from pydantic import BaseModel, Field
+from google.adk.agents import Agent
+MODEL = helpdesk.agent.MODEL
+
+class Triage(BaseModel):
+    category: Literal["access", "hardware", "software", "network"]
+    urgency: Literal["low", "normal", "high"] = Field(description="high only if the user cannot work at all")
+    summary: str = Field(description="The problem in one sentence")
+
+for key in ["triage", "temp:triage"]:
+    triage_agent = Agent(name="triage", model=MODEL, instruction="Classify the employee's IT problem.",
+                         output_schema=Triage, output_key=key)
+    triage_runner = Runner(app_name="helpdesk_app", agent=triage_agent, session_service=session_service)
+    t = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+    print(f"--- output_key={key!r}")
+    await ask(triage_runner, t, "My VPN drops every hour")
+    print("state afterwards:", await state_of(session_service, t))
+```
+
+```text
+--- output_key='triage'
+TEXT   {"category": "network", "urgency": "normal", "summary": "VPN drops every hour"}
+       state_delta={'triage': {'category': 'network', 'urgency': 'normal', 'summary': 'VPN drops every hour'}}
+state afterwards: {'triage': {'category': 'network', 'urgency': 'normal', 'summary': 'VPN drops every hour'}, 'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.', 'user:language': 'French'}
+--- output_key='temp:triage'
+TEXT   {"category": "network", "urgency": "normal", "summary": "VPN drops every hour"}
+state afterwards: {'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.', 'user:language': 'French'}
+```
+
+With `"triage"` the parsed dict stays in the session, where later turns and other
+code can read it. With `"temp:triage"` a later agent in the **same** invocation
+could read it (chapter 5's workflows pass values that way), but nothing is saved.
+The `user:` and `app:` keys appear in both because this is the same user in the
+same app.
+
+</Step>
+<Step id="temp-state" title="Keep a per-turn value in temp:" objective="choose-state-scope">
+
+Some values matter only while one message is being handled. Give
+`lookup_ticket` a budget of two lookups per message, counted in a `temp:` key:
+
+```python title="helpdesk/agent.py"
+MAX_LOOKUPS_PER_TURN = 2
+
+def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
+    """Returns the status and summary of one helpdesk ticket.
+
+    Args:
+        ticket_id: The ticket id, for example "T-1042".
+    """
+    lookups = tool_context.state.get("temp:lookups", 0)        # this invocation only
+    if lookups >= MAX_LOOKUPS_PER_TURN:
+        return {"status": "error",
+                "error_message": f"Lookup limit reached for this message; ask about {ticket_id} again."}
+    tool_context.state["temp:lookups"] = lookups + 1
+    if ticket_id not in TICKETS:
+        return {"status": "error", "error_message": f"No ticket {ticket_id}."}
+    t = TICKETS[ticket_id]
+    return {"status": "success", "ticket_id": ticket_id,
+            "ticket_status": t["status"], "summary": t["summary"]}
+```
+
+Reload the module and rebuild the Runner as in step 2, then ask about three
+tickets in one message, and about one more:
+
+```python
+importlib.reload(helpdesk.agent)
+runner = Runner(app_name="helpdesk_app", agent=helpdesk.agent.root_agent, session_service=session_service)
+
+await ask(runner, s1, "What about T-1042, T-1043 and T-1044?")
+print("\nstate after the turn:", await state_of(session_service, s1))
+events = await ask(runner, s1, "And T-1044?")
+```
+
+```text
+CALL   lookup_ticket {'ticket_id': 'T-1042'}
+RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+CALL   lookup_ticket {'ticket_id': 'T-1043'}
+RESULT {'status': 'success', 'ticket_id': 'T-1043', 'ticket_status': 'closed', 'summary': 'Printer driver reinstalled'}
+CALL   lookup_ticket {'ticket_id': 'T-1044'}
+RESULT {'status': 'error', 'error_message': 'Lookup limit reached for this message; ask about T-1044 again.'}
+TEXT   T-1042 is open: VPN drops every hour. T-1043 is closed: Printer driver reinstalled. Lookup limit reached for this message; ask about T-1044 again.
+
+state after the turn: {'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.', 'user:language': 'French'}
+CALL   lookup_ticket {'ticket_id': 'T-1044'}
+RESULT {'status': 'success', 'ticket_id': 'T-1044', 'ticket_status': 'open', 'summary': 'Laptop battery swells'}
+TEXT   T-1044 is open: Laptop battery swells.
+```
+
+The three calls of the first turn shared the counter, yet no `state_delta` line
+ever showed it: the session service applies `temp:` keys to the running session
+for the rest of the invocation, then strips them from the event before storing it.
+The next message started from zero.
+
+</Step>
+<Step id="database-restart" title="Survive a restart with a database session service" objective="pick-session-service">
+
+Every session so far lived in the Python process. A <Term>session service</Term>
+is the storage behind sessions, events and state, and swapping it changes nothing
+in the agent. `DatabaseSessionService` stores everything in a SQL database through
+SQLAlchemy and needs the `db` extra and an async driver in the URL:
+
+```bash
+pip install "google-adk[db]==2.16.0"
+```
+
+```python title="restart_demo.py"
+import asyncio, sys
+from dotenv import load_dotenv
+load_dotenv("helpdesk/.env")
+
+from google.adk.runners import Runner
+from google.adk.sessions import DatabaseSessionService
+from google.genai import types
+from helpdesk.agent import root_agent
+
+DB_URL = "sqlite+aiosqlite:///./helpdesk_sessions.db"
+
+async def main(phase):
+    session_service = DatabaseSessionService(db_url=DB_URL)
+    runner = Runner(app_name="helpdesk_app", agent=root_agent, session_service=session_service)
+    if phase == "first":
+        await session_service.create_session(app_name="helpdesk_app", user_id="u_1", session_id="s_db")
+        for text in ["Please reply in French from now on.", "What's the status of T-1042?"]:
+            msg = types.Content(role="user", parts=[types.Part(text=text)])
+            async for event in runner.run_async(user_id="u_1", session_id="s_db", new_message=msg):
+                if event.is_final_response():
+                    print("helpdesk:", event.content.parts[0].text)
+    else:
+        old = await session_service.get_session(app_name="helpdesk_app", user_id="u_1", session_id="s_db")
+        print("restored state:", old.state, "|", len(old.events), "events")
+        new = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+        print("new session state:", new.state)
+
+asyncio.run(main(sys.argv[1]))
+```
+
+Run it twice, as two separate processes:
+
+```bash
+python restart_demo.py first
+python restart_demo.py second
+```
+
+```text
+helpdesk: Done. I'll reply in French from now on.
+helpdesk: T-1042 is open: VPN drops every hour.
+restored state: {'user:language': 'French'} | 8 events
+new session state: {'user:language': 'French'}
+```
+
+The second process had never seen the first one's objects, yet the session, its
+eight events (four per turn) and `user:language` came back from the file. Without
+the `db` extra, `from google.adk.sessions import DatabaseSessionService` fails with
+"The 'sqlalchemy' package is required to use this feature".
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 1 of the chapter 3
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-03-state-memory.ipynb)
+runs every step above, with a Gemini API key or the offline stand-in model.
+
+### Try it: which values survive a new session?
+
+The simulation draws the app as a building: an apartment per user, a room per
+session, notes on the whiteboard (`temp:`), the room wall (no prefix), the fridge
+(`user:`) and the lobby noticeboard (`app:`). Predict first: a tool writes
+`language` once with no prefix and once as `user:language`. Which one does a new
+session of the same user read? Then press Restart process with each session
+service.
+
+<Simulation id="state-scope-explorer" />
+
+## Pick a session service
+
+| Stage | Service | Survives a restart | Notes |
+|---|---|---|---|
+| Notebook, tests | `InMemorySessionService` | no | Not safe across threads; one process only. |
+| `adk run`, `adk web`, `adk api_server` on your machine | per-agent SQLite at `helpdesk/.adk/session.db` (the CLI default) | yes | Pass `--session_service_uri` to choose another: `memory://`, `sqlite:///sessions.db`, a PostgreSQL URL or `agentengine://<id>`. |
+| One server you run | `DatabaseSessionService(db_url=...)` | yes | SQLite for one machine; PostgreSQL or MySQL for several replicas, with row locks per session. |
+| Managed on Google Cloud | `VertexAiSessionService` (Agent Platform Sessions) | yes | Needs a Google Cloud project, an Agent Runtime instance and `pip install "google-adk[gcp]"`; chapter 7 deploys with it. |
+
+So the CLI already keeps your local sessions between runs, while a Runner you build
+with `InMemorySessionService` does not. Code that worked in `adk web` and loses
+everything in your own script usually differs only in this line.
+
+ADK can also **rewind** a session: `await runner.rewind_async(user_id=...,
+session_id=..., rewind_before_invocation_id=...)` undoes that invocation and
+everything after it, keeping the rewound events in the log for auditing. It
+restores session-scoped keys only. In the notebook, a turn that changed `step` and
+filed a ticket was rewound: `step` went back to its earlier value, while
+`user:last_ticket` and the ticket itself stayed. Rewind restores ADK's session data,
+not `user:` or `app:` state, and not the outside world.
+
+## What goes wrong
+
+- **Editing a fetched session.** `session = await session_service.get_session(...)`
+  then `session.state[...] = ...` changes an object no event knows about. The
+  in-memory service gave you a copy; a database service never writes it. In the
+  notebook the value simply did not change. Write through `tool_context.state`, a
+  callback's context, `output_key`, or `run_async(..., state_delta=...)`, which
+  attaches the change to the user's message event.
+- **The right prefix, the wrong service.** `user:` decides who shares a value, not
+  whether it survives. On `InMemorySessionService` every scope dies with the
+  process.
+- **A plain key for a person's setting.** It reaches only the current session, so
+  the user sets it again in every conversation.
+- **A `temp:` value read on the next message.** It is gone. Store a small id in a
+  session or `user:` key and fetch the data again.
+- **Objects in state.** Values must be JSON-serializable: strings, numbers,
+  booleans, lists and dicts of them. Keep an id in state and the object elsewhere;
+  files go to artifacts (lesson 3.3).
+
+<Quiz
+  id="scope-for-each"
+  objective="choose-state-scope"
+  question="The helpdesk is asking an employee a series of questions to fill in a hardware request. Where should it keep the answers collected so far, which matter only for this conversation?"
+  choices={["In plain session keys, such as request_model and request_reason", "In user: keys, so they are ready next time", "In temp: keys, so they don't clutter the session"]}
+  answer={0}
+  explanation="Answers that belong to one conversation and must last across its turns are session state: no prefix. user: keys would leak a half-finished request into the employee's other conversations. temp: keys would be lost after each message, so the agent would forget the earlier answers."
+/>
+
+## Sources
+
+- Google, Agent Development Kit documentation, [State](https://github.com/google/adk-docs/blob/main/docs/sessions/state.md) (retrieved 2026-12-06: the four prefixes and their scopes, `{key}` and `{key?}` templating, `output_key`, writing through `tool_context.state`, the warning against editing a fetched session, `get_user_state`).
+- Google, Agent Development Kit documentation, [Session](https://github.com/google/adk-docs/blob/main/docs/sessions/session/index.md) (retrieved 2026-12-06: `InMemorySessionService`, `VertexAiSessionService`, `DatabaseSessionService` with the `db` extra and the `sqlite+aiosqlite` driver, locking per session).
+- Google, Agent Development Kit documentation, [Rewind sessions for agents](https://github.com/google/adk-docs/blob/main/docs/sessions/session/rewind.md) (retrieved 2026-12-06: `rewind_async`, rewound requests stay in the log, app and user state and external systems are not restored).
+- Google, Agent Development Kit documentation, [Command line](https://github.com/google/adk-docs/blob/main/docs/runtime/command-line.md) (retrieved 2026-12-06: `--session_service_uri` and the per-agent SQLite default at `.adk/session.db`).
+- Google, Agent Development Kit, [adk-python base_session_service.py](https://github.com/google/adk-python/blob/main/src/google/adk/sessions/base_session_service.py) (version 2.16.0: `temp:` keys applied to the running session, then trimmed from the event delta before it is stored).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version every step was run against with a scripted model: the deltas, the new-session states, the restart across two processes, the rewind result).
