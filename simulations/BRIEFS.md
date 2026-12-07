@@ -44,6 +44,12 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | ADK-A5 | How an McpToolset connects (`mcp-toolset-connect-flow`) | adk/mcp-toolsets | review | claude | |
 | ADK-A6 | adk eval as a CI gate (`eval-gate-flow`) | adk/adk-eval | review | claude | |
 
+| ADK-FB7 | Pause, consent, resume (`credential-resume-flow`) | adk/authenticated-tools | review | claude | |
+| ADK-FB8 | Where a loaded skill goes (`skill-loading-flow`) | adk/skills-for-adk-agents | review | claude | |
+| ADK-FB10 | Two ways to recall memory (`memory-recall-flow`) | adk/memory-services | review | claude | |
+| ADK-FB11 | What happens to an uploaded file (`artifact-upload-flow`) | adk/artifacts | review | claude | |
+| ADK-FB12 | When compaction runs, and what it keeps (`compaction-trigger-flow`) | adk/context-compaction-and-caching | review | claude | |
+
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
 the interactive-opportunities audit of 17 Nov 2026 (its top 10) and still need a concept note.
 
@@ -290,3 +296,53 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 - **Misconception:** "adk eval only reports; CI goes on."
 - **Checkpoint:** `observe-gate-blocks-deploy` (new), at step 6.
 - **Sources:** the lesson; google-adk 2.16.0 `cli/cli_tools_click.py` (exit status), `evaluation/local_eval_service.py` (one shared session service); the lesson's scripted-model project rerun on 2026-12-07 (5/5, exit 0; 2/5, trajectory 0.0, response 0.625, exit 1; both runs in `.adk/eval_history`).
+
+## ADK-FB7. Pause, consent, resume
+
+- **Lesson:** `topics/adk/authenticated-tools.mdx`, step "Watch the run pause" (replaces the figure `adk-oauth-consent-sequence.svg`). `oauth-consent-pause` stays at the top for whose password goes where.
+- **Objective:** Given the helpdesk's `find_free_slots` tool with a user OAuth scheme, the learner can say where the run stops, what the client sends to resume it, who exchanges the code, and why a second session of the same user needs no consent.
+- **Picture (flow kit):** the employee, the client app, ADK (the agent, the tool, ADK's auth with the client secret, the credential service) and the OAuth provider (consent page, token URL, calendar); paths "first time", "next day" and "plain message".
+- **Aha:** the token is saved in the Runner's credential service, keyed by app and user, so the next day's session runs the tool at once; a plain message instead of the function response gets "pending" again.
+- **Misconception:** "The token lives in the session" (or "the user consents in every session").
+- **Checkpoint:** `observe-token-reused` (new), at the "Next day" step.
+- **Sources:** the lesson; google-adk 2.16.0 (`auth/credential_manager.py`, `auth/_auth_resume.py`, `auth/auth_preprocessor.py`, `tools/authenticated_function_tool.py`), run with a scripted model and a test OAuth provider on 2026-12-07: load (none), request, pending; on resume, the tool rerun before any model call, the exchange, the save; the next session loading the token; a plain message requesting again.
+
+## ADK-FB8. Where a loaded skill goes
+
+- **Lesson:** `topics/adk/skills-for-adk-agents.mdx`, after step "Measure again, on both kinds of question" (the size chart stays).
+- **Objective:** Given the VPN runbook as a skill, the learner can say what each request carries before and after `load_skill`, where the body and the reference file go, and what state records.
+- **Picture (flow kit):** the request (instruction with the three skill tools, history), the model, `load_skill` and `load_skill_resource`, `SKILL.md` and `known-issues.md`, and state; a printer question, then the VPN question, then the next turn.
+- **Aha:** the body arrives as `load_skill`'s function response, so it stays in the history and rides along on every later call; state holds only the skill's name.
+- **Misconception:** "A loaded skill is used for one answer and dropped" (or "moved into state").
+- **Checkpoint:** `observe-body-stays-in-history` (new), at the next turn.
+- **Sources:** the lesson; google-adk 2.16.0 (`tools/skill_toolset.py`: LAZY default, `_adk_activated_skill_<agent>`, PERSISTENT lifecycle), run with a scripted model on 2026-12-07 (history still carries the body on the next turn). Request sizes are the lesson's notebook run.
+
+## ADK-FB10. Two ways to recall memory
+
+- **Lesson:** `topics/adk/memory-services.mdx`, after step "Recall every turn with preload_memory" (the comparison table stays; `memory-timeline-flow` stays at the top).
+- **Objective:** Given Monday's saved session and two Thursday questions, the learner can count the model calls and memory searches each recall tool makes and say who writes the query.
+- **Picture (flow kit):** the request built for each model call, the model, `lookup_ticket`, `load_memory`, `preload_memory`, and the memory service (memories, `search_memory`); Monday's session saved once.
+- **Aha:** `preload_memory` searches with the user's message before every model call, so a ticket question with two model calls pays two searches; its results go into that request only, never an event.
+- **Misconception:** "preload_memory searches once per turn, and only when memory can help."
+- **Checkpoint:** `observe-preload-searches-every-call` (new), at the second call of the ticket question.
+- **Sources:** the lesson; google-adk 2.16.0 (`tools/preload_memory_tool.py`, `tools/load_memory_tool.py`, `memory/in_memory_memory_service.py`), run with the chapter's scripted model and a counting memory service on 2026-12-07: the queries, the counts, no PAST_CONVERSATIONS in any stored event. Counts as in the lesson's notebook.
+
+## ADK-FB11. What happens to an uploaded file
+
+- **Lesson:** `topics/adk/artifacts.mdx`, after step "Send a file and watch it become an artifact" (the comparison figure stays).
+- **Objective:** Given a 1.8 MB upload, the learner can say what the artifact service, the session and the model each get, and what changes without an artifact service.
+- **Picture (flow kit):** the employee, the upload plugin, `scan_log` and the report tool (Runner and App), the stored message (session), the model, and `vpn.log` v0 and the report's versions (artifact service).
+- **Aha:** the session stores `[Uploaded Artifact: "vpn.log"]`, not the bytes; only a tool that loads the artifact touches them.
+- **Misconception:** "The upload is kept in the conversation" (or "it is dropped").
+- **Checkpoint:** `observe-placeholder-not-bytes` (new), at the stored message.
+- **Sources:** the lesson; google-adk 2.16.0 (`plugins/save_files_as_artifacts_plugin.py`, `agents/context.py`), run with a scripted model on 2026-12-07: `artifact_delta` on a content-less event, no inline bytes in any request, versions 0 and 1, and without a service the warning, 1.8 MB in the request and `ValueError: Artifact service is not initialized.`
+
+## ADK-FB12. When compaction runs, and what it keeps
+
+- **Lesson:** `topics/adk/context-compaction-and-caching.mdx`, step "Turn on compaction", after the token chart (the chart stays).
+- **Objective:** Given `EventsCompactionConfig` with a sliding window or a token threshold, the learner can say when a summary is written, by whom, what the next request carries, and what the session still holds.
+- **Picture (flow kit):** an invocation ending, the App's config (sliding window, token threshold), the summarizer (the agent's model), the session (state, events), the next request and the model.
+- **Aha:** compaction appends a summary event; the 30-turn session holds 126 events, not fewer than 120; only requests shrink.
+- **Misconception:** "Compaction deletes old events from the session."
+- **Checkpoint:** `observe-events-kept` (new), at "Kept".
+- **Sources:** the lesson; google-adk 2.16.0 (`apps/compaction.py`, `runners.py` `_run_post_invocation_compaction`, `flows/llm_flows/context/_compaction.py`), run with the chapter's scripted model on 2026-12-07: sliding-window summaries after each fifth invocation (six in 30 turns), the token threshold checked after invocations and before model calls, state untouched. Token counts are the lesson's notebook run (stand-in estimates).

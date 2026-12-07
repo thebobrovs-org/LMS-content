@@ -1,0 +1,12 @@
+{
+  "id": "memory-recall-flow",
+  "title": "Two ways to recall memory",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-preload-searches-every-call",
+      "hint": "Predict how many searches preload_memory makes for a ticket question that takes two model calls, then step through it: one search before each call."
+    }
+  ]
+}

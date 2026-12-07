@@ -1,0 +1,12 @@
+{
+  "id": "compaction-trigger-flow",
+  "title": "When compaction runs, and what it keeps",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-events-kept",
+      "hint": "Predict how many events a compacted 30-turn session holds, then step to Kept: every original event plus the summaries; only the requests shrink."
+    }
+  ]
+}

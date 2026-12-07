@@ -40,6 +40,9 @@
       "math-infra/tensor-shapes",
       "ml-systems/tpu-chip-systolic-array"
     ],
+    "artifact-upload-flow": [
+      "adk/artifacts"
+    ],
     "auth-manager-flow": [
       "agentic-ai/agent-auth-oauth"
     ],
@@ -61,6 +64,9 @@
     "capstone-architecture-explorer": [
       "agentic-ai/capstone-agent-design-review"
     ],
+    "compaction-trigger-flow": [
+      "adk/context-compaction-and-caching"
+    ],
     "context-budget-explorer": [
       "adk/context-compaction-and-caching",
       "agentic-ai/context-engineering"
@@ -70,6 +76,9 @@
     ],
     "continuous-eval-loop": [
       "agentic-ai/agent-eval-criteria"
+    ],
+    "credential-resume-flow": [
+      "adk/authenticated-tools"
     ],
     "customization-guarantees-flow": [
       "agentic-ai/customizing-coding-agents"
@@ -124,6 +133,8 @@
     ],
     "mcp-toolset-connect-flow": [
       "adk/mcp-toolsets"
+    "memory-recall-flow": [
+      "adk/memory-services"
     ],
     "memory-timeline-flow": [
       "adk/memory-services",
@@ -166,6 +177,9 @@
     ],
     "scale-hierarchy": [
       "ml-systems/tpu-topologies"
+    ],
+    "skill-loading-flow": [
+      "adk/skills-for-adk-agents"
     ],
     "spmd-shard-explorer": [
       "ml-systems/spmd-multi-host"

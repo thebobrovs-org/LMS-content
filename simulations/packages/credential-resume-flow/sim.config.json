@@ -1,0 +1,12 @@
+{
+  "id": "credential-resume-flow",
+  "title": "Pause, consent, resume",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-token-reused",
+      "hint": "Predict what happens in the employee's second session, then step to it: the token comes from the Runner's credential service, with no second consent."
+    }
+  ]
+}
