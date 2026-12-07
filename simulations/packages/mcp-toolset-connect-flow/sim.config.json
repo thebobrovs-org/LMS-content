@@ -1,0 +1,12 @@
+{
+  "id": "mcp-toolset-connect-flow",
+  "title": "How an McpToolset reaches the knowledge base, and what happens when it can't",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-toolset-drops-silently",
+      "hint": "Predict what a default McpToolset does when its stdio server needs 8 seconds to start, then step to Slow: after 5 seconds ADK logs an error and the turn goes on without the toolset's tools, with no exception."
+    }
+  ]
+}

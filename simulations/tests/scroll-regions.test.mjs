@@ -73,6 +73,12 @@ const WIDTH_GUARDS = {
   "tpu-vm-anatomy": [".stage-scroll"],
   "trace-waterfall-explorer": [".scroll"],
   "workflow-vs-agent-stepper": [".scroll"],
+  "adk-stack-layers-flow": [".scroll"],
+  "adk-cli-load-flow": [".scroll"],
+  "model-request-flow": [".scroll"],
+  "tool-call-retry-flow": [".scroll"],
+  "mcp-toolset-connect-flow": [".scroll"],
+  "eval-gate-flow": [".scroll"],
 };
 
 /** The index just past the quoted string that starts at `i`, a backslash escaping the character after it. */

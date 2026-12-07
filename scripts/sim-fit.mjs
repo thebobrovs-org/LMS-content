@@ -62,6 +62,12 @@ export const FIT = [
   "auth-manager-flow",
   "callback-chain",
   "workflow-run",
+  "adk-stack-layers-flow",
+  "adk-cli-load-flow",
+  "model-request-flow",
+  "tool-call-retry-flow",
+  "mcp-toolset-connect-flow",
+  "eval-gate-flow",
 ];
 /** On-kit sims still taller than the screen, each with its owner, until they're refitted and move to FIT. */
 export const NOT_YET = {

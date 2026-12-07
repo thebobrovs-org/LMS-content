@@ -1,0 +1,12 @@
+{
+  "id": "adk-cli-load-flow",
+  "title": "What adk run loads, and when the API key is read",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-error-at-first-call",
+      "hint": "Predict when a misspelled GOOGLE_API_KEY makes adk run fail, then step to Bad key: the agent loads and the Runner is built without complaint, and the error appears at the first model call."
+    }
+  ]
+}

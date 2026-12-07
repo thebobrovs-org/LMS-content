@@ -1,0 +1,12 @@
+{
+  "id": "adk-stack-layers-flow",
+  "title": "Where ADK sits: one helpdesk turn through four layers",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-model-is-a-parameter",
+      "hint": "Predict what changes when policy says the helpdesk must call Claude, then step to Claude: only the agent's model argument changes, and the Runner, the tools and the session service stay as they are."
+    }
+  ]
+}

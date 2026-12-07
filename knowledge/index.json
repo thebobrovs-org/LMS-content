@@ -13,8 +13,14 @@
       "adk/function-tools",
       "agentic-ai/adk-agents-and-tools"
     ],
+    "adk-cli-load-flow": [
+      "adk/adk-project-anatomy"
+    ],
     "adk-event-stream": [
       "adk/runner-and-events"
+    ],
+    "adk-stack-layers-flow": [
+      "adk/what-adk-is-and-isnt"
     ],
     "agent-credential-flow": [
       "agentic-ai/agent-identity-and-access"
@@ -81,6 +87,9 @@
       "adk/user-simulation-and-rubrics",
       "agentic-ai/agent-eval-datasets"
     ],
+    "eval-gate-flow": [
+      "adk/adk-eval"
+    ],
     "gateway-registry-flow": [
       "agentic-ai/agent-gateway-and-registry"
     ],
@@ -113,9 +122,15 @@
       "adk/mcp-toolsets",
       "agentic-ai/mcp-tools-and-integrations"
     ],
+    "mcp-toolset-connect-flow": [
+      "adk/mcp-toolsets"
+    ],
     "memory-timeline-flow": [
       "adk/memory-services",
       "agentic-ai/sessions-state-memory"
+    ],
+    "model-request-flow": [
+      "adk/models-and-instructions"
     ],
     "model-requirement-picker": [
       "agentic-ai/choosing-a-model"
@@ -167,6 +182,9 @@
     ],
     "threat-defence-flow": [
       "agentic-ai/agent-threat-model"
+    ],
+    "tool-call-retry-flow": [
+      "adk/function-tools"
     ],
     "torus-3d": [
       "ml-systems/tpu-topologies"

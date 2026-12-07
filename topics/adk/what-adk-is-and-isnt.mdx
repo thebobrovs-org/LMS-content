@@ -125,12 +125,17 @@ What you get when you install it, each covered by a chapter of this path:
 
 An agent system has four layers, and ADK occupies one of them.
 
-<Figure
-  src="/media/adk-stack-layers.svg"
-  alt="Four layers, top to bottom. Managed services: sessions, memory, evaluation, identity and screening from a provider, such as Agent Platform's Sessions, Memory Bank and Gen AI evaluation, or Bedrock AgentCore. Runtime: Agent Runtime, Cloud Run, GKE, any container host, or a laptop. Framework: ADK, with its agents, tools, Runner, state, callbacks, workflows, adk eval, dev UI and deploy commands, beside alternatives such as LangGraph, CrewAI and the OpenAI Agents SDK. Model: Gemini, Claude, Gemma and others through LiteLLM, Ollama or vLLM. MCP and A2A connect across the layers."
-  caption="ADK is the framework layer. The model, the runtime and any managed services are separate choices."
-  width={760}
-/>
+Follow one question to the IT helpdesk through those layers. Before you step,
+decide what you would change if company policy said the agent must call Claude:
+the framework, the cloud, the tools, or one argument.
+
+<Simulation id="adk-stack-layers-flow" />
+
+Every arrow that leaves the teal zone starts in ADK and ends at something you
+chose: the Runner calls whatever session service it was given, and the agent calls
+whatever model its constructor names. That is why the switch to Claude moved one
+arrow and nothing else, and why the last step lost every conversation: with no
+session service configured, nothing outside the process kept them.
 
 - **Model.** The model is a constructor argument, not a dependency. Gemini model
   names work directly; ADK's Claude classes call Claude through the Anthropic API
@@ -149,6 +154,10 @@ An agent system has four layers, and ADK occupies one of them.
 - **Managed services.** Optional. Agent Platform's Sessions, Memory Bank and
   evaluation service plug into ADK through its service interfaces; without them,
   ADK uses in-memory or database backends you run yourself.
+
+**Explain it.** Which layer would you change to keep conversations for a week,
+and which to move the helpdesk from Gemini to Claude? Why does neither change
+touch the Runner?
 
 <Callout type="note">Google renamed its agent products in 2026. The platform is Gemini Enterprise Agent Platform (Agent Platform for short), and Agent Builder "has transitioned to become part of" it. The [platform map lesson](/topics/agentic-ai/google-agent-platform-map/) places every product and translates the old names; this path only needs Agent Runtime, Sessions, Memory Bank and the evaluation service.</Callout>
 

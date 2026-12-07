@@ -37,6 +37,12 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | ADK-ES | One question, one event stream | adk/runner-and-events | review | claude | |
 | ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | review | claude | |
 | ADK-WR | Workflow run (`workflow-run`) | adk/graph-workflows, adk/dynamic-workflows | review | claude | |
+| ADK-A1 | Where ADK sits (`adk-stack-layers-flow`) | adk/what-adk-is-and-isnt | review | claude | |
+| ADK-A2 | What adk run loads (`adk-cli-load-flow`) | adk/adk-project-anatomy | review | claude | |
+| ADK-A3 | What ADK sends the model (`model-request-flow`) | adk/models-and-instructions | review | claude | |
+| ADK-A4 | A tool call that times out (`tool-call-retry-flow`) | adk/function-tools | review | claude | |
+| ADK-A5 | How an McpToolset connects (`mcp-toolset-connect-flow`) | adk/mcp-toolsets | review | claude | |
+| ADK-A6 | adk eval as a CI gate (`eval-gate-flow`) | adk/adk-eval | review | claude | |
 
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
 the interactive-opportunities audit of 17 Nov 2026 (its top 10) and still need a concept note.
@@ -224,3 +230,63 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 - **Misconception:** "An unmatched route raises an error or falls back to a branch"; "retries only happen for transient errors".
 - **Checkpoints:** `observe-unmatched-route` and `observe-retry-policy` (new), one per scenario.
 - **Sources:** the lessons' ADK graph and retry sources; google-adk 2.16.0 (`workflow/_graph.py` `get_next_pending_nodes`, `workflow/_join_node.py`, `workflow/utils/_retry_utils.py`), every route and timeline run on 2026-12-07. Ticket categories and the lookups' finish order are illustrative; the jittered waits are one real run's draws.
+
+## ADK-A1. Where ADK sits
+
+- **Lesson:** `topics/adk/what-adk-is-and-isnt.mdx`, "Where it sits" (replaces the figure `adk-stack-layers.svg`, which stays in `media/` because the planning notes cite it).
+- **Objective:** `place-in-stack`: given one helpdesk turn, the learner can say which layer each box belongs to and what a change of model or of session service touches.
+- **Picture:** flow kit: managed services (gold), the runtime (orange) with ADK nested inside it (teal: Runner, LlmAgent, lookup_ticket), models (violet: Gemini, Claude). Seven steps: ask, session, model, tool, commit, Claude, no session service.
+- **Aha:** switching to Claude changes one constructor argument; with no session service on Cloud Run, conversations live in memory and die with the instance.
+- **Misconception:** "ADK is tied to Gemini" and "ADK keeps our sessions."
+- **Checkpoint:** `observe-model-is-a-parameter` (new), at step 6.
+- **Sources:** the lesson; google-adk 2.16.0 `models/anthropic_llm.py`, `tools/google_search_tool.py`, `cli/cli_deploy.py` (cloud_run defaults to `memory://`).
+
+## ADK-A2. What adk run loads
+
+- **Lesson:** `topics/adk/adk-project-anatomy.mdx`, "What ADK loads" (replaces and deletes `adk-project-anatomy.svg`).
+- **Objective:** `scaffold-project`, `choose-credentials`: the learner can name what the CLI loads, in what order, and when the model credentials are first read.
+- **Picture:** flow kit: the helpdesk package (teal), the ADK CLI (orange), the model backend (violet), an HTTP client. Nine steps: command, `.env`, package, `agent.py`, Runner, Gemini API, Google Cloud, `/run`, bad key.
+- **Aha:** a misspelled key survives loading; "No API key was provided" appears at the first model call.
+- **Misconception:** "A bad `.env` fails when the agent loads."
+- **Checkpoint:** `observe-error-at-first-call` (new), at step 9.
+- **Sources:** the lesson; google-adk 2.16.0 `cli/utils/agent_loader.py` (`.env` first, then `app`/`root_agent` in the package, `<agent>.agent`, `root_agent.yaml`); a scripted check on 2026-12-07 (loads, builds the Runner, fails at the first call).
+
+## ADK-A3. What ADK sends the model
+
+- **Lesson:** `topics/adk/models-and-instructions.mdx`, "Most of an agent's behaviour is a few fields" (replaces and deletes `adk-model-request.svg`).
+- **Objective:** `template-instruction`, `write-instruction`, `structured-output`: the learner can say where the instruction, the description, state and `output_schema` end up in the request.
+- **Picture:** flow kit: the agent's fields (teal), the LlmRequest (orange), the model (violet), session state (gold). Eight steps: template, identity, contents, send, missing key, schema, schema with tools, `output_key`.
+- **Aha:** `{language}` with no key stops the turn before the model is called.
+- **Misconception:** "A missing template key becomes an empty string" (only `{key?}` does).
+- **Checkpoint:** `observe-missing-key-stops` (new), at step 5.
+- **Sources:** the lesson; google-adk 2.16.0 `prompt/_instructions_utils.py`, `prompt/_identity.py`, `basic.py`, `prompt/_schema.py`, `models/_capabilities.py`; a scripted model on 2026-12-07 (0 model calls on the missing key; `set_model_response` only with tools on a non-Vertex model).
+
+## ADK-A4. A tool call that times out
+
+- **Lesson:** `topics/adk/function-tools.mdx`, after the step "Raise a transient error and let ADK retry" (no figure retired).
+- **Objective:** `handle-tool-errors`: the learner can say what a not-found result, a raised timeout and a `RetryConfig` each do to the turn.
+- **Picture:** flow kit: the model, the agent node, ToolContext and lookup_ticket (teal), the ticket service (gold), an error event (red), the state delta. Nine steps: ask, call, not found, found, timeout, no retry, retry, third try, twice.
+- **Aha:** the retry arrow goes back to the agent node, not the tool: the model is called again on every attempt.
+- **Misconception:** "A retry repeats only the tool call."
+- **Checkpoint:** `observe-retry-reruns-turn` (new), at step 7.
+- **Sources:** the lesson; google-adk 2.16.0 `workflow/_retry_config.py`; a scripted model on 2026-12-07 (no policy: 1 model call, error event, exception; `max_attempts=3` with two outages: 4 model calls, 3 tool runs, failed calls dropped from the history).
+
+## ADK-A5. How an McpToolset connects
+
+- **Lesson:** `topics/adk/mcp-toolsets.mdx`, "A toolset, not a tool" (replaces and deletes `adk-mcp-toolset.svg`).
+- **Objective:** `connect-mcp`, `filter-mcp-tools`: the learner can follow a toolset over stdio and HTTP, say what `tool_filter` guarantees, and what happens when the server is slow.
+- **Picture:** flow kit: the helpdesk process (teal: agent, filter, toolset, MCP session), the stdio child (orange), a streamable HTTP server (gold), the model, the error log (amber). Six steps: connect, filter, declare, call, HTTP, slow.
+- **Aha:** a server slower than the 5 s timeout is dropped with a log line and no exception; the turn goes on without its tools.
+- **Misconception:** "A broken MCP server fails the turn."
+- **Checkpoint:** `observe-toolset-drops-silently` (new), at step 6.
+- **Sources:** the lesson; google-adk 2.16.0 `tools/mcp_tool/mcp_session_manager.py` (timeout 5.0), `agents/llm_agent.py` (the log line); a scripted check with mcp 2 on 2026-12-07 (filtered to 2 tools; an 8 s server dropped after 5.1 s, no tools offered, no exception).
+
+## ADK-A6. adk eval as a CI gate
+
+- **Lesson:** `topics/adk/adk-eval.mdx`, inside the step "Run adk eval, then break the agent" (keeps `adk-eval-case.svg`).
+- **Objective:** `run-eval-ci`: the learner can say how an evalset run becomes an exit status that blocks a deploy, and why cases need their own `user_id`.
+- **Picture:** flow kit: `tests/eval/` (gold), `adk eval` (teal: inference, the agent, trajectory and response checks), the CI job (orange: exit status, deploy step), shared sessions (amber), eval history. Seven steps: run, trajectory, response, deploy, break, blocked, shared user.
+- **Aha:** three failed cases make `adk eval` exit 1 and the deploy step never runs, while every unit test passes.
+- **Misconception:** "adk eval only reports; CI goes on."
+- **Checkpoint:** `observe-gate-blocks-deploy` (new), at step 6.
+- **Sources:** the lesson; google-adk 2.16.0 `cli/cli_tools_click.py` (exit status), `evaluation/local_eval_service.py` (one shared session service); the lesson's scripted-model project rerun on 2026-12-07 (5/5, exit 0; 2/5, trajectory 0.0, response 0.625, exit 1; both runs in `.adk/eval_history`).
