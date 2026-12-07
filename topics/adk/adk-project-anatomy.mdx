@@ -65,9 +65,9 @@ quiz:
     objective: code-or-config
     question: "Which requirement is a reason to keep the helpdesk agent in Python rather than move it to an Agent Config YAML file?"
     choices:
-      - "It needs a name, a model, a description and an instruction"
-      - "Product managers want to edit the instruction without touching code"
-      - "It must run on a LiteLlm model with custom settings, which YAML cannot build and can only point at as a Python object"
+      - "It needs only a name, a model, a description and an instruction"
+      - "Product managers want to edit the instruction without opening code"
+      - "It runs on a LiteLlm model object with custom settings"
     answer: 2
     explanation: "A YAML agent's model key takes only a model name string; a model object such as LiteLlm must still be built in Python and referenced from model_code. Name, model, description and instruction are exactly what YAML handles well, and editing an instruction without code is a reason to choose YAML, not to avoid it. Agent Config is also still experimental in the Python CLI, so production agents in this path stay in Python."
 status: published
@@ -339,9 +339,9 @@ The two forms are the same agent to the runtime, so you can move between them.
 
 ## Sources
 
-- Google, Agent Development Kit documentation, [Python quickstart](https://github.com/google/adk-docs/blob/main/docs/get-started/python.md) (retrieved 2026-12-06: `adk create`, project layout, `root_agent` as the only required element, `adk run`, `adk web` from the parent directory, not for production).
-- Google, Agent Development Kit documentation, [Connect to Google Cloud](https://github.com/google/adk-docs/blob/main/docs/get-started/google-cloud.md) (retrieved 2026-12-06: `GOOGLE_GENAI_USE_ENTERPRISE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, ADC; formerly `GOOGLE_GENAI_USE_VERTEXAI`).
-- Google, Agent Development Kit documentation, [Build agents with Agent Config](https://github.com/google/adk-docs/blob/main/docs/agents/config.md) (retrieved 2026-12-06: `root_agent.yaml`, `adk create --type=config`, `model_code`, known limitations).
-- Google, Agent Development Kit documentation, [Use the API server](https://github.com/google/adk-docs/blob/main/docs/runtime/api-server.md) (retrieved 2026-12-06: session creation, `/run` and `/run_sse`, `/docs`).
-- Google, Agent Development Kit documentation, [Use the web interface](https://github.com/google/adk-docs/blob/main/docs/runtime/web-interface/index.md) (retrieved 2026-12-06: event history, state inspection, local `.adk` session storage by default, development only).
+- Google, Agent Development Kit documentation, [Python quickstart](https://adk.dev/get-started/python/) (retrieved 2026-12-06: `adk create`, project layout, `root_agent` as the only required element, `adk run`, `adk web` from the parent directory, not for production).
+- Google, Agent Development Kit documentation, [Connect to Google Cloud](https://adk.dev/get-started/google-cloud/) (retrieved 2026-12-06: `GOOGLE_GENAI_USE_ENTERPRISE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, ADC; formerly `GOOGLE_GENAI_USE_VERTEXAI`).
+- Google, Agent Development Kit documentation, [Build agents with Agent Config](https://adk.dev/agents/config/) (retrieved 2026-12-06: `root_agent.yaml`, `adk create --type=config`, `model_code`, known limitations).
+- Google, Agent Development Kit documentation, [Use the API server](https://adk.dev/runtime/api-server/) (retrieved 2026-12-06: session creation, `/run` and `/run_sse`, `/docs`).
+- Google, Agent Development Kit documentation, [Use the web interface](https://adk.dev/runtime/web-interface/) (retrieved 2026-12-06: event history, state inspection, local `.adk` session storage by default, development only).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: released 2026-12-03, requires Python 3.11 or later; the version this lesson's code was run against, including the `No root_agent found` lookup order and the `--type=config` warning).

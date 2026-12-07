@@ -1072,7 +1072,7 @@ var FlowKit = (function () {
 var SPEC = {
   title: "One helpdesk turn as a trace. invoke_workflow is the root span and invoke_agent its child. Under invoke_agent, model call 1 (generate_content) yields event 1, the function call; execute_tool lookup_ticket yields event 2, the function response; model call 2 yields event 3, the final text. On slow ticket T-1043 the tool span holds 1,201 ms and starts 1 ms after the model span, which stays open until the tool finishes. Finished spans go to the OpenTelemetry provider's exporters, and with --otel_to_cloud to Cloud Trace",
   brief: "One helpdesk turn as a trace: the spans ADK opens for the workflow, the agent, its model calls and its tool call, and the events they yield.",
-  cellWidth: 156,
+  cellWidth: 148,
   density: "compact",
   intro: "An employee asks \"What's the status of T-1042?\" and ADK writes one trace for the invocation. Press Step to see which span opens when, and which event each one yields.",
   predict: {
@@ -1092,7 +1092,7 @@ var SPEC = {
     { id: "ex", title: "Export", hue: "gold" },
   ],
   nodes: [
-    { id: "wf", label: "invoke_workflow", sub: "the root span", icon: "flow", zone: "tr", at: [0, 0] },
+    { id: "wf", label: "Root span", sub: "invoke_workflow", icon: "flow", zone: "tr", at: [0, 0] },
     { id: "ag", label: "invoke_agent", sub: "helpdesk", icon: "agent", zone: "tr", at: [2, 0] },
     { id: "gc1", label: "Model call 1", sub: "generate_content", icon: "chip", zone: "tr", hue: "violet", at: [1, 1] },
     { id: "tl", label: "execute_tool", sub: "lookup_ticket", icon: "tool", zone: "tr", at: [2, 1] },

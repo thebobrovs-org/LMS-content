@@ -330,8 +330,8 @@ you have no key.
 
 ## Sources
 
-- Google, Agent Development Kit documentation, [Artifacts](https://github.com/google/adk-docs/blob/main/docs/artifacts/index.md) (retrieved 2026-12-06: artifacts as `types.Part` with `inline_data`, `save_artifact` and `load_artifact` on the context, versions from 0 and latest by default, session and `user:` namespaces, listing behaviour, `InMemoryArtifactService` and `GcsArtifactService`, `LoadArtifactsTool`).
+- Google, Agent Development Kit documentation, [Artifacts](https://adk.dev/artifacts/) (retrieved 2026-12-06: artifacts as `types.Part` with `inline_data`, `save_artifact` and `load_artifact` on the context, versions from 0 and latest by default, session and `user:` namespaces, listing behaviour, `InMemoryArtifactService` and `GcsArtifactService`, `LoadArtifactsTool`).
 - Google, Agent Development Kit, [adk-python save_files_as_artifacts_plugin.py](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/save_files_as_artifacts_plugin.py) (version 2.16.0: saves `inline_data` parts named by `display_name`, replaces them with an `[Uploaded Artifact: ...]` placeholder, 20 MB limit, warns when no artifact service is set).
 - Google, Agent Development Kit, [adk-python context.py](https://github.com/google/adk-python/blob/main/src/google/adk/agents/context.py) (version 2.16.0: `load_artifact`, `save_artifact` recording `artifact_delta`, and the "Artifact service is not initialized." error).
-- Google, Agent Development Kit documentation, [Command line](https://github.com/google/adk-docs/blob/main/docs/runtime/command-line.md) (retrieved 2026-12-06: `--artifact_service_uri` and the per-agent local storage default).
+- Google, Agent Development Kit documentation, [Command line](https://adk.dev/runtime/command-line/) (retrieved 2026-12-06: `--artifact_service_uri` and the per-agent local storage default).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the steps were run against with a scripted model: the placeholder in the stored message, the artifact deltas, versions 0 and 1, the `user:` listing).

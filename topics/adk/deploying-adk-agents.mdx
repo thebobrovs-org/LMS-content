@@ -85,7 +85,7 @@ provides sessions, memory, artifacts, credentials, identity and scaling.
 
 <Figure
   src="/media/adk-deploy-runtimes.svg"
-  alt="Table comparing local, Agent Runtime and Cloud Run. Sessions: memory or .adk files locally; Agent Platform Sessions wired in on Agent Runtime; memory:// on Cloud Run unless you pass a session URI. Memory: in-memory locally; Memory Bank on Agent Runtime; none on Cloud Run unless configured. Artifacts: not durable on either runtime unless you pass a gs:// URI. Credentials: an API key or your login locally, the agent's or service's identity in the cloud. Identity: you, the Reasoning Engine service agent or a custom service account, the Compute default account or a custom one. Scaling: one process, managed query methods, container instances."
+  alt="Table comparing local, Agent Runtime and Cloud Run. Sessions: memory or .adk files locally; Agent Platform Sessions wired in on Agent Runtime; memory:// on Cloud Run unless you pass a session URI. Memory: in-memory locally; Memory Bank on Agent Runtime; none on Cloud Run unless configured. Artifacts: not durable on either runtime unless you pass a gs:// URI. Credentials: an API key or your login locally, the agent's or service's identity in the cloud. Identity: you; the Reasoning Engine service agent, a custom service account or Agent Identity; the Compute default account, a custom one or Agent Identity. Scaling: one process, managed query methods, container instances."
   caption="What the runtime provides and what you must configure. Amber cells are lost or missing in production unless you set them."
   width={760}
 />
@@ -208,10 +208,14 @@ Several things happen without flags:
   environment variable of the deployed agent. A development key left in `.env` would ship with it, which is
   why step 1 removed it.
 - **It runs as a service agent** shared by every agent in the project, unless you
-  pass `--service_account` ([Securing ADK agents in code](/topics/adk/securing-adk-agents/)
-  does). A service agent is a service account that Google creates and manages
-  for a Google Cloud service; here, the AI Platform Reasoning Engine Service
-  Agent.
+  choose another identity. A service agent is a service account that Google
+  creates and manages for a Google Cloud service; here, the AI Platform
+  Reasoning Engine Service Agent. There are two alternatives, and
+  [Securing ADK agents in code](/topics/adk/securing-adk-agents/) sets up both:
+  `--service_account` runs the agent as a custom service account you create,
+  and <Term id="agent identity">Agent Identity</Term> (Preview) gives this one
+  instance a principal of its own when `helpdesk/.agent_engine_config.json`
+  holds `{ "identity_type": "AGENT_IDENTITY" }`.
 
 To ship a new version later, update the same instance instead of creating
 another one: `--agent_engine_id=<id>`, or `--update_if_exists` to find it by
@@ -399,11 +403,12 @@ project with billing.
 
 ## Sources
 
-- Google, Agent Development Kit documentation, [Deploy to Cloud Run](https://github.com/google/adk-docs/blob/main/docs/deploy/cloud-run.md) (retrieved 2026-12-06: `adk deploy cloud_run` options, in-memory fallback without service URIs, gcloud flags after `--`, `requirements.txt`, identity-token access, Cloud Build permissions).
-- Google, Agent Development Kit documentation, [Deploy to Agent Runtime](https://github.com/google/adk-docs/blob/main/docs/deploy/agent-runtime/deploy.md) (retrieved 2026-12-06: `adk deploy agent_engine`, project setup, the resource id and query URL).
-- Google, Agent Development Kit documentation, [Test deployed agents in Agent Runtime](https://github.com/google/adk-docs/blob/main/docs/deploy/agent-runtime/test.md) (retrieved 2026-12-06: `async_create_session` on `:query`, `async_stream_query` on `:streamQuery?alt=sse`, deleting with `force=True`).
-- Google, Agent Development Kit documentation, [Deploy to Agent Runtime with Agents CLI](https://github.com/google/adk-docs/blob/main/docs/deploy/agent-runtime/agents-cli.md) (retrieved 2026-12-06: `agents-cli scaffold enhance --deployment-target agent_runtime`, `agents-cli deploy`).
-- Google, Agent Development Kit documentation, [Deploy to GKE](https://github.com/google/adk-docs/blob/main/docs/deploy/gke.md) (retrieved 2026-12-06: `adk deploy gke`, the default Kubernetes service account and the Agent Platform User role).
+- Google Cloud, [Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity) (last updated 2026-12-07: `{ "identity_type": "AGENT_IDENTITY" }` in `.agent_engine_config.json`, read by `adk deploy agent_engine`; without it the agent keeps using a service account). [Create and deploy an agent with Agent Identity](https://docs.cloud.google.com/iam/docs/create-and-deploy-agent) (last updated 2026-12-04: Preview).
+- Google, Agent Development Kit documentation, [Deploy to Cloud Run](https://adk.dev/deploy/cloud-run/) (retrieved 2026-12-06: `adk deploy cloud_run` options, in-memory fallback without service URIs, gcloud flags after `--`, `requirements.txt`, identity-token access, Cloud Build permissions).
+- Google, Agent Development Kit documentation, [Deploy to Agent Runtime](https://adk.dev/deploy/agent-runtime/deploy/) (retrieved 2026-12-06: `adk deploy agent_engine`, project setup, the resource id and query URL).
+- Google, Agent Development Kit documentation, [Test deployed agents in Agent Runtime](https://adk.dev/deploy/agent-runtime/test/) (retrieved 2026-12-06: `async_create_session` on `:query`, `async_stream_query` on `:streamQuery?alt=sse`, deleting with `force=True`).
+- Google, Agent Development Kit documentation, [Deploy to Agent Runtime with Agents CLI](https://adk.dev/deploy/agent-runtime/agents-cli/) (retrieved 2026-12-06: `agents-cli scaffold enhance --deployment-target agent_runtime`, `agents-cli deploy`).
+- Google, Agent Development Kit documentation, [Deploy to GKE](https://adk.dev/deploy/gke/) (retrieved 2026-12-06: `adk deploy gke`, the default Kubernetes service account and the Agent Platform User role).
 - Google, Agent Development Kit, [`cli_deploy.py` and `_dockerfile_template.py` in google-adk 2.16.0](https://github.com/google/adk-python/tree/main/src/google/adk/cli) (read 2026-12-06 in the installed package: `memory://` defaults on Cloud Run, `agentengine://<resource>` for sessions and memory on Agent Runtime, `.env` forwarded as runtime environment variables, ignore files, the `python:3.11-slim` base image and the `google-adk[a2a]` install, `--update-env-vars` managed by ADK).
 - Google, Agents CLI documentation, [CLI reference](https://google.github.io/agents-cli/cli/) (retrieved 2026-12-06: `eval run` exits 1 on a missed threshold).
 - Google, Agents CLI documentation, Migrate eval datasets (`docs/src/reference/eval-dataset-migration.md` in the [agents-cli repository](https://github.com/google/agents-cli), read 2026-12-07: `scaffold upgrade` converts legacy `*.evalset.json` files under `tests/eval/evalsets/` only).

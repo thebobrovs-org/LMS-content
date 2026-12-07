@@ -401,6 +401,44 @@ short-lived access tokens in memory.
 </Step>
 </Steps>
 
+**On Google Cloud, a managed alternative.** Everything above runs anywhere: you
+hold the OAuth client, ADK runs the exchange, and your credential service keeps
+the tokens. The <Term id="agent identity">Agent Identity</Term> auth manager
+(Preview, ADK Python 1.30 and later) moves that work to Google Cloud. You create
+an auth provider in the project for the calendar, with its OAuth client. Google
+then stores the configuration, issues and refreshes the tokens, and logs every
+access for audit. In the agent, the tool names the provider instead of an
+OAuth scheme and credential:
+
+```python
+# pip install "google-adk[agent-identity]==2.16.0"
+from google.adk.auth import AuthConfig
+from google.adk.auth.credential_manager import CredentialManager
+from google.adk.integrations.agent_identity import GcpAuthProvider, GcpAuthProviderScheme
+from google.adk.tools.authenticated_function_tool import AuthenticatedFunctionTool
+
+CredentialManager.register_auth_provider(GcpAuthProvider())   # once per process
+
+calendar_auth = GcpAuthProviderScheme(
+    name="projects/PROJECT_ID/locations/LOCATION/authProviders/calendar",
+    continue_uri="https://helpdesk.example.com/oauth/continue",  # your app's handler, 3-legged only
+)
+find_free_slots_tool = AuthenticatedFunctionTool(
+    func=find_free_slots,
+    auth_config=AuthConfig(auth_scheme=calendar_auth),
+    response_for_auth_required={"status": "pending", "message": "Waiting for the user to allow calendar access."},
+)
+```
+
+The pause looks the same to the client: an `adk_request_credential` call with
+an `auth_uri` to open. The resume is different. After consent the provider
+redirects to your `continue_uri`, and your handler finalizes the credential
+with the Agent Identity credentials API. The client then sends the function
+response with no authorization code, and ADK checks whether consent succeeded.
+The caller needs the `agentidentity.user` role. Use it when the agent runs on
+Google Cloud and you would rather not run token storage yourself. The offline
+exchange in this lesson shows the mechanics it hides.
+
 **Run it yourself.** Part 4 of the chapter 3
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-02-tools.ipynb)
 restarts the device service with a key, attaches it, starts the test OAuth
@@ -428,7 +466,8 @@ Secret Manager and service account snippets above are the parts that do.
 
 ## Sources
 
-- Google, Agent Development Kit documentation, [Authenticating with tools](https://github.com/google/adk-docs/blob/main/docs/tools-custom/authentication.md) (retrieved 2026-12-07: `AuthScheme` and `AuthCredential`, `token_to_scheme_credential`, service account helpers and scopes, the Google OAuth URLs, the `adk_request_credential` event, appending a registered `redirect_uri`, sending back `auth_response_uri`, `Runner(credential_service=...)` with `InMemoryCredentialService` and `SessionStateCredentialService` as experimental, the warning about tokens in session state, the experimental `AuthenticatedFunctionTool`).
-- Google, Agent Development Kit documentation, [Secret Manager](https://github.com/google/adk-docs/blob/main/docs/integrations/secret-manager.md) (retrieved 2026-12-07: `SecretManagerClient` and `get_secret` with a secret version resource name, installed through an ADK extra).
+- Google, Agent Development Kit documentation, [Authenticating with tools](https://adk.dev/tools-custom/authentication/) (retrieved 2026-12-07: `AuthScheme` and `AuthCredential`, `token_to_scheme_credential`, service account helpers and scopes, the Google OAuth URLs, the `adk_request_credential` event, appending a registered `redirect_uri`, sending back `auth_response_uri`, `Runner(credential_service=...)` with `InMemoryCredentialService` and `SessionStateCredentialService` as experimental, the warning about tokens in session state, the experimental `AuthenticatedFunctionTool`).
+- Google, Agent Development Kit documentation, [Secret Manager](https://adk.dev/integrations/secret-manager/) (retrieved 2026-12-07: `SecretManagerClient` and `get_secret` with a secret version resource name, installed through an ADK extra).
 - Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/authenticated_function_tool.py`, `auth/auth_handler.py`, `auth/auth_preprocessor.py`, `auth/credential_manager.py`, `auth/credential_service/in_memory_credential_service.py`, `integrations/secret_manager/secret_client.py`, `tools/mcp_tool/mcp_toolset.py`, `tools/mcp_tool/mcp_tool.py`, `cli/fast_api.py` and the bundled dev UI, and the package metadata (read 2026-12-07: `McpToolset`'s `auth_scheme`, `auth_credential` and `header_provider` and the `Bearer` header it sends, the hidden `credential` parameter, `response_for_auth_required`, the paused tool rerun on the function response before the next model call and the exchanged token saved to the credential service, the authorization URL parameters, `google-cloud-secret-manager` declared in the `gcp`, `all` and `test` extras, the in-memory credential service the API server creates, the dev UI opening the `authUri` itself).
+- Google, Agent Development Kit documentation, [Agent Identity Auth Manager for ADK](https://adk.dev/integrations/agent-identity/) (retrieved 2026-12-07: Preview, ADK Python 1.30.0 and later, the `agent-identity` extra, `GcpAuthProvider` registered with `CredentialManager`, `GcpAuthProviderScheme` with the auth provider's resource name and a `continue_uri` for 3-legged flows, the finalize call, resuming without an authorization code, the `agentidentity.user` role). The snippet was constructed against google-adk 2.16.0 with that extra installed.
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version this lesson's code was run against with a test OAuth provider and the offline stand-in model: the 401 without a key, the `adk_request_credential` event and its arguments, the redirect with a code, the resumed result, and no second consent with a credential service).

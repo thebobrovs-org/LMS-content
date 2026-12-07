@@ -46,6 +46,36 @@ quiz:
       - "The agent does extra work; find the new tool calls"
     answer: 2
     explanation: "The quality criteria say the agent still gets it right; the efficiency trend says it now costs more to do so. In the notebook the change was one \"double-check\" sentence that made the agent look every ticket up twice. A simulated user does vary, so compare over several runs, but a jump this consistent across cases points at the agent; then check whether the new calls are needed."
+  - id: one-statement-rubric
+    objective: write-rubric
+    question: "A rubric reads \"The agent is helpful and polite, and resets a password only with an open ticket.\" Its verdicts flip between runs of the same conversation. What is the best fix?"
+    choices:
+      - "Raise the judge's num_samples until the majority settles"
+      - "Split it into one statement per rubric; check the ticket rule in code"
+      - "Lower the rubric criterion's threshold to 0.5"
+      - "Move the sentence into the agent's instruction"
+    answer: 1
+    explanation: "One rubric, one checkable statement: a judge can't give one verdict on three claims. The reset rule can be stated exactly, so a custom metric checks it on the actual turns without a judge. More samples or a lower threshold only blur the verdict, and the instruction is a request to the agent, not a check."
+  - id: turn-cap
+    objective: write-scenario
+    question: "A simulated user keeps rephrasing, and its conversations run until ADK stops them at 20 turns. What sets that cap?"
+    choices:
+      - "num_runs in the adk eval command"
+      - "The length of the scenario's starting_prompt"
+      - "max_allowed_invocations in user_simulator_config"
+      - "num_samples in the rubric judge's options"
+    answer: 2
+    explanation: "user_simulator_config.max_allowed_invocations caps a simulated conversation; its default is 20. Set it to what a real conversation should need, and treat a case that hits it as a finding: the agent may be looping or failing to finish. num_runs repeats cases, and num_samples is how many verdicts a judge samples."
+  - id: policy-as-code
+    objective: write-rubric
+    question: "Policy: reset_password may run only after lookup_ticket has found an open ticket. Which check judges this reliably in simulated cases?"
+    choices:
+      - "A rubric criterion that a judge model scores"
+      - "tool_trajectory_avg_score with the expected calls"
+      - "A custom metric that reads the actual turns"
+      - "The hallucinations criterion on the final answer"
+    answer: 2
+    explanation: "The rule is exact, so code can check it on the actual turns, the same way every run, with no judge. A rubric would work but adds a model's variance to a rule you can state precisely. A trajectory score needs expected turns, which a scenario doesn't have, so it is not evaluated; hallucination checks look at whether claims are grounded, not at tool order."
 status: published
 updated: "2026-12-06"
 ---
@@ -389,8 +419,8 @@ plays the user and the rubric criteria run too.
 
 ## Sources
 
-- Google, Agent Development Kit documentation, [User simulation](https://github.com/google/adk-docs/blob/main/docs/evaluate/user-sim.md) (retrieved 2026-12-06: `ConversationScenario`, pre-built and custom personas, `violation_rubrics`, `adk eval_set add_eval_case`, `user_simulator_config`).
-- Google, Agent Development Kit documentation, [Evaluation criteria](https://github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md) (retrieved 2026-12-06: which criteria support user simulation, rubric-based and multi-turn criteria, `per_turn_user_simulator_quality_v1`, efficiency criteria as informational and always on).
-- Google, Agent Development Kit documentation, [Custom metrics](https://github.com/google/adk-docs/blob/main/docs/evaluate/custom_metrics.md) (retrieved 2026-12-06: the function signature and `custom_metrics` config).
+- Google, Agent Development Kit documentation, [User simulation](https://adk.dev/evaluate/user-sim/) (retrieved 2026-12-06: `ConversationScenario`, pre-built and custom personas, `violation_rubrics`, `adk eval_set add_eval_case`, `user_simulator_config`).
+- Google, Agent Development Kit documentation, [Evaluation criteria](https://adk.dev/evaluate/criteria/) (retrieved 2026-12-06: which criteria support user simulation, rubric-based and multi-turn criteria, `per_turn_user_simulator_quality_v1`, efficiency criteria as informational and always on).
+- Google, Agent Development Kit documentation, [Custom metrics](https://adk.dev/evaluate/custom_metrics/) (retrieved 2026-12-06: the function signature and `custom_metrics` config).
 - Google, Agent Development Kit, [adk-python source: `evaluation/`](https://github.com/google/adk-python/tree/main/src/google/adk/evaluation) (read at version 2.16.0 on 2026-12-06: the default simulator and judge models, the 20-turn cap, the stop signal, reference criteria raising without expected turns, the multi-turn criteria going through the Vertex AI facade).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson ran against offline, with a scripted user and model: the conversation, the custom metric with and without the guard, and the efficiency table above. The judged criteria and a Gemini-played user were not run.)

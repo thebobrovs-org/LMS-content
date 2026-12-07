@@ -317,5 +317,8 @@
     "definition": "A visual tool in which agents and workflows are configured rather than programmed, such as Workflow Builder and CX Agent Studio on Google Cloud, or n8n. Suited to teams who maintain the agent without writing code.",
     "href": "https://docs.cloud.google.com/gemini/enterprise/docs/workflow-builder",
     "linkLabel": "Workflow Builder"
+  },
+  "agent identity": {
+    "definition": "A principal of its own for one deployed agent on Google Cloud, based on SPIFFE, with certificate-bound credentials. You grant roles to it directly, it is not shared with other agents, and audit logs name the agent. In Preview on Agent Runtime and Cloud Run."
   }
 }
