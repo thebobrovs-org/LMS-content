@@ -1,0 +1,335 @@
+---
+title: Tracing ADK agents
+summary: Turn on ADK's OpenTelemetry traces, metrics and logs, map a turn's span tree to its events, and use it to find a slow tool call and a loop in the helpdesk.
+tags: [adk, agents, observability, opentelemetry, tracing]
+difficulty: advanced
+estimatedMinutes: 40
+level: 400
+prerequisites: [adk/deploying-adk-agents, adk/runner-and-events]
+relatedTo: [agentic-ai/agent-observability-troubleshooting]
+objectives:
+  - id: enable-tracing
+    statement: "Enable traces, metrics and logs for a deployed agent."
+  - id: read-span-tree
+    statement: "Map an invocation's spans to its agent, model and tool steps."
+  - id: diagnose-from-trace
+    statement: "Find a slow span, a repeated call or a failure from a trace."
+flashcards:
+  - id: trace-vs-span
+    objective: read-span-tree
+    front: In an ADK trace, what is one trace and what is one span?
+    back: "One trace is one invocation: a user message and everything the agent did for it. Each operation inside it is a span: `invoke_workflow` and `invoke_agent` for the runtime and the agent, `generate_content <model>` for each model call, `execute_tool <tool>` for each tool call, nested under the span that started them."
+  - id: loop-signature
+    objective: diagnose-from-trace
+    front: What does a tool loop look like in a trace?
+    back: "The same `execute_tool` span repeated under one `invoke_agent`, each followed by another `generate_content` with a larger input token count, often ending in an error when `max_llm_calls` stops the run. On a dashboard, the `gen_ai.invoke_agent.tool_calls` metric jumps for that agent."
+  - id: what-to-log
+    objective: enable-tracing
+    front: What should the helpdesk's own logs contain, and what not?
+    back: "Decisions and ids: which tool ran, its outcome, the invocation and session ids. Not the prompts, tool arguments or replies, which carry users' data. ADK leaves prompt content out of its telemetry by default; turning capture on records what users said."
+quiz:
+  - id: which-span-for-slow
+    objective: diagnose-from-trace
+    question: "A trace of a 1.2 s turn shows: generate_content 1202 ms, execute_tool lookup_ticket 1201 ms starting 1 ms after it, and a second generate_content of 1 ms. Where did the time go?"
+    choices:
+      - "To the model: the first generate_content span is the longest one in the trace"
+      - "To lookup_ticket: the model span stays open while the tool it requested runs, so the tool span holds the time"
+      - "Split evenly: the model and the tool each took about 600 ms"
+    answer: 1
+    explanation: "In ADK 2.16.0 a model call's span stays open until the tool calls it asked for have run, so its duration includes theirs. The tool span starts 1 ms after the model span, which is all the time the model took to ask for the call, and runs for 1201 ms. Read each span's own bar, not the longest one."
+  - id: what-not-to-log
+    objective: enable-tracing
+    question: "To debug wrong answers in production, a teammate proposes setting OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true on the deployed helpdesk permanently. What is the problem?"
+    choices:
+      - "None: ADK redacts personal data from captured content automatically"
+      - "It records employees' prompts and the agent's replies in logs and, depending on the value, in exported spans, so user data lands in your observability backends"
+      - "It disables tracing, because content capture and span export cannot run together"
+    answer: 1
+    explanation: "Prompt content is elided by default for exactly this reason. Turning capture on stores what users typed (names, ticket details, sometimes passwords) wherever logs and traces go. Log decisions and ids by default; if you must capture content, scope it to one run with RunConfig.telemetry and keep that data under the same policy as the conversations themselves. ADK does not redact captured content for you, and capture does not disable tracing."
+  - id: provider-already-set
+    objective: enable-tracing
+    question: "Your service already configures its own OpenTelemetry TracerProvider at startup, then calls maybe_set_otel_providers with ADK's Google Cloud exporters. No ADK spans reach Cloud Trace. Why?"
+    choices:
+      - "maybe_set_otel_providers does not replace a tracer provider that is already set, so ADK's exporters were never registered"
+      - "ADK only traces agents started with adk web"
+      - "Cloud Trace rejects spans that use the GenAI semantic conventions"
+    answer: 0
+    explanation: "A process has one global tracer provider. maybe_set_otel_providers leaves an existing one alone (and OpenTelemetry warns), so either add your exporters to the provider you created or let ADK create it. ADK's spans go to whatever provider is global, whether the agent runs in adk web, adk api_server or your own Runner."
+status: published
+updated: "2026-12-07"
+---
+
+## Nobody is watching adk web in production
+
+When an employee reports that the helpdesk "was slow and then said something
+wrong", there is no dev UI to open. The record of which model and tool calls
+happened, in what order and how long each took, is the trace. ADK writes one for
+every invocation through <Term>OpenTelemetry</Term>, the open standard most
+observability backends read.
+
+[Agent observability and troubleshooting](/topics/agentic-ai/agent-observability-troubleshooting/)
+teaches how to read a trace and which failure each pattern points to. This lesson
+switches the telemetry on for the helpdesk, reads real spans from it, and finds
+the two bugs that lesson describes: a slow tool and a loop.
+
+- A <Term>trace</Term> is one invocation: one user message and everything the
+  agent did for it.
+- A <Term>span</Term> is one operation inside it, nested under the operation that
+  started it.
+- **Metrics** are counts and durations aggregated over many invocations, cheap to
+  keep and to alert on. **Logs** are individual records of what happened.
+
+## Instrument the helpdesk
+
+<Steps>
+<Step id="enable-telemetry" title="Turn on telemetry and read the spans" objective="enable-tracing">
+
+ADK emits spans and metrics as soon as OpenTelemetry has a tracer provider and a
+meter provider. `maybe_set_otel_providers` creates them with the processors you
+pass. For a first look, use OpenTelemetry's in-memory exporters, which you can
+read from Python:
+
+```python
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.sdk.metrics.export import InMemoryMetricReader
+from google.adk.telemetry.setup import maybe_set_otel_providers, OTelHooks
+
+spans = InMemorySpanExporter()
+metrics = InMemoryMetricReader()
+maybe_set_otel_providers([OTelHooks(span_processors=[SimpleSpanProcessor(spans)],
+                                    metric_readers=[metrics])])
+```
+
+Call it once, before the first run: a process has one tracer provider, and
+`maybe_set_otel_providers` does not replace one that is already set. Then run the
+helpdesk with a Runner as in chapter 1 and print the finished spans as a tree
+(the notebook's `print_trace` helper indents each span under its parent and adds
+its start offset and duration). For "What's the status of T-1042?":
+
+```text
+invoke_workflow helpdesk               +    0 ms     56 ms
+  invoke_agent helpdesk                +    2 ms     53 ms
+    generate_content scripted-helpdesk +   32 ms     21 ms  tokens in=88 out=12
+    execute_tool lookup_ticket         +   51 ms      1 ms
+    generate_content scripted-helpdesk +   54 ms      1 ms  tokens in=114 out=11
+```
+
+The notebook's stand-in model reports rough token counts; Gemini reports real
+ones on the same attributes (`gen_ai.usage.input_tokens` and `output_tokens`).
+
+</Step>
+<Step id="map-spans-to-events" title="Map the spans to the events" objective="read-span-tree">
+
+Every span has a counterpart in the event stream from chapter 1.
+
+<Figure
+  src="/media/adk-trace-span-tree.svg"
+  alt="Trace waterfall for T-1043: invoke_workflow and invoke_agent span 1.2 seconds; the first generate_content starts at 4 ms and stays open, hatched, until the tool finishes; execute_tool lookup_ticket takes 1201 ms; the second generate_content takes 1 ms. Labels connect the first model call to event 1, the function call; the tool to event 2, the function response; and the second model call to event 3, the final text."
+  caption="The span tree of one turn. The first model call yields the function call, the tool span yields the function response, the second model call yields the final text."
+  width={760}
+/>
+
+| Span | What it is | Event it produces |
+|---|---|---|
+| `invoke_workflow helpdesk` | ADK 2.0's workflow runtime running the agent as a node; the trace's root | none of its own |
+| `invoke_agent helpdesk` | the agent's turn, with `gen_ai.agent.name` and `gen_ai.conversation.id` (the session id) | none of its own |
+| `generate_content <model>` | one model call, with the model name and token usage | the function call, or the final text |
+| `execute_tool lookup_ticket` | one tool call, with `gen_ai.tool.name` and the call id | the function response |
+
+With several agents (chapter 5) each gets its own `invoke_agent` span, so a trace
+shows which agent made which call. By default no span carries the prompt, the
+tool arguments or the reply: ADK leaves message content out of telemetry until
+you turn capture on (see "What goes wrong").
+
+</Step>
+<Step id="export-to-cloud" title="Send traces, metrics and logs to Google Cloud" objective="enable-tracing">
+
+This step needs a Google Cloud project. Deployed agents turn on export with one
+flag:
+
+```bash
+adk deploy agent_engine --project=your-project-id --region=us-central1 \
+  --agent_engine_id=RESOURCE_ID --otel_to_cloud helpdesk
+
+adk deploy cloud_run --project=your-project-id --region=us-central1 \
+  --service_name=helpdesk --session_service_uri=agentengine://RESOURCE_ID \
+  --otel_to_cloud helpdesk
+```
+
+On Cloud Run and GKE the flag adds `--otel_to_cloud` to the server's command and
+the `gcp` and `otel-gcp` extras to the image (lesson 7.1 showed the generated
+`CMD`); the server then exports traces, metrics and logs through Google Cloud's
+Telemetry API to Cloud Trace, Cloud Monitoring and Cloud Logging. On Agent
+Runtime it sets `GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY=true` and, unless you
+set it, `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`. The older
+`--trace_to_cloud` flag is deprecated for Agent Runtime.
+
+Locally, `adk web --otel_to_cloud` does the same, and your own process can
+register the Google Cloud exporters instead of the in-memory ones:
+
+```python
+from google.adk.telemetry.google_cloud import get_gcp_exporters
+from google.adk.telemetry.setup import maybe_set_otel_providers
+
+maybe_set_otel_providers([get_gcp_exporters(enable_cloud_tracing=True, enable_cloud_metrics=True,
+                                            enable_cloud_logging=True)])
+```
+
+The identity that sends the data needs the Cloud Telemetry Writer role
+(`roles/telemetry.writer`), which covers traces, metrics and logs.
+
+</Step>
+<Step id="find-slow-span" title="Find the slow span" objective="diagnose-from-trace">
+
+Closed tickets come from a slow archive. Ask about T-1043:
+
+```text
+invoke_workflow helpdesk               +    0 ms   1209 ms
+  invoke_agent helpdesk                +    3 ms   1206 ms
+    generate_content scripted-helpdesk +    4 ms   1202 ms  tokens in=88 out=12
+    execute_tool lookup_ticket         +    5 ms   1201 ms
+    generate_content scripted-helpdesk + 1208 ms      1 ms  tokens in=116 out=13
+```
+
+Two spans claim about 1.2 s, and only one of them did the work. In ADK 2.16.0 a
+`generate_content` span stays open while the tool calls it requested run, so its
+duration includes theirs. Read where each span starts: the tool span starts 1 ms
+after the model span, which is all the model needed to ask for the call, and then
+holds 1201 ms. The slow step is the archive lookup. Fix it in the tool (cache
+closed tickets, or set a timeout), not in the prompt.
+
+With Gemini, the time between a model span's start and its first tool span's
+start is the model's own latency; that is the number to compare when you try a
+smaller model or context caching (chapter 3).
+
+</Step>
+<Step id="find-the-loop" title="Find the loop" objective="diagnose-from-trace">
+
+The knowledge base has no printer article, and the stand-in model, like a real
+model that is told to be thorough, keeps searching. Cap the run with `RunConfig`
+so the loop cannot run up a bill (the default cap is 500 model calls per run):
+
+```python
+from google.adk.agents.run_config import RunConfig
+
+run_config = RunConfig(max_llm_calls=5)
+# pass run_config=run_config to runner.run_async(...)
+```
+
+The run ends with an `LlmCallsLimitExceededError` ("Max number of llm calls
+limit of 5 exceeded"), and the trace shows why:
+
+```text
+invoke_workflow helpdesk               +    0 ms     25 ms  ERROR LlmCallsLimitExceededError
+  invoke_agent helpdesk                +    2 ms     19 ms  ERROR LlmCallsLimitExceededError
+    generate_content scripted-helpdesk +    4 ms      2 ms  tokens in=89 out=12
+    execute_tool search_kb             +    5 ms      0 ms
+    generate_content scripted-helpdesk +    7 ms      2 ms  tokens in=103 out=12
+    execute_tool search_kb             +    8 ms      0 ms
+    generate_content scripted-helpdesk +   11 ms      2 ms  tokens in=118 out=12
+    execute_tool search_kb             +   11 ms      0 ms
+    generate_content scripted-helpdesk +   14 ms      1 ms  tokens in=132 out=12
+    execute_tool search_kb             +   15 ms      0 ms
+    generate_content scripted-helpdesk +   16 ms      2 ms  tokens in=146 out=12
+    execute_tool search_kb             +   17 ms      0 ms
+```
+
+Repeated `execute_tool search_kb` spans under one `invoke_agent`, each followed
+by a model call whose input grows, ending in an error status: that is the
+signature of a loop. The cap is a safety net. The fix is a tool result that
+tells the model what to do next, such as
+`{"status": "not_found", "next_step": "offer to file a ticket"}`, or an
+instruction that says to stop after one empty search.
+
+</Step>
+<Step id="metrics-and-logs" title="Watch metrics and log decisions" objective="enable-tracing">
+
+Traces explain one turn; metrics show trends without opening any. The same runs
+recorded, among others:
+
+```text
+gen_ai.execute_tool.duration           {'name': 'lookup_ticket'}  count=2  sum=1.202  max=1.201
+gen_ai.execute_tool.duration           {'name': 'search_kb'}  count=5  sum=0.001  max=0.000
+gen_ai.invoke_agent.inference_calls    {}  count=3  sum=9.000  max=5.000
+gen_ai.invoke_agent.tool_calls         {}  count=3  sum=7.000  max=5.000
+```
+
+`gen_ai.execute_tool.duration` per tool finds the slow archive;
+`gen_ai.invoke_agent.tool_calls` with a maximum of 5 where a normal turn makes
+one is the loop. In Cloud Monitoring, alert on both.
+
+For your own logs, write decisions and ids, never prompts or arguments. A plugin
+(chapter 4) sees every tool call:
+
+```python
+import json, sys
+from google.adk.plugins.base_plugin import BasePlugin
+
+class ToolAuditPlugin(BasePlugin):
+    def __init__(self):
+        super().__init__(name="tool_audit")
+
+    async def after_tool_callback(self, *, tool, tool_args, tool_context, result):
+        failed = isinstance(result, dict) and (result.get("status") == "error" or "error" in result)
+        print(json.dumps({"severity": "WARNING" if failed else "INFO", "message": f"tool {tool.name}",
+                          "event": "tool_call", "tool": tool.name, "outcome": "error" if failed else "ok",
+                          "invocation_id": tool_context.invocation_id,
+                          "session_id": tool_context.session.id}), file=sys.stdout)
+        return None
+```
+
+Register it on the `App` (`plugins=[ToolAuditPlugin()]`). On Cloud Run, a
+single-line JSON object on stdout becomes a structured log entry: its fields land
+in `jsonPayload`, and `severity` and `message` become the entry's severity and
+display text. A log-based metric then counts failures:
+
+```bash
+gcloud logging metrics create helpdesk_tool_errors \
+  --description="Helpdesk tool calls that failed" \
+  --log-filter='jsonPayload.event="tool_call" AND jsonPayload.outcome="error"'
+```
+
+The `invocation_id` in each line is also on the trace's spans
+(`gcp.vertex.agent.invocation_id`), so a log line leads you to its trace.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 2 of the chapter 7
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-07-ship.ipynb)
+prints these span trees and metrics from real ADK runs, offline. Then practise
+the reading on a longer trace:
+
+<Simulation id="trace-waterfall-explorer" />
+
+## What goes wrong
+
+- **No spans at all.** No tracer provider was registered, or one was set before
+  `maybe_set_otel_providers` ran, which then left it alone. Register the
+  exporters once, at startup, on the provider that is actually global.
+- **Spans vanish in short scripts.** Production exporters batch spans and send
+  them in the background; a script that exits right after the run can lose the
+  last batch. Call `force_flush()` on the tracer provider before exiting.
+- **The wrong span gets blamed.** A model span's duration includes the tools it
+  requested (above). Compare start offsets.
+- **User data in your logs.** `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`
+  set to `true` records prompt and response content on log events; `SPAN_ONLY` and
+  `SPAN_AND_EVENT` put it on exported spans too. `DEBUG` logging prints full model
+  requests. Keep production at `INFO` or `WARNING`, leave capture off, and if you
+  need content for one investigation, scope it to one run:
+  `RunConfig(telemetry=TelemetryConfig(capture_message_content=...))`.
+- **Export fails with permission errors.** The service's identity lacks
+  `roles/telemetry.writer`, or the image lacks the `gcp` and `otel-gcp` extras
+  (deploy with `--otel_to_cloud`, which adds them).
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Agent activity traces](https://github.com/google/adk-docs/blob/main/docs/observability/traces.md) (retrieved 2026-12-06: the span names `invoke_agent`, `invoke_workflow`, `execute_tool`, `generate_content` and their attributes, OTLP export, `--otel_to_cloud`, programmatic setup with `maybe_set_otel_providers` and `get_gcp_exporters`).
+- Google, Agent Development Kit documentation, [Agent activity metrics](https://github.com/google/adk-docs/blob/main/docs/observability/metrics.md) (retrieved 2026-12-06: `gen_ai.execute_tool.duration`, `gen_ai.invoke_agent.tool_calls`, `gen_ai.invoke_agent.inference_calls`, `gen_ai.client.token.usage`).
+- Google, Agent Development Kit documentation, [Agent activity logging](https://github.com/google/adk-docs/blob/main/docs/observability/logging.md) (retrieved 2026-12-06: prompt content elided by default, `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` values, `RunConfig.telemetry`, log levels and `DEBUG` content, `LoggingPlugin`).
+- Google, Agent Development Kit documentation, [Runtime configuration](https://github.com/google/adk-docs/blob/main/docs/runtime/runconfig.md) (retrieved 2026-12-06: `max_llm_calls` caps model calls per run, default 500).
+- Google, Agent Development Kit, [`telemetry/setup.py`, `telemetry/google_cloud.py` and `cli/api_server.py` in google-adk 2.16.0](https://github.com/google/adk-python/tree/main/src/google/adk/telemetry) (read 2026-12-06 in the installed package: an existing provider is not replaced; `--otel_to_cloud` enables traces, metrics and logs through telemetry.googleapis.com; Agent Runtime telemetry environment variables; schema v2 is the default).
+- Google Cloud, [OTLP with Google Cloud Observability](https://docs.cloud.google.com/stackdriver/docs/otlp/overview) (last updated 2026-11-25: the Cloud Telemetry Writer role `roles/telemetry.writer` lets an application write logs, metrics and traces).
+- Google Cloud, [Logging and viewing logs in Cloud Run](https://docs.cloud.google.com/run/docs/logging) (last updated 2026-12-03: single-line JSON on stdout or stderr is parsed into `jsonPayload`; `severity` and `message` are lifted out).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson's spans and metrics were recorded with, including the model span that stays open during its tool calls and the error status after `max_llm_calls`).

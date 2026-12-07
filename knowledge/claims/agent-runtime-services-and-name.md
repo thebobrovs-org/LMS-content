@@ -13,6 +13,7 @@ sources:
   - "planning/gcp-agentic-architect/path.md (approved 2026-11-17: Agent Engine became Agent Runtime; the former name itself is inferred from the agent-engine documentation paths, the agentengine:// URI scheme and the adk deploy agent_engine command, and wants a Google page that states it)"
 touches:
   - agentic-ai/deploying-agents
+  - adk/deploying-adk-agents
 tags: [agents, deployment, agent-runtime]
 terms: [Agent Runtime, Agent Engine, Sessions, Memory Bank]
 related: [concept/agent-runtime-choice]

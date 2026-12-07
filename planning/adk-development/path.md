@@ -128,6 +128,8 @@ and this path links to it for the "which and why"); not low-code agents
 
 ### Ch 7 · Ship and operate (L400, needs Google Cloud)
 
+> **Status:** 7.1, 7.2 and 7.3 are `published` (2026-12-07). Notebook: `notebooks/adk-07-ship.ipynb`.
+
 | ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
 |---|---|---|---|---|
 | 7.1 | `deploying-adk-agents` | Deploy the same agent to Agent Runtime and Cloud Run with managed sessions and memory, and promote it with Agents CLI. | deploying-agents, agents-cli | figure ★ + codelab |

@@ -83,6 +83,7 @@
       "math-infra/gradients-and-bandwidth"
     ],
     "guardrail-layers-flow": [
+      "adk/securing-adk-agents",
       "agentic-ai/guardrails-model-armor-hitl"
     ],
     "guardrail-visibility": [
@@ -171,6 +172,7 @@
       "ml-systems/why-tpus"
     ],
     "trace-waterfall-explorer": [
+      "adk/tracing-adk-agents",
       "agentic-ai/agent-observability-troubleshooting"
     ],
     "training-loop-explorer": [
