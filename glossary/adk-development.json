@@ -54,5 +54,56 @@
     "definition": "An open-source library that calls many model providers (OpenAI, Anthropic, Ollama and others) through one interface. ADK's LiteLlm model class uses it.",
     "href": "https://adk.dev/agents/models/litellm/",
     "linkLabel": "LiteLLM models in ADK"
+  },
+  "function tool": {
+    "definition": "A Python function given to an ADK agent as a tool. ADK builds the declaration the model sees from its name, docstring and type hints, and runs the function when the model calls it.",
+    "href": "https://adk.dev/tools-custom/function-tools/",
+    "linkLabel": "Function tools"
+  },
+  "tool context": {
+    "definition": "The ToolContext object ADK passes to a tool that declares it: session state, the user id, artifacts and credential requests. It is hidden from the model's declaration."
+  },
+  "retryconfig": {
+    "definition": "ADK 2's retry policy for a workflow node, including an LLM agent: which exceptions to retry, how many attempts and how long to wait. A retry reruns the whole node, model call included.",
+    "href": "https://adk.dev/graphs/retry/",
+    "linkLabel": "Retry"
+  },
+  "built-in tool": {
+    "definition": "A tool the model runs itself, such as Gemini's Google Search or code execution. ADK only adds it to the request; your code never executes it, and only supporting models accept it."
+  },
+  "openapi toolset": {
+    "definition": "An ADK toolset that reads an OpenAPI spec and generates one REST tool per operation, named from its operationId, with optional filtering and authentication.",
+    "href": "https://adk.dev/tools-custom/openapi-tools/",
+    "linkLabel": "OpenAPI tools"
+  },
+  "grounding": {
+    "definition": "Having the model answer from sources it retrieved, such as Google Search results, instead of from memory alone. A grounded response carries metadata listing the sources it used."
+  },
+  "mcp toolset": {
+    "definition": "ADK's McpToolset: a client that connects to one MCP server, lists its tools and offers them to the agent, optionally filtered.",
+    "href": "https://adk.dev/tools-custom/mcp-tools/",
+    "linkLabel": "MCP tools"
+  },
+  "stdio transport": {
+    "definition": "MCP over a local child process's standard input and output. The client starts and stops the server, which runs wherever the agent runs."
+  },
+  "streamable http": {
+    "definition": "MCP's HTTP transport for servers that run as their own service, reached at a URL. It replaced the older HTTP with Server-Sent Events transport."
+  },
+  "auth scheme": {
+    "definition": "How a service expects a tool to authenticate, such as an API key in a header, OAuth 2.0 or a service account. In ADK it is paired with a credential that supplies the values.",
+    "href": "https://adk.dev/tools-custom/authentication/",
+    "linkLabel": "Authenticating with tools"
+  },
+  "credential request": {
+    "definition": "The adk_request_credential function call ADK emits when a tool needs the user to grant access. The run pauses until the client sends back the result of the user's consent."
+  },
+  "skill": {
+    "definition": "A folder with a SKILL.md procedure and optional resources that an agent loads only when a task needs it. ADK follows the open Agent Skills format.",
+    "href": "https://adk.dev/skills/",
+    "linkLabel": "Skills for ADK agents"
+  },
+  "progressive disclosure": {
+    "definition": "Showing an agent a short summary of something first and the full content only when it uses it, so unused material costs almost no context."
   }
 }

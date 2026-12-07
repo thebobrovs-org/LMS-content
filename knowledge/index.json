@@ -9,6 +9,7 @@
       "agentic-ai/agent-identity-and-access"
     ],
     "adk-anatomy-explorer": [
+      "adk/function-tools",
       "agentic-ai/adk-agents-and-tools"
     ],
     "agent-credential-flow": [
@@ -98,6 +99,7 @@
       "math-infra/tensor-shapes"
     ],
     "mcp-routes-explorer": [
+      "adk/mcp-toolsets",
       "agentic-ai/mcp-tools-and-integrations"
     ],
     "memory-timeline-flow": [
@@ -117,6 +119,7 @@
       "ml-systems/tpu-chip-systolic-array"
     ],
     "oauth-consent-pause": [
+      "adk/authenticated-tools",
       "agentic-ai/agent-auth-oauth"
     ],
     "orchestration-patterns": [

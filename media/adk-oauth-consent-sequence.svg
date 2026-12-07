@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-label="Sequence of a user OAuth tool call in ADK. 1: the model calls find_free_slots; ADK has no token for this user. 2: ADK emits an adk_request_credential function call, marked long-running, with an auth config, and a pending result; the run ends. 3: the client app opens the auth_uri with its registered redirect_uri in the user's browser. 4: the user signs in and consents at the provider. 5: the provider redirects the browser to the redirect_uri with a code. 6: the client sends a function response named adk_request_credential with the callback URL in a new run. 7: ADK exchanges the code for a token at the token URL and stores it in the credential service. 8: ADK runs find_free_slots again with the credential, and the model answers.">
+  <rect width="760" height="560" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">A user OAuth tool: pause, consent, resume</text>
+    <rect x="18" y="48" width="164" height="34" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="100" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">ADK runner and tool</text>
+    <line x1="100" y1="82" x2="100" y2="540" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <rect x="208" y="48" width="164" height="34" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="290" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">Your client app</text>
+    <line x1="290" y1="82" x2="290" y2="540" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <rect x="398" y="48" width="164" height="34" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+    <text x="480" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">User's browser</text>
+    <line x1="480" y1="82" x2="480" y2="540" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <rect x="588" y="48" width="164" height="34" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+    <text x="670" y="70" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a">OAuth provider</text>
+    <line x1="670" y1="82" x2="670" y2="540" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <rect x="15.0" y="96" width="170" height="44" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+    <text x="100" y="116" text-anchor="middle" font-size="11" fill="#0f172a">1. Model calls find_free_slots.</text>
+    <text x="100" y="132" text-anchor="middle" font-size="11" fill="#0f172a">No token for this user.</text>
+    <line x1="106" y1="168" x2="284" y2="168" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="195.0" y="160" text-anchor="middle" font-size="11.5" fill="#0f172a">2. adk_request_credential (long-running)</text>
+    <text x="195.0" y="184" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#334155">authConfig + pending result; run ends</text>
+    <line x1="296" y1="222" x2="474" y2="222" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="385.0" y="214" text-anchor="middle" font-size="11.5" fill="#0f172a">3. Open auth_uri + redirect_uri</text>
+    <line x1="486" y1="268" x2="664" y2="268" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="575.0" y="260" text-anchor="middle" font-size="11.5" fill="#0f172a">4. Sign in and consent</text>
+    <line x1="664" y1="318" x2="486" y2="318" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="575.0" y="310" text-anchor="middle" font-size="11.5" fill="#0f172a">5. Redirect to redirect_uri</text>
+    <text x="575.0" y="334" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#334155">?code=...&amp;state=...</text>
+    <line x1="474" y1="372" x2="296" y2="372" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="385.0" y="364" text-anchor="middle" font-size="11.5" fill="#0f172a">Callback reaches the app</text>
+    <line x1="284" y1="426" x2="106" y2="426" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="195.0" y="418" text-anchor="middle" font-size="11.5" fill="#0f172a">6. FunctionResponse adk_request_credential</text>
+    <text x="195.0" y="442" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#334155">auth_response_uri, redirect_uri; new run</text>
+    <line x1="106" y1="476" x2="664" y2="476" stroke="#475569" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="385.0" y="468" text-anchor="middle" font-size="11.5" fill="#0f172a">7. Exchange code at tokenUrl, store token</text>
+    <rect x="15.0" y="500" width="170" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="100" y="520" text-anchor="middle" font-size="11" fill="#0f172a">8. Tool runs again with the</text>
+    <text x="100" y="536" text-anchor="middle" font-size="11" fill="#0f172a">credential; model answers.</text>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" role="img" aria-label="Bar chart of request size in characters, measured with google-adk 2.16.0. Printer question with the runbook in the instruction: 3,849 (instruction 3,773, tools 2, history 74). Printer question with the runbook as a skill: 2,903 (instruction 1,918, tools 911, history 74). VPN question with the skill: call 1, 2,894; call 2 after load_skill, 7,114 (history 4,285); call 3 after load_skill_resource, 7,632 (history 4,803). The skill saves context on questions that don't need it and costs more on the ones that do, because the loaded runbook stays in the history.">
+  <rect width="760" height="460" fill="#ffffff"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380.0" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">What each model call carries, in characters</text>
+    <rect x="40" y="48" width="14" height="14" rx="3" fill="#2563eb"/>
+    <text x="60" y="60" font-size="12" fill="#334155">instruction</text>
+    <rect x="162.6" y="48" width="14" height="14" rx="3" fill="#0f766e"/>
+    <text x="182.6" y="60" font-size="12" fill="#334155">tool declarations</text>
+    <rect x="324.79999999999995" y="48" width="14" height="14" rx="3" fill="#6d28d9"/>
+    <text x="344.79999999999995" y="60" font-size="12" fill="#334155">history (messages and tool results)</text>
+    <text x="188" y="106" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">Printer question</text>
+    <text x="188" y="122" text-anchor="end" font-size="11.5" fill="#64748b">runbook in the instruction</text>
+    <rect x="200.0" y="92" width="233.9" height="34" fill="#2563eb"/>
+    <rect x="433.9" y="92" width="1.0" height="34" fill="#0f766e"/>
+    <rect x="434.9" y="92" width="4.6" height="34" fill="#6d28d9"/>
+    <text x="447.5" y="114" font-size="12.5" font-weight="600" fill="#0f172a">3,849</text>
+    <text x="188" y="168" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">Printer question</text>
+    <text x="188" y="184" text-anchor="end" font-size="11.5" fill="#64748b">runbook as a skill</text>
+    <rect x="200.0" y="154" width="118.9" height="34" fill="#2563eb"/>
+    <rect x="318.9" y="154" width="56.5" height="34" fill="#0f766e"/>
+    <rect x="375.4" y="154" width="4.6" height="34" fill="#6d28d9"/>
+    <text x="388.0" y="176" font-size="12.5" font-weight="600" fill="#0f172a">2,903</text>
+    <text x="188" y="230" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">VPN question, call 1</text>
+    <text x="188" y="246" text-anchor="end" font-size="11.5" fill="#64748b">skill not loaded yet</text>
+    <rect x="200.0" y="216" width="118.9" height="34" fill="#2563eb"/>
+    <rect x="318.9" y="216" width="56.5" height="34" fill="#0f766e"/>
+    <rect x="375.4" y="216" width="4.0" height="34" fill="#6d28d9"/>
+    <text x="387.4" y="238" font-size="12.5" font-weight="600" fill="#0f172a">2,894</text>
+    <text x="188" y="292" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">VPN question, call 2</text>
+    <text x="188" y="308" text-anchor="end" font-size="11.5" fill="#64748b">after load_skill</text>
+    <rect x="200.0" y="278" width="118.9" height="34" fill="#2563eb"/>
+    <rect x="318.9" y="278" width="56.5" height="34" fill="#0f766e"/>
+    <rect x="375.4" y="278" width="265.7" height="34" fill="#6d28d9"/>
+    <text x="649.1" y="300" font-size="12.5" font-weight="600" fill="#0f172a">7,114</text>
+    <text x="188" y="354" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">VPN question, call 3</text>
+    <text x="188" y="370" text-anchor="end" font-size="11.5" fill="#64748b">after load_skill_resource</text>
+    <rect x="200.0" y="340" width="118.9" height="34" fill="#2563eb"/>
+    <rect x="318.9" y="340" width="56.5" height="34" fill="#0f766e"/>
+    <rect x="375.4" y="340" width="297.8" height="34" fill="#6d28d9"/>
+    <text x="681.2" y="362" font-size="12.5" font-weight="600" fill="#0f172a">7,632</text>
+    <text x="40" y="408" font-size="11.5" fill="#64748b">Measured with a before-model callback, google-adk 2.16.0, offline stand-in model. The runbook is 3,657 characters.</text>
+  </g>
+</svg>
