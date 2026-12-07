@@ -26,5 +26,82 @@
     "title": "AI models for ADK agents",
     "url": "https://adk.dev/agents/models/",
     "note": "Every supported model provider and how to connect it: Gemini, Claude, LiteLLM, Ollama, vLLM and model routing."
+  },
+  {
+    "type": "link",
+    "topic": "adk/sub-agents-and-agent-tools",
+    "title": "Build collaborative agent teams",
+    "url": "https://adk.dev/workflows/collaboration/",
+    "note": "The ADK guide to sub-agents, transfers and the chat, task and single-turn modes, with the operating considerations for each."
+  },
+  {
+    "type": "link",
+    "topic": "adk/sub-agents-and-agent-tools",
+    "title": "ADK multi-agent patterns",
+    "url": "https://adk.dev/workflows/patterns/",
+    "note": "Coordinator, pipeline, fan-out and review patterns, each with a short code sketch."
+  },
+  {
+    "type": "link",
+    "topic": "adk/graph-workflows",
+    "title": "Graph workflows in ADK",
+    "url": "https://adk.dev/graphs/",
+    "note": "The reference for Workflow, nodes, edges and how the graph runs. Read alongside graph routes and data handling."
+  },
+  {
+    "type": "link",
+    "topic": "adk/graph-workflows",
+    "title": "Graph routes",
+    "url": "https://adk.dev/graphs/routes/",
+    "note": "How a node picks a branch with Event(route=...), multiple routes per edge and the default route."
+  },
+  {
+    "type": "link",
+    "topic": "adk/graph-workflows",
+    "title": "Data handling between nodes",
+    "url": "https://adk.dev/graphs/data-handling/",
+    "note": "What a node receives as node_input, typed inputs and how agent outputs pass on."
+  },
+  {
+    "type": "link",
+    "topic": "adk/dynamic-workflows",
+    "title": "Dynamic workflows",
+    "url": "https://adk.dev/graphs/dynamic/",
+    "note": "ctx.run_node, loops and nested workflows decided in code at run time."
+  },
+  {
+    "type": "link",
+    "topic": "adk/dynamic-workflows",
+    "title": "Retries and timeouts",
+    "url": "https://adk.dev/graphs/retry/",
+    "note": "RetryConfig fields, which exceptions retry and how a node timeout works."
+  },
+  {
+    "type": "link",
+    "topic": "adk/dynamic-workflows",
+    "title": "Human input in workflows",
+    "url": "https://adk.dev/graphs/human-input/",
+    "note": "RequestInput, the pause and how a client answers to resume the run."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-with-adk",
+    "title": "A2A quickstart: exposing an agent",
+    "url": "https://adk.dev/a2a/quickstart-exposing/",
+    "note": "Serve an ADK agent over A2A with to_a2a or adk api_server --a2a, and check its agent card."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-with-adk",
+    "title": "A2A quickstart: consuming a remote agent",
+    "url": "https://adk.dev/a2a/quickstart-consuming/",
+    "note": "Call a remote A2A agent from an ADK agent with RemoteA2aAgent as a sub-agent."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-with-adk",
+    "title": "Codelab: ADK and A2A on Agent Runtime",
+    "url": "https://codelabs.developers.google.com/adk-a2a-agent-runtime",
+    "note": "Optional extra practice on A2A between ADK agents, hosted on Agent Runtime. Agent Runtime is a Google Cloud service, so this needs a Google Cloud project with billing."
   }
 ]

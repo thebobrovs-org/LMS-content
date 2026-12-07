@@ -54,5 +54,43 @@
     "definition": "An open-source library that calls many model providers (OpenAI, Anthropic, Ollama and others) through one interface. ADK's LiteLlm model class uses it.",
     "href": "https://adk.dev/agents/models/litellm/",
     "linkLabel": "LiteLLM models in ADK"
+  },
+  "sub-agent": {
+    "definition": "An agent listed in another agent's sub_agents. The parent gets a transfer_to_agent tool for it, and once control moves the sub-agent answers the user directly and sees the shared conversation. An agent can have only one parent.",
+    "href": "https://adk.dev/workflows/collaboration/",
+    "linkLabel": "Agent collaboration in ADK"
+  },
+  "agent transfer": {
+    "definition": "Handing the conversation from one agent to another with the transfer_to_agent tool. It is sticky: the next user message goes to the agent that answered last, until it transfers again."
+  },
+  "agenttool": {
+    "definition": "A wrapper that turns an agent into a tool another agent calls. The child runs in its own session with only the request text and a copy of state, and its final text comes back as the tool result; the caller keeps control of the conversation."
+  },
+  "workflow": {
+    "definition": "An ADK 2.0 graph of nodes joined by edges and routes, run by the Runner like an agent. Code decides the order and the branches, and agents are nodes inside it. It replaces SequentialAgent, ParallelAgent and LoopAgent.",
+    "href": "https://adk.dev/graphs/",
+    "linkLabel": "Graph workflows in ADK"
+  },
+  "node": {
+    "definition": "One step in an ADK workflow: a function, an agent, a tool or a nested workflow. It receives its predecessor's output as node_input and emits events, one of which can carry its output."
+  },
+  "route": {
+    "definition": "A label on an event that picks which outgoing edge of a workflow node runs next. A router node returns Event(route=..., output=...); DEFAULT_ROUTE catches anything no other edge matches."
+  },
+  "dynamic workflow": {
+    "definition": "A workflow node that decides at run time which nodes to run, by calling ctx.run_node in ordinary Python loops and conditions. It needs rerun_on_resume=True so it can be replayed after a pause."
+  },
+  "human input node": {
+    "definition": "A workflow step that pauses the run by yielding RequestInput. The run resumes when the client sends a function response with the same id, even from another process if the session is stored persistently.",
+    "href": "https://adk.dev/graphs/human-input/",
+    "linkLabel": "Human input in ADK workflows"
+  },
+  "a2a": {
+    "definition": "Agent2Agent, an open protocol for agents to call each other over HTTP. A server publishes an agent card and accepts messages as tasks; ADK exposes an agent with to_a2a and calls one with RemoteA2aAgent.",
+    "href": "https://adk.dev/a2a/",
+    "linkLabel": "A2A with ADK"
+  },
+  "remote agent": {
+    "definition": "An agent that runs in another service and is reached over the network, in ADK through RemoteA2aAgent. It sees only the messages sent to it, never the caller's session state, tools or history."
   }
 }

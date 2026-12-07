@@ -1,0 +1,467 @@
+---
+title: Dynamic workflows, retries and human input
+summary: Write loops and branches as plain async Python that the workflow runtime still tracks, give every loop an exit and a cap, nest workflows, retry transient failures with timeouts, and pause a node for a person's answer that survives a restart.
+tags: [adk, workflows, reliability, human-in-the-loop]
+difficulty: advanced
+estimatedMinutes: 45
+level: 400
+prerequisites: [adk/graph-workflows]
+relatedTo: [agentic-ai/multi-agent-orchestration, agentic-ai/guardrails-model-armor-hitl]
+objectives:
+  - id: write-dynamic-workflow
+    statement: "Write a loop or a branch as a dynamic workflow node, and give every loop an exit condition and a hard cap."
+  - id: configure-retry-timeout
+    statement: "Configure retries and a timeout on a node, and choose which errors to retry."
+  - id: pause-for-input
+    statement: "Pause a workflow for human input, resume it after a restart, and end it when the answer is no."
+flashcards:
+  - id: exit-vs-cap
+    objective: write-dynamic-workflow
+    front: What is the difference between a loop's exit condition and its cap?
+    back: "The exit condition is the success case: stop because the draft passed the check. The cap is the safety case: stop after N attempts whatever happens, and fall back (hand over to a person, return a safe answer). A loop needs both, because a model can fail the check forever."
+  - id: retry-vs-fix
+    objective: configure-retry-timeout
+    front: Which errors should a node's RetryConfig retry?
+    back: "Transient ones that can succeed on a later attempt: a 503, a rate limit, a connection reset, a NodeTimeoutError. Not bugs or bad input (a KeyError, a validation error): they fail the same way every time, so retrying only delays the failure. List the transient classes in `exceptions`; with no list, ADK retries almost everything."
+  - id: rerun-on-resume
+    objective: pause-for-input
+    front: What does `rerun_on_resume=True` do on a dynamic workflow node?
+    back: "When the workflow resumes after a pause, the node runs again from the top. Each `ctx.run_node` call whose child already finished returns the recorded output instead of running the child again, so the node reaches the paused step with the same values. A node that calls `ctx.run_node` must set it; ADK raises a ValueError otherwise."
+quiz:
+  - id: unbounded-redraft
+    objective: write-dynamic-workflow
+    question: "A redraft loop reads: while not verdict['ok']: draft = await ctx.run_node(draft_reply, request); verdict = await ctx.run_node(policy_check, draft). What is wrong with it?"
+    choices:
+      - "Nothing: the loop exits as soon as a draft passes the policy check"
+      - "It has an exit condition but no cap, so a model that keeps breaking the policy loops until something external stops it"
+      - "ctx.run_node cannot be called twice for the same agent in one node"
+    answer: 1
+    explanation: "The exit condition only helps if a passing draft eventually arrives. Give the loop a hard limit (for attempt in range(MAX_DRAFTS)) and a fallback for when it is reached, such as handing the ticket to a person. Calling the same agent more than once is fine: each call is a new child run with its own id (draft_reply@1, draft_reply@2)."
+  - id: where-retries-belong
+    objective: configure-retry-timeout
+    question: "file_ticket calls the ticket API, which sometimes answers 503. Where should the retry live?"
+    choices:
+      - "On file_ticket, as a RetryConfig that lists the 503 exception and NodeTimeoutError, letting the exception propagate"
+      - "Inside file_ticket, in a try/except Exception block that returns an error dict"
+      - "On the whole workflow, so any failure anywhere starts the run again"
+    answer: 0
+    explanation: "Set the policy on the node that can fail and let the exception reach the runtime, which retries just that node with backoff. Catching Exception and returning a dict hides the failure, so nothing is retried. A policy on the whole workflow repeats far more work, including steps with side effects that already succeeded."
+  - id: in-memory-pause
+    objective: pause-for-input
+    question: "The licence workflow is paused, waiting for a manager. The server restarts. Sessions use InMemorySessionService. What is lost?"
+    choices:
+      - "Nothing: the pending RequestInput is stored in the workflow object"
+      - "Only the retry attempt counts; the pause itself is kept"
+      - "The whole session: its events, the pending request and the outputs of the steps that already ran"
+    answer: 2
+    explanation: "A paused workflow is just events in its session: the request-input call and the outputs it will replay. An in-memory session service keeps them in the process, so a restart loses them and the manager's answer has nothing to resume. Use a persistent session service (SQLite or a database here, Agent Platform sessions in production)."
+status: published
+updated: "2026-12-06"
+---
+
+## When a graph is not enough
+
+The triage graph from the last lesson has a fixed shape. Real processes loop
+until a check passes, retry a flaky API, give up after a while and wait hours
+for a person. You could draw all of that as nodes and back-edges, but a loop with
+a counter is clearer as a loop. ADK's dynamic workflows let you write it in plain
+async Python while the runtime still records every step, so it can retry a step,
+resume after a pause and show you a trace.
+
+[Multi-agent orchestration](/topics/agentic-ai/multi-agent-orchestration/)
+covers loops and human review as patterns. This lesson adds three things to the
+helpdesk: a policy-checked reply loop, a retried ticket call, and a manager's
+approval for paid software.
+
+<Figure
+  src="/media/adk-redraft-loop.svg"
+  alt="The redraft loop. draft_reply writes a draft; policy_check, plain code, checks it. If the draft passes, the loop exits and returns it. If not and fewer than three drafts have been written, the problems go back to draft_reply. After the third failed draft, the cap ends the loop with a hand-over message."
+  caption="Every loop needs both exits: the success condition, and a cap that ends it when success never comes."
+  width={700}
+/>
+
+## Loops, nesting, retries and pauses
+
+<Steps>
+<Step id="loop-with-cap" title="Write a redraft loop with an exit and a cap" objective="write-dynamic-workflow">
+
+A <Term id="dynamic workflow">dynamic workflow</Term> is a node, written as an
+`async def` with the `node` decorator, that runs other nodes with
+`ctx.run_node(...)` and gets their output back as a return value.
+
+```python title="helpdesk/reply.py"
+from google.adk import Agent, Context, Workflow
+from google.adk.workflow import node
+
+from .agent import MODEL
+
+draft_reply = Agent(name="draft_reply", model=MODEL,
+                    instruction="Write a first draft of the helpdesk's reply to the employee, under 60 words. "
+                                "If the request lists problems with your last draft, fix them.")
+
+def policy_check(node_input: str) -> dict:
+    problems = []
+    if any(p in node_input.lower() for p in ["by friday", "by tomorrow", "today"]):
+        problems.append("Don't promise a date: the hardware team sets it.")
+    if "password" in node_input.lower():
+        problems.append("Never put a password in a reply.")
+    return {"ok": not problems, "problems": problems}
+
+MAX_DRAFTS = 3
+
+@node(rerun_on_resume=True)
+async def reply_with_policy(ctx: Context, node_input: str):
+    request = node_input
+    for attempt in range(1, MAX_DRAFTS + 1):
+        draft = await ctx.run_node(draft_reply, request)
+        verdict = await ctx.run_node(policy_check, draft)
+        if verdict["ok"]:
+            return draft                                            # exit: the draft passed
+        request = (f"{node_input}\n\nProblems: {' '.join(verdict['problems'])}\nLast draft: {draft}")
+    return "Thanks, a helpdesk engineer will reply to you shortly."  # cap: stop and hand over
+
+reply_flow = Workflow(name="reply_flow", edges=[("START", reply_with_policy)])
+```
+
+`policy_check` is code, not a model: the rule is exact, so the check should be.
+Run it with the `run_flow` helper from the last lesson:
+
+```python
+await run_flow(reply_flow, "Asset LT-0042 (ThinkPad X1 Carbon (2023)), warranty active until 2027-03-31. The screen flickers.")
+```
+
+```text
+draft_reply    reply_flow@1/reply_with_policy@1/draft_reply@1 output='None' text='We will replace your laptop screen by Friday.'
+reply_flow     reply_flow@1/reply_with_policy@1/policy_check@1 output='{\'ok\': False, \'problems\': ["Don\'t promise a date: the hardwa'
+draft_reply    reply_flow@1/reply_with_policy@1/draft_reply@2 output='None' text="I've asked the hardware team to look at your laptop screen. "
+reply_flow     reply_flow@1/reply_with_policy@1/policy_check@2 output="{'ok': True, 'problems': []}"
+reply_flow     reply_flow@1/reply_with_policy@1     output="I've asked the hardware team to look at your laptop screen. "
+```
+
+Every child run has its own path, numbered in the order it was scheduled
+(`draft_reply@1`, `draft_reply@2`). Those ids are how the runtime checkpoints a
+dynamic workflow: they must come out the same way on every run of the node, so
+keep the order of `ctx.run_node` calls deterministic. (The traces in this lesson
+come from the notebook's scripted model: its first draft always breaks the
+policy, so the loop has something to do.)
+
+The rejected first draft is in the stream too, as `draft_reply`'s text. A front
+end that prints every final response would show it. For a workflow, show the
+workflow's result instead: the last event above, whose `node_info.output_for`
+lists the workflow itself (`reply_flow@1`).
+
+</Step>
+<Step id="nest-workflows" title="Nest the loop in the triage graph" objective="write-dynamic-workflow">
+
+A `Workflow` is a node, and so is a dynamic workflow, so they compose. Wrap the
+hardware lookups from the last lesson and the policy-checked reply in their own
+workflow, and plug it into the triage graph as the hardware branch:
+
+```python title="helpdesk/triage.py"
+hardware_flow = Workflow(name="hardware_flow", edges=[
+    ("START", (lookup_asset, check_warranty)),
+    ((lookup_asset, check_warranty), gather, summarize_hardware, reply_with_policy),
+])
+
+helpdesk_flow = Workflow(name="helpdesk_flow", edges=[
+    ("START", classify, route_ticket),
+    (route_ticket, {"access": access_reply, "hardware": hardware_flow, DEFAULT_ROUTE: general_reply}),
+])
+```
+
+```text
+classify       helpdesk_flow@1/classify@1           output="{'category': 'hardware', 'urgency': 'normal', 'summary': 'My" text='{"category": "hardware", "urgency": "normal", "summary": "My'
+helpdesk_flow  helpdesk_flow@1/route_ticket@1       output="category='hardware' urgency='normal' summary='My laptop scre" route='hardware'
+hardware_flow  helpdesk_flow@1/hardware_flow@1/lookup_asset@1 output="{'asset_id': 'LT-0042', 'model': 'ThinkPad X1 Carbon (2023)'"
+hardware_flow  helpdesk_flow@1/hardware_flow@1/check_warranty@1 output="{'warranty': 'active until 2027-03-31'}"
+hardware_flow  helpdesk_flow@1/hardware_flow@1/gather@1 output="{'lookup_asset': {'asset_id': 'LT-0042', 'model': 'ThinkPad "
+hardware_flow  helpdesk_flow@1/hardware_flow@1/summarize_hardware@1 output='Asset LT-0042 (ThinkPad X1 Carbon (2023)), warranty active u'
+draft_reply    helpdesk_flow@1/hardware_flow@1/reply_with_policy@1/draft_reply@1 output='None' text='We will replace your laptop screen by Friday.'
+hardware_flow  helpdesk_flow@1/hardware_flow@1/reply_with_policy@1/policy_check@1 output='{\'ok\': False, \'problems\': ["Don\'t promise a date: the hardwa'
+draft_reply    helpdesk_flow@1/hardware_flow@1/reply_with_policy@1/draft_reply@2 output='None' text="I've asked the hardware team to look at your laptop screen. "
+hardware_flow  helpdesk_flow@1/hardware_flow@1/reply_with_policy@1/policy_check@2 output="{'ok': True, 'problems': []}"
+hardware_flow  helpdesk_flow@1/hardware_flow@1/reply_with_policy@1 output="I've asked the hardware team to look at your laptop screen. "
+```
+
+The nested workflow receives the router's output as its `START` input, and its
+single terminal output (the approved draft) becomes the branch's output. Inside a
+dynamic node you can do the same with `await ctx.run_node(triage_flow, text)`.
+Nesting keeps each piece small enough to test on its own, which chapter 6 does.
+
+</Step>
+<Step id="retry-config" title="Retry a flaky ticket API" objective="configure-retry-timeout">
+
+Filing a ticket calls an API that sometimes answers 503. A retry policy on that
+node runs it again, with backoff, before the failure reaches the rest of the
+workflow.
+
+```python title="helpdesk/tickets.py"
+import asyncio, time
+from google.adk.workflow import RetryConfig, NodeTimeoutError
+
+class TicketApiUnavailable(Exception):
+    """The ticket API answered 503."""
+
+T0 = time.monotonic()
+
+@node(retry_config=RetryConfig(max_attempts=3, initial_delay=0.5, jitter=0.0,
+                               exceptions=[TicketApiUnavailable, NodeTimeoutError]),
+      timeout=2.0)
+async def file_ticket(ctx: Context, node_input: str) -> dict:
+    print(f"   file_ticket attempt {ctx.attempt_count} at t={time.monotonic() - T0:.1f}s")
+    if ctx.attempt_count == 1:
+        raise TicketApiUnavailable("503 from the ticket API")
+    if ctx.attempt_count == 2:
+        await asyncio.sleep(10)                  # the API hangs; the timeout stops this attempt
+    return {"ticket_id": "T-2002", "summary": node_input}
+
+ticket_flow = Workflow(name="ticket_flow", edges=[("START", file_ticket)])
+```
+
+The fake API fails in a scripted order so you can watch each mechanism:
+attempt 1 raises, attempt 2 hangs, attempt 3 succeeds. Run it and print each
+event's `error_code` as well:
+
+```text
+   file_ticket attempt 1 at t=0.0s
+ticket_flow    ticket_flow@1/file_ticket@1          output='None'
+               error_code=TicketApiUnavailable: 503 from the ticket API
+   file_ticket attempt 2 at t=0.5s
+ticket_flow    ticket_flow@1/file_ticket@1          output='None'
+               error_code=NodeTimeoutError: Node 'file_ticket' timed out after 2.0 seconds.
+   file_ticket attempt 3 at t=3.5s
+ticket_flow    ticket_flow@1/file_ticket@1          output="{'ticket_id': 'T-2002', 'summary': 'Printer on floor 3 is of"
+```
+
+Each failed attempt is an event with `error_code` set to the exception's class
+name, so it shows up in traces. ADK also logs each failure with its traceback (the
+notebook hides those logs to keep the trace short).
+
+| Setting | Default | Here |
+|---|---|---|
+| `max_attempts` (counts the first try; 0 or 1 means no retries) | 5 | 3 |
+| `initial_delay` (seconds before the first retry) | 1.0 | 0.5 |
+| `backoff_factor` (multiplies each later delay) | 2.0 | 2.0 |
+| `max_delay` (caps each delay) | 60.0 | 60.0 |
+| `jitter` (random spread, as a fraction of the delay) | 1.0 | 0.0, so the timeline is exact |
+| `exceptions` (classes or names; subclasses match) | almost everything | the 503 and the timeout |
+
+A node without `retry_config` is never retried. Only a name in `exceptions` (or
+a subclass of one) is: a bug fails once and stops.
+
+```text
+   file_ticket_bug attempt 1
+ticket_flow    ticket_flow@1/file_ticket_bug@1      output='None'
+               error_code=TypeError: string indices must be integers, not 'str'
+run_async raised TypeError string indices must be integers, not 'str'
+```
+
+When the attempts run out, or an error is not retryable, `run_async` raises the
+original exception to your code.
+
+</Step>
+<Step id="node-timeout" title="Turn a hang into a retryable failure" objective="configure-retry-timeout">
+
+The second attempt above did not hang for ten seconds. `timeout=2.0` cancelled
+it at two seconds and raised `NodeTimeoutError`, which the policy lists, so it
+was retried like the 503.
+
+<Figure
+  src="/media/adk-retry-timeline.svg"
+  alt="A timeline from 0 to 4 seconds. Attempt 1 starts at 0 and fails at once with a 503. After a 0.5 second delay, attempt 2 starts at 0.5 and is cancelled by the 2 second timeout at 2.5. After a 1.0 second delay (the first delay doubled), attempt 3 starts at 3.5 and succeeds."
+  caption="The run above: the timeout applies to each attempt, and the waits between attempts don't count toward it."
+  width={720}
+/>
+
+- The timeout is **per attempt**, not for the node's whole life.
+- A timeout with no retry policy (or with a policy that doesn't list
+  `NodeTimeoutError`) fails the node the first time it fires.
+- Cancellation reaches your code at an `await`. A plain `def` node that blocks
+  (`time.sleep`, a synchronous HTTP client) is not interrupted: in a test with
+  `timeout=1.0`, a node that slept for 3 seconds ran to the end, and only then did
+  the run fail with `NodeTimeoutError`. Use async I/O in nodes that have a timeout.
+- A retry runs the **whole node** again. If it wrote to an external system before
+  it failed, that write can happen twice: make it idempotent (an idempotency key
+  on the ticket API) or move it into its own node after the unreliable call.
+
+</Step>
+<Step id="human-input" title="Pause for a manager's approval" objective="pause-for-input">
+
+Paid software needs a manager's yes. A node that yields `RequestInput` pauses
+the workflow; the person's answer becomes that node's output.
+
+```python title="licence_app.py"
+import asyncio, sys
+from pydantic import BaseModel
+from google.adk import Context, Workflow, Runner
+from google.adk.events import RequestInput
+from google.adk.workflow import node
+from google.adk.sessions.sqlite_session_service import SqliteSessionService
+from google.genai import types
+
+class Approval(BaseModel):
+    approved: bool
+    note: str | None = None
+
+def price_licence(node_input: str) -> dict:
+    print("   price_licence ran")
+    return {"item": "Figma Professional licence", "cost_usd": 540}
+
+async def ask_manager(node_input: dict):
+    yield RequestInput(message=f"Approve {node_input['item']} for ${node_input['cost_usd']}?",
+                       payload=node_input, response_schema=Approval)
+
+@node(rerun_on_resume=True)
+async def licence_flow(ctx: Context, node_input: str):
+    print("   licence_flow started")
+    quote = await ctx.run_node(price_licence, node_input)
+    if quote["cost_usd"] <= 100:
+        return f"Ordered {quote['item']}."
+    decision = Approval.model_validate(await ctx.run_node(ask_manager, quote))
+    return f"Ordered {quote['item']}." if decision.approved else f"Not ordered: {decision.note}"
+
+root_agent = Workflow(name="licence_wf", edges=[("START", licence_flow)])
+session_service = SqliteSessionService("helpdesk_sessions.db")
+runner = Runner(app_name="helpdesk_app", node=root_agent, session_service=session_service)
+```
+
+`ask_manager` is a <Term id="human input node">human input node</Term>. It keeps
+the default `rerun_on_resume=False`: when the answer arrives it does not run
+again, and the answer is its output. `licence_flow` sets `rerun_on_resume=True`
+because it calls `ctx.run_node`; ADK refuses to run it otherwise ("Node
+'licence_flow' calls ctx.run_node but has rerun_on_resume=False").
+
+The rest of the script takes a command: `start` sends the request, and `approve`
+or `decline` answers it.
+
+```python title="licence_app.py"
+async def main(command):
+    if command == "start":
+        session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1", session_id="s_licence")
+        message = types.Content(role="user", parts=[types.Part(text="I need a Figma licence")])
+    else:
+        session = await session_service.get_session(app_name="helpdesk_app", user_id="u_1", session_id="s_licence")
+        request = next(e for e in reversed(session.events) if e.long_running_tool_ids)
+        call = request.get_function_calls()[0]
+        print("   answering", call.name, call.id[:8], "->", command)
+        answer = {"approved": True} if command == "approve" else {"approved": False, "note": "use the free plan"}
+        message = types.Content(role="user", parts=[types.Part(function_response=types.FunctionResponse(
+            id=call.id, name=call.name, response=answer))])
+    async for event in runner.run_async(user_id="u_1", session_id=session.id, new_message=message):
+        for call in event.get_function_calls():
+            print(f"   PAUSED: {call.name} {call.args['message']!r}")
+        if event.output is not None:
+            print(f"   output of {event.node_info.path}: {event.output!r}")
+
+asyncio.run(main(sys.argv[1]))
+```
+
+```bash
+python licence_app.py start
+```
+
+```text
+   licence_flow started
+   price_licence ran
+   output of licence_wf@1/licence_flow@1/price_licence@1: {'item': 'Figma Professional licence', 'cost_usd': 540}
+   PAUSED: adk_request_input 'Approve Figma Professional licence for $540?'
+```
+
+On the wire, a pause is a function call named `adk_request_input` whose id is in
+the event's `long_running_tool_ids`, carrying your message, the payload and the
+response schema as JSON. That is the same shape as the long-running tools and
+confirmations of [chapter 4](/topics/adk/human-confirmation/), so a client that
+handles those handles this. The answer is a function response with the same id
+and name. The process then exits: nothing is waiting in memory.
+
+</Step>
+<Step id="resume-after-restart" title="Resume in a new process" objective="pause-for-input">
+
+Answer from a second, fresh process:
+
+```bash
+python licence_app.py approve
+```
+
+```text
+   answering adk_request_input 51f13edb -> approve
+   licence_flow started
+   output of licence_wf@1/licence_flow@1: 'Ordered Figma Professional licence.'
+```
+
+`licence_flow` started again from the top, which is what `rerun_on_resume=True`
+means. `price_licence` did not run again: its `ctx.run_node` call returned the
+output recorded in the session. `ask_manager` completed with the manager's answer
+as its output, and the flow finished. In production that is what makes a pause
+safe to leave for hours: a deploy or a crash in between changes nothing.
+
+It works because the session lives in SQLite. `SqliteSessionService` ships with
+ADK (it is what `adk web --session_service_uri sqlite:///...` uses); chapter 3
+covers the database and managed session services. With `InMemorySessionService`
+the same restart starts from nothing: a new service has no session to resume.
+
+</Step>
+<Step id="end-or-cancel" title="End a paused workflow" objective="pause-for-input">
+
+There are three ways a pause ends without "yes".
+
+1. **The person says no.** Run `start` again on a fresh database, then
+   `python licence_app.py decline`, and the workflow takes its own "no" branch:
+
+   ```text
+      answering adk_request_input b3772bf6 -> decline
+      licence_flow started
+      output of licence_wf@1/licence_flow@1: 'Not ordered: use the free plan'
+   ```
+
+2. **The person sends a new message instead of an answer.** The workflow starts
+   a new run from `START`, and the old pause is abandoned. Every step runs again,
+   including `price_licence`, so make side-effecting steps safe to repeat.
+3. **Your code stops a run in flight.** Pass `abort_signal=asyncio.Event()` to
+   `run_async` and set it: the run ends with an event whose `error_code` is
+   `INVOCATION_ABORTED`.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 3 of the chapter 5
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-05-multi-agent.ipynb)
+runs the loop, the retries and the two-process approval.
+
+<Quiz
+  id="replayed-step"
+  objective="pause-for-input"
+  question="The licence workflow resumes in a new process. Which line does NOT print again?"
+  choices={["licence_flow started", "price_licence ran", "Both print again, because the whole workflow reruns"]}
+  answer={1}
+  explanation="licence_flow has rerun_on_resume=True, so it runs from the top and prints again. Its ctx.run_node(price_licence, ...) call finds that child's output in the session and returns it without running price_licence, so that line does not print. This replay is why the order of ctx.run_node calls must be deterministic: the ids they get are how the runtime matches recorded outputs."
+/>
+
+## What goes wrong
+
+- **A loop with no cap.** A check that a model can fail forever turns into an
+  endless, expensive run. Cap every loop and decide what happens at the cap.
+- **A broad `except` hides the failure.** A node or tool that catches `Exception`
+  and returns an error dict never raises, so its retry policy never fires. The
+  ADK 2.0 migration notes call this out for code moved from 1.x. Catching
+  `BaseException` is worse: it traps `NodeInterruptedError`, which the runtime
+  uses to pause for input.
+- **Retrying the wrong errors.** With no `exceptions` list, a bug is retried up
+  to the attempt limit before it fails. List the transient errors.
+- **Retries repeat side effects.** A ticket created on attempt 1 just before a
+  timeout is created again on attempt 2. Use idempotency keys or split the node.
+- **Attempt counts reset after a pause.** ADK keeps `attempt_count` in memory; a
+  node that runs again after a resume or a restart starts at attempt 1 with its
+  full budget.
+- **Pausing on in-memory sessions.** It works in a notebook and loses every
+  pending approval on the first deploy.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Dynamic agent workflows](https://github.com/google/adk-docs/blob/main/docs/graphs/dynamic.md) (retrieved 2026-12-06: the `node` decorator, `ctx.run_node` returning the child's output, `rerun_on_resume=True` on parents, loops, `asyncio.gather` with `use_sub_branch`, `RequestInput` in a dynamic node, deterministic execution ids, completed children skipped on resume).
+- Google, Agent Development Kit documentation, [Handle node failures with retries and timeouts](https://github.com/google/adk-docs/blob/main/docs/graphs/retry.md) (retrieved 2026-12-06: `RetryConfig` options and defaults, per-attempt timeout, `NodeTimeoutError`, retry only transient errors, retried work must be safe to repeat, attempt count not saved across a pause).
+- Google, Agent Development Kit documentation, [Human input for agent workflows](https://github.com/google/adk-docs/blob/main/docs/graphs/human-input.md) (retrieved 2026-12-06: `RequestInput` with `message`, `payload` and `response_schema`; the answer passed to the next node).
+- Google, Agent Development Kit documentation, [Welcome to ADK 2.0](https://github.com/google/adk-docs/blob/main/docs/2.0/index.md) (retrieved 2026-12-06: a broad `except Exception` in a migrated tool disables automatic retries; catching `BaseException` traps `NodeInterruptedError`).
+- Google, adk-python, [src/google/adk/workflow/_retry_config.py](https://github.com/google/adk-python/blob/main/src/google/adk/workflow/_retry_config.py) and [utils/_retry_utils.py](https://github.com/google/adk-python/blob/main/src/google/adk/workflow/utils/_retry_utils.py) (version 2.16.0, read 2026-12-06: field defaults; exceptions matched by name across the class hierarchy; `WorkflowConfigurationError` never retried).
+- Google, adk-python, [src/google/adk/sessions/sqlite_session_service.py](https://github.com/google/adk-python/blob/main/src/google/adk/sessions/sqlite_session_service.py) (version 2.16.0, read 2026-12-06: `SqliteSessionService(db_path)` on aiosqlite, registered for `sqlite://` session URIs).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version every trace above was produced with, using a scripted model: the redraft loop, the nested branch, the retry timeline at 0, 0.5 and 3.5 seconds, the non-retried TypeError, the pause and the resume in a separate process, the decline, the fresh run after a new message, `INVOCATION_ABORTED`, and the `rerun_on_resume` error).
