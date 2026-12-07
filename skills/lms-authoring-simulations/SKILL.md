@@ -191,10 +191,14 @@ is the worked example.
 - **The spec.** `zones` (`id`, `title`, an optional `short` title for phones, a kit `hue`, and `in` to nest
   one zone in another), `nodes` (`id`, `label`, `sub`, `zone`, `at: [column, row]`, an optional `hue` and an optional `icon` from the kit's inline set: person, people, server, database, agent, bot, shield, chip, cloud, flow, tool, key, lock, doc, globe, chat, check),
   `edges` (`id`, `from`, `to`, an optional short `label`), `steps` (`label` for its pill, `edges` the token
-  runs in order, `at` the box it stops on, `text` for the caption, an optional `readout` line), an optional
-  `predict` (`question`, `options`, `answer`, `revealAt` step, `why`), the `checkpoint` (`id`, `step`), an
+  runs in order, `at` the box it stops on, `text` for the caption, an optional `readout` line, and
+  `mark: "fail"` when the step ends in an error or a failure, so the box gets a red cross instead of the green
+  check), an optional `predict` (`question`, `options`, `answer`, `revealAt` step, `why`) with a `brief`: the
+  scene without its outcome, which screen readers hear as the drawing's name until the reveal (the full `title`
+  after it), the `checkpoint` (`id`, `step`), an
   `intro` caption and a one-line `legend`. A zone is the rectangle of cells around its boxes: keep other
   zones' boxes out of it. `cellWidth` sets the box width (150 px by default).
+  Step labels and arrow labels are visible from the start, so they must not give away the predict answer.
 - **Hue means what the kit says.** Blue is the step you're on, so zones and boxes take the other hues:
   violet for the model, teal for code, the runtime or a tool, and orange, rose or gold as plain categories,
   named in the legend.
