@@ -65,7 +65,7 @@ quiz:
     answer: 2
     explanation: "The App holds one instance of each plugin, and every run of every user and every agent goes through it. A counter on self counts everybody's calls together. Keep per-user or per-session values in state (for example a user: key through callback_context.state) or in an external store, and remember that concurrent runs share the instance."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## One policy, many agents
@@ -83,12 +83,20 @@ what middleware is to a FastAPI app, and an agent callback is closer to a
 route-level dependency. The object that holds the plugins is the
 <Term>App</Term>: the root agent plus the settings that apply to all of it.
 
-<Figure
-  src="/media/adk-plugin-layers.svg"
-  alt="How plugins wrap a run. Plugin-only hooks run at the Runner level: on_user_message_callback, then before_run_callback, then the agent runs, with on_event_callback for every event, then after_run_callback. At every agent, model and tool hook point, the App's plugins run first, in list order, then the agent's own callback, then the step. The first plugin that returns a value stops the chain: later plugins, the agent's callback and the step are skipped, and the value is used instead."
-  caption="Plugins run before the agent's own callbacks at every hook point. The first one to return a value ends the chain."
-  width={720}
-/>
+Before you write one, follow a turn through both kinds of hook. The helpdesk
+App below lists two plugins, a redaction plugin and a reset freeze, and the
+agent keeps its own open-ticket guard. Predict what runs when the freeze is on
+and the model asks for a reset, then step through it.
+
+<Simulation id="plugin-precedence-flow" />
+
+The order is the same at every hook point: the App's plugins first, in list
+order, then the agent's own callback, then the step. The first one to return a
+value ends the chain, so the freeze's refusal reached the model as the tool's
+result while the guard and the tool never ran. The Runner-level hook ran even
+earlier, before the message was stored. **Explain it:** if the freeze were the
+agent's own `before_tool_callback` instead, what would change once chapter 6
+adds specialists that also call `reset_password`?
 
 | | Agent callback | Plugin |
 |---|---|---|

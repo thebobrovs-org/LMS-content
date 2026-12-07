@@ -1,0 +1,12 @@
+{
+  "id": "transfer-vs-call-flow",
+  "title": "Transfer to a sub-agent, or call an AgentTool",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-transfer-sticky",
+      "hint": "Predict who receives the employee's next message after accounts answers, then step to Sticky: the agent that answered last keeps the conversation."
+    }
+  ]
+}

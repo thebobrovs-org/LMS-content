@@ -1,0 +1,12 @@
+{
+  "id": "plugin-precedence-flow",
+  "title": "Which hook runs first: plugins or the agent's callback",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-plugin-veto-first",
+      "hint": "Predict what runs for reset_password while the freeze is on, then step to the freeze: the plugin's value ends the chain, so the agent's guard and the tool are skipped."
+    }
+  ]
+}
