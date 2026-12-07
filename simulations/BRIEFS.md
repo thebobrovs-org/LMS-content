@@ -37,6 +37,8 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | ADK-ES | One question, one event stream | adk/runner-and-events | preview | claude | |
 | ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | preview | claude | |
 
+| ADK-WR | Workflow run (`workflow-run`) | adk/graph-workflows, adk/dynamic-workflows | preview | claude | |
+
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
 the interactive-opportunities audit of 17 Nov 2026 (its top 10) and still need a concept note.
 
@@ -212,3 +214,14 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 - **Misconception:** "An empty dict means no objection" (and "after_agent_callback can rewrite the answer").
 - **Checkpoint:** `observe-short-circuit` (new): a before_tool_callback's value stood in for the tool.
 - **Sources:** the lesson's ADK callbacks sources; google-adk 2.16.0 run with a scripted model through every option (2026-12-07). Replies and stand-in values are illustrative.
+
+## ADK-WR. Workflow run
+
+- **Lessons:** `topics/adk/graph-workflows.mdx` (ADK development path, 5.2), "Run a ticket through the graph" (`scenario: "route"`, the default); `topics/adk/dynamic-workflows.mdx` (5.3), the timeout step (`scenario: "retry"`).
+- **Objective (route):** Given a ticket and the triage graph's edges, the learner can predict which nodes run, which edges fire, what the JoinNode waits for, and where the run ends.
+- **Objective (retry):** Given a `RetryConfig` and a failure, the learner can predict how many attempts run, when each starts, and what reaches `run_async`.
+- **Picture:** the lesson's triage graph, agents violet and functions teal, stepped node by node: the route `route_ticket` emitted, each routed edge stamped match, no match, DEFAULT skipped or no label, the JoinNode "waiting: 1 of 2"; toggles for the `DEFAULT_ROUTE` edge and an illustrative unlabelled edge to `audit_log`. For retries, a timeline with one row per attempt, the wait before each, and the jitter range and base delay under the defaults.
+- **Aha:** an unmatched route raises nothing: the branch ends with one logged warning (and with an unlabelled edge beside it, not even that). `RetryConfig()` with no `exceptions` retries a bug five times.
+- **Misconception:** "An unmatched route raises an error or falls back to a branch"; "retries only happen for transient errors".
+- **Checkpoints:** `observe-unmatched-route` and `observe-retry-policy` (new), one per scenario.
+- **Sources:** the lessons' ADK graph and retry sources; google-adk 2.16.0 (`workflow/_graph.py` `get_next_pending_nodes`, `workflow/_join_node.py`, `workflow/utils/_retry_utils.py`), every route and timeline run on 2026-12-07. Ticket categories and the lookups' finish order are illustrative; the jittered waits are one real run's draws.
