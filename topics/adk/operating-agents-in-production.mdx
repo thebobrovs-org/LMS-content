@@ -1,0 +1,638 @@
+---
+title: Operating ADK agents in production
+summary: Set SLOs for the helpdesk from ADK's own metrics and alert on them, price every invocation from its token counts, absorb 429s with backoff and fallback, log to BigQuery and sample conversations into evals, then run an incident drill that ends in a rollback and a runbook.
+tags: [adk, agents, operations, slo, observability]
+difficulty: advanced
+estimatedMinutes: 50
+level: 400
+prerequisites: [adk/tracing-adk-agents, adk/deploying-adk-agents, adk/adk-eval]
+relatedTo: [agentic-ai/agent-observability-troubleshooting, agentic-ai/agent-quality-basics, agentic-ai/choosing-a-model]
+objectives:
+  - id: define-slos
+    statement: "Define SLOs for an agent's latency, errors and quality, and alert on them from ADK's metrics."
+  - id: control-cost-and-quota
+    statement: "Compute cost per invocation from token usage, and absorb quota errors with backoff, fallback and the right consumption option."
+  - id: close-the-loop
+    statement: "Log agent events to BigQuery and turn sampled production conversations into eval cases."
+  - id: run-incident
+    statement: "Find a slow tool and a model regression from metrics, traces, logs and evals, roll back, and keep a runbook."
+flashcards:
+  - id: slo-vs-sli
+    objective: define-slos
+    front: For the helpdesk, what is an SLI, what is an SLO, and what is the error budget?
+    back: "The SLI is the measured number, for example the share of turns that finish in under 3.2 s, read from `gen_ai.invoke_agent.duration`. The SLO is the target for it over a window: at least 95% over 30 days. The error budget is what the target allows to go wrong: 5% of turns may be slower. Alert on how fast the budget burns, not on single slow turns."
+  - id: cost-per-invocation
+    objective: control-cost-and-quota
+    front: How do you get the cost of one helpdesk turn from ADK's telemetry?
+    back: "Sum `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` over the turn's `generate_content` spans (they share the trace id) and multiply by the model's rates. With `ADK_EXPERIMENTAL_TELEMETRY=true`, ADK also records the per-invocation sums as `adk.experimental.invoke_agent.input_tokens` and `output_tokens`. Watch the maximum as well as the median: a loop multiplies calls."
+  - id: retry-vs-fallback
+    objective: control-cost-and-quota
+    front: Retry options and FallbackModel both react to a 429. What does each do?
+    back: "`HttpRetryOptions` on the model resends the same request to the same model after an exponentially growing, jittered delay; it absorbs a short burst. `FallbackModel` (experimental in 2.16.0) tries the next model in its list, once each, on 429 or 5xx before the first response; it buys capacity elsewhere. Neither adds capacity: steady 429s need quota, Provisioned Throughput or fewer calls per turn."
+  - id: review-sampled-cases
+    objective: close-the-loop
+    front: Why must a person review a production conversation before it becomes an eval case?
+    back: "The converter copies what the agent actually did and said as the expected tool calls and answer. A wrong production answer accepted without review becomes a test that demands the wrong answer, and every later release is graded against it."
+quiz:
+  - id: latency-threshold-bucket
+    objective: define-slos
+    question: "A teammate writes the helpdesk's latency SLO as \"95% of turns under 3 seconds\" and computes it from ADK's gen_ai.invoke_agent.duration histogram. What is the problem with that threshold?"
+    choices:
+      - "ADK records the duration in milliseconds, so the alert must compare against 3000"
+      - "The histogram has no bucket bound at 3 s, so the share under it can only be estimated"
+      - "The metric counts each model call rather than each turn, so it overstates the slow turns"
+      - "A histogram stores only an average per window, so no share under a threshold can be computed"
+    answer: 1
+    explanation: "ADK gives gen_ai.invoke_agent.duration explicit bucket bounds in seconds (0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4 and so on). A histogram counts exactly how many values fell at or under each bound, so \"under 3.2 s\" is an exact count, while \"under 3 s\" falls inside the 1.6 to 3.2 bucket and has to be interpolated. Set the SLO at a bound. The unit is seconds, there is one data point per agent invocation, and a histogram keeps bucket counts, not only an average."
+  - id: regression-without-errors
+    objective: run-incident
+    question: "A day after release r2, the helpdesk's success ratio is still 100% and cost per turn is down 35%. gen_ai.invoke_agent.tool_calls fell from 1.0 to 0.5 per turn. What should you do next?"
+    choices:
+      - "Record the saving: fewer tool calls per turn means the new model reasons more efficiently"
+      - "Raise max_llm_calls, because the drop in tool calls shows that runs are being cut off early"
+      - "Run the sampled evalset against r2 and read traces of turns that made no tool call at all"
+      - "Wait for the error SLO to alert, since a model regression always shows up as failed turns"
+    answer: 2
+    explanation: "Fewer tool calls and lower cost fit both an optimisation and a regression, and only quality evidence separates them. A model that answers how-to questions without searching the knowledge base returns fluent answers and no errors, so the success SLI never moves. In the notebook, the sampled evalset fails two of four cases on r2 and the traces of how-to turns show one model call and no execute_tool span. A cut-off run would raise LlmCallsLimitExceededError and show as a failed turn."
+  - id: retry-on-429
+    objective: control-cost-and-quota
+    question: "Every morning at 9:00 the helpdesk gets a burst of requests, and some turns fail with _ResourceExhaustedError after a single request to Gemini. The agent sets model=\"gemini-flash-latest\" and nothing else. Which change absorbs these short bursts?"
+    choices:
+      - "None in code: ADK already retries every 429 five times, so the project needs a higher quota"
+      - "Catch the exception around the runner and resend the whole turn immediately in a loop"
+      - "Raise RunConfig.max_llm_calls so that the run is allowed to make more model calls"
+      - "Add HttpRetryOptions to the agent's generate_content_config http_options, with backoff"
+    answer: 3
+    explanation: "With no retry options, the client ADK builds sends one request and ADK raises the 429 as _ResourceExhaustedError, which the notebook shows. HttpRetryOptions (attempts, initial_delay, max_delay, exp_base, jitter) makes the client retry 408, 429, 500, 502, 503 and 504 with exponential backoff and jitter. Resending immediately adds load at the worst moment and replays tool calls the turn already made, and max_llm_calls caps calls per run; it does not retry anything."
+  - id: steady-contention
+    objective: control-cost-and-quota
+    question: "The helpdesk serves a steady, high volume all business day on Standard PayGo. Even with backoff, latency spikes and 429s appear whenever the shared pool is busy, and the customer wants predictable latency. What fits best?"
+    choices:
+      - "Reserve Provisioned Throughput sized for the steady business-day load"
+      - "Raise the retry attempts to 20 with a five-minute maximum delay"
+      - "Pin the agent to one regional endpoint so it stops competing with other regions"
+      - "Switch the agent to streaming, which Standard PayGo serves from a separate pool"
+    answer: 0
+    explanation: "Provisioned Throughput is a fixed-cost subscription that reserves throughput for a model in a location, and it is the consumption option that isolates your traffic from contention on the shared PayGo pool. More retries turn errors into long waits, which breaks the latency requirement. A regional endpoint ties you to one region's capacity; Google recommends the global endpoint to reduce 429s. Streaming changes how the answer is delivered, not which capacity serves it."
+  - id: bq-plugin-content
+    objective: close-the-loop
+    question: "A team adds BigQueryAgentAnalyticsPlugin with its default configuration to the production helpdesk, writing to a dataset the whole analytics department can read. What is the main risk?"
+    choices:
+      - "It replaces ADK's OpenTelemetry tracing, so Cloud Trace stops receiving the agent's spans"
+      - "Its default rows hold prompts, tool arguments and results, which those readers can see"
+      - "It only works on Agent Runtime, so on Cloud Run it silently writes no rows at all"
+      - "It records only token counts and latencies, so the table cannot answer debugging questions"
+    answer: 1
+    explanation: "By default the plugin logs LLM_REQUEST rows with the prompt, TOOL_STARTING rows with the arguments and TOOL_COMPLETED rows with the results, so whatever employees typed lands in the table. Mask content with content_formatter, project columns out with payload_column_denylist or skip event types with event_denylist, and give the dataset the same access policy as the conversations. The plugin works anywhere ADK runs and leaves ADK's spans alone."
+status: published
+updated: "2026-12-07"
+---
+
+## Deployed is where the work starts
+
+The helpdesk runs on Agent Runtime or Cloud Run, exports traces, and ships only
+when its evalset passes. That is the state [Tracing ADK agents](/topics/adk/tracing-adk-agents/)
+and [Deploying ADK agents](/topics/adk/deploying-adk-agents/) left it in. Now it is a
+service that people depend on, and the questions change: is it fast enough for
+most people, most of the time? What does a turn cost? What happens at 9:00
+when everyone logs in? Did last night's release make answers worse without
+raising a single error? And when something breaks, who does what?
+
+[Agent observability and troubleshooting](/topics/agentic-ai/agent-observability-troubleshooting/)
+covers what to watch and why. This lesson builds it for the helpdesk: targets
+computed from ADK's own metrics, alert policies, a cost figure per invocation,
+quota handling, an analytics table, a feedback path from production into the
+evalset, and a drill that uses all of them.
+
+<Figure
+  src="/media/adk-operations-loop.svg"
+  alt="The operations loop for a deployed ADK agent, six stages in a cycle. 1 Measure: ADK metrics for turn duration, errors, tool calls and tokens. 2 Alert on SLOs: latency, success, cost per invocation and eval pass rate. 3 Diagnose: traces for the slow span, logs and BigQuery for the pattern. 4 Mitigate: roll back the release, retry with backoff, fall back to another model. 5 Learn: sample real conversations, review them, add them to the evalset. 6 Gate: the next release must pass the evalset before it ships, and the loop returns to Measure."
+  caption="The loop this lesson builds. Steps 1 to 6 below follow it; the drill in step 7 goes round it once."
+  width={760}
+/>
+
+The cloud parts need a Google Cloud project with billing: Cloud Monitoring alert
+policies, the BigQuery table and Cloud Run revisions. The notebook runs
+everything else offline with the scripted model from earlier chapters, in two
+releases: `r1`, which runs today, and `r2`, which carries two changes that each
+looked harmless in review.
+
+## Run the helpdesk like a service
+
+<Steps>
+<Step id="measure-slis" title="Measure the helpdesk's indicators" objective="define-slos">
+
+An <Term id="slo">SLO</Term> is a target for a number your users feel, over a
+window. The number is the SLI. For an agent, four kinds matter:
+
+| SLI | Read from | Helpdesk SLO (30 days) |
+|---|---|---|
+| **Success**: turns that end without an error | `gen_ai.invoke_agent.duration` data points with and without `error.type` | at least 99.5% |
+| **Latency**: turns that finish in under 3.2 s | the same histogram's buckets | at least 95% |
+| **Cost**: model spend per turn | `gen_ai.usage.*` on `generate_content` spans (step 3) | median under a budget you set |
+| **Quality**: sampled conversations that pass the evalset | `adk eval` on a sampled evalset (step 6) | at least 90% |
+
+The first two come straight from metrics ADK already emits, one data point per
+agent invocation. Why 3.2 s and not 3 s? ADK gives `gen_ai.invoke_agent.duration`
+explicit bucket bounds of 0.1, 0.2, 0.4, 0.8, 1.6, 3.2 and 6.4 seconds and up. A
+histogram counts exactly how many turns fell at or under each bound, so "under
+3.2 s" is a count and "under 3 s" is an interpolation. Put latency thresholds on
+a bound.
+
+The notebook registers in-memory readers as in the tracing lesson, sends twenty
+employee questions through release `r1` (open and closed tickets, how-to
+questions, one ticket that does not exist) and computes the SLIs from the
+difference between two metric snapshots, the same subtraction PromQL's `rate()`
+does:
+
+```python
+from opentelemetry.sdk.metrics.export import InMemoryMetricReader
+from google.adk.telemetry.setup import maybe_set_otel_providers, OTelHooks
+
+metrics = InMemoryMetricReader()
+maybe_set_otel_providers([OTelHooks(metric_readers=[metrics])])
+# ... send traffic, then for each gen_ai.invoke_agent.duration data point:
+#   total   += dp.count
+#   failed  += dp.count if "error.type" in dp.attributes
+#   fast    += sum(b for b, upper in zip(dp.bucket_counts, dp.explicit_bounds) if upper <= 3.2)
+```
+
+```text
+{'turns': 20, 'success_ratio': 1.0, 'under_3.2s_ratio': 1.0, 'tool_calls_per_turn': 1.0}
+{'lookup_ticket': 'calls=10  mean=0.16 s', 'search_kb': 'calls=10  mean=0.00 s'}
+```
+
+Release `r1` meets both targets. The question about `T-9999` did not count as a
+failure: the tool returned an error dict and the agent answered, so it shows up
+in the tool audit logs, not in `error.type`. A turn fails only when the
+invocation raises, for example when `max_llm_calls` stops a loop.
+
+The <Term id="error budget">error budget</Term> is what the SLO allows to go
+wrong: 0.5% of turns may fail, 5% may be slow. It turns "is this bad?" into
+arithmetic, and it is what the alerts in the next step watch.
+
+</Step>
+<Step id="alert-policies" title="Turn each SLO into an alert" objective="define-slos">
+
+This step needs a Google Cloud project. With `--otel_to_cloud`, ADK's metrics
+reach Cloud Monitoring through the Telemetry API as
+`prometheus.googleapis.com/<metric name>/histogram`, with the dots in the name
+kept. In PromQL, a name or label with dots is quoted inside the braces, and a
+histogram's buckets and count are `_bucket` and `_count`:
+
+```promql
+sum(rate({"gen_ai.invoke_agent.duration_bucket", "gen_ai.agent.name"="helpdesk", le="3.2"}[30m]))
+  / sum(rate({"gen_ai.invoke_agent.duration_count", "gen_ai.agent.name"="helpdesk"}[30m]))
+```
+
+That is the latency SLI over the last 30 minutes. The success SLI divides the
+count with `"error.type"!=""` by the total. Each goes into an alert policy:
+
+```json title="monitoring/latency-policy.json"
+{
+ "displayName": "helpdesk: fewer than 95% of turns under 3.2 s",
+ "combiner": "OR",
+ "severity": "ERROR",
+ "conditions": [{
+   "displayName": "fewer than 95% of turns under 3.2 s",
+   "conditionPrometheusQueryLanguage": {
+    "query": "sum(rate({\"gen_ai.invoke_agent.duration_bucket\", \"gen_ai.agent.name\"=\"helpdesk\", le=\"3.2\"}[30m])) / sum(rate({\"gen_ai.invoke_agent.duration_count\", \"gen_ai.agent.name\"=\"helpdesk\"}[30m])) < 0.95",
+    "duration": "300s",
+    "evaluationInterval": "60s"
+   }
+ }],
+ "documentation": {"mimeType": "text/markdown", "content": "Runbook: docs/runbook.md#slow-turns"}
+}
+```
+
+```bash
+gcloud monitoring policies create --project=your-project-id \
+  --policy-from-file=monitoring/latency-policy.json
+```
+
+The condition must hold for `duration` (five minutes) before the policy fires,
+and the `documentation` travels with every notification, so the person paged
+lands on the right runbook section. Add `notificationChannels` for your pager or
+chat. The same queries make a dashboard: one chart per SLI, plus
+`gen_ai.execute_tool.duration` per tool and `gen_ai.invoke_agent.tool_calls`.
+
+A 30-minute window is a blunt alarm: it pages for any bad half hour, even one
+that barely dents a 30-day budget. The SRE practice is to alert on the
+**burn rate**, how fast the service spends its error budget relative to the SLO.
+With a 99.5% success SLO the budget is 0.5% of turns, so an error ratio of 7.2%
+is a burn rate of 14.4; sustained for one hour, that spends 2% of a 30-day
+budget. Page when both the last hour and the last five minutes burn at 14.4 or
+more (the short window confirms it is still happening), and open a ticket for a
+burn rate of 1 over three days. The PromQL keeps the same shape, with `[1h]` and
+`[5m]` windows joined by `and`.
+
+<Quiz
+  id="burn-rate-window"
+  objective="define-slos"
+  question="The success SLO is 99.5% over 30 days. For one hour, 7.2% of turns fail, then the failures stop. About how much of the month's error budget did that hour spend?"
+  choices={["About 7%, because that is the share of turns that failed during the hour", "About 2%: a burn rate of 14.4 for 1 of the window's 720 hours", "All of it, because 7.2% is far above the 0.5% that the SLO allows", "None, because the 30-day success ratio still rounds up to 99.5%"]}
+  answer={1}
+  explanation="Burn rate is the error ratio divided by the budgeted ratio: 7.2% / 0.5% = 14.4. One hour is 1/720 of a 30-day window, so the hour spent 14.4/720, or 2%, of the budget. The budget is a share of all turns in the window, not of one hour's, so an hour above 0.5% does not exhaust it, and it is not free either: it counts against what the rest of the month may spend."
+/>
+
+</Step>
+<Step id="cost-per-invocation" title="Price every invocation" objective="control-cost-and-quota">
+
+Every `generate_content` span carries the call's token counts,
+`gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`, and all spans of
+one invocation share a trace id. Sum per trace and multiply by your model's
+rates:
+
+```python
+from collections import defaultdict
+PRICE_IN_PER_M, PRICE_OUT_PER_M = 0.30, 2.50   # USD per 1M tokens: placeholders, use your model's rates
+
+def cost_per_invocation(finished_spans):
+    per_trace = defaultdict(lambda: [0, 0, 0])
+    for s in finished_spans:
+        a = s.attributes
+        if s.name.startswith("generate_content") and "gen_ai.usage.input_tokens" in a:
+            t = per_trace[s.context.trace_id]
+            t[0] += a["gen_ai.usage.input_tokens"]; t[1] += a["gen_ai.usage.output_tokens"]; t[2] += 1
+    return {tid: (i, o, calls, i / 1e6 * PRICE_IN_PER_M + o / 1e6 * PRICE_OUT_PER_M)
+            for tid, (i, o, calls) in per_trace.items()}
+```
+
+The rates are placeholders, not a quote; take your model's from the Gemini
+pricing page. Over the twenty `r1` turns:
+
+```text
+invocations=20  model calls per invocation=2.00  median=$134 per million turns  max=$144 per million turns
+```
+
+The scripted model's token counts are rough (four characters a token); Gemini
+reports real ones on the same attributes. Track cost per *invocation*, not per
+model call: a loop multiplies calls, and one runaway turn costs what a hundred
+normal ones do, so chart the maximum next to the median.
+
+ADK can do the sum for you. With `ADK_EXPERIMENTAL_TELEMETRY=true` (or
+`RunConfig(telemetry=TelemetryConfig(adk_experimental_telemetry_opt_in=True))`
+for one run), it records `adk.experimental.invoke_agent.input_tokens` and
+`output_tokens` once per invocation:
+
+```text
+adk.experimental.invoke_agent.input_tokens    invocations=20  tokens=3166  mean=158
+adk.experimental.invoke_agent.output_tokens   invocations=20  tokens=584  mean=29
+```
+
+They are off by default and experimental: the names can change between
+releases, so pin the ADK version of anything long-lived you build on them.
+
+</Step>
+<Step id="absorb-429s" title="Survive a 429" objective="control-cost-and-quota">
+
+On pay-as-you-go, Gemini serves requests from shared capacity, and a burst can be
+answered with `429 RESOURCE_EXHAUSTED`. The notebook starts a local stand-in for
+the Gemini API that answers the first two requests with `429`, and points ADK's
+`Gemini` model class at it with `base_url`, so you watch the real client code
+handle a real `429`. With no retry options:
+
+```text
+_ResourceExhaustedError -> 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'status': 'RESOURCE_EXHAUSTED', 'message':
+requests sent: 1
+```
+
+One request, and the turn failed. Without `retry_options`, the client ADK builds
+does not retry; ADK wraps the error and links its troubleshooting page. Add
+<Term id="exponential backoff">exponential backoff</Term> with jitter:
+
+```python
+from google.adk.models import Gemini
+from google.genai import types
+
+retry = types.HttpRetryOptions(attempts=4, initial_delay=0.5, max_delay=8, exp_base=2, jitter=1)
+agent = Agent(name="helpdesk", model=Gemini(model="gemini-flash-latest", retry_options=retry), ...)
+```
+
+```text
+helpdesk: Reconnect with the corporate profile.
+requests sent: 3, took 2.5 s
+```
+
+Two `429`s absorbed, a slower turn instead of a failed one. `attempts` counts
+the first request; unset fields default to 5 attempts, a 1 s initial delay, a
+60 s ceiling, base 2 and jitter 1, and the client retries 408, 429, 500, 502, 503 and 504. If
+you pass the model as a string, put the same options in
+`generate_content_config=types.GenerateContentConfig(http_options=types.HttpOptions(retry_options=retry))`.
+
+If one model stays exhausted, `FallbackModel` (experimental in 2.16.0) tries the
+next model in its list on 429, 500, 502, 503 or 504, each model once, and only
+before the first response arrives:
+
+```python
+from google.adk.models import FallbackModel
+model = FallbackModel(models=["gemini-flash-latest", Gemini(model="gemini-2.5-flash", retry_options=retry)])
+```
+
+The notebook's run of it logs `Model gemini-flash-latest failed with status 429;
+falling back to the next model.` and the backup answers. Retry the same model
+in its own `retry_options`, not by listing it twice: the two layers would
+multiply attempts.
+
+Backoff spreads a burst; a fallback borrows capacity elsewhere; neither creates
+any. When `429`s are steady, choose a consumption option on purpose:
+
+| Option | What you get | Fits |
+|---|---|---|
+| **Standard PayGo** (the default) | pay per use from a shared pool; a baseline throughput set by your usage tier, bursts above it best effort | spiky or modest traffic |
+| **Priority PayGo**, **Flex PayGo** | pay-as-you-go variants that differ in cost and performance | per the pages for each |
+| **<Term id="provisioned throughput">Provisioned Throughput</Term>** | a fixed-cost subscription reserving throughput for a model in a location, isolated from contention on the PayGo pool | steady, high-volume, latency-critical traffic |
+
+Two cheaper moves come first: call the model on the global endpoint, which
+routes across regions with more availability, and cut calls per turn (the loop
+fix from the tracing lesson, context caching from chapter 4).
+
+</Step>
+<Step id="analytics-bigquery" title="Log every event to BigQuery" objective="close-the-loop">
+
+Metrics are aggregates and traces are kept for a limited time. For questions
+such as "which tool fails most, for which team, since Tuesday's release?", log
+every event to a table. The BigQuery Agent Analytics plugin does that through
+the BigQuery Storage Write API (a paid service). It needs the
+`bigquery-analytics` extra, `roles/bigquery.jobUser` on the project and
+`roles/bigquery.dataEditor` on the dataset:
+
+```python
+import re
+from google.adk.plugins.bigquery_agent_analytics_plugin import BigQueryAgentAnalyticsPlugin, BigQueryLoggerConfig
+
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+def redact(content, event_type):
+    """Masks email addresses in a row's content and keeps its JSON shape, which the views read."""
+    if isinstance(content, str):
+        return EMAIL.sub("<email>", content)
+    if isinstance(content, dict):
+        return {k: redact(v, event_type) for k, v in content.items()}
+    if isinstance(content, list):
+        return [redact(v, event_type) for v in content]
+    return content
+
+bq_plugin = BigQueryAgentAnalyticsPlugin(
+    project_id="your-project-id", dataset_id="helpdesk_ops", location="US",
+    config=BigQueryLoggerConfig(
+        custom_tags={"env": "prod", "release": "r1"},   # on every row's attributes
+        content_formatter=redact,                        # runs on each row's content before it is written
+        create_eval_views=True,                          # v_eval_session and v_eval_turn
+    ))
+app = App(name="helpdesk", root_agent=root_agent, plugins=[bq_plugin])
+```
+
+It creates the `agent_events` table and per-event views (`v_llm_response`,
+`v_tool_error` and more) on first use, one row per event, with `invocation_id`,
+`trace_id`, token usage and latency. The release tag makes "cost per invocation
+by release" one query:
+
+```sql
+SELECT JSON_VALUE(e.attributes, '$.custom_tags.release') AS release,
+       COUNT(DISTINCT r.invocation_id) AS invocations,
+       SUM(r.usage_prompt_tokens) / COUNT(DISTINCT r.invocation_id) AS input_tokens_per_invocation,
+       SUM(r.usage_completion_tokens) / COUNT(DISTINCT r.invocation_id) AS output_tokens_per_invocation
+FROM `your-project-id.helpdesk_ops.v_llm_response` AS r
+JOIN `your-project-id.helpdesk_ops.agent_events` AS e USING (event_id)
+WHERE DATE(e.timestamp) >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)
+GROUP BY release ORDER BY release
+```
+
+By default the plugin logs content: prompts on `LLM_REQUEST`, arguments on
+`TOOL_STARTING`, results on `TOOL_COMPLETED`. That is what makes it useful for
+debugging, and it is employees' data. The formatter above masks email
+addresses; `payload_column_denylist` and `event_denylist` drop more. Give the
+dataset the same access policy as the conversations themselves. The notebook
+constructs this plugin offline; it writes rows only in a project.
+
+</Step>
+<Step id="sample-conversations" title="Turn production conversations into eval cases" objective="close-the-loop">
+
+The release evalset was written before launch. Production shows what employees
+really ask, so feed a sample of it back. The converter `adk web` uses when you
+save a session to an evalset is `EvaluationGenerator.convert_events_to_eval_invocations`;
+call it on sessions read from your session service:
+
+```python
+import pathlib
+from google.adk.evaluation.eval_case import EvalCase, SessionInput
+from google.adk.evaluation.eval_set import EvalSet
+from google.adk.evaluation.evaluation_generator import EvaluationGenerator
+
+cases = []
+for i, session in enumerate(sample):        # sessions from session_service.get_session(...)
+    invocations = EvaluationGenerator.convert_events_to_eval_invocations(session.events)
+    cases.append(EvalCase(eval_id=f"sampled_{i}", conversation=invocations,
+                          session_input=SessionInput(app_name="helpdesk", user_id="eval_user", state={})))
+pathlib.Path("tests/eval/sampled.evalset.json").write_text(
+    EvalSet(eval_set_id="helpdesk_sampled", eval_cases=cases).model_dump_json(indent=1, exclude_none=True))
+```
+
+Sample by *path*, not uniformly: the notebook groups the twenty sessions by the
+tools they used and takes two from each group, so a rare path is not drowned by
+the common one. In production, `v_eval_session` in BigQuery does the same job at
+scale; its `eval_ready` column marks finished sessions. Then a person reads each
+case before it becomes a test:
+
+```text
+sampled_0: "What's the status of T-1042?" -> ['lookup_ticket'] -> 'Ticket T-1042 is open: VPN drops every hour.'
+sampled_1: "What's the status of T-9999?" -> ['lookup_ticket'] -> 'No ticket T-9999.'
+sampled_2: 'How do I fix my vpn?' -> ['search_kb'] -> 'From the knowledge base: Reconnect with the corporate profil'
+sampled_3: 'The printer is offline' -> ['search_kb'] -> 'From the knowledge base: Remove the printer, then add it aga'
+```
+
+The expected tool calls and answer are what the agent did in production, so the
+review is the point: a wrong answer accepted here becomes a test that demands
+the wrong answer. Correct it or drop it. The reviewed set runs like any other
+(`adk eval helpdesk tests/eval/sampled.evalset.json --config_file_path tests/eval/test_config.json`)
+and passes on `r1`:
+
+```text
+Eval Run Summary
+helpdesk_sampled:
+  Tests passed: 4
+  Tests failed: 0
+```
+
+Refresh the sample every week and run it against each release candidate and
+the release in production; its pass rate is the quality SLI from step 1: the one indicator that moves when answers get worse without
+erroring. Keep sampled sessions under the same retention and access rules as
+the conversations they came from.
+
+</Step>
+<Step id="incident-drill" title="Run the incident drill" objective="run-incident">
+
+Release `r2` goes out. In review, it changed the archive client (its cache was
+removed in a refactor) and moved to a cheaper model version. Send the same
+twenty questions:
+
+```text
+r1: {'turns': 20, 'success_ratio': 1.0, 'under_3.2s_ratio': 1.0, 'tool_calls_per_turn': 1.0}
+r2: {'turns': 20, 'success_ratio': 1.0, 'under_3.2s_ratio': 0.8, 'tool_calls_per_turn': 0.5}
+alerts: ['latency: fewer than 95% of turns under 3.2 s']
+```
+
+**Detect.** The latency alert fires. The success ratio is still 100%: a slow
+tool and a worse model both return answers. Tool calls per turn halved, and
+nothing alerts on that. Cost per turn fell too:
+
+```text
+invocations=20  model calls per invocation=2.00  median=$134 per million turns  max=$144 per million turns
+invocations=20  model calls per invocation=1.50  median=$83 per million turns  max=$110 per million turns
+{'lookup_ticket': 'calls=10  mean=1.40 s'}
+```
+
+A cheaper release with fewer tool calls is an optimisation or a regression, and
+the numbers alone cannot say which. `search_kb` is missing from the per-tool
+table, and `lookup_ticket` got slower.
+
+**Diagnose from traces.** The slowest turn:
+
+```text
+invoke_workflow helpdesk                 +    0 ms   3513 ms
+  invoke_agent helpdesk                  +    1 ms   3511 ms
+    generate_content scripted-helpdesk-v2 +    3 ms   3504 ms
+    execute_tool lookup_ticket           +    4 ms   3501 ms
+    generate_content scripted-helpdesk-v2 + 3510 ms      2 ms
+```
+
+`execute_tool lookup_ticket` holds 3.5 s (the model span stays open while its
+tool runs; read start offsets). A how-to turn:
+
+```text
+invoke_workflow helpdesk                 +    0 ms      4 ms
+  invoke_agent helpdesk                  +    1 ms      2 ms
+    generate_content scripted-helpdesk-v2 +    2 ms      1 ms
+```
+
+One model call, no tool, and the span names the new model version.
+
+**Confirm from logs and evals.** The tool audit lines carry the release, so a
+count by release and tool shows the pattern across all traffic:
+
+```text
+Counter({('r1', 'search_kb', 'ok'): 10, ('r1', 'lookup_ticket', 'ok'): 8, ('r2', 'lookup_ticket', 'ok'): 8,
+         ('r1', 'lookup_ticket', 'error'): 2, ('r2', 'lookup_ticket', 'error'): 2})
+```
+
+Under `r2`, `search_kb` was never called, though half the questions were how-to
+questions. The sampled evalset turns that into a verdict, exit code 1:
+
+```text
+Eval Run Summary
+helpdesk_sampled:
+  Tests passed: 2
+  Tests failed: 2
+```
+
+**Mitigate: roll back.** Two causes, one release, so the fastest mitigation for
+both is the previous release; fix forward afterwards. On Cloud Run every deploy
+is a revision. Name revisions by release when you deploy (flags after `--` go to
+`gcloud run deploy`) and roll back by name:
+
+```bash
+adk deploy cloud_run --project=your-project-id --region=us-central1 \
+  --service_name=helpdesk helpdesk -- --revision-suffix=r2
+gcloud run services update-traffic helpdesk --to-revisions=helpdesk-r1=100 \
+  --region=us-central1 --project=your-project-id
+```
+
+On Agent Runtime, redeploy the previous release's commit to the same instance
+with `adk deploy agent_engine --agent_engine_id=...`; the CI/CD and releases
+lesson in this chapter automates both paths. In the notebook, loading `r1`
+again brings the indicators back:
+
+```text
+after rollback: {'turns': 20, 'success_ratio': 1.0, 'under_3.2s_ratio': 1.0, 'tool_calls_per_turn': 1.0} ['no alert']
+```
+
+**Learn.** The incident becomes tests: the sampled how-to case that expects
+`search_kb` moves into the release evalset, so `r2`'s model change cannot pass
+the deploy gate again, and the archive client gets a latency test of its own.
+Add an alert on `gen_ai.invoke_agent.tool_calls` dropping well below its normal
+level, the signal that was there all along.
+
+</Step>
+</Steps>
+
+**Run it yourself.** The chapter 8 operations
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-07-operate.ipynb)
+runs every step above offline: the SLIs, the alert files, the cost report, the
+`429` with retries and fallback, the sampled evalset and the drill with its
+rollback. Its cloud cells (alert policies, BigQuery, Cloud Run revisions) are
+switched off until you set `RUN_CLOUD = True` in a project with billing.
+
+## The runbook
+
+Write it before the first incident and link each section from its alert's
+`documentation`. The person paged at 3:00 should not have to think about what
+to check first. A one-page start for the helpdesk:
+
+| Symptom (alert) | First look | Likely cause | Mitigation |
+|---|---|---|---|
+| Slow turns (latency SLI) | `gen_ai.execute_tool.duration` per tool; the slowest traces' start offsets | a slow dependency behind a tool; the model itself if the gap before the first tool span grew | roll back if a release preceded it; otherwise time out or cache in the tool |
+| Failing turns (success SLI) | `error.type` on `gen_ai.invoke_agent.duration`; error spans | `_ResourceExhaustedError` (quota), `LlmCallsLimitExceededError` (a loop), a dependency down | retry options and fallback for 429s; a tool result that ends the loop; roll back |
+| Cost per turn up | model calls per invocation; maximum next to median | a loop, a longer context, a bigger model | `max_llm_calls`, compaction or caching, roll back |
+| Quality down (sampled eval pass rate) or tool calls per turn shifted | failed eval cases; traces of turns with an unusual tool path | a model or instruction change, a tool removed or renamed | roll back; add the failing cases to the release evalset |
+
+Every incident ends the same way: what users saw and for how long, the timeline
+from the first signal to recovery, the cause, and the test or alert that now
+catches it. Without that last line, the loop in the figure does not close.
+
+## What goes wrong
+
+- **The SLO is green and users are unhappy.** Only latency and errors are
+  measured, and a model regression raises neither. Measure quality too: a
+  scheduled run of the sampled evalset, and an alert on tool calls per turn.
+- **Retries make the outage worse.** Immediate retries, or retries at two
+  layers (your loop around the runner plus the client's `retry_options`, or the
+  same model listed twice in `FallbackModel`), multiply load just as the service
+  is overloaded. Retry once, in the client, with backoff and jitter.
+- **A retried turn repeats a side effect.** A turn resent from the top runs its
+  tools again. Client retries resend only the failed model call; never resend a
+  whole turn that may already have filed a ticket.
+- **The alert never fires.** The latency threshold sits between bucket bounds,
+  the condition's window is longer than the incident, or nothing exports metrics
+  (no `--otel_to_cloud`, no `roles/telemetry.writer`). Check the query in
+  Metrics Explorer before you trust the policy.
+- **Analytics leaks what the traces kept out.** ADK keeps prompt content out of
+  spans by default, but the BigQuery plugin logs it by default. Configure
+  `content_formatter` or `payload_column_denylist` before the first production
+  row, and restrict the dataset.
+- **Cost per turn looks flat while the bill grows.** An average over all turns
+  hides a few runaway ones. Chart the maximum and the tool-call histogram, and
+  keep `max_llm_calls` well below the default 500.
+
+## Recap
+
+- SLIs for an agent are success, latency, cost and quality. ADK's
+  `gen_ai.invoke_agent.duration` gives the first two; put latency thresholds on
+  its bucket bounds.
+- Alert on SLOs with PromQL policies over ADK's metrics in Cloud Monitoring, and
+  on burn rate rather than single bad windows.
+- Cost per invocation is the sum of `gen_ai.usage.*` over a trace's model spans,
+  times your rates; watch the maximum.
+- A `429` fails the turn unless the model has `retry_options`; `FallbackModel`
+  moves to another model; steady contention calls for Provisioned Throughput.
+- The BigQuery plugin answers questions over all events, and logs content by
+  default; sampled, reviewed conversations make the quality SLI.
+- In an incident: detect from SLOs, diagnose from traces and logs, confirm with
+  evals, roll back, and turn the cause into a test.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Agent activity metrics](https://adk.dev/observability/metrics/) (retrieved 2026-12-07: `gen_ai.invoke_agent.duration` with `error.type`, `gen_ai.invoke_agent.tool_calls`, `gen_ai.execute_tool.duration`, the experimental `adk.experimental.invoke_agent.*` token metrics, `ADK_EXPERIMENTAL_TELEMETRY` and the per-request opt-in).
+- Google, Agent Development Kit documentation, [Agent activity traces](https://adk.dev/observability/traces/) (retrieved 2026-12-07: `generate_content` spans with `gen_ai.usage.input_tokens` and `output_tokens`; `--otel_to_cloud`).
+- Google, Agent Development Kit documentation, [Gemini models: Error code 429 RESOURCE_EXHAUSTED](https://adk.dev/agents/models/google-gemini/) (retrieved 2026-12-07: retry options on the model or in `generate_content_config`, quota increases).
+- Google, Agent Development Kit documentation, [BigQuery Agent Analytics plugin](https://adk.dev/integrations/bigquery-agent-analytics/) (retrieved 2026-12-07: the `bigquery-analytics` extra, `BigQueryLoggerConfig` options, event types and their payloads, views, IAM roles, the Storage Write API as a paid service).
+- Google, Agent Development Kit, [`telemetry/_metrics.py`, `models/google_llm.py`, `models/_fallback_model.py`, `plugins/bigquery_agent_analytics_plugin.py`, `cli/dev_server.py` and `evaluation/evaluation_generator.py` in google-adk 2.16.0](https://github.com/google/adk-python/tree/main/src/google/adk) (read 2026-12-07 in the installed package: histogram bucket bounds; `_ResourceExhaustedError` on 429; `FallbackModel` is experimental, falls back on 429 and 5xx, tries each model once and not after the first response; `create_eval_views`; the session-to-eval-case converter behind `adk web`).
+- Google, Gen AI SDK for Python, `_api_client.py` in [google-genai 2.34.0](https://pypi.org/project/google-genai/2.34.0/) (read 2026-12-07: no retries when `retry_options` is unset; defaults of 5 attempts, 1 s initial delay, 60 s maximum, base 2, jitter 1; retried codes 408, 429, 500, 502, 503, 504).
+- Google Cloud, [Throughput quota](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/resources/throughput-quota) (last updated 2026-12-04: Standard PayGo is the default; Priority PayGo and Flex PayGo vary in cost and performance; Provisioned Throughput is a fixed-cost subscription reserving throughput for models in a location; no launch-stage label on these options).
+- Google Cloud Blog, [Reduce 429 errors on Vertex AI](https://cloud.google.com/blog/products/ai-machine-learning/reduce-429-errors-on-vertex-ai) (2026-03-12: usage tiers and best-effort bursts on Standard PayGo, exponential backoff with jitter, the global endpoint, Provisioned Throughput as isolation from the shared pool).
+- Google Cloud, [Telemetry API v1.metrics overview](https://docs.cloud.google.com/stackdriver/docs/reference/telemetry/v1.metrics) (last updated 2026-11-06: OTLP metrics become `prometheus.googleapis.com/{metric_name}/{suffix}`, periods kept, `/histogram` for cumulative histograms).
+- Google Cloud, [OTLP metrics overview](https://docs.cloud.google.com/stackdriver/docs/otlp-metrics/overview) (last updated 2026-11-25: metric names and label keys with periods are quoted inside braces in PromQL).
+- Google Cloud, [PromQL in Cloud Monitoring](https://docs.cloud.google.com/monitoring/promql) (retrieved 2026-12-07: UTF-8 names quoted inside the braces; `_bucket`, `_count` and `_sum` for distribution metrics).
+- Google Cloud, [Create PromQL-based alerting policies (API)](https://docs.cloud.google.com/monitoring/promql/create-promql-alerts) (last updated 2026-12-04: `conditionPrometheusQueryLanguage` with `query`, `duration` and `evaluationInterval`).
+- Google, Site Reliability Engineering workbook, [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/) (burn rate; a burn rate of 14.4 for one hour spends 2% of a 30-day budget; long and short windows).
+- Google Cloud SDK, `gcloud monitoring policies create`, `gcloud run deploy` and `gcloud run services update-traffic` reference, checked with [Google Cloud SDK](https://cloud.google.com/sdk/docs/release-notes) 570.0.0 (2026-12-07: `--policy-from-file`, `--revision-suffix`, `--to-revisions`).
+- Verified by running against [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (2026-12-07: every output in the lesson, from the notebook's offline runs, including the `429` with and without retry options against a local stand-in for the Gemini API and the `FallbackModel` warning).

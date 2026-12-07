@@ -283,6 +283,24 @@
   "span": {
     "definition": "One timed operation in a trace, such as a model call or a tool call, nested under the span of the operation that started it. Its start and length show where the time went."
   },
+  "slo": {
+    "definition": "Service level objective: a target for a measured indicator (the SLI) over a window, such as at least 95% of turns finishing in under 3.2 seconds over 30 days. For an agent the indicators are usually success, latency, cost and answer quality.",
+    "href": "https://sre.google/workbook/alerting-on-slos/",
+    "linkLabel": "Alerting on SLOs"
+  },
+  "error budget": {
+    "definition": "What an SLO allows to go wrong in its window: with a 99.5% success SLO, 0.5% of turns may fail. Alerts watch how fast it is spent (the burn rate) rather than single bad minutes."
+  },
+  "exponential backoff": {
+    "definition": "Retrying a failed request after a delay that grows each time (1, 2, 4, 8 seconds), usually with random jitter so that many clients do not retry in step. In ADK, set it on the model with google.genai's HttpRetryOptions.",
+    "href": "https://adk.dev/agents/models/google-gemini/",
+    "linkLabel": "Gemini models: error 429"
+  },
+  "provisioned throughput": {
+    "definition": "A fixed-cost subscription that reserves throughput for a Gemini model in a chosen location, isolated from contention on the shared pay-as-you-go pool. Suits steady, high-volume, latency-critical traffic.",
+    "href": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/resources/throughput-quota",
+    "linkLabel": "Throughput quota"
+  },
   "prompt injection": {
     "definition": "Input crafted to override an LLM application's instructions. In a direct injection the person using the application writes it; in an indirect one it arrives in content the application reads, such as a document or a tool result."
   },

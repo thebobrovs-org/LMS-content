@@ -316,6 +316,20 @@
   },
   {
     "type": "link",
+    "topic": "adk/operating-agents-in-production",
+    "title": "BigQuery Agent Analytics plugin for ADK",
+    "url": "https://adk.dev/integrations/bigquery-agent-analytics/",
+    "note": "Every event type the plugin logs, its configuration, the views it creates and ready-made queries for errors, latency and token usage."
+  },
+  {
+    "type": "link",
+    "topic": "adk/operating-agents-in-production",
+    "title": "Alerting on SLOs (Site Reliability Engineering workbook)",
+    "url": "https://sre.google/workbook/alerting-on-slos/",
+    "note": "Why to alert on error-budget burn rate, and the long and short windows the lesson's runbook uses."
+  },
+  {
+    "type": "link",
     "topic": "adk/securing-adk-agents",
     "title": "ADK safety and security",
     "url": "https://adk.dev/safety/",
