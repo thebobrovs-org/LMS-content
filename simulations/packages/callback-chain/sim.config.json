@@ -1,0 +1,12 @@
+{
+  "id": "callback-chain",
+  "title": "Where the callbacks fire",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-short-circuit",
+      "hint": "Make before_tool_callback return a value ({} or an error dict) and run the turn: lookup_ticket is skipped and the value becomes its result, which after_tool_callback and the second model call still see."
+    }
+  ]
+}

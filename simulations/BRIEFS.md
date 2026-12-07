@@ -34,6 +34,7 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | B13 | Requirements to a model | choosing-a-model | open | | |
 | B14 | Low-code or code pressure test | low-code-or-code | open | | |
 | B15 | What autonomy costs (radar) | what-is-an-agent | preview | claude | |
+| ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | preview | claude | |
 
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
 the interactive-opportunities audit of 17 Nov 2026 (its top 10) and still need a concept note.
@@ -190,3 +191,13 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 - **Misconception:** "An agent is a free upgrade: it is just smarter."
 - **Checkpoint:** `observe-autonomy-cost` (new): an agent on a task a lighter design already solves.
 - **Sources:** the lesson's "What autonomy costs" list and Anthropic, "Building effective agents" (agentic systems trade latency and cost for task performance). Levels are ordinal and illustrative.
+
+## ADK-4.1. Where the callbacks fire
+
+- **Lesson:** `topics/adk/callbacks.mdx` (ADK development path), "Try it: what does a returned value skip?"
+- **Objective:** Given one helpdesk turn with one `lookup_ticket` call and a return value for each of the six callbacks, the learner can predict which callbacks fire, in what order, and which steps are skipped.
+- **Picture:** the turn left to right inside the agent's run: `before_agent`, then model call 1, the tool and model call 2, each between its before- and after-callback, then `after_agent`; the events the Runner yields drop into a lane underneath.
+- **Aha:** a `before_tool_callback` that returns `{}` skips the tool, and `after_tool_callback` and the second model call still see `{}`.
+- **Misconception:** "An empty dict means no objection" (and "after_agent_callback can rewrite the answer").
+- **Checkpoint:** `observe-short-circuit` (new): a before_tool_callback's value stood in for the tool.
+- **Sources:** the lesson's ADK callbacks sources; google-adk 2.16.0 run with a scripted model through every option (2026-12-07). Replies and stand-in values are illustrative.

@@ -59,6 +59,7 @@ export const FIT = [
   "enterprise-data-flow",
   "agent-credential-flow",
   "auth-manager-flow",
+  "callback-chain",
 ];
 /** On-kit sims still taller than the screen, each with its owner, until they're refitted and move to FIT. */
 export const NOT_YET = {

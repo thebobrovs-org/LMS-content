@@ -40,6 +40,9 @@
     "backprop-explorer": [
       "math-infra/what-a-neuron-learns"
     ],
+    "callback-chain": [
+      "adk/callbacks"
+    ],
     "capacity-constraint-explorer": [
       "math-infra/systems-of-equations"
     ],
