@@ -298,5 +298,21 @@
     "definition": "The JSON description an A2A agent publishes, at /.well-known/agent-card.json: its name, description, endpoint URL, capabilities, skills and security schemes. ADK's to_a2a builds one from the agent; RemoteA2aAgent fetches it to learn where and how to send messages.",
     "href": "https://a2a-protocol.org/latest/specification/",
     "linkLabel": "A2A protocol specification"
+  },
+  "agent framework": {
+    "definition": "A library that runs the agent loop for you: it calls the model, runs the tools the model asks for, keeps the conversation and state, and composes agents. ADK, LangGraph, CrewAI and the OpenAI Agents SDK are examples. It is separate from the model and from the runtime that hosts it."
+  },
+  "handoff": {
+    "definition": "In the OpenAI Agents SDK, a delegation in which one agent passes the conversation to another agent that takes over. ADK's counterpart is agent transfer to a sub-agent.",
+    "href": "https://github.com/openai/openai-agents-python",
+    "linkLabel": "OpenAI Agents SDK"
+  },
+  "durable execution": {
+    "definition": "Running an agent or workflow so that its progress is checkpointed and it can resume after a crash, a deploy or a long pause for human input, instead of starting over. LangGraph's checkpointers and Pydantic AI's Temporal, DBOS and Prefect integrations provide it; ADK workflows can pause for human input and resume."
+  },
+  "low-code agent builder": {
+    "definition": "A visual tool in which agents and workflows are configured rather than programmed, such as Workflow Builder and CX Agent Studio on Google Cloud, or n8n. Suited to teams who maintain the agent without writing code.",
+    "href": "https://docs.cloud.google.com/gemini/enterprise/docs/workflow-builder",
+    "linkLabel": "Workflow Builder"
   }
 }

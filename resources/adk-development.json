@@ -327,5 +327,47 @@
     "title": "Model Armor plugin for ADK",
     "url": "https://adk.dev/integrations/model-armor/",
     "note": "Setup and configuration of `ModelArmorPlugin`: templates, blocked messages and what happens when screening fails."
+  },
+  {
+    "type": "link",
+    "topic": "adk/what-adk-is-and-isnt",
+    "title": "About ADK",
+    "url": "https://adk.dev/get-started/about/",
+    "note": "ADK's own overview of its core concepts (agents, tools, callbacks, sessions, memory, artifacts, runner) and key capabilities. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/what-adk-is-and-isnt",
+    "title": "ADK Python on GitHub",
+    "url": "https://github.com/google/adk-python",
+    "note": "The source, the changelog and links to the TypeScript, Go, Java and Kotlin repositories. Check the release notes when a tutorial and your installed version disagree."
+  },
+  {
+    "type": "link",
+    "topic": "adk/what-adk-is-and-isnt",
+    "title": "Welcome to ADK 2.0",
+    "url": "https://adk.dev/2.0/",
+    "note": "What ADK 2.0 changed, its release dates per language, and the breaking changes from 1.x. Read before you follow a tutorial written in 2025 or early 2026."
+  },
+  {
+    "type": "link",
+    "topic": "adk/agent-framework-landscape",
+    "title": "Agent Runtime: supported frameworks",
+    "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime",
+    "note": "Google's managed runtime and its support levels for ADK, LangChain, LangGraph, AG2, LlamaIndex, CrewAI and custom frameworks."
+  },
+  {
+    "type": "link",
+    "topic": "adk/agent-framework-landscape",
+    "title": "What is Amazon Bedrock AgentCore?",
+    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+    "note": "AWS's framework-neutral agent platform, which runs ADK, Strands, LangGraph, CrewAI and others. Useful to see the runtime choice apart from the framework choice."
+  },
+  {
+    "type": "link",
+    "topic": "adk/agent-framework-landscape",
+    "title": "LangGraph overview",
+    "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+    "note": "The closest relative of ADK 2.0's graph workflows. Read it to compare state, checkpoints and human-in-the-loop with what you build in the workflows chapter."
   }
 ]

@@ -1,6 +1,6 @@
 # ADK Development: path blueprint (TLDR)
 
-**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · all chapters, the capstone and the path published (2026-12-07); end-of-path review by Shachar pending
+**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · all chapters, the capstone and the path published (2026-12-07); end-of-path review by Shachar pending · chapter 0 Foundations added at Shachar's request (2026-12-07) and published under the standing approval
 **Topic ids (proposed):** `topics/adk/<slug>`
 **Persona (SME):** [`personas/agentic-ai.md`](../../personas/agentic-ai.md) · **Audience reviewer:** [`personas/audience-python-developer.md`](../../personas/audience-python-developer.md)
 
@@ -72,7 +72,16 @@ and this path links to it for the "which and why"); not low-code agents
 > Chapters run in build order. Levels are depth: L100 run it, L200 build with it,
 > L300 design and integrate, L400 operate and harden. ★ = a hands-on step in the
 > chapter notebook. "Overlap" names the Architect lesson it goes deeper than.
-> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** chapters 1 to 7 (topics 1.1 to 7.3) are `published` (chapter 1 on 2026-12-06, chapters 2 to 7 on 2026-12-07), each with its chapter notebook `notebooks/adk-0N-<name>.ipynb`; the capstone (C.1) is `published` (2026-12-07) with `notebooks/adk-08-capstone.ipynb`; the elective is `deferred`.
+> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** chapter 0 Foundations (0.1, 0.2) is `published` (2026-12-07; conceptual, no notebook); chapters 1 to 7 (topics 1.1 to 7.3) are `published` (chapter 1 on 2026-12-06, chapters 2 to 7 on 2026-12-07), each with its chapter notebook `notebooks/adk-0N-<name>.ipynb`; the capstone (C.1) is `published` (2026-12-07) with `notebooks/adk-08-capstone.ipynb`; the elective is `deferred`.
+
+### Ch 0 · Foundations: what ADK is and the alternatives (L100 to L200)
+
+Added on 2026-12-07 at Shachar's request: "we are missing what ADK is and what it is not as a chapter, what are the current market alternatives etc.. we should have chapter 0 - foundation". Conceptual: no notebook (each plan says why). In `paths/adk-development.mdx` it is level 1 (the schema numbers levels from 1), so chapters 1 to 7 and the capstone are levels 2 to 9 there. Plan ids (0.x, 1.1 to 7.3, C.1) do not change. The two Foundations lessons name other chapters by title, not number, because the chapter references inside the existing lessons and notebooks are renumbered separately to match the path.
+
+| ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
+|---|---|---|---|---|
+| 0.1 | `what-adk-is-and-isnt` | Say what ADK provides, place it between the model and the runtime, and name what it is not and what fills each gap. | what-is-an-agent, google-agent-platform-map | figure · **published** |
+| 0.2 | `agent-framework-landscape` | Compare ADK with LangGraph, CrewAI, the OpenAI and Claude agent SDKs, Microsoft Agent Framework, LlamaIndex, Pydantic AI, Strands, Mastra and low-code tools, and choose one for a project. | low-code-or-code | figure + three-framework code · **published** |
 
 ### Ch 1 · First agent and how ADK runs it (L100)
 
@@ -147,13 +156,15 @@ and this path links to it for the "which and why"); not low-code agents
 |---|---|---|---|
 | C.1 | `capstone-helpdesk-agent` | Ship the helpdesk agent end to end: a workflow with a triage agent, MCP and authenticated tools, memory, a human gate, an evalset that passes in CI, deployed with traces, plus a short design note that links each choice to its lesson. | rubric + notebook `adk-08-capstone` · **published** |
 
-**Size:** 25 topics plus the capstone (the 2 elective topics come later).
+**Size:** 27 topics (2 in Foundations) plus the capstone (the 2 elective topics come later).
 Hands-on lessons run longer than the Architect path's: about 40 to 50 minutes
 each plus a 45 to 60 minute chapter notebook, roughly 24 hours in all.
 
 ### How it maps to `paths/adk-development.mdx`
 Same `layout: chapters` as `gcp-agentic-architect.mdx`: one `levels` entry per
-chapter (1 to 7, capstone as 8; the elective joins later), titled by chapter.
+chapter, titled by chapter: Foundations is level 1, chapters 1 to 7 are levels 2 to 8 and the
+capstone is level 9 (the schema requires each level to equal its position, so there is no level 0;
+the elective joins later).
 
 ## Overlap with the Agentic Architect path
 
