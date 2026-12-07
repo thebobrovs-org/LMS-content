@@ -1,6 +1,6 @@
 # ADK Development: path blueprint (TLDR)
 
-**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · chapter 1 in progress
+**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · chapter 1 published
 **Topic ids (proposed):** `topics/adk/<slug>`
 **Persona (SME):** [`personas/agentic-ai.md`](../../personas/agentic-ai.md) · **Audience reviewer:** [`personas/audience-python-developer.md`](../../personas/audience-python-developer.md)
 
@@ -72,7 +72,7 @@ and this path links to it for the "which and why"); not low-code agents
 > Chapters run in build order. Levels are depth: L100 run it, L200 build with it,
 > L300 design and integrate, L400 operate and harden. ★ = a hands-on step in the
 > chapter notebook. "Overlap" names the Architect lesson it goes deeper than.
-> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** every core topic and the capstone are `plan-approved`; chapter 1 is `in progress`; the elective is `deferred`.
+> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** every core topic and the capstone are `plan-approved`; chapter 1 is `published`; the elective is `deferred`.
 
 ### Ch 1 · First agent and how ADK runs it (L100)
 

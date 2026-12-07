@@ -65,7 +65,7 @@ quiz:
       - "It must run on a LiteLlm model with custom settings, which YAML cannot build and can only point at as a Python object"
     answer: 2
     explanation: "A YAML agent's model key takes only a model name string; a model object such as LiteLlm must still be built in Python and referenced from model_code. Name, model, description and instruction are exactly what YAML handles well, and editing an instruction without code is a reason to choose YAML, not to avoid it. Agent Config is also still experimental in the Python CLI, so production agents in this path stay in Python."
-status: draft
+status: published
 updated: "2026-12-06"
 ---
 
