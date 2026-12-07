@@ -36,7 +36,6 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | B15 | What autonomy costs (radar) | what-is-an-agent | preview | claude | |
 | ADK-ES | One question, one event stream | adk/runner-and-events | preview | claude | |
 | ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | preview | claude | |
-
 | ADK-WR | Workflow run (`workflow-run`) | adk/graph-workflows, adk/dynamic-workflows | preview | claude | |
 
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
