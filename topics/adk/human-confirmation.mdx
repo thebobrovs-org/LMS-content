@@ -33,37 +33,37 @@ quiz:
     question: "In testing, approving a reset worked every time. In production, approvals sent after a redeploy fail with SessionNotFoundError. The server uses InMemorySessionService. Why?"
     choices:
       - "Confirmations expire after a fixed timeout, and a redeploy takes longer than that"
-      - "The pending call lived only in the server's memory, and the redeploy deleted the session that held it"
       - "The new deployment generates new function call ids, so the old id no longer matches"
-    answer: 1
+      - "The session holding the pending call lived in memory and died with the old process"
+    answer: 2
     explanation: "A paused run is nothing more than events in the session: the run ended, and the approval is a new message matched by id to the pending call stored there. InMemorySessionService keeps sessions in the process, so a restart or redeploy deletes them, and the answer refers to a session that no longer exists. A persistent session service (SQLite, a database, or managed sessions on Google Cloud) keeps them. ADK 2.16 has no expiry for a pending confirmation, and the ids are stored in the events, not regenerated."
   - id: instruction-vs-confirmation
     objective: require-confirmation
     question: "The helpdesk instruction says \"Always ask the user to confirm before calling reset_password.\" Why is that weaker than require_confirmation=True?"
     choices:
-      - "It is not weaker: the model follows instructions, so both stop the reset until the user agrees"
-      - "The model decides whether to ask and what counts as a yes; with require_confirmation ADK itself holds the call until a confirmed FunctionResponse arrives"
-      - "require_confirmation also checks that the user has an open ticket"
-    answer: 1
-    explanation: "An instruction asks the model to behave; a confused or prompt-injected model can skip the question or read \"sure, whatever\" in an unrelated message as consent. With require_confirmation, the confirmation gate in ADK answers the call itself and runs the tool only after a structured approval for that call id. It checks nothing else: the ticket rule stays in the before_tool_callback from lesson 4.1, which runs before the gate."
+      - "The model chooses whether to ask; with require_confirmation, ADK holds the call"
+      - "It is not weaker: the model treats the instruction as a hard rule, so both hold"
+      - "require_confirmation also re-checks the user's ticket before the tool runs"
+    answer: 0
+    explanation: "An instruction asks the model to behave; a confused or prompt-injected model can skip the question or read \"sure, whatever\" in an unrelated message as consent. With require_confirmation, the confirmation gate in ADK answers the call itself and runs the tool only after a structured approval for that call id arrives as a FunctionResponse. It checks nothing else: the ticket rule stays in the before_tool_callback from the Callbacks lesson, which runs before the gate."
   - id: guard-on-resume
     objective: resume-safely
     question: "A reset waits for approval. Before the approver answers, the ticket is closed. The approver then confirms. What happens?"
     choices:
       - "The reset runs, because the approval was requested while the ticket was open"
-      - "The before_tool_callback runs again on the resumed call, finds the ticket closed and blocks the reset"
-      - "ADK discards the approval because the session changed since the request"
+      - "The guard runs again on the resumed call, finds the ticket closed and blocks it"
+      - "ADK discards the approval because the session gained events after the request"
     answer: 1
-    explanation: "When the confirmed answer arrives, ADK runs the original call through the same pipeline again: the plugins' and the agent's before_tool_callback, then the gate, which now lets it through. The guard sees the current ticket, so a reset approved hours later still respects rules that changed in between. The notebook's test closed T-1050 between request and approval, and the guard refused the reset."
+    explanation: "When the confirmed answer arrives, ADK runs the original call through the same pipeline again: the plugins' and the agent's before_tool_callback, then the gate, which now lets it through. The guard sees the current ticket, so a reset approved hours later still respects rules that changed in between. ADK does not invalidate an approval because other events arrived. The notebook's test closed T-1050 between request and approval, and the guard refused the reset."
   - id: long-running-or-confirmation
     objective: long-running-tool
     question: "Granting admin rights needs the user's manager to approve in the HR system, which can take a day. Which ADK feature fits?"
     choices:
-      - "require_confirmation=True on a grant_admin_rights tool, with the user clicking yes in the chat"
-      - "A LongRunningFunctionTool that files the approval request and returns its id; the HR system's webhook later sends the decision as a FunctionResponse"
-      - "A before_tool_callback that waits in a loop until the manager approves"
+      - "require_confirmation=True on a grant_admin_rights tool, answered in the chat"
+      - "A LongRunningFunctionTool that files the request and gets the decision later"
+      - "A before_tool_callback that polls the HR system until the manager approves"
     answer: 1
-    explanation: "The decision comes from a different person in a different system, much later, so the agent should start the request, tell the user it is pending, and pick up the result whenever it arrives: that is a long-running tool. A chat confirmation asks whoever is in the conversation, the user, which is not the manager. A callback that blocks holds the run open for a day and loses everything on a restart."
+    explanation: "The decision comes from a different person in a different system, much later, so the agent should start the request, tell the user it is pending, and pick up the result whenever it arrives as a FunctionResponse, for example from the HR system's webhook: that is a long-running tool. A chat confirmation asks whoever is in the conversation, the user, which is not the manager. A callback that polls holds the run open for a day and loses everything on a restart."
 status: published
 updated: "2026-12-06"
 ---
@@ -71,10 +71,13 @@ updated: "2026-12-06"
 ## Some actions need a person
 
 A password reset locks the user out of every open session; a refund moves money.
-Lesson 4.1's guard makes sure the reset is allowed. Many teams also want a person
+The [Callbacks](/topics/adk/callbacks/) lesson's guard makes sure the reset is allowed. Many teams also want a person
 to say yes before it happens, and that means the agent has to stop, keep its
 place, and carry on correctly when the answer comes, which may be hours later and
-on a different server.
+on a different server. You have seen this pause once already, in
+[Authenticated tools](/topics/adk/authenticated-tools/): the credential request
+was a long-running `adk_request_credential` call, answered by a
+`FunctionResponse` with its id. Confirmation works the same way.
 
 [Guardrails and human in the loop](/topics/agentic-ai/guardrails-model-armor-hitl/)
 covers when an action deserves <Term>human in the loop</Term> and why the approval
@@ -90,8 +93,9 @@ a `FunctionResponse` for that call arrives.
 
 ## Pause, approve, resume
 
-The steps build on lesson 4.1's helpdesk: `reset_password` with its
-`require_open_ticket` guard. This time the driving script needs to send several
+The steps build on the helpdesk from [Callbacks](/topics/adk/callbacks/):
+`reset_password` with its `require_open_ticket` guard, and the `runner` and
+`session_service` from its driving script. This time the driving script needs to send several
 messages to one session, and to send `FunctionResponse` parts as well as text, so
 the helper takes a session and an optional message:
 
@@ -131,12 +135,14 @@ root_agent = Agent(
 )
 ```
 
-If you built the App in lesson 4.2, keep `app = App(...)` after it and create the
-Runner with `Runner(app=app, ...)`; the examples below use the plain Runner
-from lesson 4.1. Ask for a reset with a valid ticket:
+If you built the App in [Plugins and the App](/topics/adk/plugins-and-apps/), keep
+`app = App(...)` after it and create the Runner with `Runner(app=app, ...)`;
+otherwise keep the plain Runner from the Callbacks lesson. Either way, the code
+below creates sessions with `app_name=runner.app_name`, so it works with both.
+Ask for a reset with a valid ticket:
 
 ```python
-session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+session = await session_service.create_session(app_name=runner.app_name, user_id="u_1")
 events = await send(session, "I'm dana. Please reset my password, ticket T-1050.")
 ```
 
@@ -195,7 +201,7 @@ helpdesk RESULT reset_password {'status': 'success', 'message': "A reset link is
 helpdesk TEXT Done: A reset link is on its way to dana's work email.
 ```
 
-ADK found the pending call in the session, ran it through the plugins and the
+ADK found the pending call in the session, ran it through any plugins and the
 `before_tool_callback` again, let the gate pass and ran the tool. Ask again and
 answer `False`, and the tool never runs; the model receives
 `{'error': 'This tool call is rejected.'}` and tells the user.
@@ -216,7 +222,7 @@ Two variations are worth knowing. `require_confirmation` also accepts a function
 that receives the tool's arguments and returns `True` when confirmation is
 needed, for example only for privileged accounts:
 
-```python
+```python title="helpdesk/agent.py"
 def needs_approval(username: str, ticket_id: str) -> bool:
     return username in {"admin", "root"} or username.startswith("svc-")
 
@@ -260,7 +266,7 @@ and the session. ADK also appends a note to the tool's description telling the
 model not to call it again once it has returned a pending status.
 
 ```python
-session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+session = await session_service.create_session(app_name=runner.app_name, user_id="u_1")
 await send(session, "I'm dana. I need admin rights on my laptop to install the VPN client.")
 ```
 
@@ -281,7 +287,7 @@ a = APPROVALS["APR-001"]
 decision = types.Content(role="user", parts=[types.Part(function_response=types.FunctionResponse(
     id=a["call_id"], name="request_manager_approval",
     response={"status": "approved", "approval_id": "APR-001", "note": "Admin rights apply for 24 hours."}))])
-session = await session_service.get_session(app_name="helpdesk_app", user_id=a["user_id"], session_id=a["session_id"])
+session = await session_service.get_session(app_name=runner.app_name, user_id=a["user_id"], session_id=a["session_id"])
 await send(session, message=decision)
 ```
 
@@ -317,15 +323,15 @@ from google.adk.sessions.sqlite_session_service import SqliteSessionService
 
 def start_server() -> Runner:
     """Everything a server process builds at startup."""
-    return Runner(app_name="helpdesk_app", agent=root_agent,
+    return Runner(app_name="helpdesk", agent=root_agent,
                   session_service=SqliteSessionService("helpdesk.db"))
 
 runner = start_server()
-session = await runner.session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+session = await runner.session_service.create_session(app_name=runner.app_name, user_id="u_1")
 request = pending_confirmation(await send(session, "I'm dana. Please reset my password, ticket T-1050."))
 
 runner = start_server()      # a new process: only helpdesk.db and the ids survive
-session = await runner.session_service.get_session(app_name="helpdesk_app", user_id="u_1", session_id=session.id)
+session = await runner.session_service.get_session(app_name=runner.app_name, user_id="u_1", session_id=session.id)
 await send(session, message=confirmation_answer(request, True))
 ```
 
@@ -367,9 +373,12 @@ and evaluations (chapter 6) can check that a risky action was confirmed.
 ## What goes wrong
 
 - **Answering with the wrong id.** The answer must carry the id of the
-  `adk_request_confirmation` call, not the original `reset_password` call.
-  Otherwise the run fails with ``ValueError: Function call not found for function
-  response ids: {...}``.
+  `adk_request_confirmation` call, not the original `reset_password` call. With
+  the original call's id nothing fails loudly: ADK does not treat the message as
+  an approval, the tool does not run, the model is called again, and the request
+  stays pending until a correct answer arrives. An id that matches no call in the
+  session fails with ``ValueError: Function call not found for function response
+  ids: {...}``.
 - **Losing the pause on restart.** With `InMemorySessionService` every pending
   approval disappears on a restart, a redeploy or a scale-down, and the answer
   fails with `SessionNotFoundError`. Production needs a persistent session

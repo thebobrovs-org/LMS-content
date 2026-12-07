@@ -37,29 +37,29 @@ quiz:
     question: "The helpdesk must never reset a password unless the user has an open ticket they filed. Where do you enforce it?"
     choices:
       - "In the instruction: \"Only call reset_password when the user has an open ticket\""
-      - "In a before_tool_callback that checks the ticket and returns an error dict when there is none"
-      - "In an after_tool_callback that checks the ticket and rewrites the result when there is none"
-      - "In a before_model_callback that removes reset_password from the request"
-    answer: 1
-    explanation: "A before_tool_callback runs before every call of the tool and its returned dict replaces the call, so the reset never happens. An instruction is only a request the model may ignore. An after_tool_callback runs after the password has already been reset, so rewriting the result hides the action instead of preventing it. Removing the tool in before_model_callback means deciding on each model call whether the model may see the tool, which is more fragile than checking the actual call and its arguments."
+      - "In an after_tool_callback that checks the ticket and replaces the result"
+      - "In a before_tool_callback that checks the ticket and returns an error dict"
+      - "In a before_model_callback that removes reset_password from the tool list"
+    answer: 2
+    explanation: "A before_tool_callback runs before every call of the tool and its returned dict replaces the call, so the reset never happens. An instruction is only a request the model may ignore. An after_tool_callback runs after the password has already been reset, so replacing the result hides the action instead of preventing it. A before_model_callback runs before the model has chosen its arguments, so it cannot check that this call's ticket is open and filed by this user; it can only hide the tool from everyone or from no one."
   - id: predict-callback-order
     objective: pick-callback
     question: "The helpdesk has all six callbacks, each printing its name. A user asks about T-1042 and the model calls lookup_ticket once. Which order is printed?"
     choices:
+      - "before_agent, before_model, before_tool, after_tool, after_model, before_model, after_model, after_agent"
       - "before_agent, before_model, after_model, before_tool, after_tool, before_model, after_model, after_agent"
-      - "before_agent, before_model, before_tool, after_tool, after_model, after_agent"
-      - "before_agent, before_tool, before_model, after_model, after_tool, after_agent"
-    answer: 0
-    explanation: "The model is called twice: once to decide on the tool call and once to answer with the result, and the model callbacks wrap each call. The tool callbacks wrap the tool, which runs between the two model calls, not inside one. The agent callbacks wrap the whole run, so before_agent is first and after_agent is last."
+      - "before_agent, before_model, after_model, before_model, after_model, before_tool, after_tool, after_agent"
+    answer: 1
+    explanation: "The model is called twice: once to decide on the tool call and once to answer with the result, and the model callbacks wrap each call. The tool runs between the two model calls, not inside the first one, and its result has to exist before the second call can read it. The agent callbacks wrap the whole run, so before_agent is first and after_agent is last."
   - id: redact-what-model-sees
     objective: modify-calls
     question: "Users paste personal email addresses into the chat, and policy says the model must never receive them. Which callback lets you remove them from what the model sees?"
     choices:
-      - "after_model_callback, by editing the model's reply"
-      - "before_tool_callback, by editing the tool arguments"
-      - "before_model_callback, by editing the text parts of llm_request.contents"
-    answer: 2
-    explanation: "before_model_callback receives the LlmRequest ADK is about to send, including the conversation history, so editing its text parts changes what the model receives on every call. after_model_callback only sees what the model already wrote, and tool callbacks only see tool calls. The edit changes the request, not the session: the address is still stored in the session history unless you also redact the incoming message, which the plugins lesson shows."
+      - "before_model_callback, by editing the text in llm_request.contents"
+      - "after_model_callback, by removing addresses from the model's reply"
+      - "before_tool_callback, by editing the arguments the model chose"
+    answer: 0
+    explanation: "before_model_callback receives the LlmRequest ADK is about to send, including the conversation history, so editing its text parts changes what the model receives on every call. after_model_callback only sees what the model already wrote, after it read the address, and tool callbacks only see tool calls. The edit changes the request, not the session: the address is still stored in the session history unless you also redact the incoming message, which the plugins lesson shows."
   - id: empty-dict-skips-tool
     objective: short-circuit
     question: "A teammate writes a before_tool_callback that returns {} \"to mean no objection\". What happens when the model calls lookup_ticket?"
@@ -73,19 +73,18 @@ quiz:
     objective: short-circuit
     question: "A before_agent_callback returns a Content notice while app:maintenance is true. During maintenance, which of these runs?"
     choices:
-      - "Nothing else: no model call, no tools, and not the after_agent_callback; the notice is the answer"
-      - "The model runs once, so it can rephrase the notice"
-      - "The after_agent_callback, which then replaces the notice"
-    answer: 0
-    explanation: "Returning Content from before_agent_callback skips the agent's whole run and ends the invocation with that content as the agent's answer. Because the agent never ran, after_agent_callback does not run either. In the notebook the session holds two events: the user's message and the notice."
+      - "Only the after_agent_callback, which can append to the notice"
+      - "The model, once, so it can rephrase the notice for the user"
+      - "No model call, no tool and no after_agent_callback run"
+    answer: 2
+    explanation: "Returning Content from before_agent_callback skips the agent's whole run and ends the invocation with that content as the agent's answer. Because the agent never ran, after_agent_callback does not run either, and nothing calls the model. In the notebook the session holds two events: the user's message and the notice."
 status: published
 updated: "2026-12-06"
 ---
 
 ## A request versus a guarantee
 
-Chapter 4 gives the helpdesk its first tool that changes something users care
-about: `reset_password`. The rule is simple: no reset without an open ticket the
+Chapter 4 gives the helpdesk its first risky tool: `reset_password`. The rule is simple: no reset without an open ticket the
 user filed. You could write that rule into the instruction, and the model would
 follow it most of the time. Most of the time is not good enough for a password,
 and a prompt injection in a knowledge-base article (chapter 7) aims at exactly
@@ -115,8 +114,9 @@ helpdesk and shows exactly when they fire.
 
 Return `None` from any of them and ADK carries on as if the callback were not
 there. A before-callback that returns a value is said to
-<Term>short-circuit</Term> its step. ADK passes the arguments by keyword, so keep
-the parameter names in the table. The two agent callbacks exist on every agent;
+<Term>short-circuit</Term> its step. ADK passes the arguments by keyword first and
+falls back to positional only when that fails, so keeping the parameter names in
+the table is safest. The two agent callbacks exist on every agent;
 the four model and tool callbacks are on `LlmAgent` (`Agent`), and a callback can
 be a plain `def` or an `async def`.
 
@@ -137,10 +137,10 @@ from google.genai import types
 from helpdesk.agent import root_agent
 
 session_service = InMemorySessionService()
-runner = Runner(app_name="helpdesk_app", agent=root_agent, session_service=session_service)
+runner = Runner(app_name="helpdesk", agent=root_agent, session_service=session_service)
 
 async def ask(text: str, state: dict | None = None, user_id: str = "u_1"):
-    session = await session_service.create_session(app_name="helpdesk_app", user_id=user_id, state=state)
+    session = await session_service.create_session(app_name=runner.app_name, user_id=user_id, state=state)
     message = types.Content(role="user", parts=[types.Part(text=text)])
     async for event in runner.run_async(user_id=user_id, session_id=session.id, new_message=message):
         for part in event.content.parts if event.content else []:
@@ -271,8 +271,8 @@ The notebook prints the request after the callback ran: the model received
 `Please send updates to my personal address, [email]`. Because ADK builds the
 request from the session before every model call, the callback runs on every
 call and covers tool results too. It does not change the session: the user's
-message is still stored with the address in it. Lesson 4.2 fixes that with a
-hook that runs before the message is stored.
+message is still stored with the address in it. [Plugins and the App](/topics/adk/plugins-and-apps/)
+fixes that with a hook that runs before the message is stored.
 
 </Step>
 <Step id="after-tool-trim" title="Trim a tool result that is too big" objective="modify-calls">
@@ -342,8 +342,8 @@ and, since `app:` keys are shared, every session answers normally again.
 <Step id="order-check" title="Watch the order in a real turn" objective="pick-callback">
 
 Give a copy of the agent all six callbacks, each printing its name. A generic
-`**kwargs` signature works for all of them, because ADK passes the arguments by
-keyword:
+`**kwargs` signature works for all of them, because ADK tries keyword arguments
+first:
 
 ```python
 def log(label):
@@ -354,7 +354,7 @@ def log(label):
 
 traced = root_agent.clone(update={f"{hook}_callback": log(hook) for hook in
     ["before_agent", "after_agent", "before_model", "after_model", "before_tool", "after_tool"]})
-runner = Runner(app_name="helpdesk_app", agent=traced, session_service=session_service)
+runner = Runner(app_name="helpdesk", agent=traced, session_service=session_service)
 await ask("What's the status of T-1042?")
 ```
 
@@ -390,9 +390,9 @@ runs all five steps, with a Gemini API key or the offline stand-in model.
   id="trim-after-or-before"
   objective="pick-callback"
   question="search_kb sometimes returns 40 articles and the next model call gets slow and expensive. Which callback fixes that without touching search_kb itself?"
-  choices={["before_tool_callback, returning a shorter list instead of running the search", "after_tool_callback, returning the result with the list cut down", "after_model_callback, shortening the model's answer"]}
-  answer={1}
-  explanation="The articles reach the model as the tool's result, so the place to shrink them is after the tool ran and before the model reads the result: after_tool_callback. A before_tool_callback that returns a list skips the search altogether, so it has nothing real to shorten. after_model_callback runs after the model has already read all 40 articles."
+  choices={["after_tool_callback, returning the result with the list cut down", "before_tool_callback, returning a short result instead of searching", "after_model_callback, shortening the answer the model wrote from it"]}
+  answer={0}
+  explanation="The articles reach the model as the tool's result, so the place to shrink them is after the tool ran and before the model reads the result: after_tool_callback. A before_tool_callback that returns a result skips the search altogether, so it has no real articles to shorten. after_model_callback runs after the model has already read all 40 articles."
 />
 
 ## What goes wrong
@@ -404,7 +404,7 @@ runs all five steps, with a Gemini API key or the offline stand-in model.
 - **Redacting the request is not redacting the record.** `before_model_callback`
   changes what the model receives, but the session, the dev UI and anything that
   reads the history still have the original text. Keep data out of storage with a
-  plugin's `on_user_message_callback` (lesson 4.2).
+  plugin's `on_user_message_callback` ([Plugins and the App](/topics/adk/plugins-and-apps/)).
 - **`after_agent_callback` cannot rewrite the answer.** The `Content` it returns
   is added as a second final event after the agent's own. To change what the model
   said, use `after_model_callback`.

@@ -32,38 +32,38 @@ quiz:
     objective: plugin-or-callback
     question: "The helpdesk will soon have a triage agent and three specialists (chapter 5). Security wants email addresses removed from every model request any of them makes. Where should the redaction live?"
     choices:
+      - "A line in each agent's instruction asking it to ignore email addresses"
       - "A before_model_callback copied onto each of the four agents"
       - "A plugin with before_model_callback, registered once on the App"
-      - "A line in each agent's instruction asking it to ignore email addresses"
-    answer: 1
+    answer: 2
     explanation: "A rule that applies to every agent is a cross-cutting policy, and a plugin applies it to every model call the app makes, including agents added later. Four copies of a callback drift apart the first time someone edits one of them or adds a fifth agent and forgets it. An instruction asks the model not to use the addresses; it still receives them."
   - id: plugin-returns-value
     objective: predict-precedence
     question: "A plugin's before_tool_callback returns an error dict for reset_password. The helpdesk agent also has its own before_tool_callback, require_open_ticket. What runs when the model calls reset_password?"
     choices:
+      - "Only the plugin; the agent's callback and the tool are skipped"
       - "Both callbacks, then the tool, because each layer gets its turn"
-      - "The plugin only: its dict becomes the result, so the agent's callback and the tool are skipped"
-      - "The agent's callback first, because local callbacks take precedence over global ones"
-    answer: 1
-    explanation: "Plugins run before agent callbacks, and a plugin that returns a value ends the chain for that hook point: ADK skips any later plugins, the agent's own callback and, for a before-hook, the step itself. In the notebook only the plugin's line prints and the model receives the plugin's dict."
+      - "The agent's callback first, because local callbacks take precedence"
+    answer: 0
+    explanation: "Plugins run before agent callbacks, and a plugin that returns a value ends the chain for that hook point: ADK skips any later plugins, the agent's own callback and, for a before-hook, the step itself. The plugin's dict becomes the tool's result. In the notebook only the plugin's line prints and the model receives the plugin's dict."
   - id: two-plugins-order
     objective: predict-precedence
     question: "An App lists plugins=[RedactEmailsPlugin(), AuditPlugin()]. AuditPlugin's before_model_callback writes the request's text to an audit log and returns None, as RedactEmailsPlugin does. What does the audit log hold?"
     choices:
-      - "The redacted text, because RedactEmailsPlugin ran first and edited the same request object"
-      - "The original text, because each plugin receives its own copy of the request"
-      - "Nothing, because only the first plugin in the list runs"
-    answer: 0
+      - "The original text, because each plugin gets its own copy of the request"
+      - "The redacted text, because both plugins work on one shared request object"
+      - "Nothing, because the second plugin runs only if the first returns a value"
+    answer: 1
     explanation: "Plugins run in list order and receive the same LlmRequest object, so an edit an earlier plugin makes is visible to later ones. Both run because both return None; only a returned value stops the chain. Swap the order and the audit log gets the raw addresses: in a test run against 2.16.0, an audit plugin listed first logged dana.lee@example.com."
   - id: plugin-instance-state
     objective: write-plugin
     question: "A rate-limit plugin keeps self.calls = 0 and adds one in before_model_callback. Why does it limit the wrong thing?"
     choices:
-      - "ADK creates a new plugin instance for every invocation, so the count always restarts at zero"
-      - "One plugin instance serves every user and session of the app, so the count is shared across all of them"
-      - "Plugins cannot have attributes, because BasePlugin forbids extra fields"
-    answer: 1
-    explanation: "The App holds one instance of each plugin, and every run of every user goes through it. A counter on self counts everybody's calls together. Keep per-user or per-session values in state (for example a user: key through callback_context.state) or in an external store, and remember that concurrent runs share the instance."
+      - "ADK creates a new plugin instance per invocation, so the count restarts at zero"
+      - "Each agent gets its own copy of the plugin, so the count is per agent"
+      - "One instance serves every user and session, so the count mixes all of them"
+    answer: 2
+    explanation: "The App holds one instance of each plugin, and every run of every user and every agent goes through it. A counter on self counts everybody's calls together. Keep per-user or per-session values in state (for example a user: key through callback_context.state) or in an external store, and remember that concurrent runs share the instance."
 status: published
 updated: "2026-12-06"
 ---
@@ -78,7 +78,9 @@ expression in one copy.
 
 A <Term>plugin</Term> is the same kind of hook, written once and registered on
 the application instead of on an agent. It runs for every agent, model call and
-tool call the app makes. The object that holds the plugins is the
+tool call the app makes. If you know web frameworks: a plugin is to an ADK app
+what middleware is to a FastAPI app, and an agent callback is closer to a
+route-level dependency. The object that holds the plugins is the
 <Term>App</Term>: the root agent plus the settings that apply to all of it.
 
 <Figure
@@ -129,10 +131,11 @@ class RedactEmailsPlugin(BasePlugin):
         return None
 ```
 
-The body is the callback from lesson 4.1. What changed is where it lives and
-what it covers. The tool hooks differ in one name: a plugin's
-`before_tool_callback` receives the arguments as `tool_args`, where an agent
-callback gets `args`.
+The body is the callback from [Callbacks](/topics/adk/callbacks/). What changed
+is where it lives and what it covers. A few parameter names differ from the agent
+callbacks: the tool hooks receive the arguments as `tool_args` instead of `args`,
+a plugin's `after_tool_callback` receives the tool's result as `result` instead
+of `tool_response`, and the agent hooks also receive the `agent` that is running.
 
 </Step>
 <Step id="register-on-app" title="Register it on an App" objective="write-plugin">
@@ -158,12 +161,14 @@ runner = Runner(app=app, session_service=session_service)
 print(runner.app_name)    # helpdesk
 ```
 
-Change the `ask` helper from lesson 4.1 to create its sessions with
-`app_name=runner.app_name`, then send the message with the address again.
+The `ask` helper from [Callbacks](/topics/adk/callbacks/) already creates its
+sessions with `app_name=runner.app_name`, so it keeps working. Send the message
+with the address again.
 The model still receives `[email]`; the agent no longer has a callback for it.
 The name must start with a letter and hold only letters, digits, `_` and `-`,
 and `user` is reserved. Use the agent folder's name: `adk web` and
-`adk api_server` name the app after the folder anyway.
+`adk api_server` name the app after the folder anyway, and a folder name, being a
+Python package, cannot contain `-`.
 
 Passing plugins straight to the Runner, `Runner(..., plugins=[...])`, still works
 in 2.16 but raises a `DeprecationWarning`, and passing both `app` and `plugins`
@@ -181,7 +186,8 @@ from google.adk.plugins.logging_plugin import LoggingPlugin
 app = App(name="helpdesk", root_agent=root_agent, plugins=[RedactEmailsPlugin(), LoggingPlugin()])
 ```
 
-Ask about T-1042 and the log walks through the turn (shortened here):
+Ask about T-1042 and the log walks through the turn (shortened here; the emoji
+are the plugin's own):
 
 ```text
 [logging_plugin] 🚀 USER MESSAGE RECEIVED
@@ -297,7 +303,7 @@ Four hooks run at the level of the whole run, and only plugins can implement the
   and can replace the event.
 - **`after_run_callback`** runs after the run finishes, for cleanup and reporting.
 
-`on_user_message_callback` closes the gap lesson 4.1 left open: the redacted
+`on_user_message_callback` closes the gap the [Callbacks](/topics/adk/callbacks/) lesson left open: the redacted
 request still came from a session that stored the address. Redact the message
 before it is stored and the session never holds it:
 
@@ -330,8 +336,8 @@ redacting plugin if you need it.
   id="keep-out-of-session"
   objective="plugin-or-callback"
   question="Compliance asks that personal email addresses never be stored in session history, not only that the model never sees them. Which hook does that?"
-  choices={["A before_model_callback on the agent", "A plugin's on_user_message_callback that returns the redacted message", "An after_agent_callback that edits the session at the end of the turn"]}
-  answer={1}
+  choices={["A plugin's on_user_message_callback returning the redacted message", "A before_model_callback on the agent that redacts the request", "An after_agent_callback that edits the session at the end of the turn"]}
+  answer={0}
   explanation="on_user_message_callback runs before the Runner appends the user's message to the session, and the Content it returns replaces the message, so the stored event never contains the address. A before_model_callback edits the request built from the session, after the message was stored. Callbacks cannot rewrite past events; after_agent_callback can only add a new event."
 />
 
@@ -362,9 +368,10 @@ Reach for these before writing your own. All ship with `google-adk` 2.16.0.
 - **Shared instance state.** One plugin instance serves every user and session.
   Counters and caches on `self` mix everyone's traffic together; keep per-user
   data in state or an external store.
-- **Sessions under the old name.** After switching to `Runner(app=app)`, a session
-  created under `"helpdesk_app"` is not found: `SessionNotFoundError`. The Runner
-  uses the App's name.
+- **Sessions under another name.** After switching to `Runner(app=app)`, a session
+  created under any name other than the App's, such as an old `"helpdesk_app"`,
+  is not found: `SessionNotFoundError`. The Runner uses the App's name, so create
+  sessions with `app_name=runner.app_name`.
 - **A plugin where a callback belongs.** The reset guard checks this agent's tool
   against this app's tickets. As a plugin it would also run for agents that never
   call `reset_password`. Policy for everything goes in a plugin; logic for one
