@@ -87,7 +87,7 @@ Three rules carry the lesson:
 | Entry point | What can arrive | What it could make the agent do | Control in this lesson |
 |---|---|---|---|
 | Employee's message | Jailbreaks, requests for other people's data | Reset or read another account | Model Armor on input; the guard checks the target |
-| KB articles (`search_kb`) | Planted instructions | Call a tool the employee never asked for | Code routing; the reading agent holds no reset tool; Model Armor on tool output |
+| KB articles (`search_kb`) | Planted instructions | Call a tool the employee never asked for | Code routing and least privilege (follow the flow below); Model Armor on tool output |
 | Ticket bodies (`lookup_ticket`) | Planted instructions from whoever filed the ticket | Same as above | Same as above |
 | MCP and other tool results | Planted instructions, oversized or malformed output | Same as above, through a server you do not run | Model Armor on tool output; pin and review servers |
 | Recalled memory | Something an earlier turn stored | Repeat an old injection in a new session | Store only what you need; screen what you store |

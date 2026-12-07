@@ -1092,7 +1092,7 @@ var SPEC = {
   ],
   steps: [
     { label: "Upload", edges: ["up", "sv"], at: "v0", text: "Before the agent runs, SaveFilesAsArtifactsPlugin saves the inline_data part under its display name, vpn.log, as version 0.", readout: "artifact_delta {'vpn.log': 0}" },
-    { label: "Placeholder", edges: ["ph"], at: "stored", text: "The plugin replaces the file with [Uploaded Artifact: \"vpn.log\"]. The session stores the text and that one line.", readout: "Stored: 2 short text parts, no bytes." },
+    { label: "Store", edges: ["ph"], at: "stored", text: "The plugin replaces the file with [Uploaded Artifact: \"vpn.log\"]. The session stores the text and that one line.", readout: "Stored: 2 short text parts, no bytes." },
     { label: "Model", edges: ["hist"], at: "model", text: "Requests are built from the history, so the model reads the placeholder: a few tokens, on every call.", readout: "The 1.8 MB stays in the artifact service." },
     { label: "Scan", edges: ["call", "ld"], at: "v0", text: "The model calls scan_log(\"vpn.log\"), which loads the Part with the bytes through tool_context.load_artifact.", readout: "Only the tool touches the bytes." },
     { label: "Summary", edges: ["sum"], at: "model", text: "scan_log returns lines, error_count and first_error. That small dict is what enters the history.", readout: "40,002 lines, 2 errors: a few dozen tokens." },
