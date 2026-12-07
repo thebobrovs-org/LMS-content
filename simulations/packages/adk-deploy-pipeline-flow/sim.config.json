@@ -1,0 +1,12 @@
+{
+  "id": "adk-deploy-pipeline-flow",
+  "title": "What adk deploy builds",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-memory-sessions-lost",
+      "hint": "Predict where sessions live after adk deploy cloud_run with no session flag, then step to Message 2: it lands on another instance, which answers Session not found."
+    }
+  ]
+}

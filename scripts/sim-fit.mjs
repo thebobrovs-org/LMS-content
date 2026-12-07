@@ -79,6 +79,12 @@ export const FIT = [
   "request-input-resume-flow",
   "a2a-remote-call-flow",
   "conformance-replay-flow",
+  "builtin-search-wrap-flow",
+  "user-sim-loop-flow",
+  "adk-deploy-pipeline-flow",
+  "adk-span-tree-flow",
+  "injection-controls-flow",
+  "capstone-replacement-flow",
 ];
 /** On-kit sims still taller than the screen, each with its owner, until they're refitted and move to FIT. */
 export const NOT_YET = {

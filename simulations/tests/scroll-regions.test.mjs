@@ -90,6 +90,12 @@ const WIDTH_GUARDS = {
   "request-input-resume-flow": [".scroll"],
   "a2a-remote-call-flow": [".scroll"],
   "conformance-replay-flow": [".scroll"],
+  "builtin-search-wrap-flow": [".scroll"],
+  "user-sim-loop-flow": [".scroll"],
+  "adk-deploy-pipeline-flow": [".scroll"],
+  "adk-span-tree-flow": [".scroll"],
+  "injection-controls-flow": [".scroll"],
+  "capstone-replacement-flow": [".scroll"],
 };
 
 /** The index just past the quoted string that starts at `i`, a backslash escaping the character after it. */
