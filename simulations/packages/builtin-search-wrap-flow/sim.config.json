@@ -1,0 +1,12 @@
+{
+  "id": "builtin-search-wrap-flow",
+  "title": "Three ways to add Google Search",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-sources-stay-inside",
+      "hint": "Predict where the search sources go behind a plain AgentTool, then step to Text only: the inner agent keeps its grounding metadata and the helpdesk's answer has no sources."
+    }
+  ]
+}

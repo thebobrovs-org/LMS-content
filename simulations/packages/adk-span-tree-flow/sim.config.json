@@ -1,0 +1,12 @@
+{
+  "id": "adk-span-tree-flow",
+  "title": "One turn as a span tree",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-tool-span-blame",
+      "hint": "Predict which of two 1.2 s spans did the work on slow ticket T-1043, then step to Slow T-1043: the model span stays open while the tool span, starting 1 ms later, holds the time."
+    }
+  ]
+}

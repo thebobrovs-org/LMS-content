@@ -13,8 +13,14 @@
       "adk/function-tools",
       "agentic-ai/adk-agents-and-tools"
     ],
+    "adk-deploy-pipeline-flow": [
+      "adk/deploying-adk-agents"
+    ],
     "adk-event-stream": [
       "adk/runner-and-events"
+    ],
+    "adk-span-tree-flow": [
+      "adk/tracing-adk-agents"
     ],
     "agent-credential-flow": [
       "agentic-ai/agent-identity-and-access"
@@ -43,6 +49,9 @@
     "backprop-explorer": [
       "math-infra/what-a-neuron-learns"
     ],
+    "builtin-search-wrap-flow": [
+      "adk/built-in-and-openapi-tools"
+    ],
     "callback-chain": [
       "adk/callbacks"
     ],
@@ -54,6 +63,9 @@
     ],
     "capstone-architecture-explorer": [
       "agentic-ai/capstone-agent-design-review"
+    ],
+    "capstone-replacement-flow": [
+      "adk/capstone-helpdesk-agent"
     ],
     "context-budget-explorer": [
       "adk/context-compaction-and-caching",
@@ -105,6 +117,9 @@
     ],
     "image-tensor-explorer": [
       "math-infra/what-is-a-tensor"
+    ],
+    "injection-controls-flow": [
+      "adk/securing-adk-agents"
     ],
     "matmul-tiler": [
       "math-infra/tensor-shapes"
@@ -196,6 +211,9 @@
     "trajectory-match-explorer": [
       "adk/adk-eval",
       "agentic-ai/agent-eval-criteria"
+    ],
+    "user-sim-loop-flow": [
+      "adk/user-simulation-and-rubrics"
     ],
     "vector-basis-explorer": [
       "math-infra/what-is-a-tensor"

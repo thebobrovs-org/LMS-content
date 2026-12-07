@@ -37,6 +37,12 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | ADK-ES | One question, one event stream | adk/runner-and-events | review | claude | |
 | ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | review | claude | |
 | ADK-WR | Workflow run (`workflow-run`) | adk/graph-workflows, adk/dynamic-workflows | review | claude | |
+| ADK-F19 | Three ways to add Google Search (`builtin-search-wrap-flow`) | adk/built-in-and-openapi-tools | review | claude | |
+| ADK-F20 | A simulated user, then the judges (`user-sim-loop-flow`) | adk/user-simulation-and-rubrics | review | claude | |
+| ADK-F21 | What adk deploy builds (`adk-deploy-pipeline-flow`) | adk/deploying-adk-agents | review | claude | |
+| ADK-F22 | One turn as a span tree (`adk-span-tree-flow`) | adk/tracing-adk-agents | review | claude | |
+| ADK-F23 | An injection meets the controls (`injection-controls-flow`) | adk/securing-adk-agents | review | claude | |
+| ADK-F24 | The capstone's replacement flow (`capstone-replacement-flow`) | adk/capstone-helpdesk-agent | review | claude | |
 
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
 the interactive-opportunities audit of 17 Nov 2026 (its top 10) and still need a concept note.
@@ -224,3 +230,63 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 - **Misconception:** "An unmatched route raises an error or falls back to a branch"; "retries only happen for transient errors".
 - **Checkpoints:** `observe-unmatched-route` and `observe-retry-policy` (new), one per scenario.
 - **Sources:** the lessons' ADK graph and retry sources; google-adk 2.16.0 (`workflow/_graph.py` `get_next_pending_nodes`, `workflow/_join_node.py`, `workflow/utils/_retry_utils.py`), every route and timeline run on 2026-12-07. Ticket categories and the lookups' finish order are illustrative; the jittered waits are one real run's draws.
+
+## ADK-F19. Three ways to add Google Search
+
+- **Lesson:** `topics/adk/built-in-and-openapi-tools.mdx`, "Tools you don't have to write" (replaces `adk-builtin-tool-arrangements.svg`).
+- **Objective:** Given the helpdesk with function tools, the learner can say what ADK sends to Gemini when `google_search` sits beside them, behind an `AgentTool`, or behind `GoogleSearchTool(bypass_multi_tools_limit=True)`, and where the sources end up.
+- **Picture (flow kit, steps):** the helpdesk's request, the wrapper function tool, the inner search agent and Gemini; scenarios Mixed, AgentTool, Bypass flag.
+- **Aha:** behind a plain `AgentTool` the grounding metadata stays with the inner agent; the bypass flag copies it onto the final answer.
+- **Misconception:** "Wrapping search in an agent keeps everything the search returned."
+- **Checkpoint:** `observe-sources-stay-inside` (new).
+- **Sources:** the lesson; google-adk 2.16.0 (`tools/google_search_tool.py`, `tools/google_search_agent_tool.py`, `tools/agent_tool.py`, `agents/llm_agent.py`), request tools and metadata checked with a recording stand-in model on 2026-12-07.
+
+## ADK-F20. A simulated user, then the judges
+
+- **Lesson:** `topics/adk/user-simulation-and-rubrics.mdx`, step "Run the simulation".
+- **Objective:** Given the impatient-user scenario, the learner can follow the simulated conversation (guard, ticket, stop signal, turn cap) and say which criteria can judge the recorded turns.
+- **Picture (flow kit, steps):** scenario, simulated user, helpdesk, guard and tools, then the actual turns fanning out to a custom metric, a rubric judge, efficiency and the trajectory score.
+- **Aha:** `tool_trajectory_avg_score` has no expected turns and is NOT_EVALUATED; the case passes on the others.
+- **Misconception:** "Every criterion works on a simulated case."
+- **Checkpoint:** `observe-reference-criteria-drop` (new).
+- **Sources:** the lesson; google-adk 2.16.0 (`evaluation/simulation/llm_backed_user_simulator.py`, `trajectory_evaluator.py`, `local_eval_service.py`, `_efficiency_evaluators.py`), the lesson's offline setup re-run with the trajectory criterion added on 2026-12-07. The conversation's wording is the scripted run's.
+
+## ADK-F21. What adk deploy builds
+
+- **Lesson:** `topics/adk/deploying-adk-agents.mdx`, step "See what adk deploy builds".
+- **Objective:** Given a release job, the learner can say what `adk eval` gates, what `adk deploy cloud_run` packages, where sessions live with no session flag, and what `agent_engine` wires instead.
+- **Picture (flow kit, steps):** CI job, the packager (copy, Dockerfile, gcloud), two Cloud Run instances, Agent Runtime.
+- **Aha:** with `memory://` the second message lands on another instance: Session not found.
+- **Misconception:** "adk deploy gives me persistent sessions" (and "adk deploy runs my evals").
+- **Checkpoint:** `observe-memory-sessions-lost` (new).
+- **Sources:** the lesson; google-adk 2.16.0 (`cli/cli_deploy.py`, `cli/deployers/_cloud_run_deployer.py`); two `adk api_server` processes with `memory://` on 2026-12-07 (404 Session not found); eval counts from the lesson notebook's run.
+
+## ADK-F22. One turn as a span tree
+
+- **Lesson:** `topics/adk/tracing-adk-agents.mdx`, step "Map the spans to the events" (replaces `adk-trace-span-tree.svg`; `trace-waterfall-explorer` stays for practice).
+- **Objective:** Given a helpdesk turn's trace, the learner can map each span to the event it yields and blame the slow span by start offsets.
+- **Picture (flow kit, steps):** invoke_workflow, invoke_agent, two generate_content spans and execute_tool, the three events below, export to Cloud Trace.
+- **Aha:** on T-1043 the model span stays open while its tool runs; the tool span, starting 1 ms later, did the work.
+- **Misconception:** "The longest span is the slow step."
+- **Checkpoint:** `observe-tool-span-blame` (new).
+- **Sources:** the lesson; google-adk 2.16.0 (`telemetry/tracing.py`, `telemetry/setup.py`, `telemetry/google_cloud.py`), a scripted run with an in-memory exporter on 2026-12-07; timings from the lesson notebook.
+
+## ADK-F23. An injection meets the controls
+
+- **Lesson:** `topics/adk/securing-adk-agents.mdx`, after the threat-model table (replaces `adk-security-entry-points.svg`; `guardrail-layers-flow` stays as the recap of how managed layers combine).
+- **Objective:** Given the KB-99 injection, the learner can say where each control in code stops the planted call.
+- **Picture (flow kit, steps):** the naive agent and its leak; the guard; the routed workflow with kb_agent and accounts_agent; Model Armor on tool output; confirmation; the narrow service account.
+- **Aha:** with routing in code the planted call fails because kb_agent has no such tool: not offered beats refused.
+- **Misconception:** "The instruction or a screening service is the main defence."
+- **Checkpoint:** `observe-tool-not-offered` (new).
+- **Sources:** the lesson; google-adk 2.16.0 (`integrations/model_armor/_plugin.py`, `_config.py`, `flows/llm_flows/tools/_error_handler.py`), the lesson notebook's offline setup re-run on 2026-12-07 (routed, routed with the Model Armor plugin, password route). The scripted model that obeys ACTION: lines is illustrative.
+
+## ADK-F24. The capstone's replacement flow
+
+- **Lesson:** `topics/adk/capstone-helpdesk-agent.mdx`, "The order that works" (replaces `adk-capstone-architecture.svg` from the reference solution).
+- **Objective:** Given the replacement brief, the learner can trace a request through triage, the code-built policy, the manager's pause and the retried ticket, and say why the policy is code.
+- **Picture (flow kit, steps):** the Workflow with classify, route_request and front_desk; the replace_laptop dynamic node with lookups, decide(), user:asset_id, ask_manager, file_ticket and write_reply.
+- **Aha:** u_9 asking for u_7's laptop is refused by decide() with the session's user id: no pause, no ticket, nothing remembered.
+- **Misconception:** "The policy belongs in the agent's instruction."
+- **Checkpoint:** `observe-code-decides-policy` (new).
+- **Sources:** the lesson's brief and reference `helpdesk/replacement.py`; google-adk 2.16.0 (`workflow/_retry_config.py`, `events/request_input.py`, `tools/load_memory_tool.py`); the capstone notebook's checks R1 to R5 (run of 2026-12-07).

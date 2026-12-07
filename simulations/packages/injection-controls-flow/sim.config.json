@@ -1,0 +1,12 @@
+{
+  "id": "injection-controls-flow",
+  "title": "An injection meets the controls",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-tool-not-offered",
+      "hint": "Predict where the injected reset_password call fails once routing is in code, then step to Routing: kb_agent holds no reset tool, so the call fails with no tool of that name."
+    }
+  ]
+}

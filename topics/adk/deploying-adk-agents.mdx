@@ -138,7 +138,20 @@ Keep a separate local file for development if you need one.
 folder (skipping `.adk/` and whatever `.gitignore`, `.gcloudignore` or
 `.ae_ignore` lists, which is how `.env` stays out), writes a Dockerfile, and runs
 `gcloud run deploy --source` on the result. The notebook swaps in a stand-in
-`gcloud` that prints what it receives and keeps the generated source. For the bare command:
+`gcloud` that prints what it receives and keeps the generated source.
+
+First follow one release end to end, from the push that runs the eval gate to an
+employee's second message. Predict where sessions live when you pass no session
+flag, then step through.
+
+<Simulation id="adk-deploy-pipeline-flow" />
+
+Nothing in that path stores a session outside the container unless you say so:
+`adk deploy` packages what you give it and fills the gaps with in-memory
+defaults, and the first sign is a user whose second message is "not found" once
+Cloud Run runs a second instance. The gate at the front is yours too; the deploy
+command evaluates nothing. Now look at the files behind the drawing. For the
+bare command:
 
 ```bash
 adk deploy cloud_run --project=your-project-id --region=us-central1 \

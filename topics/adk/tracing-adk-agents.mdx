@@ -125,12 +125,17 @@ ones on the same attributes (`gen_ai.usage.input_tokens` and `output_tokens`).
 
 Every span has a counterpart in the event stream from chapter 2.
 
-<Figure
-  src="/media/adk-trace-span-tree.svg"
-  alt="Trace waterfall for T-1043: invoke_workflow and invoke_agent span 1.2 seconds; the first generate_content starts at 4 ms and stays open, hatched, until the tool finishes; execute_tool lookup_ticket takes 1201 ms; the second generate_content takes 1 ms. Labels connect the first model call to event 1, the function call; the tool to event 2, the function response; and the second model call to event 3, the final text."
-  caption="The span tree of a slow turn, the one step 4 diagnoses. The first model call yields the function call, the tool span yields the function response, the second model call yields the final text. The hatched part of the first model span is time it stays open while the tool runs, also explained in step 4."
-  width={760}
-/>
+Step through the T-1042 turn span by span and watch which event each span yields.
+The run ends on T-1043, the slow turn step 4 diagnoses: predict which of its two
+1.2-second spans did the work before you step there.
+
+<Simulation id="adk-span-tree-flow" />
+
+Only the leaves of the tree produce events: each model call yields a function call
+or the final text, and each tool call yields its response. The two spans above
+them frame the turn and yield nothing. A parent span's duration includes its
+children's, and in ADK 2.16.0 so does a model span's, which stays open while the
+tool it asked for runs. Start offsets, not durations, say who did the work.
 
 | Span | What it is | Event it produces |
 |---|---|---|

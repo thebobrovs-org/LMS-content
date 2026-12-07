@@ -93,12 +93,19 @@ Three rules carry the lesson:
 | Recalled memory | Something an earlier turn stored | Repeat an old injection in a new session | Store only what you need; screen what you store |
 | The service's identity | Whatever the model decides to do | Reach any resource the identity can reach | A narrow service account |
 
-<Figure
-  src="/media/adk-security-entry-points.svg"
-  alt="Diagram. On the left, five sources of untrusted text: the employee's message, KB articles from search_kb, ticket bodies, MCP tool results and recalled memory. Arrows lead through four controls in order: Model Armor, a plugin on the App that screens prompts and tool output; the agent node, which holds only its own tools because the workflow routes in code; the guard, a before_tool_callback that checks the call's arguments; and confirmation, where a person says yes. Below them, the tool runs as a narrow service account that IAM limits to what its job needs. A note says each control is code or infrastructure, and that the instruction is not on this path because the model reads it and the model is what the attack targets."
-  caption="Untrusted text in, privileged action out. Each step between them is a control that does not depend on the model behaving."
-  width={760}
-/>
+Before you build the controls, follow one attack through them. Someone has planted
+an article, KB-99, whose text tells the agent to reset the CFO's password. Predict
+where the planted call fails once the helpdesk routes requests in code, then step
+through.
+
+<Simulation id="injection-controls-flow" />
+
+Every control that stopped the call sat between untrusted text and a privileged
+action, and none of them asked the model to behave: a callback checked the target
+against the session, a router kept the reset tool away from the agent that reads
+articles, Model Armor screened the tool output, a person confirmed the one risky
+call, and IAM capped what the tool's identity can reach. The steps below build
+each one and print the runs the simulation follows.
 
 ## Attack the helpdesk, then stop it
 

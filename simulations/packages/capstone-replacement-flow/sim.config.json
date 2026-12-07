@@ -1,0 +1,12 @@
+{
+  "id": "capstone-replacement-flow",
+  "title": "The capstone's replacement flow",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-code-decides-policy",
+      "hint": "Predict what happens when u_9 asks to replace u_7's laptop, then step to Refused: decide() compares the owner with the session's user id, so nothing pauses and no ticket is filed."
+    }
+  ]
+}

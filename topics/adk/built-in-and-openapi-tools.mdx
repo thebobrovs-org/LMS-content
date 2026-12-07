@@ -27,6 +27,10 @@ flashcards:
     objective: work-around-limits
     front: What does `GoogleSearchTool(bypass_multi_tools_limit=True)` do on an agent with other tools?
     back: "ADK replaces the search tool with a function tool called `google_search_agent`: a small agent on the same model whose only tool is Google Search. The parent's request then holds only function declarations, and ADK copies the search's grounding metadata onto the parent's final response. The shared `google_search` instance leaves the flag off."
+  - id: agenttool-sources
+    objective: work-around-limits
+    front: Search runs inside a plain `AgentTool`. Does the helpdesk's final response carry the search sources?
+    back: "No. A plain AgentTool returns only the inner agent's text, and its grounding_metadata stays with the inner agent. Pass propagate_grounding_metadata=True to the AgentTool, or use GoogleSearchTool(bypass_multi_tools_limit=True), which wraps search for you and copies the sources onto the helpdesk's final response."
 quiz:
   - id: which-limit
     objective: work-around-limits
@@ -80,12 +84,18 @@ tools without a line of glue code.
 Both come with limits that surprise people halfway through a build, so this
 lesson adds each one to the helpdesk and hits its limit on purpose.
 
-<Figure
-  src="/media/adk-builtin-tool-arrangements.svg"
-  alt="Three ways to give the helpdesk Google Search. One: google_search and a function tool on one agent send a built-in tool and a function declaration in one request, which Gemini models before 3 reject. Two: search on its own agent behind an AgentTool, so each request holds only one kind of tool; the sources stay with the inner agent. Three: GoogleSearchTool with bypass_multi_tools_limit, where ADK builds google_search_agent and copies the sources onto the helpdesk's answer."
-  caption="Built-in tools and function tools in one request: what ADK sends in each arrangement. The helpdesk uses the third."
-  width={720}
-/>
+Before you add search to the helpdesk, see what ADK sends to Gemini in each of
+the three arrangements this lesson builds. Predict where the search sources end up
+when search sits behind a plain `AgentTool`, then step through.
+
+<Simulation id="builtin-search-wrap-flow" />
+
+Only the first arrangement puts a built-in tool and function declarations in one
+request, which is the request older Gemini models refuse. Both workarounds keep
+them apart; they differ only in what comes back. Behind a plain `AgentTool` the
+helpdesk gets the inner agent's text and nothing else, so an answer that needs
+sources needs the bypass flag or `propagate_grounding_metadata=True`. The steps
+below build each arrangement and print these requests.
 
 ## Add search, code execution and a device API
 
