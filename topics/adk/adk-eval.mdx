@@ -18,11 +18,11 @@ flashcards:
   - id: test-file-vs-evalset
     objective: write-evalset
     front: What is the difference between an ADK test file and an evalset file?
-    back: "Both use the same EvalSet schema. A test file (any name ending in .test.json) is meant to hold one simple session, for quick checks while you develop, often run from pytest. An evalset (.evalset.json) holds many cases, each its own possibly long multi-turn session, and is what adk eval and the dev UI's Eval tab work with."
+    back: "Both use the same EvalSet schema. A test file (any name ending in .test.json) is meant to hold one simple session, for quick checks while you develop, often run from pytest. An evalset (.evalset.json) holds many cases, each its own possibly long multi-turn session, and is the usual input to adk eval and the dev UI's Eval tab."
   - id: trajectory-vs-response
     objective: choose-criteria
     front: What does tool_trajectory_avg_score catch that response_match_score does not, and the other way round?
-    back: "Trajectory catches right answer, wrong tools: the agent guessed a ticket's status without calling lookup_ticket. Response match catches right tools, wrong answer: it called the tool and then misreported the result. Use both."
+    back: "Trajectory catches right answer, wrong tools: the agent guessed a ticket's status without calling lookup_ticket. Response criteria are meant to catch right tools, wrong answer, but ROUGE-1 only catches it when the wording differs: \"closed\" for \"open\" still scores 0.89. To judge whether the reported result is right, use final_response_match_v2. Use a trajectory check and a response check together."
   - id: default-thresholds
     objective: choose-criteria
     front: Which criteria does adk eval apply when you configure none?
@@ -36,19 +36,19 @@ quiz:
     objective: choose-criteria
     question: "Asked for the status of T-1042, the agent answers \"Ticket T-1042 is open: VPN drops every hour.\", word for word the reference, but never called lookup_ticket. With the default criteria, what does the eval report?"
     choices:
-      - "PASSED: the answer matches the reference exactly"
-      - "FAILED: tool_trajectory_avg_score is 0.0 because the expected lookup_ticket call is missing"
-      - "FAILED: response_match_score is 0.0 because no tool result backed the answer"
-    answer: 1
+      - "PASSED: the answer matches the reference word for word"
+      - "FAILED: response_match_score is 0.0, no tool result backs it"
+      - "FAILED: tool_trajectory_avg_score is 0.0, the lookup is missing"
+    answer: 2
     explanation: "The response criterion only compares text, so it scores 1.0. The trajectory criterion compares the tool calls with the expected list, finds lookup_ticket missing and scores 0.0, below the 1.0 threshold. A lucky guess today is a wrong answer tomorrow when the ticket closes, which is why you check both."
   - id: paraphrase-rouge
     objective: choose-criteria
     question: "The agent answers \"Your VPN ticket, T-1042, is still open. The connection keeps dropping hourly.\" The reference is \"Ticket T-1042 is open: VPN drops every hour.\" response_match_score is 0.64 and the case fails. What is the right fix?"
     choices:
+      - "Judge meaning instead of shared words, with final_response_match_v2"
       - "Lower the response_match_score threshold to 0.6"
       - "Copy the agent's new wording into the reference answer"
-      - "Judge meaning instead of shared words, with final_response_match_v2"
-    answer: 2
+    answer: 0
     explanation: "ROUGE-1 counts shared words, not meaning. The same reference gives \"Ticket T-1042 is closed: VPN drops every hour.\" a score of 0.89, a pass for a wrong answer, so lowering the threshold lets more wrong answers through. Copying today's wording only moves the problem to the next run. An LLM-judged criterion asks whether the answers mean the same thing."
 status: published
 updated: "2026-12-06"
@@ -56,7 +56,8 @@ updated: "2026-12-06"
 
 ## From unit tests to evals
 
-The last lesson tested the code around the model. Nothing there notices when a
+[Testing agents without a model](/topics/adk/testing-agents/) tested the code
+around the model. Nothing there notices when a
 prompt edit makes the agent skip a lookup, or a new model starts paraphrasing
 tool results wrongly. Those are changes in what the model decides, and catching
 them takes an eval: real conversations, the behaviour you expect, and thresholds
@@ -97,9 +98,10 @@ require.
 <Step id="evalset-file" title="Read and write the evalset file" objective="write-evalset">
 
 An evalset is JSON you can also write or generate yourself. The helpdesk's
-has five cases, one per behaviour you care about: an open ticket, an unknown
-ticket, a reset after a lookup (two turns), a reset without a ticket, and a
-greeting that needs no tool. Each turn lists the expected tool calls under
+has five cases, one per behaviour you care about: an open ticket
+(`status_open`), an unknown ticket (`status_unknown`), a reset after a lookup
+in two turns (`reset_after_lookup`), a reset without a ticket
+(`reset_without_ticket`), and a greeting that needs no tool (`greeting`). Each turn lists the expected tool calls under
 `intermediate_data.tool_uses` and the reference answer under `final_response`:
 
 ```json title="tests/eval/helpdesk.evalset.json (one case)"
@@ -171,7 +173,8 @@ It costs model calls on every case and needs a key, so add it where wording
 varies and the answer matters. The ADK documentation's examples name
 `gemini-flash-latest`; if you leave the judge out, 2.16.0 uses
 `gemini-2.5-flash` and samples it five times. The safety, hallucination and
-rubric criteria are in the next lesson.
+rubric criteria are in the next lesson,
+[User simulation and rubric evaluation](/topics/adk/user-simulation-and-rubrics/).
 
 </Step>
 <Step id="run-adk-eval" title="Run adk eval, then break the agent" objective="run-eval-ci">
@@ -199,8 +202,9 @@ status `INFORMATIONAL`, and never pass or fail a case; the next lesson reads
 them.
 
 Now delete one sentence from the instruction: "When the user gives a ticket id
-(like T-1042), call lookup_ticket before answering." Every unit test still
-passes. The eval does not:
+(like T-1042), call lookup_ticket before answering." The notebook's scripted
+model imitates a real one here: it only calls `lookup_ticket` while the
+instruction tells it to. Every unit test still passes. The eval does not:
 
 ```text
 Eval Run Summary
@@ -280,9 +284,18 @@ jobs:
 The eval job calls the real model, so it needs the key as a repository secret
 and costs money per run. Keep it to pull requests if every push is too many.
 The model's answers vary, so a case that fails once may pass on a rerun. With
-`--num_runs 3`, each case runs three times, must pass all three, and the summary
-shows every run (`status_open  PASSED  PPP  3/3 (100%)`). Treat a case that
-flips between runs as a finding, not noise.
+`--num_runs 3`, each case runs three times and the summary shows every run
+(`status_open  PASSED  PPP  3/3 (100%)`). By default each criterion is judged on
+its mean score over the runs, so one bad run can still leave the case passing
+(response scores of 1.0, 1.0 and 0.6 average 0.87, above 0.8), unless the
+threshold is 1.0. To require every run to pass, add a cross-run rule to
+`test_config.json`, which `adk eval` reads (`AgentEvaluator` does not):
+
+```json
+{"multi_run_config": {"cross_run_criteria": [{"method": "pass_rate", "threshold": 1.0}]}}
+```
+
+Treat a case that flips between runs as a finding, not noise.
 
 </Step>
 </Steps>
@@ -305,7 +318,8 @@ key it also runs the LLM-judged criterion.
   session service. Two cases with the same `user_id` share its `user:` state,
   even when they run in parallel. With one shared user, `reset_without_ticket`
   failed after `reset_after_lookup` had recorded an open ticket: the guard let
-  the reset through. Give each case its own `user_id`.
+  the reset through. The outcome depends on which case runs first, so the same
+  evalset can pass one day and fail the next. Give each case its own `user_id`.
 - **Expected answers frozen from one run.** A case saved from `adk web` expects
   that day's wording, so it fails on the next harmless rephrasing. Edit saved
   cases down to what you actually require.
