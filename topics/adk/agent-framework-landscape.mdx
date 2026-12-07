@@ -163,7 +163,7 @@ with nodes, checkpoints and interrupts. The OpenAI agent is run by the SDK's
 providers go through its model interfaces. The ADK agent is a node in ADK's
 workflow runtime, with sessions, the dev UI, `adk eval` and `adk deploy` around it.
 
-To try the other two, `pip install langchain langchain-google-genai openai-agents`;
+To try the other two, `pip install langchain==1.5.2 langchain-google-genai==4.5.4 openai-agents==0.26.2`;
 LangChain reads `GOOGLE_API_KEY` and the OpenAI SDK reads `OPENAI_API_KEY`. Each
 snippet was checked against the versions shown; in the ADK chapters you run the
 ADK version for real.
@@ -178,7 +178,7 @@ every week or two, so check a project's current docs before you rely on a detail
 
 | Framework | What it is built around | Languages | Licence | Hosting story |
 |---|---|---|---|---|
-| **ADK** (Google) | Agents and tools as nodes of a graph workflow runtime, with sessions, memory, evaluation and deployment in one kit | Python, TypeScript, Go, Java, Kotlin (graph workflows: Python, TypeScript, Go) | Apache 2.0 | Any container; full integration with Agent Runtime |
+| **ADK** (Google) | Agents and tools as nodes of a graph workflow runtime, with sessions, memory, evaluation and deployment in one kit | Python, TypeScript, Go, Java, Kotlin (graph workflows GA in Python, TypeScript, Go; experimental in Kotlin and Java) | Apache 2.0 | Any container; full integration with Agent Runtime |
 | **LangGraph** (LangChain) | A low-level graph of steps over shared state, with checkpointing for durable execution and human-in-the-loop | Python, JavaScript | MIT | Self-host, or LangSmith Deployment |
 | **LangChain** | `create_agent`, a configurable agent harness built on LangGraph, plus model and tool integrations | Python, JavaScript | MIT | As LangGraph |
 | **CrewAI** | Crews of agents with a role, goal and backstory working through tasks, plus event-driven Flows | Python | MIT | Self-host, or CrewAI AMP |
@@ -196,7 +196,8 @@ A few notes the table cannot carry:
   agent as a graph with explicit state. LangGraph has had durable checkpoints for
   longer and sits on LangChain's integrations; ADK bundles more around the graph
   (evaluation, dev UI, deploy, A2A) and ships SDKs in five languages, though its
-  graph workflows are so far in Python, TypeScript and Go only.
+  graph workflows are generally available only in Python, TypeScript and Go
+  (experimental in Kotlin and Java).
 - **The OpenAI and Claude SDKs come from model vendors**, and lean the other way
   from each other. The OpenAI Agents SDK says it is provider-agnostic and supports
   over 100 other models. The Claude Agent SDK runs Claude models only (through the
@@ -254,7 +255,7 @@ Framework, model and runtime are separate choices, and the big hosted runtimes
 are deliberately framework-neutral:
 
 - **Agent Runtime** (Google Cloud) gives ADK full integration, ships SDK templates
-  for LangChain, LangGraph, AG2 (the community-driven fork of AutoGen) and
+  for LangChain, LangGraph, AG2 (the volunteer-run project that grew out of AutoGen) and
   LlamaIndex, and runs CrewAI or any other
   framework from a custom template or a container that follows its contract.
 - **Amazon Bedrock AgentCore** describes itself as working with "any framework and
@@ -296,7 +297,8 @@ closest to it removes integration work; or when you need durable execution
 through a workflow engine you already run, where Pydantic AI's Temporal, DBOS
 and Prefect integrations or LangGraph's checkpointers may fit better. Check
 language coverage too: a Java or Kotlin team that needs graph workflows will find
-them in ADK's Python, TypeScript and Go SDKs first.
+them only as experimental in those SDKs; they are generally available in Python,
+TypeScript and Go.
 
 <Steps>
 <Step id="list-constraints" title="Write down your constraints" objective="choose-framework">
