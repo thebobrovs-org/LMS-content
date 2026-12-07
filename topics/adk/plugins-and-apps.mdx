@@ -84,8 +84,9 @@ route-level dependency. The object that holds the plugins is the
 <Term>App</Term>: the root agent plus the settings that apply to all of it.
 
 Before you write one, follow a turn through both kinds of hook. The helpdesk
-App below lists two plugins, a redaction plugin and a reset freeze, and the
-agent keeps its own open-ticket guard. Predict what runs when the freeze is on
+App below lists two plugins: RedactInbound, which redacts a message before it is
+stored (you'll write it later in this lesson), and a reset freeze. The agent keeps
+its own open-ticket guard. Predict what runs when the freeze is on
 and the model asks for a reset, then step through it.
 
 <Simulation id="plugin-precedence-flow" />

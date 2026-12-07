@@ -1079,8 +1079,8 @@ var SPEC = {
     { id: "ask1", label: "ask_manager", sub: "RequestInput", icon: "chat", zone: "r1", at: [3, 0] },
     { id: "mgr", label: "Manager", sub: "yes or no", icon: "person", at: [0, 1] },
     { id: "rec", label: "Recorded", sub: "output + request", icon: "database", zone: "db", at: [2, 1] },
-    { id: "flow2", label: "licence_flow", sub: "starts again", icon: "flow", zone: "r2", at: [1, 2] },
-    { id: "replay", label: "price_licence", sub: "output replayed", icon: "tool", zone: "r2", at: [2, 2] },
+    { id: "flow2", label: "licence_flow", sub: "on resume", icon: "flow", zone: "r2", at: [1, 2] },
+    { id: "replay", label: "price_licence", sub: "child node", icon: "tool", zone: "r2", at: [2, 2] },
     { id: "ask2", label: "ask_manager", sub: "answer = output", icon: "check", zone: "r2", at: [3, 2] },
   ],
   edges: [
@@ -1097,7 +1097,7 @@ var SPEC = {
   steps: [
     { label: "Start", edges: ["go", "rp", "keep"], at: "rec", text: "\"I need a Figma licence.\" licence_flow starts and calls ctx.run_node(price_licence). The child's output, Figma Professional licence at $540, is recorded in the session as an event.", readout: "Printed: licence_flow started, price_licence ran." },
     { label: "Pause", edges: ["quote", "pause"], at: "rec", text: "$540 is over the limit, so licence_flow runs ask_manager with the quote. It yields RequestInput: a function call adk_request_input, in long_running_tool_ids, stored in the session. The process exits.", readout: "PAUSED: \"Approve Figma Professional licence for $540?\"" },
-    { label: "Resume", edges: ["ans", "look", "recall"], at: "replay", text: "Hours later a second process sends the manager's answer: a function response with the request's id and name. licence_flow runs from the top; its ctx.run_node(price_licence) finds the child's output in the session and returns it without running price_licence.", readout: "Printed: licence_flow started. Not: price_licence ran." },
+    { label: "Resume", edges: ["ans", "look", "recall"], at: "replay", text: "Hours later a second process sends the answer. licence_flow runs from the top; its run_node(price_licence) returns the recorded output instead of running it.", readout: "Printed: licence_flow started. Not: price_licence ran." },
     { label: "Answer", edges: ["fin"], at: "ask2", text: "ask_manager keeps the default rerun_on_resume=False: it does not run again, and the manager's answer is its output. licence_flow finishes.", readout: "Output: \"Ordered Figma Professional licence.\"" },
     { label: "Decline", edges: ["ans", "look", "recall", "fin"], at: "ask2", text: "Start again and answer {\"approved\": false, \"note\": \"use the free plan\"}. The same replay happens, then licence_flow takes its own \"no\" branch.", readout: "Output: \"Not ordered: use the free plan\"" },
     { label: "New text", edges: ["go", "rp", "quote", "pause"], at: "rec", text: "If the employee sends a new message instead of an answer, the workflow starts a new run from START and the old pause is abandoned: price_licence runs again, and ask_manager pauses with a new request.", readout: "Make side-effecting steps safe to repeat." },

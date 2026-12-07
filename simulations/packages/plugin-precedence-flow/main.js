@@ -1090,7 +1090,7 @@ var SPEC = {
     { id: "ask", from: "brun", to: "model" },
     { id: "h1", from: "model", to: "p1", label: "before_tool" },
     { id: "h12", from: "p1", to: "p2" },
-    { id: "veto", from: "p2", to: "result", label: "a value" },
+    { id: "veto", from: "p2", to: "result", label: "if a value" },
     { id: "back", from: "result", to: "model", label: "as result" },
     { id: "h23", from: "p2", to: "cb" },
     { id: "h3", from: "cb", to: "tool" },
@@ -1099,7 +1099,7 @@ var SPEC = {
   steps: [
     { label: "Inbound", edges: ["msg", "red"], at: "stored", text: "Dana writes \"I'm dana (dana.lee@example.com). Please reset my password, ticket T-1050.\" RedactInbound's on_user_message_callback runs before the Runner stores the message and returns it with [email], so the session never holds the address.", readout: "Stored: \"I'm dana ([email]). Please reset…\"" },
     { label: "Run", edges: ["st", "ask"], at: "model", text: "before_run_callback runs next (neither plugin has one, so both return None), then the agent. Its model reads the redacted text and asks for reset_password with username dana and ticket T-1050.", readout: "app:reset_freeze = True" },
-    { label: "Freeze", edges: ["h1", "h12", "veto"], at: "result", text: "At the before_tool hook point the plugins run first, in list order. RedactInbound has no before_tool hook, so the base class returns None. ResetFreeze sees the freeze and returns an error dict: the first value ends the chain.", readout: "Agent's guard: skipped. reset_password: skipped." },
+    { label: "Freeze", edges: ["h1", "h12", "veto"], at: "result", text: "At before_tool the plugins run first, in list order. RedactInbound has no before_tool hook, so it returns None. ResetFreeze sees the freeze and returns an error dict: the first value ends the chain.", readout: "Agent's guard: skipped. reset_password: skipped." },
     { label: "Back", edges: ["back"], at: "model", text: "The plugin's dict stands in for the tool's result. The model reads \"Password resets are paused during a security review.\" and tells Dana; nothing was reset.", readout: "Printed: [plugin] before_tool reset_password, nothing else." },
     { label: "Lookup", edges: ["msg", "red", "st", "ask"], at: "model", text: "Next turn: \"What's the status of T-1042?\" The same Runner-level hooks run (there is no address to redact), and the model asks for lookup_ticket.", readout: "A new turn, the same App." },
     { label: "Chain", edges: ["h1", "h12", "h23", "h3", "tres", "back"], at: "model", text: "Both plugins return None, so the agent's own callback runs next. The guard returns None too, lookup_ticket runs, and its result goes back to the model: T-1042 is open.", readout: "Printed: [plugin] before_tool, then [agent] before_tool." },
