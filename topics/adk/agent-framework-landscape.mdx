@@ -47,14 +47,14 @@ quiz:
     choices:
       - "ADK with Claude as the model, and file and shell tools you write yourself"
       - "The Claude Agent SDK, which embeds Claude Code's tools, permissions and loop"
-      - "Microsoft Agent Framework with a Claude connector and a code interpreter"
+      - "Microsoft Agent Framework with a Claude connector and a hosted code interpreter"
     answer: 1
-    explanation: "The Claude Agent SDK gives you Claude Code's built-in tools (read, edit, run commands, search), its permission model, hooks and sessions as a library in Python or TypeScript. ADK can drive Claude, but you would build the file and shell tooling and its safety rules yourself. The trade-off is that the Claude Agent SDK runs Claude models only, and you host its subprocess in your own container."
+    explanation: "The Claude Agent SDK gives you Claude Code's built-in tools (read, edit, run commands, search), its permission model, hooks and sessions as a library in Python or TypeScript. ADK can drive Claude, but you would build the file and shell tooling and its safety rules yourself. The trade-off is that the Claude Agent SDK runs Claude models only, and you host its subprocess in your own container (or use Anthropic's Managed Agents)."
   - id: google-cloud-team
     objective: choose-framework
     question: "A team on Google Cloud uses Gemini, must expose its agent to other teams over A2A, and wants evaluation sets that gate every release in CI. Which framework fits with the least assembly?"
     choices:
-      - "n8n, self-hosted on GKE, with each workflow tested by hand in its editor"
+      - "n8n, self-hosted on GKE, with each workflow tested by hand in its visual editor"
       - "The OpenAI Agents SDK, with Gemini reached through a model connector"
       - "ADK, with adk eval in CI, an A2A endpoint and adk deploy to Agent Runtime"
     answer: 2
@@ -73,9 +73,9 @@ quiz:
     question: "A colleague argues the team must use ADK because its LangGraph agent cannot run on Google Cloud's Agent Runtime. What is accurate?"
     choices:
       - "Correct: Agent Runtime accepts only agents built with ADK in Python"
-      - "Partly: LangGraph runs there only after it is wrapped as an ADK sub-agent"
       - "Wrong: Agent Runtime has an SDK template for LangGraph and takes containers"
-    answer: 2
+      - "Partly: LangGraph runs there only once it is wrapped inside an ADK sub-agent"
+    answer: 1
     explanation: "Agent Runtime documents three levels of support: full integration for ADK, Agent Platform SDK templates for LangChain, LangGraph, AG2 and LlamaIndex, and custom templates or a container for CrewAI and any other framework. Choose ADK for what it gives you, not because the runtime requires it."
 status: published
 updated: "2026-12-07"
@@ -97,7 +97,8 @@ runtime or a model instead.
 
 ## Same agent, three frameworks
 
-Here is the helpdesk's ticket lookup in ADK, LangChain and the OpenAI Agents SDK.
+Here is the ticket lookup from the IT helpdesk agent this path builds, in ADK,
+LangChain and the OpenAI Agents SDK.
 The tool is one plain Python function, shared by all three:
 
 ```python title="tickets.py"
@@ -125,6 +126,7 @@ root_agent = Agent(
     instruction="You are the IT helpdesk. Use lookup_ticket when the user gives a ticket id.",
     tools=[lookup_ticket],
 )
+# The next chapter puts an agent like this in a project folder and runs it with adk run.
 ```
 
 ```python title="LangChain (langchain 1.5.2, langchain-google-genai)"
@@ -161,9 +163,10 @@ with nodes, checkpoints and interrupts. The OpenAI agent is run by the SDK's
 providers go through its model interfaces. The ADK agent is a node in ADK's
 workflow runtime, with sessions, the dev UI, `adk eval` and `adk deploy` around it.
 
-We ran all three on 2026-12-07 with the versions shown: each agent builds, and the
-LangChain and OpenAI runs reach their provider (we had no live keys, so no answer
-is shown). In the ADK chapters you run the ADK version for real.
+To try the other two, `pip install langchain langchain-google-genai openai-agents`;
+LangChain reads `GOOGLE_API_KEY` and the OpenAI SDK reads `OPENAI_API_KEY`. Each
+snippet was checked against the versions shown; in the ADK chapters you run the
+ADK version for real.
 
 <Flashcard id="shared-core" objective="separate-framework-runtime" front="What do agent frameworks share, and where do they differ?" back="They share the core: a model, tools declared from functions, and a loop that runs the tools the model asks for while keeping state. They differ in the abstraction they put first (graph, crew, handoffs, typed agent, coding harness), the languages they support, the ecosystem they integrate with and what they offer for hosting." />
 
@@ -175,39 +178,46 @@ every week or two, so check a project's current docs before you rely on a detail
 
 | Framework | What it is built around | Languages | Licence | Hosting story |
 |---|---|---|---|---|
-| **ADK** (Google) | Agents and tools as nodes of a graph workflow runtime, with sessions, memory, evaluation and deployment in one kit | Python, TypeScript, Go, Java, Kotlin | Apache 2.0 | Any container; full integration with Agent Runtime |
+| **ADK** (Google) | Agents and tools as nodes of a graph workflow runtime, with sessions, memory, evaluation and deployment in one kit | Python, TypeScript, Go, Java, Kotlin (graph workflows: Python, TypeScript, Go) | Apache 2.0 | Any container; full integration with Agent Runtime |
 | **LangGraph** (LangChain) | A low-level graph of steps over shared state, with checkpointing for durable execution and human-in-the-loop | Python, JavaScript | MIT | Self-host, or LangSmith Deployment |
 | **LangChain** | `create_agent`, a configurable agent harness built on LangGraph, plus model and tool integrations | Python, JavaScript | MIT | As LangGraph |
 | **CrewAI** | Crews of agents with a role, goal and backstory working through tasks, plus event-driven Flows | Python | MIT | Self-host, or CrewAI AMP |
 | **OpenAI Agents SDK** | A lightweight loop of agents, handoffs, guardrails, sessions and tracing; provider-agnostic | Python, TypeScript | MIT | Self-host |
-| **Claude Agent SDK** (Anthropic) | Claude Code as a library: its built-in file, shell and web tools, permissions, hooks, subagents and sessions | Python, TypeScript | MIT package; use under Anthropic's Commercial Terms | Self-host the subprocess in a container; Managed Agents if Anthropic should host the loop |
-| **Microsoft Agent Framework** | Agents and graph-based workflows; successor to Semantic Kernel and AutoGen; 1.0 since April 2026 | Python, .NET | MIT | Self-host, or Microsoft Foundry hosted agents (preview) |
-| **LlamaIndex** | Agents (`FunctionAgent`, `AgentWorkflow`) and event-driven Workflows, close to its document parsing and retrieval | Python, TypeScript | MIT | Self-host, LlamaParse platform, or AgentCore |
+| **Claude Agent SDK** (Anthropic) | Claude Code as a library: its built-in file, shell and web tools, permissions, hooks, subagents and sessions | Python, TypeScript | Python package MIT, TypeScript package proprietary; all use under Anthropic's Commercial Terms | Self-host the subprocess in a container; Managed Agents if Anthropic should host the loop |
+| **Microsoft Agent Framework** | Agents and graph-based workflows; successor to Semantic Kernel and AutoGen; 1.0 since April 2026 | Python, .NET (Go in preview) | MIT | Self-host, or Microsoft Foundry hosted agents (generally available since July 2026) |
+| **LlamaIndex** | Agents (`FunctionAgent`, `AgentWorkflow`) and event-driven Workflows, close to its document parsing and retrieval; the company's focus is now LlamaParse | Python (the TypeScript port is deprecated) | MIT | Self-host, LlamaParse platform, or AgentCore |
 | **Pydantic AI** | A typed agent loop: dependency injection, validated structured output, `pydantic-graph` for control flow | Python | MIT | Self-host; durable execution through Temporal, DBOS or Prefect |
-| **Strands Agents** (AWS) | A model-driven loop: the model plans, the code stays small; Bedrock first-class but not required | Python, TypeScript | Apache 2.0 | AgentCore, Lambda, Fargate, EKS, EC2, Docker |
-| **Mastra** | A TypeScript stack: agents, graph workflows (`.then`, `.branch`, `.parallel`), memory, RAG, evals, a local Studio | TypeScript | Apache 2.0 core; enterprise licence for `ee/` code | Inside a Node.js or Next.js app, or a standalone server |
+| **Strands Agents** (AWS) | A model-driven loop: the model plans, the code stays small; Bedrock first-class but not required | Python, TypeScript (Rust in preview) | Apache 2.0 | AgentCore, Lambda, Fargate, EKS, EC2, Docker |
+| **Mastra** | A TypeScript stack: agents, graph workflows (`.then`, `.branch`, `.parallel`), memory, RAG, evals, a local Studio | TypeScript | Apache 2.0 core; enterprise licence for `ee/` code | Inside a Node.js or Next.js app, a standalone server, or Mastra Platform (`mastra deploy`) |
 
 A few notes the table cannot carry:
 
 - **LangGraph and ADK 2.0 are the closest relatives.** Both model a multi-step
   agent as a graph with explicit state. LangGraph has had durable checkpoints for
-  longer and the larger community of examples; ADK bundles more around the graph
-  (evaluation, dev UI, deploy, A2A) and runs in five languages.
+  longer and sits on LangChain's integrations; ADK bundles more around the graph
+  (evaluation, dev UI, deploy, A2A) and ships SDKs in five languages, though its
+  graph workflows are so far in Python, TypeScript and Go only.
 - **The OpenAI and Claude SDKs come from model vendors**, and lean the other way
   from each other. The OpenAI Agents SDK says it is provider-agnostic and supports
   over 100 other models. The Claude Agent SDK runs Claude models only (through the
-  Anthropic API, Amazon Bedrock or Google Cloud), and in exchange gives you the
+  Anthropic API or a cloud provider such as Amazon Bedrock, Google Cloud or
+  Microsoft Foundry), and in exchange gives you the
   same agent harness Anthropic ships in Claude Code.
 - **AutoGen is archived.** Its README says Microsoft provides no more fixes, and
-  points to Microsoft Agent Framework as its successor. Semantic Kernel's README
-  says the same. Treat AutoGen tutorials as history.
+  points to Microsoft Agent Framework as its successor. Semantic Kernel still
+  ships releases, and its README also names Agent Framework its successor. Treat
+  AutoGen tutorials as history.
 - **Pydantic AI suits teams that already think in Pydantic models**: typed
   dependencies, validated outputs, and model switching by string.
+- **Evaluation is not unique to ADK.** Pydantic AI ships Pydantic Evals (which can
+  also score live traffic) and Strands ships an evals SDK. What ADK offers is
+  evaluation, a dev UI and deployment in one kit.
 
 <Term id="handoff">Handoffs</Term> in the OpenAI SDK, crews in CrewAI and
 <Term id="durable execution">durable execution</Term> in LangGraph and Pydantic AI
 all have ADK counterparts you meet later: agent transfer, workflows with
-sub-agents, and workflows that pause for human input and resume.
+sub-agents, and workflows that pause for human input and resume, along with
+resumable invocations that continue after a pause or failure.
 
 ### Low-code builders
 
@@ -244,14 +254,15 @@ Framework, model and runtime are separate choices, and the big hosted runtimes
 are deliberately framework-neutral:
 
 - **Agent Runtime** (Google Cloud) gives ADK full integration, ships SDK templates
-  for LangChain, LangGraph, AG2 and LlamaIndex, and runs CrewAI or any other
+  for LangChain, LangGraph, AG2 (the community-driven fork of AutoGen) and
+  LlamaIndex, and runs CrewAI or any other
   framework from a custom template or a container that follows its contract.
 - **Amazon Bedrock AgentCore** describes itself as working with "any framework and
   foundation model". Its Runtime lists Strands, LangGraph, CrewAI, LlamaIndex,
   Google ADK and the OpenAI Agents SDK, and models from Gemini to Claude to Llama.
 - **LangSmith Deployment** hosts LangGraph agents, **Microsoft Foundry** hosts Agent
-  Framework agents (in preview), and **CrewAI AMP** and the **LlamaParse** platform
-  host their own frameworks' agents.
+  Framework agents (hosted agents went GA in July 2026), and **CrewAI AMP**, the
+  **LlamaParse** platform and **Mastra Platform** host their own frameworks' agents.
 
 So "we're on AWS" does not rule out ADK, and "we're on Google Cloud" does not rule
 out LangGraph. What does tie you to a provider is the managed services you wire
@@ -283,7 +294,9 @@ and you want Anthropic's harness rather than your own (the Claude Agent SDK); wh
 the team has standardised on AWS, Microsoft or LangChain tooling and the framework
 closest to it removes integration work; or when you need durable execution
 through a workflow engine you already run, where Pydantic AI's Temporal, DBOS
-and Prefect integrations or LangGraph's checkpointers may fit better.
+and Prefect integrations or LangGraph's checkpointers may fit better. Check
+language coverage too: a Java or Kotlin team that needs graph workflows will find
+them in ADK's Python, TypeScript and Go SDKs first.
 
 <Steps>
 <Step id="list-constraints" title="Write down your constraints" objective="choose-framework">
@@ -334,14 +347,14 @@ Version numbers below come from each package index on 2026-12-07; some pages wer
 - LangChain, [LangChain overview](https://docs.langchain.com/oss/python/langchain/overview) (retrieved 2026-12-07: `create_agent`; "LangChain's agents are built on top of LangGraph"; checked by running `create_agent` in langchain 1.5.2, which returned a `CompiledStateGraph`).
 - CrewAI, [crewAI repository](https://github.com/crewAIInc/crewAI) (retrieved 2026-12-07: Python framework; Crews, Flows, agents with role, goal and backstory; CrewAI AMP; MIT).
 - OpenAI, [OpenAI Agents SDK repository](https://github.com/openai/openai-agents-python) (retrieved 2026-12-07: agents, handoffs, guardrails, sessions, tracing, sandbox agents; provider-agnostic, 100+ other LLMs; JS/TS version; MIT; the snippet was built on openai-agents 0.26.2).
-- Anthropic, [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) and [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) (retrieved 2026-12-07: Claude Code as a library in Python and TypeScript; built-in tools, hooks, subagents, MCP, permissions, sessions; Commercial Terms; the subprocess hosting model; Bedrock and Google Cloud endpoints; Managed Agents).
-- Microsoft, [Microsoft Agent Framework version 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/) (3 April 2026, retrieved 2026-12-07: 1.0 for .NET and Python; unifies Semantic Kernel and AutoGen; MCP; Foundry hosted agents in preview) and the [agent-framework repository](https://github.com/microsoft/agent-framework) (MIT; agents and graph-based workflows).
-- Microsoft, [AutoGen repository](https://github.com/microsoft/autogen) and [Semantic Kernel repository](https://github.com/microsoft/semantic-kernel) (retrieved 2026-12-07: AutoGen archived, no fixes; both name Microsoft Agent Framework their "enterprise-ready successor").
-- LlamaIndex, [llama_index repository](https://github.com/run-llama/llama_index), [Workflows repository](https://github.com/run-llama/workflows-py) and [Agents guide](https://developers.llamaindex.ai/python/framework/understanding/agent/) (retrieved 2026-12-07: FunctionAgent, ReActAgent, AgentWorkflow; event-driven async steps; deploy to LlamaParse, AgentCore or your own infrastructure; MIT) and [llamaindex on npm](https://www.npmjs.com/package/llamaindex) (retrieved 2026-12-07: LlamaIndex.TS, MIT).
-- Pydantic, [Pydantic AI overview](https://pydantic.dev/docs/ai/overview/) (retrieved 2026-12-07: typed agent loop, dependency injection, structured output, Pydantic Graph, Temporal, DBOS and Prefect integrations, OpenTelemetry).
-- AWS, [Strands Agents repository](https://github.com/strands-agents/sdk-python) and [Strands deploy to production](https://strandsagents.com/docs/user-guide/sdk/deploy/) (retrieved 2026-12-07: model-driven approach; Bedrock, Anthropic, OpenAI and Gemini providers; TypeScript SDK; Apache 2.0; AgentCore, Lambda, Fargate, App Runner, EKS, EC2, Docker).
+- Anthropic, [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) and [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) (retrieved 2026-12-07: Claude Code as a library in Python and TypeScript; built-in tools, hooks, subagents, MCP, permissions, sessions; Commercial Terms; the subprocess hosting model; Bedrock, Google Cloud and Microsoft Foundry endpoints; Managed Agents) and [@anthropic-ai/claude-agent-sdk on npm](https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk) (retrieved 2026-12-07: licence "SEE LICENSE IN README.md"; the repository's LICENSE.md reserves all rights, with use under the Commercial Terms; the Python package is MIT).
+- Microsoft, [Microsoft Agent Framework version 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/) (3 April 2026, retrieved 2026-12-07: 1.0 for .NET and Python; unifies Semantic Kernel and AutoGen; MCP; Foundry hosted agents then in preview), the [agent-framework repository](https://github.com/microsoft/agent-framework) (MIT; agents and graph-based workflows; Python, .NET and Go, the Go SDK in public preview), and [What's new in Microsoft Foundry, July–August 2026](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/) (retrieved 2026-12-07: "We announced general availability for Hosted Agents on July 9").
+- Microsoft, [AutoGen repository](https://github.com/microsoft/autogen) and [Semantic Kernel repository](https://github.com/microsoft/semantic-kernel) (retrieved 2026-12-07: AutoGen archived, no fixes; both name Microsoft Agent Framework their "enterprise-ready successor"; Semantic Kernel is still released).
+- LlamaIndex, [llama_index repository](https://github.com/run-llama/llama_index), [Workflows repository](https://github.com/run-llama/workflows-py) and [Agents guide](https://developers.llamaindex.ai/python/framework/understanding/agent/) (retrieved 2026-12-07: FunctionAgent, ReActAgent, AgentWorkflow; event-driven async steps; deploy to LlamaParse, AgentCore or your own infrastructure; MIT) and the [LlamaIndex.TS repository](https://github.com/run-llama/LlamaIndexTS) (retrieved 2026-12-07: "This project is deprecated and no longer maintained"; the npm package `llamaindex` last released 0.12.1 in December 2025). The llama_index README says the company's primary focus has shifted to LlamaParse.
+- Pydantic, [Pydantic AI overview](https://pydantic.dev/docs/ai/overview/) (retrieved 2026-12-07: typed agent loop, dependency injection, structured output, Pydantic Graph, Temporal, DBOS and Prefect integrations, OpenTelemetry; Pydantic Evals, including online evaluation).
+- AWS, [Strands Agents repository](https://github.com/strands-agents/harness-sdk) and [Strands deploy to production](https://strandsagents.com/docs/user-guide/sdk/deploy/) (retrieved 2026-12-07: model-driven approach; Bedrock, Anthropic, OpenAI and Gemini providers; Python and TypeScript SDKs, Rust in developer preview; an evals SDK; Apache 2.0; AgentCore, Lambda, Fargate, App Runner, EKS, EC2, Docker).
 - AWS, [What is Amazon Bedrock AgentCore?](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html) (retrieved 2026-12-07: "any framework and foundation model"; Runtime lists Google ADK and the OpenAI Agents SDK among supported frameworks).
-- Google Cloud, [Agent Runtime overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime) (last updated 2026-12-04, retrieved 2026-12-07: support levels for ADK, LangChain, LangGraph, AG2, LlamaIndex, CrewAI and custom frameworks).
-- Mastra, [mastra repository](https://github.com/mastra-ai/mastra) (retrieved 2026-12-07: TypeScript framework; agents, graph workflows, memory, RAG, evals, Studio; Apache 2.0 with an enterprise licence for `ee/` directories).
+- Google Cloud, [Agent Runtime overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime) (last updated 2026-12-05, retrieved 2026-12-07: support levels for ADK, LangChain, LangGraph, AG2, LlamaIndex, CrewAI and custom frameworks).
+- Mastra, [mastra repository](https://github.com/mastra-ai/mastra) (retrieved 2026-12-07: TypeScript framework; agents, graph workflows, memory, RAG, evals, Studio; Apache 2.0 with an enterprise licence for `ee/` directories) and [Mastra Platform overview](https://mastra.ai/docs/mastra-platform/overview) (retrieved 2026-12-07: hosted Studio and Server; `mastra deploy`).
 - n8n, [n8n repository](https://github.com/n8n-io/n8n) (retrieved 2026-12-07: "Fair-code platform to build and deploy AI agents and workflows"; Sustainable Use License and n8n Enterprise License; self-hosted or cloud).
 - Google Cloud, [Workflow Builder overview](https://docs.cloud.google.com/gemini/enterprise/docs/workflow-builder) and [CX Agent Studio](https://docs.cloud.google.com/gemini-enterprise-cx/cx-agent-studio) (retrieved 2026-11-17 for the Architect path: visual chat agents and workflows; customer-facing conversational agents, the evolution of Dialogflow CX).

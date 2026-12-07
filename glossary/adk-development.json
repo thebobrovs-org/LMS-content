@@ -225,6 +225,9 @@
     "href": "https://adk.dev/a2a/",
     "linkLabel": "A2A with ADK"
   },
+  "mcp": {
+    "definition": "Model Context Protocol, an open standard for offering tools to agents. An MCP server publishes tools with names, descriptions and parameter schemas; an MCP client, such as an ADK agent through McpToolset, lists and calls them. Most agent frameworks speak it."
+  },
   "remote agent": {
     "definition": "An agent that runs in another service and is reached over the network, in ADK through RemoteA2aAgent. It sees only the messages sent to it, never the caller's session state, tools or history."
   },

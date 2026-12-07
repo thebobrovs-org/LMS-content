@@ -31,22 +31,22 @@ flashcards:
   - id: adk-2-change
     objective: read-old-tutorials
     front: What did ADK 2.0 change, and when did it reach general availability in Python?
-    back: "It made agents, tools and functions nodes of a workflow graph and added graph and dynamic workflows. Python 2.0 went GA on 19 May 2026 (Go on 30 June, TypeScript on 21 August). Tutorials from before then build pipelines with SequentialAgent, ParallelAgent and LoopAgent, which 2.x deprecates in favour of Workflow."
+    back: "It made agents, tools and plain functions nodes of a workflow graph and added graph and dynamic workflows. Python 2.0 went GA on 19 May 2026 (Go on 30 June, TypeScript on 21 August). Tutorials from before then build pipelines with SequentialAgent, ParallelAgent and LoopAgent, which 2.x deprecates in favour of Workflow."
 quiz:
   - id: claude-requirement
     objective: name-non-goals
     question: "Company policy says agents must call Claude under the existing Anthropic contract. A colleague says that rules ADK out. What is accurate?"
     choices:
       - "ADK supports only Gemini models, so a Claude agent needs another framework"
-      - "ADK runs Claude through its Claude model class on an Anthropic API key"
+      - "ADK runs Claude through its AnthropicLlm class on an Anthropic API key"
       - "ADK runs Claude only through Google Cloud, so the contract cannot be used"
     answer: 1
-    explanation: "The model is a parameter in ADK. Its Claude classes reach Claude through the Anthropic API with an Anthropic key, or through Google Cloud, and the agent's tools, sessions and callbacks stay the same. What you give up are Gemini-only features: ADK's built-in Google Search and code execution tools need a model whose name starts with gemini-."
+    explanation: "The model is a parameter in ADK. Its Claude classes reach Claude through the Anthropic API with an Anthropic key (AnthropicLlm) or through Google Cloud (Claude), and the agent's tools, sessions and callbacks stay the same. What you give up are Gemini-only features: ADK's built-in Google Search and code execution tools need a model whose name starts with gemini-."
   - id: who-hosts
     objective: place-in-stack
-    question: "You built the helpdesk with ADK and now 500 employees will use it. Which statement about where it runs is true?"
+    question: "You built the IT helpdesk agent with ADK and now 500 employees will use it. Which statement about where it runs is true?"
     choices:
-      - "You run it in a process you host: Agent Runtime, Cloud Run, GKE or any container"
+      - "It runs in a runtime you choose: Agent Runtime, Cloud Run, GKE or any container"
       - "ADK hosts it for you: adk api_server is a managed Google endpoint billed per request"
       - "It can only run on Agent Runtime, since the framework needs Google Cloud to start"
     answer: 0
@@ -66,7 +66,7 @@ quiz:
     choices:
       - "It is wrong: neither SequentialAgent nor Agent Engine ever existed in ADK"
       - "It is current: Workflow is a TypeScript feature and Agent Engine is separate"
-      - "It predates ADK 2.0: use Workflow instead, and read Agent Engine as Agent Runtime"
+      - "It predates ADK 2.0: use Workflow, and read Agent Engine as Agent Runtime"
     answer: 2
     explanation: "ADK Python 2.0 went GA on 19 May 2026. SequentialAgent still runs in 2.x but warns that it is deprecated in favour of the graph Workflow class. Vertex AI Agent Engine is the former name of Agent Runtime; the ADK CLI still calls the command adk deploy agent_engine."
 status: published
@@ -82,6 +82,8 @@ Google Cloud project. Each one leads to a bad decision later, such as rejecting
 ADK for a project that must use Claude, or expecting it to keep sessions it was
 never given a database for. This lesson gives you the accurate picture in one
 pass. The next lesson compares ADK with the other frameworks you could choose.
+From the chapter after this one, you build an IT helpdesk agent with ADK, one
+feature per lesson; this chapter is the map you build it on.
 
 ## What ADK is
 
@@ -114,8 +116,10 @@ What you get when you install it, each covered by a chapter of this path:
 - **Multi-agent composition and graph workflows**, the headline of ADK 2.0.
 - **Developer tooling**: `adk run`, the `adk web` dev UI, `adk api_server`,
   `adk eval` for evaluation sets, and `adk deploy`.
-- **Protocols**: MCP clients and servers for tools, and A2A for calling or
-  exposing agents across frameworks.
+- **Protocols**: <Term id="mcp">MCP</Term> (Model Context Protocol, the open
+  standard for offering tools to agents) clients and servers for tools, and
+  <Term id="a2a">A2A</Term> (Agent2Agent) for calling or exposing agents across
+  frameworks.
 
 ## Where it sits
 
@@ -130,23 +134,25 @@ An agent system has four layers, and ADK occupies one of them.
 
 - **Model.** The model is a constructor argument, not a dependency. Gemini model
   names work directly; ADK's Claude classes call Claude through the Anthropic API
-  or Google Cloud; `LiteLlm` and other connectors reach OpenAI, Mistral and local
-  models. You switch models in code in
+  (`AnthropicLlm`, with an Anthropic key) or Google Cloud (`Claude`); `LiteLlm`
+  and other connectors reach OpenAI, Mistral and local models. You switch models
+  in code in
   [Models and instructions](/topics/adk/models-and-instructions/).
 - **Framework.** ADK, in your process. It decides nothing about where that
   process lives.
 - **Runtime.** Your laptop during development, then a server. ADK's README calls
   it "deployment-agnostic". On Google Cloud, Agent Runtime lists ADK as its one
   framework with *full integration* (its managed sessions and memory are wired in
-  by `adk deploy`), while LangChain, LangGraph, AG2 and LlamaIndex get SDK
-  templates and other frameworks a custom container.
+  by `adk deploy`), while LangChain, LangGraph, AG2 (the community-driven fork of
+  AutoGen) and LlamaIndex get SDK templates and other frameworks a custom
+  container.
 - **Managed services.** Optional. Agent Platform's Sessions, Memory Bank and
   evaluation service plug into ADK through its service interfaces; without them,
   ADK uses in-memory or database backends you run yourself.
 
 <Callout type="note">Google renamed its agent products in 2026. The platform is Gemini Enterprise Agent Platform (Agent Platform for short), and Agent Builder "has transitioned to become part of" it. The [platform map lesson](/topics/agentic-ai/google-agent-platform-map/) places every product and translates the old names; this path only needs Agent Runtime, Sessions, Memory Bank and the evaluation service.</Callout>
 
-<Flashcard id="framework-not-runtime" objective="place-in-stack" front="Choosing ADK decides your framework. Which two other choices does it leave open?" back="The model (Gemini, Claude, or others through LiteLLM and similar connectors) and the runtime (Agent Runtime, Cloud Run, GKE, any container host). Managed services such as Memory Bank are a fourth, optional choice." />
+<Flashcard id="framework-not-runtime" objective="place-in-stack" front="Choosing ADK decides your framework. Which other choices does it leave open?" back="The model (Gemini, Claude, or others through LiteLLM and similar connectors) and the runtime (Agent Runtime, Cloud Run, GKE, any container host). Managed services such as Memory Bank are a fourth, optional choice." />
 
 ## Look inside the box
 
@@ -268,8 +274,8 @@ ADK moves fast, and much of what you find on the web was written for an earlier
 version or under earlier names. Translate before you copy:
 
 - **ADK 1.x workflow agents.** ADK Python 2.0 reached general availability on
-  19 May 2026 (Go on 30 June, TypeScript on 21 August). It runs agents as nodes of
-  a workflow graph. Tutorials that chain agents with `SequentialAgent`,
+  19 May 2026 (Go on 30 June, TypeScript on 21 August). It runs agents, tools and
+  plain functions as nodes of a workflow graph. Tutorials that chain agents with `SequentialAgent`,
   `ParallelAgent` or `LoopAgent` still run, with a deprecation warning; this path
   builds the same thing with `Workflow`.
 - **Agent Engine** is the former name of **Agent Runtime**. The CLI command is
@@ -303,5 +309,5 @@ version or under earlier names. Translate before you copy:
 - Google, Agent Development Kit documentation, [Use the Visual Builder](https://github.com/google/adk-docs/blob/main/docs/visual-builder/index.md) (retrieved 2026-12-07: deprecated with ADK Python 2.15.0).
 - Google, Agent Development Kit documentation, [Welcome to ADK 2.0](https://github.com/google/adk-docs/blob/main/docs/2.0/index.md) (retrieved 2026-12-07: graph workflow runtime; GA dates for Python, Go and TypeScript).
 - Google, Agent Development Kit documentation, [Limitations for ADK tools](https://github.com/google/adk-docs/blob/main/docs/tools/limitations.md) (retrieved 2026-12-07: built-in Google Search and code execution constraints).
-- Google Cloud, [Agent Runtime overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime) (last updated 2026-12-04, retrieved 2026-12-07: full integration for ADK; SDK templates for LangChain, LangGraph, AG2 and LlamaIndex; custom templates for CrewAI and other frameworks; any containerized agent that follows the runtime contract).
+- Google Cloud, [Agent Runtime overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime) (last updated 2026-12-05, retrieved 2026-12-07: full integration for ADK; SDK templates for LangChain, LangGraph, AG2 and LlamaIndex; custom templates for CrewAI and other frameworks; any containerized agent that follows the runtime contract).
 - Google Cloud, [Agent Builder](https://docs.cloud.google.com/agent-builder) (retrieved 2026-12-07: "Agent Builder has transitioned to become part of Gemini Enterprise Agent Platform").
