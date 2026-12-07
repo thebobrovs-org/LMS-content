@@ -3,9 +3,9 @@ title: "Capstone: ship the helpdesk agent"
 summary: Build one new helpdesk feature, laptop replacement requests, that draws on every chapter of the path, check it against eight requirements, then write a design note that ties each choice to the lesson behind it.
 tags: [adk, agents, capstone, workflows, deployment, security]
 difficulty: advanced
-estimatedMinutes: 180
+estimatedMinutes: 300
 level: 400
-prerequisites: [adk/dynamic-workflows, adk/mcp-toolsets, adk/authenticated-tools, adk/memory-services, adk/adk-eval, adk/deploying-adk-agents, adk/tracing-adk-agents, adk/securing-adk-agents]
+prerequisites: [adk/dynamic-workflows, adk/mcp-toolsets, adk/authenticated-tools, adk/memory-services, adk/adk-eval, adk/deploying-adk-agents, adk/ci-cd-and-releases, adk/tracing-adk-agents, adk/operating-agents-in-production, adk/securing-adk-agents]
 relatedTo: [agentic-ai/capstone-agent-design-review, adk/graph-workflows, adk/testing-agents]
 objectives:
   - id: ship-end-to-end
@@ -130,7 +130,10 @@ knowledge base, the helpdesk package as chapter 8 left it, and a check cell per
 requirement. Two laptops are on record: `LT-0042`, a ThinkPad registered to `u_7`
 whose warranty ended on 2026-03-14, and `LT-0077`, a MacBook registered to `u_9`
 and under warranty until 2030-09-02. Plan on about three hours for the offline
-build, the tests, the checks and the design note; the Google Cloud deploy is extra.
+build, the tests, the checks and the design note, then about two more for the
+required cloud release in the last step. The release needs a Google Cloud project
+with billing: Agent Runtime and the model calls are charged while the agent runs,
+so set a budget alert before you deploy and run the teardown when you finish.
 
 ## The order that works
 
@@ -566,6 +569,57 @@ instruction reaches nothing and files nothing; Model Armor replaces the poisoned
 result.
 
 </Step>
+<Step id="release" title="Release it to the cloud and operate it" objective="ship-end-to-end">
+
+This step is required. Everything so far runs offline; a customer runs it in
+their project. Release the capstone the way chapter 8 taught, in a Google Cloud
+project with billing, and keep the evidence for the design note.
+
+1. **Budget first.** Create a budget with alerts on the billing account before
+   anything is deployed:
+   `gcloud billing budgets create --billing-account=$BILLING_ACCOUNT --display-name=adk-capstone --budget-amount=20USD --threshold-rule=percent=0.5 --threshold-rule=percent=0.9`.
+   Pick the amount you are willing to spend; the alert emails you, it doesn't
+   stop anything.
+2. **Deploy through the pipeline, behind the gate.** Use the pipeline from
+   [CI/CD and releases](/topics/adk/ci-cd-and-releases/): the unit tests and the
+   evalset run first, and the deploy to Agent Runtime happens only if both pass.
+   Deploy with persistent sessions and memory (Agent Runtime wires them in),
+   `--otel_to_cloud`, the device key in Secret Manager, and the agent's own
+   identity: either the narrow service account from R8 or Agent Identity
+   ([Securing ADK agents in code](/topics/adk/securing-adk-agents/)).
+3. **Smoke-test the deployed agent.** Run the smoke test from
+   [CI/CD and releases](/topics/adk/ci-cd-and-releases/) against the deployment,
+   extended with the capstone's path: an out-of-warranty request for `LT-0042`
+   by `u_7` pauses for the manager, the approval is sent in a later request, and
+   exactly one ticket is filed.
+4. **Observe it.** Find the smoke test's trace in Cloud Trace and name the span
+   for each step, as you did offline. Create the latency and error alerts from
+   [Operating agents in production](/topics/adk/operating-agents-in-production/)
+   for this agent.
+5. **Tear it down.** Delete what you created so nothing keeps charging. With the
+   Agent Platform SDK that the `gcp` extra installs:
+
+```python title="teardown.py"
+import os
+
+import agentplatform
+
+client = agentplatform.Client(project=os.environ["PROJECT"], location=os.environ["REGION"])
+name = f"projects/{os.environ['PROJECT']}/locations/{os.environ['REGION']}/reasoningEngines/{os.environ['ENGINE_ID']}"
+client.runtimes.delete(name=name, force=True)   # force also deletes its sessions and memories
+print("deleted", name)
+```
+
+   Then delete the secret (`gcloud secrets delete device-api-key`), the alert
+   policies and, if you made one, the service account.
+
+**Check:** the CI run shows the gate passing before the deploy; the smoke test
+passes against the deployed agent, pause and resume included; the trace and
+both alert policies exist; after the teardown the agent no longer appears on
+the console's Agent Runtime page. Keep the CI run link, the smoke test output and
+a screenshot of the trace for the design note.
+
+</Step>
 <Step id="design-note" title="Write the design note" objective="defend-choices">
 
 One page, one row per requirement. For each: the choice, the alternative you
@@ -602,12 +656,13 @@ Use it to grade yourself. The capstone is done when every row is met.
 
 | Criterion | Met when |
 |---|---|
-| Every requirement met | All eight check cells in the notebook print only `PASS` lines, on your code, not the reference. Offline, the scripted model drives your code only if it keeps the contract in the notebook's "Your build" cell; with a Gemini key it drives any code. The cloud parts of R7 and R8 (the deploy behind the gate, the narrow identity) can be checked only in a Google Cloud project. |
+| Every requirement met | All eight check cells in the notebook print only `PASS` lines, on your code, not the reference. Offline, the scripted model drives your code only if it keeps the contract in the notebook's "Your build" cell; with a Gemini key it drives any code. The cloud parts of R7 and R8 (the deploy behind the gate, the narrow identity) are checked in the release step. |
 | Code where there is a right answer | The policy, the routing and the ticket call are code; no instruction carries a rule the brief states. |
 | Evalset passing in CI | `pytest` and `adk eval` run before the deploy step, pass on your code, and fail when you remove the ownership check. |
 | Trace shown | You have read one trace of the replacement flow and can name the span for each step: the triage agent, the routing function, each device lookup, the policy, the ticket call and the reply agent. In the cloud, the same trace in Cloud Trace. |
 | Design note | One row per requirement with choice, rejected alternative and lesson, plus the risks you accepted. |
-| Stretch | The two lookups run in parallel; a smoke test after deploy proves the pause and resume on Agent Runtime; the OAuth calendar tool from chapter 3 books the swap appointment. |
+| Released and operated | The deploy ran from CI behind the gate, with the agent's own identity; the smoke test passed against it, pause and resume included; the trace is in Cloud Trace and the latency and error alerts exist; the teardown removed the agent. |
+| Stretch | The two lookups run in parallel; the OAuth calendar tool from chapter 3 books the swap appointment; procurement runs as a remote A2A agent on Cloud Run with an authenticated call ([A2A in production](/topics/adk/a2a-in-production/)). |
 
 ## Reference solution
 

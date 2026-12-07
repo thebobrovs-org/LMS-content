@@ -1,6 +1,6 @@
 # C.1 Capstone: ship the helpdesk agent
 
-**Topic id:** `adk/capstone-helpdesk-agent` · **Level:** 400 · **Difficulty:** advanced · **Est:** 180 min (mostly build; the Google Cloud deploy is extra)
+**Topic id:** `adk/capstone-helpdesk-agent` · **Level:** 400 · **Difficulty:** advanced · **Est:** 300 min (about 180 offline build, then a required cloud release in a project with billing; changed 2026-12-07 after the FDE-readiness review)
 **Chapter:** Capstone · **Status:** published (2026-12-07)
 
 ## Why / What / How

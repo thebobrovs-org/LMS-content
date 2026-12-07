@@ -1,0 +1,663 @@
+---
+title: CI/CD and releases for ADK agents
+summary: Give the helpdesk a release pipeline with Agents CLI, gate it on the evalset, smoke-test every deployment including a confirmation that pauses and resumes, and roll releases out and back on Cloud Run, Agent Runtime and GKE.
+tags: [adk, agents, deployment, ci-cd, agents-cli]
+difficulty: advanced
+estimatedMinutes: 50
+level: 400
+prerequisites: [adk/deploying-adk-agents, adk/adk-eval, adk/testing-agents, adk/human-confirmation]
+relatedTo: [agentic-ai/agents-cli, agentic-ai/deploying-agents]
+objectives:
+  - id: release-pipeline
+    statement: "Lay out a dev, staging and production pipeline for an agent and say what each gate proves."
+  - id: scaffold-cicd
+    statement: "Generate the pipeline and its infrastructure with Agents CLI and close the gaps it leaves."
+  - id: smoke-test-release
+    statement: "Smoke-test a deployed agent, including a confirmation that pauses and resumes."
+  - id: roll-out-back
+    statement: "Roll a release out gradually and back again on Cloud Run, Agent Runtime and GKE."
+flashcards:
+  - id: what-each-gate-proves
+    objective: release-pipeline
+    front: In the helpdesk's pipeline, what does each gate prove, and where does it run?
+    back: "Unit tests prove the tools and callbacks, and the evalset proves the agent's behaviour; both run in the CI runner on the pull request. The smoke test proves the deployment itself (server, services, identity, secrets) over HTTP, against staging and against a new production revision before it gets traffic. The approval proves a person accepted the release. The canary proves the revision holds up under real traffic."
+  - id: scaffold-gaps
+    objective: scaffold-cicd
+    front: "After `agents-cli scaffold enhance --cicd-runner github_actions` (1.17.0), which three gaps must you close yourself?"
+    back: "No evaluation runs in any workflow (pull requests run unit and integration tests, staging a load test), so add an `adk eval` step and make it a required check. Production waits for nobody until you add a Required reviewers rule to the `production` environment. And `adk eval` needs the project's `eval` extra, which `uv sync --locked` leaves out."
+  - id: why-pause-resume-in-smoke
+    objective: smoke-test-release
+    front: Why does the helpdesk's smoke test include a password reset that pauses and resumes?
+    back: "Because it exercises what only a deployment can break: the pause is stored in the session, and the approval arrives as a second HTTP request that may reach another instance. With in-memory sessions that request gets `Session not found`. It also proves the confirmation is still there: a reset that runs without pausing fails the test."
+  - id: rollback-per-runtime
+    objective: roll-out-back
+    front: How do you roll back without rebuilding on Cloud Run, Agent Runtime and GKE?
+    back: "Cloud Run: `gcloud run services update-traffic SERVICE --to-revisions=GOOD_REVISION=100`. Agent Runtime: PATCH the agent's `trafficConfig` with a `trafficSplitManual` that sends 100% to the known-good revision (v1beta1, Preview). GKE: `kubectl rollout undo deployment/helpdesk`, which restores the previous pod template."
+quiz:
+  - id: scaffold-has-no-eval-gate
+    objective: scaffold-cicd
+    question: "Your team ran agents-cli scaffold enhance with --cicd-runner github_actions, applied agents-cli infra cicd, and protected main. A pull request that drops search_kb from the helpdesk's tools passed every check and reached staging. Why did nothing catch it?"
+    choices:
+      - "The Workload Identity pool rejected the eval step's token, so GitHub skipped that step"
+      - "The generated workflows run unit, integration and load tests but no evaluation at all"
+      - "The staging load test caught it, but load test failures only write a report to Cloud Storage"
+      - "Agents CLI runs evals only for agents it created itself, not for enhanced projects"
+    answer: 1
+    explanation: "In Agents CLI 1.17.0, pr_checks.yaml runs pytest on tests/unit and tests/integration, and staging.yaml deploys and runs a short locust load test. No workflow runs adk eval or agents-cli eval run, and the sample eval config ships with its threshold commented out. Add an eval step to the pull request checks and make it required. Nothing was skipped for auth reasons, and the load test only sends a greeting, so it cannot notice a missing tool."
+  - id: production-without-approval
+    objective: release-pipeline
+    question: "The generated pipeline is live. A merge to main deploys to staging, the load test passes, and two minutes later production is updated without anyone approving it. The team expected a manual gate. What is missing?"
+    choices:
+      - "The --apply flag on agents-cli infra cicd, which is what turns the approval step on"
+      - "A Cloud Build trigger, because GitHub Actions has no way to pause a workflow for approval"
+      - "A Required reviewers rule on the production environment in the repository's settings"
+      - "The workflow_dispatch trigger has to be removed from deploy-to-prod.yaml first"
+    answer: 2
+    explanation: "Terraform creates a GitHub environment named production, and the production job targets it, but it creates no protection rule. Until you add Required reviewers to that environment, the job runs as soon as staging succeeds. The generated workflow says so in a comment, and the Agents CLI guide notes that Cloud Build, by contrast, always requires approval. --apply is what created the environment in the first place, and workflow_dispatch only adds a manual way to start the workflow."
+  - id: smoke-test-catches-missing-confirmation
+    objective: smoke-test-release
+    question: "A refactor builds reset_password as FunctionTool(reset_password), dropping require_confirmation=True. Unit tests pass and the release evalset (a ticket lookup and a how-to question) passes. Which stage stops it before production?"
+    choices:
+      - "The eval gate, because adk eval checks every tool's confirmation setting against the evalset"
+      - "The load test, because the reset tool throws errors when called without a confirmation"
+      - "Nothing does: confirmation is a runtime setting that only the Agent Runtime console shows"
+      - "The smoke test, because its reset check expects a pause and the tool now runs at once"
+    answer: 3
+    explanation: "The smoke test asks for a reset and expects an adk_request_confirmation call with no successful reset_password result yet. Without require_confirmation the tool runs immediately and that check fails, so the job stops. adk eval only scores the cases in the evalset, and neither case touches resets; the load test sends a greeting. require_confirmation is part of the agent's code, which is why a test can see it."
+  - id: split-carries-forward
+    objective: roll-out-back
+    question: "Last week you canaried the Cloud Run helpdesk with update-traffic --to-tags=candidate=10, saw no problems, and moved on. This week's adk deploy cloud_run succeeded, but almost every request is still served by an older revision. What happened?"
+    choices:
+      - "adk deploy cloud_run always passes --no-traffic, so each new revision starts at 0%"
+      - "Last week's split still applies until you run update-traffic --to-latest"
+      - "Cloud Run sends each new revision 10% of traffic for a week before promoting it"
+      - "The candidate tag was not removed, and a tagged revision keeps receiving all traffic"
+    answer: 1
+    explanation: "Cloud Run keeps an explicit traffic split across later deployments until you send all traffic to the latest revision with update-traffic --to-latest. Last week's 90/10 split still names the older revisions, so the new one gets nothing. ADK passes --no-traffic only when you put it after --; Cloud Run has no automatic weekly promotion; and a tag only gives a revision its own URL, it carries no traffic by itself."
+  - id: agent-runtime-rollback
+    objective: roll-out-back
+    question: "Production runs on Agent Runtime with the default traffic setting. The revision deployed an hour ago answers ticket questions wrongly, and the previous revision is still active. What is the quickest rollback that rebuilds nothing?"
+    choices:
+      - "PATCH trafficConfig with a manual split that sends 100% to the previous revision"
+      - "Archive the new revision, and Agent Runtime moves its traffic to the one before it"
+      - "Run kubectl rollout undo against the agent, which Agent Runtime hosts on GKE"
+      - "Run git revert and push, so the pipeline deploys the previous commit again"
+    answer: 0
+    explanation: "By default traffic follows the newest revision. A trafficSplitManual that names the previous active revision at 100% (v1beta1, Preview) moves traffic back without a build. Archiving is permanent and the docs describe no automatic fallback, so you would still have to set the split. Agent Runtime is managed and exposes no Kubernetes deployment. Reverting the commit works but rebuilds and redeploys, which takes longer; do it after the rollback so the next release does not reintroduce the bug."
+status: published
+updated: "2026-12-07"
+---
+
+## A release is more than a deploy
+
+[Deploying ADK agents](/topics/adk/deploying-adk-agents/) ended with one job: run
+`adk eval`, and deploy only if it passes. That is a gate, not a release process.
+On a customer project you also need somewhere to try a build before users see it,
+proof that the deployed service (not just the code) works, a person who says yes,
+and a way back in seconds when a release goes wrong anyway. This lesson builds
+that around the helpdesk.
+
+[Agents CLI](/topics/agentic-ai/agents-cli/) introduced Google's tool for the
+whole lifecycle. Here you let it generate the pipeline and the Terraform, read
+what it produced, and close the gaps it leaves. Then you add a smoke test and
+learn the rollout and rollback controls of each runtime. The steps that create
+Google Cloud resources need projects with billing, and they say so; the chapter
+notebook runs everything else offline.
+
+<Figure
+  src="/media/adk-release-pipeline.svg"
+  alt="Four columns. Pull request, in the CI runner: unit tests, the eval gate with adk eval, and a required check that blocks the merge. Staging project, on merge to main: deploy the commit with agents-cli deploy, smoke test covering a lookup, a pause and a resume, and a load test. Approval: the production GitHub environment with required reviewers, the same commit stamped with service.version, and a note that you add the rule yourself. Production project: a new revision at 0 percent, a smoke test of that revision, then a 10 percent canary and 100 percent, with a dashed rollback arrow sending 100 percent back to the previous revision. A band below: the CI/CD project holds a Workload Identity pool for this repository only and the runner's service account, and each environment's agent runs as its own identity and reads only its own project's secrets."
+  caption="The helpdesk's release path. Each stage can stop the release; the amber parts are the ones Agents CLI does not set up for you."
+  width={780}
+/>
+
+## Build the pipeline
+
+<Steps>
+<Step id="map-environments" title="Separate the environments and their secrets" objective="release-pipeline">
+
+Give each environment its own Google Cloud project, plus one for the pipeline:
+
+| Project | What runs there | Who deploys to it |
+|---|---|---|
+| **dev** | your experiments; `adk web`, ad hoc deploys | you |
+| **staging** | every commit merged to `main`, smoke and load tests | the pipeline |
+| **prod** | releases a person approved | the pipeline, after approval |
+| **CI/CD** | the Workload Identity pool and the runner's service account | Terraform, once |
+
+Projects, not just service names, because the boundary you need is IAM and data.
+A staging agent that can read production's sessions or call production's ticket
+system is not a test. Separate projects also give each environment its own
+quotas, its own Agent Runtime instance and its own identity, and a misbehaving
+canary cannot exhaust the model quota production depends on.
+
+**Secrets follow the same line.** Create the secret with the same id in each
+project (`ticket-api-key` in staging and in prod) and different values. Grant
+each environment's agent identity `roles/secretmanager.secretAccessor` on its own
+project's secret and nothing else. The deploy command is then identical in every
+environment; only `--project` changes:
+
+```bash
+# Agent Runtime, through Agents CLI: ENV_VAR=SECRET_ID:VERSION
+agents-cli deploy --project=$PROJECT --region=us-central1 \
+  --secrets=TICKETS_API_KEY=ticket-api-key:3
+
+# Cloud Run, through adk deploy: gcloud's flag after --
+adk deploy cloud_run --project=$PROJECT --region=us-central1 --service_name=helpdesk \
+  helpdesk -- --set-secrets=TICKETS_API_KEY=ticket-api-key:3
+```
+
+Pin a version number rather than `latest`. Then a release always means the same
+configuration, and rotating a secret is a deploy you can test and roll back like
+any other.
+
+<Quiz
+  id="secrets-flag-replaces"
+  objective="release-pipeline"
+  question="The helpdesk on Agent Runtime has two secrets, TICKETS_API_KEY and KB_TOKEN. After rotating the knowledge-base token, the pipeline runs agents-cli deploy --secrets=KB_TOKEN=kb-token:4. Now every ticket lookup fails because TICKETS_API_KEY is unset. Why?"
+  choices={["Rotating any secret in a project revokes the agent's access to the other secrets there", "On Agent Runtime, --secrets replaces the agent's whole secret set with the ones you pass", "Version 4 of kb-token was created in the wrong project, so the deploy rolled every secret back", "agents-cli deploy clears all secrets on each deploy unless you pass them with --env-vars instead"]}
+  answer={1}
+  explanation="In Agents CLI 1.17.0, the secrets you pass to an Agent Runtime deploy replace the agent's secret set; a deploy without --secrets keeps the live ones. Pass every secret the agent needs on every deploy (keep the list in the workflow), or remove one deliberately with --remove-secrets. Rotation does not touch IAM on other secrets, a deploy does not roll back secrets, and --env-vars sets plain values, which is exactly where secrets should not go."
+/>
+
+</Step>
+<Step id="scaffold-pipeline" title="Generate the pipeline with Agents CLI" objective="scaffold-cicd">
+
+`agents-cli scaffold enhance` adds deployment, CI/CD and Terraform files to an
+existing ADK project and leaves your agent code alone. Run it at the root of the
+helpdesk's repository:
+
+```bash
+uvx google-agents-cli@1.17.0 scaffold enhance --adk -n helpdesk -dir helpdesk \
+  -d agent_runtime --cicd-runner github_actions -y
+```
+
+`--adk` applies the ADK Python base template, `-n` names the project (Terraform
+derives resource names from it), `-dir` says where the agent lives, and `-d` and
+`--cicd-runner` pick the deployment target and the runner (`google_cloud_build` is
+the other). Your `helpdesk/agent.py` is untouched. Around it you get:
+
+- `Dockerfile` and `helpdesk/fast_api_app.py`: the server Agent Runtime runs,
+  built on ADK's `get_fast_api_app`, so it serves the same routes as
+  `adk api_server`.
+- `.github/workflows/pr_checks.yaml`, `staging.yaml` and `deploy-to-prod.yaml`.
+- `deployment/terraform/single-project/` for a dev project and
+  `deployment/terraform/cicd/` for staging, production and CI/CD.
+- `tests/unit`, `tests/integration`, a locust load test and a sample Agents CLI
+  eval dataset; `pyproject.toml` and `uv.lock`.
+
+The three workflows, as generated:
+
+| Workflow | Trigger | Steps |
+|---|---|---|
+| PR Checks | pull request to `main` | unit tests, integration tests |
+| Deploy to Staging | push to `main` | `agents-cli deploy` to staging, a 30-second load test, results to Cloud Storage; then calls the production workflow |
+| Deploy to Production | called after staging, or by hand | `agents-cli deploy` to production, in the GitHub environment `production` |
+
+Both deploys run `uvx google-agents-cli@1.17.0 deploy` on the same commit and
+stamp it into the telemetry with
+`--update-env-vars="OTEL_RESOURCE_ATTRIBUTES=service.version=${{ github.sha }},..."`,
+so every trace says which commit served it.
+
+`agents-cli infra cicd` turns the Terraform into infrastructure. It needs
+Terraform, the GitHub CLI signed in (`gh auth login`) and the project ids; it only
+plans until you add `--apply`, and it deploys nothing (the first deploy happens on
+the next push to `main`):
+
+```bash
+uvx google-agents-cli@1.17.0 infra cicd --dev-project=helpdesk-dev \
+  --staging-project=helpdesk-staging --prod-project=helpdesk-prod \
+  --cicd-project=helpdesk-cicd --repository-owner=your-org --repository-name=helpdesk \
+  --cicd-runner=github_actions --region=us-central1 --apply
+```
+
+Reading `deployment/terraform/cicd/` tells you what that creates: an Agent
+Runtime instance in staging and in prod, each running as its own
+<Term id="agent identity">Agent Identity</Term> (Preview); a logs bucket per
+project; a CI/CD service account with deploy roles in both; and a
+<Term id="workload identity federation">Workload Identity Federation</Term> pool
+whose GitHub provider accepts tokens only from this repository
+(`attribute.repository == 'your-org/helpdesk'`). GitHub receives the project ids
+as variables and the pool and service account as secrets, so no service account
+key exists anywhere. `--dev-project` also applies the single-project Terraform to
+the dev project.
+
+Now the gaps. Read the generated files with these questions and you find four:
+
+1. **No evaluation.** No workflow runs `adk eval` or `agents-cli eval run`, and
+   `tests/eval/eval_config.yaml` ships with its `thresholds` commented out.
+2. **No approval.** The production job targets the `production` environment, but
+   Terraform creates it without a protection rule, so it runs as soon as staging
+   passes. Add **Required reviewers** under the repository's Settings,
+   Environments, `production`.
+3. **No smoke test.** The staging load test sends a greeting and counts errors; it
+   never checks an answer, a tool call or the confirmation path.
+4. **Broad roles for each agent.** `deployment/terraform/cicd/iam.tf` grants every
+   agent's Agent Identity the roles in `agent_identity_roles`
+   (`variables.tf`), on the whole project, and the list starts with
+   `roles/aiplatform.user`. Google's Agent Identity guide says not to grant that
+   role to an agent identity, because it lets the agent change other agents in
+   the project ([Securing ADK agents in code](/topics/adk/securing-adk-agents/)).
+   An agent identity already has its own model access, sessions, memory, logs and
+   metrics. Trim the list to what the generated pieces still need, test the
+   staging deploy with it, and grant what the tools add on the one resource each
+   needs. (`agents-cli deploy` grants the same first six roles by itself, so check
+   its result too.)
+
+The next two steps close the first and third gaps; fix the second and fourth by
+hand before the first production deploy.
+
+</Step>
+<Step id="add-eval-gate" title="Make the evalset a required check" objective="scaffold-cicd">
+
+The gate belongs on the pull request, before anything merges. Add a step to
+`pr_checks.yaml` that runs chapter 7's evalset, and install the project's `eval`
+extra: the scaffold lists `google-adk[eval]` there, and `uv sync --locked`
+leaves extras out, so without it the step fails with
+`Error: Eval module is not installed, please install via pip install "google-adk[eval]"`.
+
+```yaml title=".github/workflows/pr_checks.yaml (changed and added steps)"
+      - name: Install dependencies
+        run: uv sync --locked --extra eval
+
+      # ... unit and integration tests as generated ...
+
+      - name: Eval gate
+        env:
+          GOOGLE_GENAI_USE_ENTERPRISE: 'true'
+          GOOGLE_CLOUD_PROJECT: ${{ vars.CICD_PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: global
+        run: uv run adk eval helpdesk tests/eval/helpdesk.evalset.json --config_file_path tests/eval/test_config.json
+```
+
+The notebook runs that command in the scaffolded project with the scripted model.
+On the current code:
+
+```text
+Eval Run Summary
+helpdesk_release:
+  Tests passed: 2
+  Tests failed: 0
+```
+
+And with `search_kb` dropped from the agent's tools, the regression from the
+previous lesson:
+
+```text
+Eval Run Summary
+helpdesk_release:
+  Tests passed: 1
+  Tests failed: 1
+```
+
+with exit code 1, which fails the step. A failing check only advises, though.
+It becomes a gate when a branch protection rule (or ruleset) on `main` lists
+the PR Checks job as a **required status check**.
+
+The evaluation calls the real model in CI, so it needs the model credentials the
+workflow already has (the CI/CD project through Workload Identity) and costs a
+little on every pull request. Keep the evalset small enough to run on each one,
+and run a larger set on a schedule. If you prefer Agents CLI's own evaluator,
+`agents-cli eval run --fail-under custom_response_quality=4` exits 1 below the
+threshold; it reads its own dataset format, not ADK evalsets.
+
+</Step>
+<Step id="smoke-test" title="Smoke-test the deployment, pause and resume included" objective="smoke-test-release">
+
+The evalset runs the agent inside the CI runner. It cannot tell you that the
+deployed service is missing the `gcp` extra, cannot read its secret, runs with
+in-memory sessions or lost its confirmation. A
+<Term id="smoke test">smoke test</Term> checks the deployment itself, over HTTP,
+with a few requests that exercise the paths that matter.
+
+For the helpdesk those are a ticket lookup and a password reset. The reset is the
+interesting one: it must pause for confirmation, and the approval is a second
+request in the same session.
+
+```python title="tests/smoke/smoke_test.py"
+"""Smoke test for a deployed helpdesk: one ticket lookup, then a password reset
+that must pause for confirmation and finish only after the approval.
+
+    python tests/smoke/smoke_test.py http://127.0.0.1:8000
+    SMOKE_TOKEN=$(gcloud auth print-identity-token) python tests/smoke/smoke_test.py https://candidate---helpdesk-abc123-uc.a.run.app
+"""
+import json, os, sys, uuid, urllib.request
+
+BASE = sys.argv[1].rstrip("/")
+APP = os.environ.get("SMOKE_APP", "helpdesk")
+USER = f"smoke-{uuid.uuid4().hex[:8]}"
+
+def post(path, body):
+    headers = {"Content-Type": "application/json"}
+    if os.environ.get("SMOKE_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['SMOKE_TOKEN']}"
+    req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+def run(session_id, parts):
+    return post("/run", {"app_name": APP, "user_id": USER, "session_id": session_id,
+                         "new_message": {"role": "user", "parts": parts}})
+
+def calls(events, key):
+    return [p[key] for e in events for p in (e.get("content") or {}).get("parts", []) if p.get(key)]
+
+def check(name, ok, detail=""):
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  ({detail})" if detail and not ok else ""))
+    return ok
+
+session = post(f"/apps/{APP}/users/{USER}/sessions", {})["id"]
+results = []
+
+# 1. The happy path: a ticket lookup through the tool, answered in text.
+events = run(session, [{"text": "What's the status of T-1042?"}])
+results.append(check("ticket lookup calls lookup_ticket",
+                     [c["name"] for c in calls(events, "functionCall")] == ["lookup_ticket"]))
+results.append(check("ticket lookup answers", "open" in " ".join(calls(events, "text")).lower()))
+
+# 2. The risky path pauses: a confirmation request, and reset_password has not run
+#    (ADK answers the call with a "requires confirmation" error in its place).
+events = run(session, [{"text": "Please reset my password"}])
+confirm = [c for c in calls(events, "functionCall") if c["name"] == "adk_request_confirmation"]
+ran = [r for r in calls(events, "functionResponse")
+       if r["name"] == "reset_password" and r["response"].get("status") == "success"]
+results.append(check("reset pauses for confirmation", len(confirm) == 1 and not ran))
+
+# 3. Resume the same session with the approval: now the tool runs once.
+if confirm:
+    events = run(session, [{"functionResponse": {"id": confirm[0]["id"], "name": "adk_request_confirmation",
+                                                 "response": {"confirmed": True}}}])
+    done = [r for r in calls(events, "functionResponse") if r["name"] == "reset_password"]
+    results.append(check("approved reset runs once", len(done) == 1 and done[0]["response"].get("status") == "success"))
+
+print(f"{sum(results)}/{len(results)} checks passed")
+sys.exit(0 if all(results) else 1)
+```
+
+It uses only the standard library and the ADK API server's routes
+(`/apps/{app}/users/{user}/sessions` and `/run`), which `adk api_server`, a Cloud
+Run service from `adk deploy cloud_run` and the Agents CLI server on Agent Runtime
+all serve. The checks look for "open" and for a `success` status because the
+notebook's scripted model and tools produce them; against a real model, check
+tool calls and structured results rather than wording. Against a local server
+with the chapter's helpdesk:
+
+```text
+PASS  ticket lookup calls lookup_ticket
+PASS  ticket lookup answers
+PASS  reset pauses for confirmation
+PASS  approved reset runs once
+4/4 checks passed
+```
+
+Run it in staging right after the deploy. Agents CLI writes the new agent's
+resource name to `deployment_metadata.json`, and Agent Runtime serves the
+container's routes under a passthrough path (the generated load test uses the
+same one). Add this after the generated "Fetch Auth Token" step in
+`staging.yaml`, before the load test:
+
+```yaml title=".github/workflows/staging.yaml (added step)"
+      - name: Smoke test
+        run: |
+          ID=$(python -c "import json; print(json.load(open('deployment_metadata.json'))['remote_agent_runtime_id'])")
+          LOCATION=$(echo "$ID" | cut -d/ -f4)
+          export SMOKE_TOKEN="${{ steps.fetch-token.outputs._auth_token }}"
+          python tests/smoke/smoke_test.py "https://${LOCATION}-aiplatform.googleapis.com/reasoningEngines/v1/${ID}/api"
+```
+
+**Why the pause and resume matter.** A paused run lives in the session, and the
+approval may reach a different instance from the one that paused. The notebook
+starts two local API servers, pauses on one and approves on the other:
+
+```text
+memory://                        HTTP 404 {"detail":"Session not found: 6ed58c72-702c-4656-981e-3fe671f7919c"}
+sqlite:///./shared_sessions.db   [{'status': 'success', 'message': 'Reset link sent to u_1.'}]
+```
+
+That is the failure an employee sees when they click "approve" on a Cloud Run
+service deployed without `--session_service_uri`. The same test catches a
+release that lost its confirmation: with `require_confirmation` removed, the
+notebook's run reports `FAIL  reset pauses for confirmation` and exits 1.
+
+<Quiz
+  id="smoke-single-instance"
+  objective="smoke-test-release"
+  question="Staging's smoke test passes on every deploy. In production on Cloud Run, some employees who approve a password reset get 'Session not found'. The service was deployed with adk deploy cloud_run and no session flag. What explains both observations?"
+  choices={["Production's identity cannot read sessions, while staging's runs with broader roles", "Approvals expire after 60 seconds, and employees take longer than the smoke test does", "Sessions are in memory; staging ran one instance, so pause and approval met there", "The smoke test approves with confirmed set to true, which skips the session lookup"]}
+  answer={2}
+  explanation="Without --session_service_uri the container runs with memory://, so a session exists only in the instance that created it. Staging's smoke test hit a single instance, so its pause and approval met. Production runs several, and an approval that lands elsewhere finds no session. Use Agent Platform Sessions or a managed database, and let staging scale beyond one instance so the test can see it. Production's identity is not the issue, since sessions in memory involve no IAM at all, and setting confirmed to true still needs the session the pause was stored in."
+/>
+
+</Step>
+<Step id="cloud-run-rollout" title="Roll out on Cloud Run with tags and traffic" objective="roll-out-back">
+
+Every Cloud Run deploy creates a <Term id="revision">revision</Term>, and by
+default the newest one takes all traffic at once. For a production release you
+want it to start with none. `adk deploy cloud_run` passes everything after `--`
+to `gcloud run deploy` unchanged, so the gcloud rollout flags just work:
+
+```bash
+adk deploy cloud_run --project=helpdesk-prod --region=us-central1 --service_name=helpdesk \
+  --session_service_uri=agentengine://RESOURCE_ID helpdesk \
+  -- --no-traffic --tag=candidate --labels=release=$GITHUB_SHA --no-allow-unauthenticated
+```
+
+With a stand-in `gcloud`, the notebook shows the command ADK runs:
+
+```text title="gcloud command"
+gcloud run deploy helpdesk --source /tmp/deploy_src/20261207_200136 --project your-prod-project --region us-central1 --port 8000 --update-env-vars GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_PROJECT=your-prod-project,GOOGLE_CLOUD_LOCATION=us-central1 --verbosity info --labels created-by=adk,release=3f9c2e1 --no-traffic --tag=candidate --no-allow-unauthenticated
+```
+
+`--no-traffic` keeps the new revision at 0%, `--tag=candidate` gives it its own
+URL (`https://candidate---helpdesk-<hash>.a.run.app`), and ADK merged your
+`release` label into its own `created-by=adk`. Then a
+<Term id="canary release">canary</Term>, in the production project:
+
+```bash
+# 1. Smoke-test the candidate on its tag URL: real users never reach it.
+SMOKE_TOKEN=$(gcloud auth print-identity-token) python tests/smoke/smoke_test.py "$TAG_URL"
+
+# 2. Send it 10% of traffic, and watch errors and latency for that revision.
+gcloud run services update-traffic helpdesk --to-tags=candidate=10 --region=us-central1
+
+# 3. Promote: all traffic to the latest revision.
+gcloud run services update-traffic helpdesk --to-latest --region=us-central1
+
+# Rollback at any point: everything back to the revision that served before.
+gcloud run services update-traffic helpdesk --to-revisions=helpdesk-00041-xuv=100 --region=us-central1
+```
+
+Two properties of Cloud Run traffic shape the process:
+
+- **A split persists.** Later deployments keep an explicit split until you send
+  all traffic to the latest revision, so finish every canary with `--to-latest`
+  (or a deliberate 100% to a named revision).
+- **A rollback only reroutes.** It takes effect at once and re-runs no health
+  checks, and during any change in-flight requests can reach either revision.
+
+During a split, one employee's requests can reach both revisions, and both read
+the same session. A release that renames a state key or changes a tool's
+arguments must work with sessions the other revision wrote, or the canary breaks
+conversations that started on the old one. Cloud Run's revisions, tags and
+traffic splitting carry no Preview label: they are generally available.
+
+</Step>
+<Step id="agent-runtime-revisions" title="Roll out on Agent Runtime with revisions" objective="roll-out-back">
+
+Agent Runtime keeps revisions too. **This is a Preview feature, available only
+through the `v1beta1` API.** A revision is an immutable snapshot, created when
+the agent is created and whenever you update a versioned field: the code or
+image, environment variables and secrets, scaling and resource limits, the
+identity type and a few more. By default, traffic follows the newest revision
+(`trafficSplitAlwaysLatest`), so each deploy from the generated pipeline takes all
+traffic at once.
+
+A manual split names revisions and percentages; it is a PATCH on the agent with
+`update_mask=traffic_config`, a long-running operation:
+
+```bash
+API="https://us-central1-aiplatform.googleapis.com/v1beta1/projects/helpdesk-prod/locations/us-central1/reasoningEngines/RESOURCE_ID"
+
+# List revisions: name, createTime and state (ACTIVE or ARCHIVED) for each.
+curl -H "Authorization: Bearer $(gcloud auth print-access-token)" "$API/runtimeRevisions"
+
+# Canary: 90% on the known-good revision, 10% on the new one.
+curl -X PATCH -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "Content-Type: application/json" "$API?update_mask=traffic_config" -d '{
+  "trafficConfig": {"trafficSplitManual": {"targets": [
+    {"runtimeRevisionName": "projects/helpdesk-prod/locations/us-central1/reasoningEngines/RESOURCE_ID/runtimeRevisions/GOOD", "percent": 90},
+    {"runtimeRevisionName": "projects/helpdesk-prod/locations/us-central1/reasoningEngines/RESOURCE_ID/runtimeRevisions/NEW", "percent": 10}]}}}'
+```
+
+Revision names are full resource names, and percentages are integers that add up
+to 100. **Rolling back** is the same call with 100% on the known-good revision,
+which rebuilds nothing. `{"trafficConfig": {"trafficSplitAlwaysLatest": {}}}`
+returns to following the newest revision. The Python client does the same with
+`client.runtimes.update(name=..., config={"traffic_config": {...}})` on a client
+created for `v1beta1`. Neither `adk deploy` nor `agents-cli deploy` changes the
+split for you.
+
+Three details decide how you use it:
+
+- **Testing before traffic.** A query sent to
+  `.../runtimeRevisions/REVISION_ID:query` reaches that revision whatever the
+  split, and needs its own permission
+  (`reasoningEngineRuntimeRevisions.query`). To release with no traffic, set a
+  manual split on the current revision before the deploy: the docs say new
+  revisions get traffic automatically only in always-latest mode, and that a
+  revision outside the manual targets receives 0%. List the revisions and
+  check the split before you rely on it.
+- **Rollback targets expire.** Garbage collection runs during updates and
+  deletes the oldest active revisions that receive no traffic, keeping 100 by
+  default for new agents. Archived revisions cannot be restored.
+- **Sessions belong to the agent, not to a revision.** Agent Platform Sessions
+  are resources of the agent instance, so every revision reads the same ones and
+  the compatibility rule from the Cloud Run step applies.
+
+</Step>
+<Step id="gke-release" title="Release on GKE: identity, autoscaling, rollback" objective="roll-out-back">
+
+`adk deploy gke` builds an image with a unique timestamp tag and applies a minimal
+manifest: one replica, no resource requests, the `default` Kubernetes service
+account in the `default` namespace. That is enough to see the agent run. For
+production, keep your own manifest in the repository and change three things.
+
+**Identity.** Use a dedicated Kubernetes service account and grant it roles
+through <Term id="workload identity federation">Workload Identity Federation for
+GKE</Term>, so the pods call Gemini as that account with no key (it is on by
+default in Autopilot clusters). Without the grant, pods start but model calls fail
+with `403 PERMISSION_DENIED`:
+
+```bash
+kubectl create serviceaccount helpdesk-ksa
+gcloud projects add-iam-policy-binding projects/helpdesk-prod --role=roles/aiplatform.user \
+  --member=principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/helpdesk-prod.svc.id.goog/subject/ns/default/sa/helpdesk-ksa \
+  --condition=None
+```
+
+**Resources and autoscaling.** A HorizontalPodAutoscaler that targets CPU
+utilization computes it against the pods' CPU *requests*, so the deployment
+needs them:
+
+```yaml title="gke-patch.yaml (kubectl patch deployment helpdesk --patch-file gke-patch.yaml)"
+spec:
+  template:
+    spec:
+      serviceAccountName: helpdesk-ksa
+      containers:
+      - name: helpdesk
+        resources:
+          requests: {cpu: 500m, memory: 1Gi}
+          limits: {memory: 1Gi}
+```
+
+```yaml title="gke-hpa.yaml"
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: helpdesk
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: helpdesk}
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}
+```
+
+Two replicas from the start means sessions must already live outside the pods:
+`adk deploy gke` defaults to `memory://` like Cloud Run, so pass
+`--session_service_uri`. An agent spends most of a turn waiting on the model, so
+CPU is a rough signal; watch latency and request counts before you trust it.
+
+**Rollback.** Each deploy changes the pod template's image tag, so Kubernetes
+keeps the previous template: `kubectl rollout status deployment/helpdesk` waits
+for a release, and `kubectl rollout undo deployment/helpdesk` goes back one.
+For percentage canaries on GKE you need a second deployment or a service mesh;
+that is the price of the control GKE gives you. Workload Identity Federation for
+GKE and the HorizontalPodAutoscaler are generally available.
+
+</Step>
+</Steps>
+
+**Run it yourself.** The chapter 8
+[CI/CD notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-07-cicd.ipynb)
+scaffolds the helpdesk with Agents CLI and reads the generated workflows and
+Terraform, adds the eval gate and runs it pass and fail, runs the smoke test
+against a local server and against the Agents CLI server, shows the
+pause-and-resume failure across two instances, and prints the Cloud Run, Agent
+Runtime and GKE rollout commands. All of it runs offline; the cloud cells only
+print their commands until you set `RUN_CLOUD = True` in projects with billing.
+
+## What goes wrong
+
+- **A regression reaches staging with every check green.** The generated
+  workflows run no evaluation. Add the eval step, and make PR Checks a required
+  status check on `main`.
+- **The eval step fails with "Eval module is not installed".** The scaffold puts
+  `google-adk[eval]` in the `eval` extra. Install with
+  `uv sync --locked --extra eval`.
+- **Production deploys without anyone approving.** The `production` environment
+  has no Required reviewers rule until you add one.
+- **Approvals fail with `Session not found`.** In-memory sessions behind more
+  than one instance. The pause-and-resume smoke test finds it if staging can
+  scale out.
+- **A new Cloud Run revision gets no traffic.** An old split is still in force;
+  finish canaries with `update-traffic --to-latest`.
+- **A secret disappears after a deploy.** On Agent Runtime, `--secrets` replaces
+  the whole set. Pass them all every time.
+- **The rollback target is gone.** Agent Runtime garbage-collects old revisions
+  with no traffic, and a Cloud Run tag disappears when its revision is deleted.
+  Roll back to the revision that served just before, not to one from months ago,
+  and keep the commit as well, so you can always redeploy it.
+- **A canary breaks conversations.** The new revision cannot read state the old
+  one wrote. Keep state changes backward compatible for at least one release.
+
+## Recap
+
+- Separate projects for dev, staging, prod and the pipeline give each
+  environment its own IAM, data, quota and secrets; the deploy command differs
+  only in `--project`.
+- `agents-cli scaffold enhance` and `infra cicd` generate the workflows and
+  Terraform, with keyless Workload Identity Federation. You add the eval gate,
+  the approval rule and the smoke test.
+- The evalset proves behaviour on the pull request; the smoke test proves the
+  deployment, and its pause and resume prove that sessions survive across
+  requests.
+- Release with no traffic, smoke-test the revision, canary, then promote. Roll
+  back by moving traffic: `update-traffic` on Cloud Run, a manual
+  `trafficConfig` split on Agent Runtime (Preview), `rollout undo` on GKE.
+
+## Sources
+
+- Google, Agents CLI documentation, [CI/CD](https://google.github.io/agents-cli/guide/cicd/) (retrieved 2026-12-07: staging and production required, dev optional, CI/CD project defaults to production; pull requests run unit and integration tests; staging deploys and load-tests; production waits for approval only with a Required reviewers rule on GitHub Actions; Workload Identity Federation; `infra cicd` plans without `--apply` and deploys nothing).
+- Google, Agents CLI documentation, [CLI reference](https://google.github.io/agents-cli/cli/) (retrieved 2026-12-07: `scaffold enhance`, `infra cicd` flags, `eval run`).
+- Google, Agents CLI, [google-agents-cli 1.17.0](https://pypi.org/project/google-agents-cli/1.17.0/) (installed and run 2026-12-07: `scaffold enhance --adk -d agent_runtime --cicd-runner github_actions` output, the three generated workflows and the cicd Terraform; `deploy --help` for `--secrets`, `--labels` and `--update-only`; `deploy/agent_runtime.py`, where an Agent Runtime deploy's secrets replace the agent's set; `eval run --fail-under`).
+- Google Cloud, [Manage revisions and traffic](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-revisions-and-traffic) (last updated 2026-12-01: Preview, v1beta1 only; versioned fields; `trafficSplitAlwaysLatest` and `trafficSplitManual`; revision queries bypass the split and need `reasoningEngineRuntimeRevisions.query`; garbage collection and `max_revisions` 100 for new agents; archived revisions cannot be restored).
+- Google Cloud, [Manage deployed agents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents) (last updated 2026-11-20: updating an agent, versioned fields create revisions, `trafficSplitManual` to a known-good revision).
+- Google Cloud, [Rollbacks, gradual rollouts, and traffic migration](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration) (last updated 2026-12-05: `--no-traffic` and `--tag`, the tag URL, `update-traffic --to-tags`, `--to-revisions` and `--to-latest`, splits persisting across deployments, rollbacks rerouting without health checks).
+- Google, Agent Development Kit documentation, [Deploy to GKE](https://adk.dev/deploy/gke/) (retrieved 2026-12-07: Workload Identity binding for a Kubernetes service account, the `default` service account in `adk deploy gke`'s manifest, `403 PERMISSION_DENIED` without the grant, Workload Identity on by default in Autopilot).
+- Google, Agent Development Kit documentation, [Deploy to Cloud Run](https://adk.dev/deploy/cloud-run/) (retrieved 2026-12-07: gcloud flags after `--`).
+- Kubernetes documentation, [Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) (retrieved 2026-12-07: utilization targets are computed against container resource requests).
+- Google, Agent Development Kit, [`cli_deploy.py` and `deployers/_cloud_run_deployer.py` in google-adk 2.16.0](https://github.com/google/adk-python/tree/main/src/google/adk/cli) (read 2026-12-07 in the installed package: user `--labels` merged with `created-by=adk`, the GKE manifest with one replica and no resource requests, a timestamp image tag per build, `memory://` defaults).
+- Verified by running against [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (2026-12-07: `adk eval` pass and fail in the scaffolded project and the missing-extra error, the smoke test against `adk api_server` and the Agents CLI `fast_api_app` server, `Session not found` when the approval reaches a second in-memory server, the `gcloud` command with `--no-traffic --tag` captured with a stand-in `gcloud`).

@@ -231,6 +231,16 @@
   "remote agent": {
     "definition": "An agent that runs in another service and is reached over the network, in ADK through RemoteA2aAgent. It sees only the messages sent to it, never the caller's session state, tools or history."
   },
+  "id token": {
+    "definition": "A short-lived token, signed by Google, that names the identity holding it and the service it is for (its audience). A private Cloud Run service admits a request only with an ID token whose audience is the service's URL, from an identity with the Cloud Run Invoker role. It lasts about an hour. Not the same as an access token, which calls Google APIs.",
+    "href": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+    "linkLabel": "Authenticating service-to-service"
+  },
+  "agent registry": {
+    "definition": "Google Cloud's catalog of the agents, MCP servers and endpoints in a project, holding each A2A agent's card. Agents on Agent Runtime are registered automatically; others can be registered from their card. ADK's AgentRegistry client builds a RemoteA2aAgent from an entry.",
+    "href": "https://docs.cloud.google.com/agent-registry/overview",
+    "linkLabel": "Agent Registry overview"
+  },
   "stubbed model": {
     "definition": "A fake model that returns scripted responses, so a test runs the real agent (tools, callbacks, Runner) deterministically, without an API key. In ADK it is a BaseLlm subclass that overrides generate_content_async."
   },
@@ -283,6 +293,24 @@
   "span": {
     "definition": "One timed operation in a trace, such as a model call or a tool call, nested under the span of the operation that started it. Its start and length show where the time went."
   },
+  "slo": {
+    "definition": "Service level objective: a target for a measured indicator (the SLI) over a window, such as at least 95% of turns finishing in under 3.2 seconds over 30 days. For an agent the indicators are usually success, latency, cost and answer quality.",
+    "href": "https://sre.google/workbook/alerting-on-slos/",
+    "linkLabel": "Alerting on SLOs"
+  },
+  "error budget": {
+    "definition": "What an SLO allows to go wrong in its window: with a 99.5% success SLO, 0.5% of turns may fail. Alerts watch how fast it is spent (the burn rate) rather than single bad minutes."
+  },
+  "exponential backoff": {
+    "definition": "Retrying a failed request after a delay that grows each time (1, 2, 4, 8 seconds), usually with random jitter so that many clients do not retry in step. In ADK, set it on the model with google.genai's HttpRetryOptions.",
+    "href": "https://adk.dev/agents/models/google-gemini/",
+    "linkLabel": "Gemini models: error 429"
+  },
+  "provisioned throughput": {
+    "definition": "A fixed-cost subscription that reserves throughput for a Gemini model in a chosen location, isolated from contention on the shared pay-as-you-go pool. Suits steady, high-volume, latency-critical traffic.",
+    "href": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/resources/throughput-quota",
+    "linkLabel": "Throughput quota"
+  },
   "prompt injection": {
     "definition": "Input crafted to override an LLM application's instructions. In a direct injection the person using the application writes it; in an indirect one it arrives in content the application reads, such as a document or a tool result."
   },
@@ -320,5 +348,21 @@
   },
   "agent identity": {
     "definition": "A principal of its own for one deployed agent on Google Cloud, based on SPIFFE, with certificate-bound credentials. You grant roles to it directly, it is not shared with other agents, and audit logs name the agent. In Preview on Agent Runtime and Cloud Run."
+  },
+  "smoke test": {
+    "definition": "A few end-to-end requests sent to a freshly deployed service to prove the deployment works: its server, services, secrets and identity. For an agent, a tool call that must succeed and any pause it must make, such as a confirmation that resumes in the same session. It runs after every deploy, before users get traffic."
+  },
+  "revision": {
+    "definition": "An immutable snapshot of a deployed service's code and configuration. Cloud Run creates one on every deploy; Agent Runtime creates one when a versioned field changes (Preview). Traffic is routed to revisions, so a rollback moves traffic back to an earlier one without a rebuild.",
+    "href": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+    "linkLabel": "Cloud Run rollouts and rollbacks"
+  },
+  "canary release": {
+    "definition": "Sending a small share of real traffic, such as 10%, to a new revision while the known-good one serves the rest, then promoting it or rolling back based on its errors and latency."
+  },
+  "workload identity federation": {
+    "definition": "Google Cloud's way for an outside workload to act as a Google Cloud principal without a service account key: it exchanges a token from its own platform, such as a GitHub Actions OIDC token or a GKE Kubernetes service account token, for short-lived Google credentials. A pool's provider can be limited to one repository.",
+    "href": "https://docs.cloud.google.com/iam/docs/workload-identity-federation",
+    "linkLabel": "Workload Identity Federation"
   }
 }

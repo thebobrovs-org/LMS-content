@@ -316,6 +316,20 @@
   },
   {
     "type": "link",
+    "topic": "adk/operating-agents-in-production",
+    "title": "BigQuery Agent Analytics plugin for ADK",
+    "url": "https://adk.dev/integrations/bigquery-agent-analytics/",
+    "note": "Every event type the plugin logs, its configuration, the views it creates and ready-made queries for errors, latency and token usage."
+  },
+  {
+    "type": "link",
+    "topic": "adk/operating-agents-in-production",
+    "title": "Alerting on SLOs (Site Reliability Engineering workbook)",
+    "url": "https://sre.google/workbook/alerting-on-slos/",
+    "note": "Why to alert on error-budget burn rate, and the long and short windows the lesson's runbook uses."
+  },
+  {
+    "type": "link",
     "topic": "adk/securing-adk-agents",
     "title": "ADK safety and security",
     "url": "https://adk.dev/safety/",
@@ -327,6 +341,27 @@
     "title": "Model Armor plugin for ADK",
     "url": "https://adk.dev/integrations/model-armor/",
     "note": "Setup and configuration of `ModelArmorPlugin`: templates, blocked messages and what happens when screening fails."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-in-production",
+    "title": "Google Cloud Agent Registry in ADK",
+    "url": "https://adk.dev/integrations/agent-registry/",
+    "note": "ADK's AgentRegistry client: list registered agents and MCP servers, and build a RemoteA2aAgent or an McpToolset from an entry. Preview; needs a Google Cloud project."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-in-production",
+    "title": "Authenticating service-to-service on Cloud Run",
+    "url": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+    "note": "How one service calls a private Cloud Run service: the Cloud Run Invoker role, ID tokens and their audience, and fetching tokens in each language."
+  },
+  {
+    "type": "link",
+    "topic": "adk/a2a-in-production",
+    "title": "Authenticate your AI agents on Cloud Run",
+    "url": "https://docs.cloud.google.com/run/docs/ai/authenticate-agents",
+    "note": "Agent-to-agent calls on Cloud Run, Agent Identity, and bound versus unbound ID tokens. Preview."
   },
   {
     "type": "link",
@@ -369,5 +404,26 @@
     "title": "LangGraph overview",
     "url": "https://docs.langchain.com/oss/python/langgraph/overview",
     "note": "The closest relative of ADK 2.0's graph workflows. Read it to compare state, checkpoints and human-in-the-loop with what you build in the workflows chapter."
+  },
+  {
+    "type": "link",
+    "topic": "adk/ci-cd-and-releases",
+    "title": "Agents CLI: CI/CD",
+    "url": "https://google.github.io/agents-cli/guide/cicd/",
+    "note": "The guide to agents-cli infra cicd: the projects it needs, the pipelines it sets up on GitHub Actions or Cloud Build, and the approval step before production."
+  },
+  {
+    "type": "link",
+    "topic": "adk/ci-cd-and-releases",
+    "title": "Cloud Run: rollbacks, gradual rollouts and traffic migration",
+    "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+    "note": "Every gcloud command for revisions with no traffic, tags, traffic splits and rollbacks, with the caveats on splits that persist."
+  },
+  {
+    "type": "link",
+    "topic": "adk/ci-cd-and-releases",
+    "title": "Agent Runtime: manage revisions and traffic",
+    "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-revisions-and-traffic",
+    "note": "Revisions and traffic splitting for Agent Runtime agents (Preview, v1beta1): versioned fields, manual splits, revision queries and garbage collection."
   }
 ]
