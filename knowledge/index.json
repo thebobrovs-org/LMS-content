@@ -197,6 +197,10 @@
     "workflow-canvas-flow": [
       "agentic-ai/workflow-builder"
     ],
+    "workflow-run": [
+      "adk/dynamic-workflows",
+      "adk/graph-workflows"
+    ],
     "workflow-vs-agent-stepper": [
       "agentic-ai/what-is-an-agent"
     ],

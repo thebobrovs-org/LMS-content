@@ -63,6 +63,7 @@ const WIDTH_GUARDS = {
   "backprop-explorer": [".diagram"],
   "neuron-explorer": [".diagram"],
   "oauth-consent-pause": [".scroll"],
+  "workflow-run": [".scroll"],
   "rag-retrieval-tuner": [".scroll"],
   "state-scope-explorer": [".scroll"],
   "systolic-array": [".grid-panel"],

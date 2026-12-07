@@ -46,6 +46,15 @@ quiz:
       - "In the reply agent's instruction, telling it to try again when a tool fails"
     answer: 1
     explanation: "Set the policy on the node that can fail (listing the 503 exception and NodeTimeoutError) and let the exception reach the runtime, which retries just that node with backoff. Catching Exception and returning a dict hides the failure, so nothing is retried. An instruction cannot retry anything: file_ticket is a function node, and no model sits between it and the runtime."
+  - id: default-retry-wait
+    objective: configure-retry-timeout
+    question: "file_ticket has RetryConfig() with every default and fails twice in a row. Between which bounds does ADK draw the wait before attempt 3?"
+    choices:
+      - "Exactly 2 seconds: initial_delay doubled once by backoff_factor"
+      - "Between 0 and 4 seconds: a 2 second base, spread by jitter=1.0"
+      - "Between 1 and 60 seconds: from initial_delay up to max_delay"
+    answer: 1
+    explanation: "The base wait before attempt 3 is initial_delay times backoff_factor once: 1.0 x 2.0 = 2 seconds. The default jitter of 1.0 then draws the actual wait uniformly from 2 seconds minus up to 100% to 2 seconds plus up to 100%, so anywhere from 0 to 4 seconds. Set jitter=0.0 when you need an exact timeline, as the lesson's policy does; keep it in production so that many clients failing together don't retry at the same instant."
   - id: in-memory-pause
     objective: pause-for-input
     question: "The licence workflow is paused, waiting for a manager. The server restarts. Sessions use InMemorySessionService. What is lost?"
@@ -301,12 +310,19 @@ The second attempt above did not hang for ten seconds. `timeout=2.0` cancelled
 it at two seconds and raised `NodeTimeoutError`, which the policy lists, so it
 was retried like the 503.
 
-<Figure
-  src="/media/adk-retry-timeline.svg"
-  alt="A timeline from 0 to 4 seconds. Attempt 1 starts at 0 and fails at once with a 503. After a 0.5 second delay, attempt 2 starts at 0.5 and is cancelled by the 2 second timeout at 2.5. After a 1.0 second delay (the first delay doubled), attempt 3 starts at 3.5 and succeeds."
-  caption="The run above: the timeout applies to each attempt, and the waits between attempts don't count toward it."
-  width={720}
-/>
+The simulation below draws that run as a timeline, one row per attempt. Answer
+its question before you change anything. Then press **Run file_ticket** to see the
+run above (attempts at 0, 0.5 and 3.5 seconds), switch the policy to
+`RetryConfig()` with its defaults, and try each failure.
+
+<Simulation id="workflow-run" props={{ scenario: "retry" }} />
+
+Three things decide the timeline. The waits start at `initial_delay` and double
+with `backoff_factor`, capped at `max_delay`. With the default `jitter=1.0`,
+each wait is drawn at random between zero and twice its base, so the defaults'
+first wait falls anywhere from 0 to 2 seconds; the simulation shows the waits one
+real run drew. And only an exception the policy lists is retried: with no
+`exceptions` list, the bug is retried too, until all five attempts are spent.
 
 - The timeout is **per attempt**, not for the node's whole life.
 - A timeout with no retry policy (or with a policy that doesn't list
@@ -463,6 +479,28 @@ There are three ways a pause ends without "yes".
 **Run it yourself.** Part 3 of the chapter 5
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-05-multi-agent.ipynb)
 runs the loop, the retries and the two-process approval.
+
+## Put it together
+
+**Explain it.** Why does the lesson's policy list `NodeTimeoutError` next to the
+503, and what would the run above do if it listed only the 503?
+
+<Steps>
+<Step id="read-the-timeline" title="Read the default timeline" objective="configure-retry-timeout">
+
+In Workflow run's retry scenario, pick `RetryConfig()` defaults and "503 every
+time", and run it. Find the base delay of each wait and the range jitter could
+have drawn it from, and say when `run_async` raises.
+
+</Step>
+<Step id="list-the-transient-errors" title="Stop retrying the bug" objective="configure-retry-timeout">
+
+Run "A bug (TypeError)" under both policies. Write the `RetryConfig` you would put
+on `file_ticket` so that the bug fails at once and the 503 and the timeout are
+still retried.
+
+</Step>
+</Steps>
 
 <Quiz
   id="replayed-step"
