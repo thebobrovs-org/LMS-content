@@ -54,5 +54,41 @@
     "definition": "An open-source library that calls many model providers (OpenAI, Anthropic, Ollama and others) through one interface. ADK's LiteLlm model class uses it.",
     "href": "https://adk.dev/agents/models/litellm/",
     "linkLabel": "LiteLLM models in ADK"
+  },
+  "before_tool_callback": {
+    "definition": "An ADK callback that runs before every tool call with the tool, its arguments and the tool context. Returning None lets the tool run; returning a dict skips the tool and becomes its result.",
+    "href": "https://adk.dev/callbacks/types-of-callbacks/",
+    "linkLabel": "Types of callbacks"
+  },
+  "before_model_callback": {
+    "definition": "An ADK callback that runs before every model call with the LlmRequest about to be sent. It can edit the request; returning an LlmResponse skips the model call and stands in for its reply.",
+    "href": "https://adk.dev/callbacks/types-of-callbacks/",
+    "linkLabel": "Types of callbacks"
+  },
+  "short-circuit": {
+    "definition": "Returning a value from an ADK before-callback, so ADK skips the agent, model or tool step it guards and uses the returned value in its place."
+  },
+  "plugin": {
+    "definition": "A BasePlugin subclass registered once on an ADK App. Its hooks run for every agent, model call and tool call the app makes, before the agents' own callbacks.",
+    "href": "https://adk.dev/plugins/",
+    "linkLabel": "Plugins"
+  },
+  "app": {
+    "definition": "The ADK object that bundles a root agent with app-wide settings such as plugins, event compaction, context caching and resumability. A Runner built from it takes its name from the App.",
+    "href": "https://adk.dev/apps/",
+    "linkLabel": "Apps"
+  },
+  "action confirmation": {
+    "definition": "An ADK tool setting (require_confirmation) that holds a tool call until a person approves or rejects it. The run ends on an adk_request_confirmation call and resumes when the answer arrives as a function response.",
+    "href": "https://adk.dev/tools-custom/confirmation/",
+    "linkLabel": "Action confirmation"
+  },
+  "long-running tool": {
+    "definition": "An ADK tool (LongRunningFunctionTool) whose function starts work that finishes elsewhere. The call stays open, and its final result arrives later as a function response with the same call id.",
+    "href": "https://adk.dev/tools-custom/function-tools/#long-run-tool",
+    "linkLabel": "Long running function tools"
+  },
+  "human in the loop": {
+    "definition": "A design in which a person approves, corrects or supplies input for an agent's action before it takes effect."
   }
 }

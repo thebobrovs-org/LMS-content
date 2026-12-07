@@ -21,6 +21,7 @@
       "agentic-ai/agents-cli"
     ],
     "approval-gate-explorer": [
+      "adk/human-confirmation",
       "agentic-ai/guardrails-model-armor-hitl"
     ],
     "arithmetic-intensity-calculator": [

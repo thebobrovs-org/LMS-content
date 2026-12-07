@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 554" width="700" height="554" role="img" aria-label="The six ADK callbacks in the order they fire for a helpdesk turn with one tool call: before_agent; before_model, the first model call, after_model; the function call event; before_tool, the tool, after_tool; the function response event; before_model, the second model call, after_model; the final text event; after_agent. Each before callback can return a value that skips its step; each after callback can return a value that replaces the result, except after_agent, whose value is added as an extra event.">
+  <rect width="700" height="554" fill="#ffffff"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="350" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Where the six callbacks fire in a one-tool turn</text>
+    <text x="350" y="48" text-anchor="middle" font-size="12" fill="#475569">Returning None from any callback lets ADK carry on as if it were not there.</text>
+    <line x1="160" y1="70" x2="160" y2="492" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="40" y="70" width="240" height="24" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="160" y="86" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1e3a8a">before_agent_callback</text>
+    <text x="300" y="86" font-size="12" fill="#334155">return Content: skip the whole agent; it becomes the answer</text>
+    <rect x="40" y="101" width="240" height="24" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="160" y="117" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1e3a8a">before_model_callback</text>
+    <text x="300" y="117" font-size="12" fill="#334155">return LlmResponse: skip the model call and use yours</text>
+    <rect x="40" y="132" width="240" height="24" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+    <text x="160" y="148" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">model call 1</text>
+    <rect x="40" y="163" width="240" height="24" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+    <text x="160" y="179" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#134e4a">after_model_callback</text>
+    <text x="300" y="179" font-size="12" fill="#334155">return LlmResponse: replace the model's reply</text>
+    <rect x="40" y="194" width="240" height="24" rx="12" fill="#faf5ff" stroke="#6d28d9" stroke-width="1.3"/>
+    <text x="160" y="210" text-anchor="middle" font-size="12" fill="#4c1d95">event: function call</text>
+    <text x="300" y="210" font-size="12" fill="#334155">lookup_ticket(ticket_id='T-1042')</text>
+    <rect x="40" y="225" width="240" height="24" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="160" y="241" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1e3a8a">before_tool_callback</text>
+    <text x="300" y="241" font-size="12" fill="#334155">return dict: skip the tool; the dict is its result</text>
+    <rect x="40" y="256" width="240" height="24" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+    <text x="160" y="272" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">tool: lookup_ticket</text>
+    <rect x="40" y="287" width="240" height="24" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+    <text x="160" y="303" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#134e4a">after_tool_callback</text>
+    <text x="300" y="303" font-size="12" fill="#334155">return dict: replace the tool's result</text>
+    <rect x="40" y="318" width="240" height="24" rx="12" fill="#faf5ff" stroke="#6d28d9" stroke-width="1.3"/>
+    <text x="160" y="334" text-anchor="middle" font-size="12" fill="#4c1d95">event: function response</text>
+    <text x="300" y="334" font-size="12" fill="#334155">the result the model reads next</text>
+    <rect x="40" y="349" width="240" height="24" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+    <text x="160" y="365" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1e3a8a">before_model_callback</text>
+    <text x="300" y="365" font-size="12" fill="#334155">runs again: every model call</text>
+    <rect x="40" y="380" width="240" height="24" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+    <text x="160" y="396" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">model call 2</text>
+    <rect x="40" y="411" width="240" height="24" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+    <text x="160" y="427" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#134e4a">after_model_callback</text>
+    <rect x="40" y="442" width="240" height="24" rx="12" fill="#faf5ff" stroke="#6d28d9" stroke-width="1.3"/>
+    <text x="160" y="458" text-anchor="middle" font-size="12" fill="#4c1d95">event: final text</text>
+    <text x="300" y="458" font-size="12" fill="#334155">is_final_response() = True</text>
+    <rect x="40" y="473" width="240" height="24" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+    <text x="160" y="489" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#134e4a">after_agent_callback</text>
+    <text x="300" y="489" font-size="12" fill="#334155">return Content: added as one more event (no replace)</text>
+    <rect x="40" y="518" width="16" height="14" rx="4" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="62" y="529" font-size="11.5" fill="#334155">before callback: can veto</text>
+    <rect x="205" y="518" width="16" height="14" rx="4" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="227" y="529" font-size="11.5" fill="#334155">after callback: can replace</text>
+    <rect x="370" y="518" width="16" height="14" rx="4" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="392" y="529" font-size="11.5" fill="#334155">the step ADK runs</text>
+    <rect x="535" y="518" width="16" height="14" rx="4" fill="#faf5ff" stroke="#6d28d9"/>
+    <text x="557" y="529" font-size="11.5" fill="#334155">event the Runner yields</text>
+  </g>
+</svg>

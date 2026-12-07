@@ -26,5 +26,33 @@
     "title": "AI models for ADK agents",
     "url": "https://adk.dev/agents/models/",
     "note": "Every supported model provider and how to connect it: Gemini, Claude, LiteLLM, Ollama, vLLM and model routing."
+  },
+  {
+    "type": "link",
+    "topic": "adk/callbacks",
+    "title": "ADK callbacks: types of callbacks",
+    "url": "https://adk.dev/callbacks/types-of-callbacks/",
+    "note": "Each of the six callbacks with what it receives and what its return value does, with examples."
+  },
+  {
+    "type": "link",
+    "topic": "adk/callbacks",
+    "title": "Design patterns and best practices for callbacks",
+    "url": "https://adk.dev/callbacks/design-patterns-and-best-practices/",
+    "note": "Guardrails, caching, state management and skipping steps with callbacks, and how to keep them fast."
+  },
+  {
+    "type": "link",
+    "topic": "adk/plugins-and-apps",
+    "title": "ADK plugins",
+    "url": "https://adk.dev/plugins/",
+    "note": "Every plugin hook, the prebuilt plugins and how plugins and agent callbacks interact."
+  },
+  {
+    "type": "link",
+    "topic": "adk/human-confirmation",
+    "title": "Get action confirmation for ADK tools",
+    "url": "https://adk.dev/tools-custom/confirmation/",
+    "note": "Boolean and advanced confirmation, and answering a confirmation over the REST API."
   }
 ]
