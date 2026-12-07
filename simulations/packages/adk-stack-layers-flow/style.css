@@ -98,7 +98,7 @@ details.more[open] > summary { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 .reduced *, .reduced *::before, .reduced *::after { transition: none !important; animation: none !important; }
 /* end sim-kit v2 */
-/* flow-kit v2: copied verbatim from simulations/kit/flow-kit.css, right after the sim kit. Edit it there, never here. */
+/* flow-kit v3: copied verbatim from simulations/kit/flow-kit.css, right after the sim kit. Edit it there, never here. */
 /* The drawing of a flow sim (simulations/kit/flow-kit.js). Hue means what the sim kit says it means;
    --primary is the step you are on, so zones and boxes take the other hues. */
 .fk-h-primary { color: var(--primary); } .fk-h-violet { color: var(--violet); } .fk-h-teal { color: var(--teal); }
@@ -128,6 +128,15 @@ details.more[open] > summary { margin-bottom: 8px; }
 .fk-edge.fk-now .fk-lbl .fk-num-t { fill: var(--primary-contrast); }
 .fk-check circle { fill: var(--green); stroke: var(--panel); stroke-width: 2; }
 .fk-check path { fill: none; stroke: var(--panel); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fk-check .fk-cross { display: none; }
+.fk-check.fk-fail circle { fill: var(--red); }
+.fk-check.fk-fail .fk-tick { display: none; }
+.fk-check.fk-fail .fk-cross { display: inline; }
+/* Narrow: arrow labels sit in their own layer above the zone titles; only the current step's show. */
+.fk-lbls .fk-lbl { display: none; color: var(--primary); }
+.fk-lbls .fk-lbl.fk-now { display: inline; }
+.fk-lbls .fk-num { fill: var(--primary); }
+.fk-lbls .fk-num-t { fill: var(--primary-contrast); }
 .fk-cap-h:empty { display: none; }
 .fk-cap-h { display: block; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
 .fk-ctl button { padding: 6px 11px; }
@@ -176,7 +185,7 @@ details.more[open] > summary { margin-bottom: 8px; }
   /* Stacked explore: the card and the question share the row under the drawing. */
   .stage.fk-explore.fk-stack .side { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
 }
-/* end flow-kit v2 */
+/* end flow-kit v3 */
 /* Dashed: optional (Memory Bank) or only what you get with no service configured (in-memory sessions). */
 .fk-node:is([data-node="memory"], [data-node="inmem"]) .fk-box { stroke-dasharray: 6 4; }
 /* The arrow to Claude is the predict's answer: it appears from step 6, where the verdict is revealed. */

@@ -1,4 +1,4 @@
-/* flow-kit v2: copied verbatim from simulations/kit/flow-kit.js. Edit it there, never here. */
+/* flow-kit v3: copied verbatim from simulations/kit/flow-kit.js. Edit it there, never here. */
 // Zones, boxes and arrows from a few lines of data, stepped one path at a time
 // (skills/lms-authoring-simulations/SKILL.md, "Flow diagrams"). A sim's main.js is this block, then
 // its SPEC, then `FlowKit.mount(SPEC)`. The kit lays the boxes on the grid the spec gives, draws each
@@ -15,6 +15,9 @@
 // into the spec's `logos` (inner SVG markup on a 512 grid, plain shapes with fill attributes) for official artwork.
 // v2 also adds `density: "compact"` (40 px boxes), `span` (a box across several columns), two-line labels ("\n")
 // and zones titled on their left (`titleSide: "left"`, for stacked layers).
+// v3: a step may carry `mark: "fail"`: the box it reaches gets a red cross, not the green check (a failure, a refusal,
+// an error). A spec with a predict card carries a `brief`: the scene without its outcome, the drawing's accessible
+// name until the reveal; the full `title` takes over after it. In the narrow layout only the current step's arrow labels show, drawn above the zone titles.
 var FlowKit = (function () {
   "use strict";
 
@@ -138,6 +141,8 @@ var FlowKit = (function () {
       (s.edges || []).forEach(function (id) { if (!edges[id]) out.push("step " + (i + 1) + " follows an unknown edge " + id); });
       if (s.at && !ids[s.at]) out.push("step " + (i + 1) + " stops at an unknown node " + s.at);
       if (!s.label || !s.text) out.push("step " + (i + 1) + " needs a label and a text");
+      if (s.mark !== undefined && s.mark !== "fail") out.push("step " + (i + 1) + ": mark is \"fail\" or absent");
+      if (s.mark && !s.at) out.push("step " + (i + 1) + ": mark needs an at box to mark");
     });
     if (isExplore(spec)) {
       var infoErr = function (who, info) {
@@ -171,6 +176,7 @@ var FlowKit = (function () {
       var opts = spec.predict.options || [];
       if (!opts.some(function (o) { return o.id === spec.predict.answer; })) out.push("the predict answer is not one of its options");
       if (!(spec.predict.revealAt >= 1 && spec.predict.revealAt <= (spec.steps || []).length)) out.push("predict.revealAt must name a step (1-based)");
+      if (!spec.brief) out.push("a predict sim needs a brief: the scene without its outcome, the drawing's name for screen readers until the reveal");
     }
     if (!spec.checkpoint || !(spec.checkpoint.step >= 1 && spec.checkpoint.step <= (spec.steps || []).length)) out.push("checkpoint.step must name a step (1-based)");
     return out;
@@ -555,7 +561,7 @@ var FlowKit = (function () {
   }
 
   function drawSvg(spec, L) {
-    var parts = [];
+    var parts = [], lbls = [];
     var firstStep = {};
     (spec.steps || []).forEach(function (st, i) { (st.edges || []).forEach(function (id) { if (!firstStep[id]) firstStep[id] = i + 1; }); });
     var zoneList = (spec.zones || []).slice().sort(function (a, b) { return chainOf(spec, a.id).length - chainOf(spec, b.id).length; });
@@ -590,12 +596,13 @@ var FlowKit = (function () {
         var w = (num ? 18 : 0) + (e.label ? tw + 10 : 0) + (num && !e.label ? 0 : 0);
         var spot = labelSpot(r.pts, Math.max(w, 18), L.width);
         var x0 = -w / 2;
-        label = '<g class="fk-lbl" transform="translate(' + spot.x + "," + spot.y + ')">' +
+        label = '<g class="fk-lbl" data-lbl="' + esc(e.id) + '" transform="translate(' + spot.x + "," + spot.y + ')">' +
           (e.label ? '<rect x="' + x0 + '" y="-8" width="' + w + '" height="16" rx="8"/>' : "") +
           (num ? '<circle class="fk-num" cx="' + (x0 + 8) + '" cy="0" r="7"/><text class="fk-num-t" x="' + (x0 + 8) + '" y="3.5">' + num + "</text>" : "") +
           (e.label ? '<text class="k-small" x="' + (x0 + (num ? 18 : 5) + tw / 2) + '" y="3.5">' + esc(e.label) + "</text>" : "") + "</g>";
       }
-      parts.push('<g class="fk-edge" data-edge="' + esc(e.id) + '"><path class="fk-line" d="' + d + '"/><path class="fk-head" d="' + head + '"/>' + label + "</g>");
+      parts.push('<g class="fk-edge" data-edge="' + esc(e.id) + '"><path class="fk-line" d="' + d + '"/><path class="fk-head" d="' + head + '"/>' + (L.narrow ? "" : label) + "</g>");
+      if (label) lbls.push(label);
     });
     spec.nodes.forEach(function (nd) {
       var b = L.boxes[nd.id];
@@ -615,8 +622,10 @@ var FlowKit = (function () {
         (nd.sub ? '<text class="k-small" x="' + tx + '" y="' + y2 + '">' + esc(nd.sub) + "</text>" : "") + "</g>");
     });
     parts.push('<g class="fk-titles">' + titles + "</g>");
+    // Narrow: the arrow labels go above the titles, and paint() shows only the current step's (flow-kit.css).
+    if (L.narrow) parts.push('<g class="fk-lbls">' + lbls.join("") + "</g>");
     parts.push('<circle class="fk-token" id="fk-token" r="6" cx="-20" cy="-20"/>');
-    parts.push('<g class="fk-check" id="fk-check" transform="translate(-40,-40)"><circle r="8"/><path d="M-3.5 0l2.5 2.5 4.5-5"/></g>');
+    parts.push('<g class="fk-check" id="fk-check" transform="translate(-40,-40)"><circle r="8"/><path class="fk-tick" d="M-3.5 0l2.5 2.5 4.5-5"/><path class="fk-cross" d="M-3 -3l6 6M3 -3l-6 6"/></g>');
     return parts.join("");
   }
 
@@ -653,7 +662,7 @@ var FlowKit = (function () {
         (p ? '<details class="panel predict" open><summary class="q">' + esc(p.question) + '</summary><div class="chips" role="group" aria-label="Your prediction">' +
           p.options.map(function (o) { return '<button class="chip" type="button" data-predict="' + esc(o.id) + '" aria-pressed="false">' + esc(o.label) + "</button>"; }).join("") +
           '</div><p class="verdict" id="verdict" aria-live="polite"></p></details>' : "") +
-        '<section class="panel stage"><div class="view scroll" tabindex="0" role="region" aria-label="Diagram"><svg id="svg" role="img" aria-label="' + esc(spec.title) + '"></svg></div>' +
+        '<section class="panel stage"><div class="view scroll" tabindex="0" role="region" aria-label="Diagram"><svg id="svg" role="img" aria-label="' + esc(spec.brief || spec.title) + '"></svg></div>' +
         '<div class="side"><p class="caption" id="caption" role="status"><strong class="fk-cap-h" id="cap-h"></strong><span id="cap-t"></span></p>' +
         '<nav class="fk-steps" aria-label="Steps"><button class="pill" type="button" data-step="0">Overview</button>' + steps.map(function (s, i) { return '<button class="pill" type="button" data-step="' + (i + 1) + '">' + (i + 1) + " · " + esc(s.label) + "</button>"; }).join("") + "</nav>" +
         '<div class="controls fk-ctl"><div class="buttons"><button type="button" id="back">Back</button><button type="button" id="step" class="primary">Step</button><button type="button" id="play">Play</button><button type="button" id="speed" aria-label="Speed 1x">1×</button><button type="button" id="reset">Reset</button></div></div>' +
@@ -728,13 +737,16 @@ var FlowKit = (function () {
     /** The drawing's accessible name: the diagram, then the step on screen, the arrows it runs and the box it reaches. */
     function describe() {
       var s = steps[state.step - 1];
-      if (!s) return spec.title + ". Overview: no step yet.";
+      // Until the reveal the name is the brief, so a screen reader hears the scene, not the outcome (`title`).
+      var p = spec.predict;
+      var title = String(p && !(state.step >= p.revealAt && state.picked && state.armed) ? spec.brief : spec.title).replace(/\.\s*$/, "");
+      if (!s) return title + ". Overview: no step yet.";
       var name = function (id) { return spec.nodes.filter(function (n) { return n.id === id; }).map(function (n) { return n.label; })[0] || id; };
       var arrows = (s.edges || []).map(function (id) {
         var e = spec.edges.filter(function (x) { return x.id === id; })[0];
         return e ? name(e.from) + " to " + name(e.to) : id;
       });
-      return spec.title + ". Step " + state.step + " of " + steps.length + ", " + s.label + ": " + arrows.join(", then ") + (s.at ? ". Reached: " + name(s.at) + "." : ".");
+      return title + ". Step " + state.step + " of " + steps.length + ", " + s.label + ": " + arrows.join(", then ") + (s.at ? ". Reached: " + name(s.at) + (s.mark === "fail" ? ", failed." : ".") : ".");
     }
 
     /** Edge and box states for the current step: now, seen (an earlier step), or neither. */
@@ -752,6 +764,10 @@ var FlowKit = (function () {
       Array.prototype.forEach.call(els.svg.querySelectorAll(".fk-edge"), function (g) {
         var id = g.getAttribute("data-edge");
         g.setAttribute("class", "fk-edge" + (now[id] ? " fk-now" : seen[id] ? " fk-seen" : ""));
+      });
+      Array.prototype.forEach.call(els.svg.querySelectorAll(".fk-lbls .fk-lbl"), function (g) {
+        var id = g.getAttribute("data-lbl");
+        g.setAttribute("class", "fk-lbl" + (now[id] ? " fk-now" : ""));
       });
       Array.prototype.forEach.call(els.svg.querySelectorAll(".fk-node"), function (g) {
         var id = g.getAttribute("data-node");
@@ -806,7 +822,10 @@ var FlowKit = (function () {
       var chk = els.svg.querySelector("#fk-check");
       var s = steps[state.step - 1];
       var b = s && s.at && t >= 1 ? L.boxes[s.at] : null;
-      if (chk) chk.setAttribute("transform", b ? "translate(" + (b.x + b.w - 4) + "," + (b.y + 4) + ")" : "translate(-40,-40)");
+      if (chk) {
+        chk.setAttribute("transform", b ? "translate(" + (b.x + b.w - 4) + "," + (b.y + 4) + ")" : "translate(-40,-40)");
+        chk.setAttribute("class", "fk-check" + (s && s.mark === "fail" ? " fk-fail" : ""));
+      }
       if (!pts.length) { tok.setAttribute("cx", "-20"); tok.setAttribute("cy", "-20"); return; }
       var q = pointAt(pts, pathLength(pts) * t);
       tok.setAttribute("cx", String(Math.round(q[0] * 10) / 10));
@@ -1051,6 +1070,7 @@ var FlowKit = (function () {
 // agents/context.py, artifacts/in_memory_artifact_service.py) with a scripted model, 2026-12-07.
 var SPEC = {
   title: "An employee attaches a 1.8 MB vpn.log. Before the agent runs, the upload plugin saves it as artifact version 0 and replaces it in the message with a placeholder, which is all the session stores and the model reads. scan_log loads the bytes from the artifact service and returns four small fields. Saving the incident report twice makes versions 0 and 1. Without an artifact service the file stays in the message and the tool fails",
+  brief: "An employee attaches a 1.8 MB log file: the upload plugin, the artifact service, the session, the model and the scan_log tool.",
   cellWidth: 160,
   intro: "Employee u_7 sends \"My VPN keeps dropping, here is the log.\" with a 1.8 MB vpn.log attached. The App has SaveFilesAsArtifactsPlugin and the Runner an InMemoryArtifactService. Press Step.",
   predict: {
@@ -1097,7 +1117,7 @@ var SPEC = {
     { label: "Scan", edges: ["call", "ld"], at: "v0", text: "The model calls scan_log(\"vpn.log\"), which loads the Part with the bytes through tool_context.load_artifact.", readout: "Only the tool touches the bytes." },
     { label: "Summary", edges: ["sum"], at: "model", text: "scan_log returns lines, error_count and first_error. That small dict is what enters the history.", readout: "40,002 lines, 2 errors: a few dozen tokens." },
     { label: "Versions", edges: ["mk", "sr"], at: "rep", text: "The report is written for T-1042, then again once the ticket closes. Each save adds a version; a load without one returns the latest.", readout: "Versions [0, 1]: keep the number with any reference." },
-    { label: "No service", edges: ["up", "ph", "hist"], at: "stored", text: "With no artifact service, the plugin only logs a warning and the bytes stay in the stored message. scan_log's load then raises \"Artifact service is not initialized.\"", readout: "No service: 1.8 MB resent on every call." },
+    { label: "No service", mark: "fail", edges: ["up", "ph", "hist"], at: "stored", text: "With no artifact service, the plugin only logs a warning and the bytes stay in the stored message. scan_log's load then raises \"Artifact service is not initialized.\"", readout: "No service: 1.8 MB resent on every call." },
   ],
   checkpoint: { id: "observe-placeholder-not-bytes", step: 2 },
   legend: "Gold: the session. Teal: the Runner, the App's plugin and the tools. Orange: the artifact service. Violet: the model. Blue: the step you are on.",
