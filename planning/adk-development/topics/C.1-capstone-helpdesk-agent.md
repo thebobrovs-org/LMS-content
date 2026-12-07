@@ -1,6 +1,6 @@
 # C.1 Capstone: ship the helpdesk agent
 
-**Topic id:** `adk/capstone-helpdesk-agent` · **Level:** 400 · **Difficulty:** advanced · **Est:** 120 min (mostly build)
+**Topic id:** `adk/capstone-helpdesk-agent` · **Level:** 400 · **Difficulty:** advanced · **Est:** 180 min (mostly build; the Google Cloud deploy is extra)
 **Chapter:** Capstone · **Status:** published (2026-12-07)
 
 ## Why / What / How
@@ -26,7 +26,7 @@
 ## Visualization plan
 - **Simulation?** No.
 - **Figures:** reference architecture of the finished helpdesk (SVG), shown after the reveal.
-- **Steps:** brief → build checklist (one `<Step>` per requirement) → design note template → reveal.
+- **Steps:** brief → build checklist (one `<Step>` per requirement: the requirement, the lesson, the new APIs and the check in view; the decision and a code sketch behind a per-step Hint) → design note template → reveal.
 - **Lab:** notebook `adk-08-capstone.ipynb` (named like the chapter notebooks) with checks per requirement and a reference solution.
 
 ## Assessment

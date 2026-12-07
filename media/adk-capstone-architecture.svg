@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" role="img" aria-label="Reference architecture of the finished helpdesk. Inside the App named helpdesk, a Workflow starts at START, runs the classify agent, then the route_request function. The route other goes to the front_desk agent, which keeps the conversation history and holds lookup_ticket, create_ticket and the knowledge base MCP toolset filtered to search_kb and read_article; the MCP server runs as its own service. The route laptop_replacement goes to replace_laptop, a dynamic node that calls get_device and get_warranty on the device API with an API key read from Secret Manager, then check_policy in code, which refuses someone else's laptop, sends a laptop under warranty to repair, and for a replacement pauses at ask_manager, a RequestInput, until the manager answers. Then file_ticket runs with three attempts and a 5 second timeout, and the write_reply agent recalls the pickup preference with load_memory. Two plugins on the App cover every agent: ToolAuditPlugin and ModelArmorPlugin screening prompts and tool output. Below, the runtime: Agent Runtime with Agent Platform Sessions holding user state and the paused run, Memory Bank, Cloud Trace through otel_to_cloud, and a helpdesk-agent service account with only its roles. On the left, CI runs pytest and adk eval before adk deploy.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" role="img" aria-label="Reference architecture of the finished helpdesk. Inside the App named helpdesk, a Workflow starts at START, runs the classify agent, then the route_request function. The route other goes to the front_desk agent, which sees the conversation history and holds lookup_ticket, create_ticket and the knowledge base MCP toolset filtered to search_kb and read_article; the MCP server runs as its own service. The route laptop_replacement goes to replace_laptop, a dynamic node that calls get_device and get_warranty on the device API with an API key read from Secret Manager, then check_policy in code, which refuses someone else's laptop, sends a laptop under warranty to repair, and for a replacement pauses at ask_manager, a RequestInput, until the manager answers. Then file_ticket runs with three attempts and a 5 second timeout, and the write_reply agent recalls the pickup preference with load_memory. Two plugins on the App cover every agent: ToolAuditPlugin and ModelArmorPlugin screening prompts and tool output. Below, the runtime: Agent Runtime with Agent Platform Sessions holding user state and the paused run, Memory Bank, Cloud Trace through otel_to_cloud, and a helpdesk-agent service account with only its roles. On the left, CI runs pytest and adk eval before adk deploy.">
   <rect width="780" height="560" fill="#ffffff"/>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
@@ -138,11 +138,12 @@
       <text x="519" y="498" font-size="10" fill="#475569">invoke_workflow,</text>
       <text x="519" y="511" font-size="10" fill="#475569">invoke_node, invoke_agent</text>
       <rect x="594" y="462" width="160" height="74" rx="8" fill="#ffffff" stroke="#94a3b8"/>
-      <text x="674" y="480" font-weight="600">helpdesk-agent SA</text>
-      <text x="674" y="496" font-size="9.5" fill="#475569">aiplatform.user</text>
-      <text x="674" y="507" font-size="9.5" fill="#475569">telemetry.writer</text>
-      <text x="674" y="518" font-size="9.5" fill="#475569">modelarmor.user</text>
-      <text x="674" y="529" font-size="9.5" fill="#475569">secretAccessor on one secret</text>
+      <text x="674" y="478" font-weight="600">helpdesk-agent SA</text>
+      <text x="674" y="491" font-size="9.5" fill="#475569">aiplatform.user</text>
+      <text x="674" y="501" font-size="9.5" fill="#475569">telemetry.writer</text>
+      <text x="674" y="511" font-size="9.5" fill="#475569">serviceUsageConsumer</text>
+      <text x="674" y="521" font-size="9.5" fill="#475569">modelarmor.user</text>
+      <text x="674" y="531" font-size="9.5" fill="#475569">secretAccessor on one secret</text>
     </g>
 
     <!-- CI -->
