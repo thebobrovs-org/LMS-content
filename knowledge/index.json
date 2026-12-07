@@ -68,6 +68,7 @@
       "agentic-ai/enterprise-data-gemini-enterprise"
     ],
     "eval-case-explorer": [
+      "adk/user-simulation-and-rubrics",
       "agentic-ai/agent-eval-datasets"
     ],
     "gateway-registry-flow": [
@@ -177,6 +178,7 @@
       "math-infra/gradient-descent"
     ],
     "trajectory-match-explorer": [
+      "adk/adk-eval",
       "agentic-ai/agent-eval-criteria"
     ],
     "vector-basis-explorer": [

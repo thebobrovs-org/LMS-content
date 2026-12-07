@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="One eval case from the helpdesk evalset, annotated. eval_id names the case. conversation is a list of turns; each turn has user_content (what the user says), intermediate_data.tool_uses (the tool calls you expect, which tool_trajectory_avg_score compares) and final_response (the reference answer, which response_match_score compares). session_input gives the app name, a user id and the starting state.">
+  <rect width="760" height="420" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">One eval case: a session with the answers you expect</text>
+    <rect x="20" y="46" width="410" height="356" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#0f172a">
+      <text x="36" y="72">{</text>
+      <text x="48" y="94">"eval_id": "status_open",</text>
+      <text x="48" y="116">"conversation": [{</text>
+      <text x="64" y="140">"user_content": {"role": "user",</text>
+      <text x="80" y="158">"parts": [{"text": "What's the status of T-1042?"}]},</text>
+      <text x="64" y="186">"intermediate_data": {"tool_uses": [</text>
+      <text x="80" y="204">{"name": "lookup_ticket",</text>
+      <text x="80" y="222"> "args": {"ticket_id": "T-1042"}}]},</text>
+      <text x="64" y="250">"final_response": {"role": "model",</text>
+      <text x="80" y="268">"parts": [{"text": "Ticket T-1042 is open:</text>
+      <text x="80" y="286">  VPN drops every hour."}]}</text>
+      <text x="48" y="308">}],</text>
+      <text x="48" y="334">"session_input": {"app_name": "helpdesk",</text>
+      <text x="64" y="352">"user_id": "u_status_open", "state": {}}</text>
+      <text x="36" y="384">}</text>
+    </g>
+    <rect x="58" y="124" width="366" height="42" rx="6" fill="none" stroke="#64748b" stroke-dasharray="4 3"/>
+    <rect x="58" y="170" width="366" height="60" rx="6" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+    <rect x="58" y="234" width="366" height="60" rx="6" fill="none" stroke="#0f766e" stroke-width="1.6"/>
+    <rect x="42" y="318" width="382" height="42" rx="6" fill="none" stroke="#6d28d9" stroke-dasharray="4 3"/>
+
+    <g font-size="12" fill="#334155" stroke-width="1.3">
+      <line x1="426" y1="145" x2="470" y2="110" stroke="#475569" marker-end="url(#ar)"/>
+      <text x="476" y="100" font-weight="600" fill="#0f172a">One turn: what the user says</text>
+      <text x="476" y="117">A case can hold several turns.</text>
+
+      <line x1="426" y1="200" x2="470" y2="186" stroke="#2563eb" marker-end="url(#ar)"/>
+      <text x="476" y="180" font-weight="600" fill="#1d4ed8">Expected tool calls</text>
+      <text x="476" y="197">Compared by tool_trajectory_avg_score</text>
+      <text x="476" y="213">(default threshold 1.0, exact match)</text>
+
+      <line x1="426" y1="264" x2="470" y2="268" stroke="#0f766e" marker-end="url(#ar)"/>
+      <text x="476" y="262" font-weight="600" fill="#0f766e">Reference answer</text>
+      <text x="476" y="279">Compared by response_match_score</text>
+      <text x="476" y="295">(ROUGE-1, default threshold 0.8)</text>
+
+      <line x1="426" y1="339" x2="470" y2="346" stroke="#6d28d9" marker-end="url(#ar)"/>
+      <text x="476" y="342" font-weight="600" fill="#6d28d9">Where the session starts</text>
+      <text x="476" y="359">Give each case its own user_id.</text>
+    </g>
+  </g>
+</svg>
