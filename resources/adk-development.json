@@ -369,5 +369,26 @@
     "title": "LangGraph overview",
     "url": "https://docs.langchain.com/oss/python/langgraph/overview",
     "note": "The closest relative of ADK 2.0's graph workflows. Read it to compare state, checkpoints and human-in-the-loop with what you build in the workflows chapter."
+  },
+  {
+    "type": "link",
+    "topic": "adk/ci-cd-and-releases",
+    "title": "Agents CLI: CI/CD",
+    "url": "https://google.github.io/agents-cli/guide/cicd/",
+    "note": "The guide to agents-cli infra cicd: the projects it needs, the pipelines it sets up on GitHub Actions or Cloud Build, and the approval step before production."
+  },
+  {
+    "type": "link",
+    "topic": "adk/ci-cd-and-releases",
+    "title": "Cloud Run: rollbacks, gradual rollouts and traffic migration",
+    "url": "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+    "note": "Every gcloud command for revisions with no traffic, tags, traffic splits and rollbacks, with the caveats on splits that persist."
+  },
+  {
+    "type": "link",
+    "topic": "adk/ci-cd-and-releases",
+    "title": "Agent Runtime: manage revisions and traffic",
+    "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-revisions-and-traffic",
+    "note": "Revisions and traffic splitting for Agent Runtime agents (Preview, v1beta1): versioned fields, manual splits, revision queries and garbage collection."
   }
 ]

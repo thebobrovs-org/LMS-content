@@ -142,6 +142,7 @@ Added on 2026-12-07 at the PO's request: "we are missing what ADK is and what it
 | 7.1 | `deploying-adk-agents` | Deploy the same agent to Agent Runtime and Cloud Run with managed sessions and memory, and promote it with Agents CLI. | deploying-agents, agents-cli | figure ★ + codelab |
 | 7.2 | `tracing-adk-agents` | Turn on logging, OpenTelemetry traces and metrics, and use a trace to find a slow or repeated tool call. | agent-observability-troubleshooting | reuse sim `trace-waterfall-explorer` ★ + codelab |
 | 7.3 | `securing-adk-agents` | Harden the agent in code: least-privilege tools, injection-resistant routing, Model Armor and safety settings, per-agent identity. | agent-threat-model, guardrails-model-armor-hitl | reuse sim `guardrail-layers-flow` ★ |
+| 7.4 | `ci-cd-and-releases` | Generate a release pipeline with Agents CLI, gate it on the evalset, smoke-test each deploy (confirmation pause and resume included), and roll out and back on Cloud Run, Agent Runtime and GKE. | agents-cli, deploying-agents | figure ★ (`adk-07-cicd`) · **published** (2026-12-07; added after the FDE-readiness review; in the path it follows 7.1) |
 
 ### Elective · Live and voice agents (L300, optional, deferred to a later release)
 
