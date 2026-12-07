@@ -1078,8 +1078,9 @@ var SPEC = {
     { id: "events", label: "Events", sub: "hardware_orders", icon: "doc", zone: "hd", at: [1, 1] },
     { id: "remote", label: "RemoteA2aAgent", sub: "hardware_orders", icon: "globe", zone: "hd", at: [2, 1] },
     { id: "card", label: "Agent card", sub: "/.well-known/…", icon: "doc", zone: "pr", at: [3, 0] },
-    { id: "ho", label: "Its agent", sub: "own session", icon: "agent", zone: "pr", at: [3, 1] },
+    { id: "ho", label: "Its agent", sub: "an LlmAgent", icon: "agent", zone: "pr", at: [3, 1] },
     { id: "tool", label: "order_hardware", sub: "runs here", icon: "tool", zone: "pr", at: [3, 2] },
+    { id: "refused", label: "Refused", sub: "other origin", icon: "lock", hue: "red", zone: "hd", at: [2, 2] },
   ],
   edges: [
     { id: "ask", from: "user", to: "coord" },
@@ -1090,17 +1091,19 @@ var SPEC = {
     { id: "upd", from: "ho", to: "remote" },
     { id: "conv", from: "remote", to: "events" },
     { id: "out", from: "events", to: "user", label: "reply" },
+    { id: "no", from: "card", to: "refused" },
+    { id: "err", from: "refused", to: "events", label: "error" },
   ],
   steps: [
     { label: "Route", edges: ["ask", "xf"], at: "remote", text: "\"I need a USB-C dock for my desk.\" The coordinator routes by description, exactly as to a local sub-agent: transfer_to_agent to hardware_orders, a RemoteA2aAgent.", readout: "Helpdesk state: user:department = Finance." },
     { label: "Card", edges: ["fetch"], at: "card", text: "RemoteA2aAgent fetches the agent card from localhost:8001. to_a2a built it from the agent: name, description, a skill per tool, the endpoint. ADK checks the RPC URL: same origin as the card, https or loopback http.", readout: "Card URL http://localhost:8001: allowed." },
     { label: "Message", edges: ["send"], at: "ho", text: "Only the request text crosses, as an A2A message. Procurement's model gets one message, and its instruction renders {user:department?} as an empty string.", readout: "State, memory, tools and model stay on their own side." },
     { label: "Tool", edges: ["run"], at: "tool", text: "order_hardware runs in procurement's process, with procurement's credentials. The state it can see is empty.", readout: "Procurement's state: {}" },
-    { label: "Back", edges: ["upd", "conv", "out"], at: "user", text: "Task status updates, a status message and the artifact come back. RemoteA2aAgent turns each into an event authored hardware_orders; the final text arrives twice, as message and artifact.", readout: "quantity: 1.0. Integers come back as floats: validate on arrival." },
-    { label: "Origin", edges: ["ask", "xf", "fetch"], at: "card", text: "Now fetch the card from 127.0.0.1:8001. It still advertises localhost, another origin, so ADK refuses it: \"Failed to resolve remote A2A agent\", and the remote agent's event carries the error.", readout: "Nothing reaches procurement." },
+    { label: "Back", edges: ["upd", "conv", "out"], at: "user", text: "Task updates, a status message and the artifact come back. RemoteA2aAgent turns each into an event authored hardware_orders; the final text arrives twice.", readout: "quantity: 1.0: integers come back as floats." },
+    { label: "Origin", edges: ["ask", "xf", "fetch", "no", "err"], at: "events", text: "Now fetch the card from 127.0.0.1:8001. It still advertises localhost, another origin, so ADK refuses it (\"Failed to resolve remote A2A agent\") and the remote agent's event carries the error.", readout: "Nothing reaches procurement." },
   ],
   checkpoint: { id: "observe-state-stays-home", step: 3 },
-  legend: "Teal: the helpdesk's process. Orange: procurement's process, another team's service. Blue: the step you are on.",
+  legend: "Teal: the helpdesk's process. Orange: procurement's process, another team's service. Red: a refused card. Blue: the step you are on.",
 };
 
 FlowKit.mount(SPEC);
