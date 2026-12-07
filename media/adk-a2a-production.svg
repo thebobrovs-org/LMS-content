@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" role="img" aria-label="The helpdesk coordinator on Agent Runtime calls procurement's agent on a private Cloud Run service over A2A with an ID token, after finding it in Agent Registry; below, what the coordinator does for each kind of failure">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+</defs>
+<rect width="760" height="520" fill="#ffffff"/>
+<g font-family="Inter, system-ui, sans-serif">
+<text x="380" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">The helpdesk and procurement in production</text>
+
+<!-- Agent Registry -->
+<rect x="250" y="46" width="260" height="62" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="380" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Agent Registry</text>
+<text x="380" y="86" text-anchor="middle" font-size="11.5" fill="#334155">a copy of procurement's card:</text>
+<text x="380" y="101" text-anchor="middle" font-size="11.5" fill="#334155">version 1.0.0, https URL, skills</text>
+
+<!-- Agent Runtime box -->
+<rect x="20" y="136" width="300" height="190" rx="12" fill="#eff6ff" stroke="#2563eb"/>
+<text x="36" y="160" font-size="13" font-weight="600" fill="#0f172a">Agent Runtime: helpdesk</text>
+<rect x="36" y="172" width="268" height="44" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+<text x="170" y="191" text-anchor="middle" font-size="12" fill="#0f172a">coordinator</text>
+<text x="170" y="207" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#334155">RemoteA2aAgent hardware_orders</text>
+<text x="36" y="238" font-size="11.5" fill="#334155">runs as helpdesk-agent (service account)</text>
+<text x="36" y="256" font-size="11.5" fill="#334155">httpx client: ID token on every request,</text>
+<text x="36" y="272" font-size="11.5" fill="#334155">timeout 30 s, request id in metadata</text>
+<text x="36" y="290" font-size="11.5" fill="#334155">after_agent_callback: the fallback</text>
+<text x="36" y="310" font-size="11" fill="#64748b">roles: Agent Platform User, Agent Registry Viewer</text>
+
+<!-- Cloud Run box -->
+<rect x="440" y="136" width="300" height="190" rx="12" fill="#f0fdfa" stroke="#0f766e"/>
+<text x="456" y="160" font-size="13" font-weight="600" fill="#0f172a">Cloud Run: procurement (private)</text>
+<rect x="456" y="172" width="268" height="40" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text x="590" y="189" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400e">IAM check before any code runs</text>
+<text x="590" y="204" text-anchor="middle" font-size="11" fill="#92400e">token audience = service URL, Cloud Run Invoker</text>
+<rect x="456" y="222" width="268" height="44" rx="8" fill="#ffffff" stroke="#5eead4"/>
+<text x="590" y="241" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#0f172a">to_a2a(root_agent, agent_card=...)</text>
+<text x="590" y="257" text-anchor="middle" font-size="11" fill="#334155">card from agent-card.json, url = PUBLIC_URL</text>
+<text x="456" y="288" font-size="11.5" fill="#334155">sessions: an Agent Runtime instance</text>
+<text x="456" y="306" font-size="11.5" fill="#334155">orders kept by request id</text>
+
+<!-- arrows -->
+<path d="M300 108 L210 168" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrb)"/>
+<text x="150" y="128" font-size="11" fill="#1d4ed8">card, at startup</text>
+<path d="M322 200 L436 200" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="379" y="190" text-anchor="middle" font-size="11" fill="#0f172a">A2A message</text>
+<text x="379" y="216" text-anchor="middle" font-size="10.5" font-family="ui-monospace, Menlo, monospace" fill="#334155">Bearer ID token</text>
+<path d="M436 250 L322 250" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="379" y="266" text-anchor="middle" font-size="11" fill="#334155">task updates, result</text>
+<path d="M510 77 L590 77 L590 132" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+<text x="600" y="98" font-size="11" fill="#64748b">registered from</text>
+<text x="600" y="112" font-size="11" fill="#64748b">the committed card</text>
+
+<!-- failure table -->
+<text x="20" y="360" font-size="13" font-weight="600" fill="#0f172a">When the call fails, the coordinator's fallback decides</text>
+<rect x="20" y="372" width="720" height="30" rx="6" fill="#f1f5f9"/>
+<text x="32" y="391" font-size="11.5" font-weight="600" fill="#0f172a">What ADK reports</text>
+<text x="300" y="391" font-size="11.5" font-weight="600" fill="#0f172a">Did procurement act?</text>
+<text x="500" y="391" font-size="11.5" font-weight="600" fill="#0f172a">Fallback</text>
+<text x="32" y="424" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#334155">Failed to initialize remote A2A agent</text>
+<text x="32" y="439" font-size="11" fill="#64748b">card fetch refused or unreachable (401, down)</text>
+<text x="300" y="431" font-size="11.5" fill="#0f766e">No: nothing was sent</text>
+<text x="500" y="431" font-size="11.5" fill="#334155">file a ticket, say nothing was ordered</text>
+<line x1="20" y1="452" x2="740" y2="452" stroke="#e2e8f0"/>
+<text x="32" y="474" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#334155">A2A request failed: ... timed out</text>
+<text x="32" y="489" font-size="11" fill="#64748b">or a stream cut off, or a failed task</text>
+<text x="300" y="481" font-size="11.5" fill="#b45309">Maybe: outcome unknown</text>
+<text x="500" y="474" font-size="11.5" fill="#334155">ticket with the request id; retry only</text>
+<text x="500" y="489" font-size="11.5" fill="#334155">with the same id, never a new one</text>
+<line x1="20" y1="502" x2="740" y2="502" stroke="#e2e8f0"/>
+</g>
+</svg>

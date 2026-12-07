@@ -1,0 +1,754 @@
+---
+title: A2A in production
+summary: Take the helpdesk's A2A link to procurement from a laptop to Google Cloud, with a versioned agent card, ID-token authentication, contract tests, discovery through Agent Registry, and timeouts and fallbacks for when procurement is slow or down.
+tags: [adk, a2a, deployment, cloud-run, agent-runtime, security]
+difficulty: advanced
+estimatedMinutes: 50
+level: 400
+prerequisites: [adk/a2a-with-adk, adk/deploying-adk-agents, adk/securing-adk-agents]
+relatedTo: [agentic-ai/a2a-and-mcp, agentic-ai/agent-identity-and-access, adk/tracing-adk-agents]
+objectives:
+  - id: deploy-a2a-pair
+    statement: "Deploy a remote agent to Cloud Run as a private A2A service, and the agent that calls it to Agent Runtime, with a card that advertises the public URL."
+  - id: authenticate-a2a
+    statement: "Authenticate calls between agents with Google-signed ID tokens and the Cloud Run Invoker role."
+  - id: handle-remote-failure
+    statement: "Bound every remote call with a timeout and fall back honestly when the remote agent is slow, failing or down."
+  - id: version-and-test-cards
+    statement: "Version the agent card and catch breaking changes with a contract test on each side of it."
+  - id: discover-with-registry
+    statement: "Build the remote agent from an Agent Registry entry instead of a hard-coded URL."
+flashcards:
+  - id: what-guards-the-service
+    objective: authenticate-a2a
+    front: What stops an unknown caller from reaching procurement's A2A service on Cloud Run?
+    back: "Cloud Run's IAM check, before any of procurement's code runs: the service is deployed with --no-allow-unauthenticated, and a request gets in only with a Google-signed ID token whose audience is the service's URL, from an identity that holds the Cloud Run Invoker role on that service. security_schemes on to_a2a only describe auth on the card."
+  - id: timeout-means-unknown
+    objective: handle-remote-failure
+    front: The helpdesk's call to procurement timed out. Was the order placed?
+    back: "You don't know. A timeout means the caller stopped waiting; the remote agent may finish the work anyway (in the lesson's run it placed the order six seconds later). Only a failure before anything was sent, such as an unreachable or refused card fetch, means nothing happened. Retry only with the same request id, which procurement uses to return the existing order."
+  - id: two-contract-tests
+    objective: version-and-test-cards
+    front: Which two contract tests guard an A2A agent card?
+    back: "On the provider's side, a test that the card committed to the repository still matches the skills the agent really has (a renamed tool fails it). On the consumer's side, a test against the served card that checks what the consumer relies on: the major version, the skill it routes to, the input modes, and the URL it calls."
+  - id: registry-gives-card
+    objective: discover-with-registry
+    front: What does AgentRegistry.get_remote_a2a_agent give the helpdesk, and what does it leave to you?
+    back: "It reads the registered agent's card from Agent Registry and returns a RemoteA2aAgent built from it, so the URL and skills come from the registry instead of your code. Calls to the agent are not authenticated for you: pass an httpx client that adds the ID token."
+quiz:
+  - id: private-service-401
+    objective: authenticate-a2a
+    question: "Procurement is deployed to Cloud Run with --no-allow-unauthenticated. The helpdesk's RemoteA2aAgent points at its card URL, and every hardware request ends in an event saying \"Failed to initialize remote A2A agent\" with a 401 from the card fetch. What fixes it?"
+    choices:
+      - "Pass security_schemes to to_a2a on procurement, so the card tells callers how to sign in"
+      - "Grant the helpdesk Cloud Run Invoker on the service and send an ID token for its URL"
+      - "Attach the output of gcloud auth print-access-token as a bearer header on each request"
+      - "Fetch the card from the 127.0.0.1 address instead, which Cloud Run treats as an internal caller"
+    answer: 1
+    explanation: "Cloud Run checks the token before procurement's code runs. It needs a Google-signed ID token whose audience is the service URL, from an identity with roles/run.invoker on the service; the lesson's GoogleIdToken auth adds one to the card fetch and every message. security_schemes only write a description into the card, which the 401 stops anyone from reading. An access token is for Google APIs, not for Cloud Run services, and a loopback address on your machine is not the service at all."
+  - id: own-client-timeout
+    objective: handle-remote-failure
+    question: "You build RemoteA2aAgent(..., timeout=30, a2a_client_factory=ClientFactory(ClientConfig(httpx_client=httpx.AsyncClient(auth=GoogleIdToken(url))))). Orders that take eight seconds fail with \"A2A request failed: Client Request timed out\" after about five. Why?"
+    choices:
+      - "Cloud Run closes idle streaming responses after five seconds unless you deploy with --timeout"
+      - "The ID token's audience check slows every request, so ADK subtracts it from the 30 seconds"
+      - "Your client's own timeout applies, and httpx defaults to five seconds; timeout=30 is ignored"
+      - "ADK caps any remote agent at five seconds while the parent agent waits for the transfer"
+    answer: 2
+    explanation: "RemoteA2aAgent's timeout (600 seconds by default) only configures the httpx client ADK creates when you don't pass one. Pass your own and its timeout governs the card fetch and the stream, and an httpx.AsyncClient without one uses httpx's default of five seconds. Set httpx.Timeout(30.0, connect=5.0) on the client you pass. Cloud Run's request timeout is minutes by default, and ADK adds no cap of its own."
+  - id: retry-after-timeout
+    objective: handle-remote-failure
+    question: "After an order request times out, a teammate wraps the helpdesk's call in a loop that sends the order again, up to three times, each as a fresh request. Procurement keeps orders by request id. What is the risk?"
+    choices:
+      - "None: a timed-out request was cancelled, so procurement never placed that first order"
+      - "The ID token expires between attempts, so the second and third attempts always return 401"
+      - "RemoteA2aAgent refuses a second request in one turn and raises an exception to the Runner"
+      - "Procurement may have placed the first order late, so each fresh retry can add one more"
+    answer: 3
+    explanation: "A timeout ends the caller's wait, not the remote work: in the lesson's run procurement placed the order six seconds after the helpdesk gave up. A fresh request id makes each retry look new, so procurement places another order. Retry with the same request id, which procurement answers with the existing order. ID tokens last about an hour, and RemoteA2aAgent reports failures as events rather than exceptions."
+  - id: breaking-card-change
+    objective: version-and-test-cards
+    question: "Procurement wants to rename its order_hardware tool to place_order, which changes the skill id on its card from version 1.4.0. Several teams call it. How should it ship?"
+    choices:
+      - "As 2.0.0 on a new service, with 1.x kept until every caller's contract test passes"
+      - "As 1.5.0 in place, because callers fetch the card at run time and pick up the new name"
+      - "As 1.4.1 in place, because a rename is a fix and the agent's behaviour is unchanged"
+      - "As 2.0.0 in place, because the major version tells every caller to update right away"
+    answer: 0
+    explanation: "Removing or renaming a skill breaks callers that route to it, so it is a new major version. Callers fetch the card, but their code and their contract tests check for the skill they were built against, and the helpdesk's test fails on both the version and the missing skill. Running 2.0.0 beside 1.x lets each caller move after its own test passes. Replacing 1.x in place, whatever number it carries, breaks the callers that have not moved."
+  - id: registry-roles
+    objective: discover-with-registry
+    question: "The helpdesk on Agent Runtime builds its remote agent with AgentRegistry(...).get_remote_a2a_agent(...) and then calls procurement on Cloud Run. Beyond what it needs to call Gemini, which roles does the helpdesk's service account need?"
+    choices:
+      - "Cloud Run Invoker only, because get_remote_a2a_agent fetches the card from procurement itself"
+      - "Agent Registry Viewer on the project, plus Cloud Run Invoker on the procurement service"
+      - "Cloud Run Admin on procurement, so that it can read the service's URL and its revisions"
+      - "None beyond Agent Platform User, because Agent Registry entries carry their own access grant"
+    answer: 1
+    explanation: "Two different services check the helpdesk's identity. get_remote_a2a_agent reads the entry, card included, from the Agent Registry API, which needs a viewer role; then every A2A call goes to procurement's Cloud Run service, which needs roles/run.invoker there. Admin is far more than reading or calling needs, and a registry entry grants nothing to anyone."
+status: published
+updated: "2026-12-07"
+---
+
+## From a laptop to two teams' services
+
+In [A2A with ADK](/topics/adk/a2a-with-adk/) the helpdesk called procurement's
+hardware-ordering agent over <Term id="a2a">A2A</Term>, with both servers on one
+laptop. Nothing was authenticated, the card pointed at `localhost`, and
+procurement never failed. In production the two agents belong to two teams, run
+on two runtimes, release on two schedules, and fail independently. This lesson
+closes the gaps that opens, one step at a time, on the same pair.
+
+[A2A and MCP](/topics/agentic-ai/a2a-and-mcp/) covers when A2A is the right
+boundary; [Deploying ADK agents](/topics/adk/deploying-adk-agents/) and
+[Securing ADK agents in code](/topics/adk/securing-adk-agents/) cover one agent's
+deploy and identity. Here the subject is the link between two agents: what each
+side publishes, how the caller proves who it is, what the contract is, how the
+caller finds the service, and what happens when the call goes wrong.
+
+<Figure
+  src="/media/adk-a2a-production.svg"
+  alt="The helpdesk's coordinator runs on Agent Runtime as the helpdesk-agent service account, with a RemoteA2aAgent whose httpx client adds an ID token, a 30 second timeout and a request id, and an after_agent_callback fallback. It reads procurement's card from Agent Registry at startup. It sends A2A messages with a bearer ID token to procurement on a private Cloud Run service, where an IAM check runs before procurement's to_a2a app, which serves a card from agent-card.json with its URL from PUBLIC_URL and keeps orders by request id. Below, a table: when ADK reports Failed to initialize remote A2A agent, nothing was sent, so the fallback files a ticket and says nothing was ordered; when a request timed out, a stream was cut off or the task failed, the outcome is unknown, so the ticket carries the request id and any retry reuses it."
+  caption="The finished setup. Each piece is one step below; the table is step 3's fallback."
+  width={760}
+/>
+
+Every step runs offline in the chapter notebook except the deploys in step 5 and
+the registry calls in step 6, which need a Google Cloud project with billing.
+Two Google Cloud pieces are replaced locally by labelled stand-ins: Cloud Run's
+IAM check and Google's token service.
+
+## Harden the link
+
+<Steps>
+<Step id="production-server" title="Serve procurement for production" objective="deploy-a2a-pair">
+
+Chapter 6's server had three defaults that are wrong in production: a card
+generated at startup with version `0.0.1`, a URL of `http://localhost:8001`, and an
+in-memory session service. Change each one on purpose.
+
+**The card becomes a file under version control.** Save the card `to_a2a`
+generated (chapter 6 printed it) as `procurement/agent-card.json` and set
+`"version": "1.0.0"`. From now on the card changes only in a reviewed commit,
+with a version bump that says what kind of change it is (step 4).
+
+**The URL comes from the environment.** Clients reject a card whose RPC URL is
+not on the origin they fetched it from, and accept plain `http` only on a
+loopback host. So the URL in the card must be the address clients really use:
+`PUBLIC_URL`, the Cloud Run service's `https://` URL once deployed.
+
+**The runner is yours.** `to_a2a` without a `runner` keeps every A2A
+conversation in memory: a restart forgets it, and with several Cloud Run
+instances a follow-up message in the same conversation can land on an instance
+that never saw it. The A2A context id becomes the session id on procurement's
+side, so give it a shared session service:
+
+```python title="procurement/agent.py (the parts that changed)"
+import json, os, pathlib
+from a2a.client.card_resolver import parse_agent_card
+from google.adk.a2a.utils.agent_to_a2a import to_a2a
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8001")     # the URL clients use
+ENGINE_ID = os.environ.get("SESSIONS_ENGINE_ID")                        # Agent Runtime instance for sessions
+
+# ... order_hardware and root_agent as in chapter 6 ...
+
+if ENGINE_ID:
+    from google.adk.sessions import VertexAiSessionService       # needs google-adk[gcp]
+    sessions = VertexAiSessionService(project=os.environ["GOOGLE_CLOUD_PROJECT"],
+                                      location=os.environ["GOOGLE_CLOUD_LOCATION"],
+                                      agent_engine_id=ENGINE_ID)
+else:
+    sessions = InMemorySessionService()   # local only: lost on restart, not shared between instances
+
+card = json.loads((pathlib.Path(__file__).parent / "agent-card.json").read_text())
+card["supportedInterfaces"][0]["url"] = PUBLIC_URL
+a2a_app = to_a2a(root_agent, agent_card=parse_agent_card(card),
+                 runner=Runner(app_name="procurement", agent=root_agent, session_service=sessions))
+```
+
+`parse_agent_card` turns the JSON into the A2A SDK's `AgentCard` (a protocol
+buffer in `a2a-sdk` 1.x). Serve it as before and read the card back. The
+notebook runs its local servers on ports 8090 to 8092, so its output shows
+those:
+
+```bash
+PUBLIC_URL=http://localhost:8090 uvicorn procurement.agent:a2a_app --host localhost --port 8090
+```
+
+```text
+version: 1.0.0
+url:     http://localhost:8090
+skills:  ['hardware_orders', 'hardware_orders-order_hardware']
+```
+
+`to_a2a` also keeps A2A task records in memory by default (at most 10,000, each
+dropped an hour after it finishes). A message and its streamed reply stay on one
+HTTP connection, so that is enough for the calls in this lesson; pass
+`task_store=` (the A2A SDK's `DatabaseTaskStore`, for example) if callers poll or
+resubscribe to tasks later.
+
+<Quiz
+  id="card-url-unset"
+  objective="deploy-a2a-pair"
+  question="Procurement is deployed to Cloud Run, but nobody set PUBLIC_URL, so its card still advertises http://localhost:8001. What happens when the helpdesk fetches the card from the service's https URL?"
+  choices={["The helpdesk follows the card and sends its messages to localhost:8001 on its own machine", "ADK refuses the card: its RPC URL is not on the origin the card was fetched from", "The call works, because Cloud Run rewrites the URL inside the card to its own URL", "The call works but slowly, because each message is redirected through the card's URL"]}
+  answer={1}
+  explanation="RemoteA2aAgent checks that the card's RPC URL has the same origin as the URL it fetched the card from, and stops with 'Agent card RPC URL must have the same origin as the location the card was fetched from' (the notebook shows it with two local ports). That check is what keeps a card from steering your messages elsewhere, so nothing is sent to localhost. Cloud Run serves the card's bytes unchanged."
+/>
+
+</Step>
+<Step id="attach-id-token" title="Authenticate the helpdesk with an ID token" objective="authenticate-a2a">
+
+On Cloud Run, a service deployed with `--no-allow-unauthenticated` admits a
+request only if it carries a Google-signed <Term id="id token">ID token</Term>
+whose audience is the service's URL, from an identity that holds the Cloud Run
+Invoker role (`roles/run.invoker`) on that service. Cloud Run checks this before
+any of procurement's code runs, so procurement's code does not change. (As
+chapter 6 noted, `to_a2a(security_schemes=...)` only writes a description into
+the card.)
+
+The notebook puts a few lines of middleware in front of the local server to play
+Cloud Run's part: it logs each request's `Authorization` header and answers 401
+without the expected token. It listens on port 8091. Chapter 6's client, which
+sends no credentials:
+
+```text
+coordinator     CALL   transfer_to_agent {'agent_name': 'hardware_orders'}
+coordinator     RESULT transfer_to_agent {'result': None}
+hardware_orders ERROR  Failed to initialize remote A2A agent: Failed to initialize remote A2A agent hardware_orders: Failed to resolve AgentCard from URL http://localhost:8091/.well-k
+--- turn took 0.2 s
+[iam] GET /.well-known/agent-card.json authorization=''
+[iam] GET /.well-known/agent-card.json authorization=''
+```
+
+The card fetch failed, so nothing was sent. `RemoteA2aAgent` did not raise: it
+yielded an event with `error_message` and the turn ended without an answer. Step
+3 deals with that.
+
+`RemoteA2aAgent` sends the card fetch and every message through one
+`httpx.AsyncClient`. Give it a client whose `auth` adds the token, through the
+A2A SDK's `ClientFactory`:
+
+```python title="helpdesk/procurement_client.py"
+import time
+import httpx
+from a2a.client import ClientConfig, ClientFactory
+from google.auth.transport.requests import Request
+from google.oauth2 import id_token
+from google.adk.agents.remote_a2a_agent import RemoteA2aAgent, AGENT_CARD_WELL_KNOWN_PATH
+
+DESCRIPTION = "Orders standard hardware (docks, monitors, keyboards, mice) for employees."
+
+class GoogleIdToken(httpx.Auth):
+    """Adds a Google-signed ID token for one Cloud Run service to every request."""
+
+    def __init__(self, audience: str):
+        self.audience, self.token, self.expires = audience, None, 0.0
+
+    def auth_flow(self, request):
+        if time.time() > self.expires:                      # ID tokens last about an hour
+            self.token = id_token.fetch_id_token(Request(), self.audience, bind_id_token=False)
+            self.expires = time.time() + 45 * 60
+        request.headers["Authorization"] = f"Bearer {self.token}"
+        yield request
+
+def hardware_orders_agent(url, timeout=30.0, **kwargs):
+    http = httpx.AsyncClient(auth=GoogleIdToken(url), timeout=httpx.Timeout(timeout, connect=5.0))
+    return RemoteA2aAgent(
+        name="hardware_orders",
+        description=DESCRIPTION,
+        agent_card=f"{url}{AGENT_CARD_WELL_KNOWN_PATH}",
+        a2a_client_factory=ClientFactory(ClientConfig(httpx_client=http)),
+        **kwargs,
+    )
+```
+
+`fetch_id_token` gets a token for the audience from the runtime's credentials: the
+metadata server on Google Cloud, or a service account key file named by
+`GOOGLE_APPLICATION_CREDENTIALS` elsewhere (it does not accept your own user
+login). `bind_id_token=False` asks for a plain bearer token. An agent that runs
+with Agent Identity gets certificate-bound tokens by default, which Cloud Run
+accepts only over mTLS, and a `*.run.app` URL is not an mTLS endpoint. Fetching
+a token on each request would add a network call to every message, so the class
+keeps one until shortly before it expires.
+
+With the notebook's stand-in token service (it returns the token the middleware
+expects), the same request goes through:
+
+```text
+coordinator     CALL   transfer_to_agent {'agent_name': 'hardware_orders'}
+coordinator     RESULT transfer_to_agent {'result': None}
+[token] ID token requested for audience http://localhost:8091 (bind_id_token=False)
+hardware_orders CALL   order_hardware {'item': 'USB-C dock', 'quantity': 1.0}
+hardware_orders RESULT order_hardware {'item': 'USB-C dock', 'order_id': 'PO-7781', 'eta_days': 3.0, 'quantity': 1.0}
+hardware_orders TEXT   Order PO-7781 placed: 1 x USB-C dock, arriving in 3 days.
+hardware_orders TEXT   Order PO-7781 placed: 1 x USB-C dock, arriving in 3 days.
+--- turn took 0.1 s
+[iam] GET /.well-known/agent-card.json authorization='Bearer stand-in-id-token aud=http://localhos'
+[iam] POST / authorization='Bearer stand-in-id-token aud=http://localhos'
+[procurement] placed PO-7781: 1 x USB-C dock (request None)
+```
+
+One token, fetched once, on both the card fetch and the message (`POST /`). The
+log lines are truncated at 44 characters; the final text arrives twice, as in
+chapter 6 (a status message, then the task's artifact).
+Always set `description` on the remote agent yourself: without one, the
+coordinator fetches the card just to read the description whenever it builds
+its own instruction, so a card fetch failure would show up in turns that never
+route to procurement.
+
+**Why not `auth_scheme`?** `RemoteA2aAgent` also takes `auth_scheme` and
+`auth_credential`, which suit an API key or a bearer token you already hold. In
+2.16.0 a service-account credential set to exchange for an ID token
+(`ServiceAccount(use_default_credential=True, use_id_token=True, audience=...)`)
+is not exchanged on this path: the notebook shows the run pausing with an
+`adk_request_credential` call, as if a person had to sign in. The `httpx.Auth`
+above is the dependable route.
+
+</Step>
+<Step id="timeouts-and-fallbacks" title="Bound the wait and fall back honestly" objective="handle-remote-failure">
+
+A remote agent can be down, slow, or fail halfway. The notebook starts a third
+procurement server, on port 8092, whose ordering system takes eight seconds, and
+points the helpdesk at it and at port 8098, where nothing listens.
+
+**Know whose timeout applies.** `RemoteA2aAgent(timeout=...)`, 600 seconds by
+default, configures the client ADK creates when you pass none. Pass your own
+client and its timeout governs instead. A plain `httpx.AsyncClient()` uses
+httpx's default of five seconds, so `timeout=2` on the agent is ignored:
+
+```text
+coordinator     CALL   transfer_to_agent {'agent_name': 'hardware_orders'}
+coordinator     RESULT transfer_to_agent {'result': None}
+hardware_orders CALL   order_hardware {'item': 'USB-C dock', 'quantity': 1.0}
+hardware_orders ERROR  A2A request failed: Client Request timed out
+--- turn took 5.1 s
+```
+
+`hardware_orders_agent` above sets the timeout on the client it builds. With
+`timeout=2` the turn ends after 2.0 seconds. Then procurement's log, a few
+seconds later:
+
+```text
+[procurement] placed PO-7782: 1 x USB-C dock (request None)
+```
+
+The helpdesk gave up, and procurement placed the order anyway. (httpx's read
+timeout is the longest wait for the next piece of the stream, not for the whole
+reply, so a remote agent that streams progress can run longer than the timeout.)
+A timeout only means you stopped waiting. Treat the outcome as unknown.
+
+**Fall back in code.** A failed remote call is an event with `error_message`,
+not an exception, so an `after_agent_callback` on the remote agent can find it
+when the agent finishes and replace the silence with an answer. The message
+says which case you are in: `Failed to initialize remote A2A agent` (or `Failed
+to authenticate remote A2A agent`) means the card fetch or the credential
+failed and nothing reached procurement; anything else (`A2A request failed: ...`,
+a stream that ended early, a failed task) means procurement may have acted. A
+request id, sent as A2A request metadata, ties the fallback ticket to
+procurement's records:
+
+```python title="helpdesk/procurement_client.py (continued)"
+from google.adk.agents.callback_context import CallbackContext
+from google.genai import types
+from helpdesk.agent import create_ticket
+
+NOT_SENT = ("Failed to initialize remote A2A agent", "Failed to authenticate remote A2A agent")
+
+def request_id(ctx, message) -> dict:
+    """A2A request metadata: one id per helpdesk turn, so procurement can spot a retry."""
+    return {"request_id": f"helpdesk:{ctx.session.id}:{ctx.invocation_id}"}
+
+def fall_back_to_ticket(callback_context: CallbackContext):
+    errors = [e.error_message for e in callback_context.session.events
+              if e.invocation_id == callback_context.invocation_id
+              and e.author == "hardware_orders" and e.error_message]
+    if not errors:
+        return None                                      # procurement answered: keep its reply
+    req = f"helpdesk:{callback_context.session.id}:{callback_context.invocation_id}"
+    sent = not errors[-1].startswith(NOT_SENT)
+    ticket = create_ticket(
+        summary=f"Hardware order for {callback_context.user_id} needs a person ({req}): {errors[-1][:80]}",
+        category="hardware")
+    status = ("Procurement may already have placed it, so the hardware team will check before ordering again."
+              if sent else "Procurement could not be reached, so nothing was ordered yet.")
+    return types.Content(role="model", parts=[types.Part(
+        text=f"I couldn't confirm your order. {status} I filed {ticket['ticket_id']} to follow up.")])
+
+def resilient_hardware_orders(url, timeout=30.0):
+    return hardware_orders_agent(url, timeout=timeout, a2a_request_meta_provider=request_id,
+                                 after_agent_callback=fall_back_to_ticket)
+```
+
+Procurement down, then slow (the notebook's `show` cuts text at 120 characters):
+
+```text
+coordinator     CALL   transfer_to_agent {'agent_name': 'hardware_orders'}
+coordinator     RESULT transfer_to_agent {'result': None}
+[token] ID token requested for audience http://localhost:8098 (bind_id_token=False)
+hardware_orders ERROR  Failed to initialize remote A2A agent: Failed to initialize remote A2A agent hardware_orders: Failed to resolve AgentCard from URL http://localhost:8098/.well-k
+hardware_orders TEXT   I couldn't confirm your order. Procurement could not be reached, so nothing was ordered yet. I filed T-2001 to follow up
+--- turn took 0.0 s
+```
+
+```text
+coordinator     CALL   transfer_to_agent {'agent_name': 'hardware_orders'}
+coordinator     RESULT transfer_to_agent {'result': None}
+[token] ID token requested for audience http://localhost:8092 (bind_id_token=False)
+hardware_orders CALL   order_hardware {'item': 'USB-C dock', 'quantity': 1.0}
+hardware_orders ERROR  A2A request failed: Client Request timed out
+hardware_orders TEXT   I couldn't confirm your order. Procurement may already have placed it, so the hardware team will check before ordering a
+--- turn took 2.0 s
+[procurement] placed PO-7783: 1 x USB-C dock (request helpdesk:ab11adc4-9cb0-4859-8b4c-786bb2e636a0:e-55451eb7-51ea-463f-a28f-5fd310bbceec)
+```
+
+**Make retries safe.** On procurement's side the metadata arrives in the tool's
+`tool_context.run_config.custom_metadata["a2a_metadata"]`. Procurement keeps each
+order under its request id and returns the existing order when the same id comes
+back:
+
+```python title="procurement/agent.py (order_hardware)"
+    meta = (tool_context.run_config.custom_metadata or {}).get("a2a_metadata", {})
+    request_id = meta.get("request_id")
+    if request_id in ORDERS:                                  # a retry of a request we already served
+        return ORDERS[request_id]
+```
+
+When the hardware team's follow-up resends the slow request with the id from
+the ticket, procurement's log shows:
+
+```text
+[procurement] duplicate helpdesk:ab11adc4-9cb0-4859-8b4c-786bb2e636a0:e-55451eb7-51ea-463f-a28f-5fd310bbceec: returning PO-7783
+```
+
+A retry with a new id would have been a second dock. Two more rules for the
+coordinator: keep the timeout well under the patience of whoever waits on the
+coordinator (an employee in a chat), and don't retry a timed-out call inside the
+turn unless the remote side is idempotent like this.
+
+<Quiz
+  id="which-failure-sent"
+  objective="handle-remote-failure"
+  question="Two hardware requests fail. One error event says 'Failed to initialize remote A2A agent ... All connection attempts failed'. The other says 'A2A request failed: Client Request timed out'. Which request might procurement still have acted on?"
+  choices={["Only the timed-out one: the first failed before anything was sent", "Only the first one: a connection failure can happen after the order was placed", "Neither: both error events mean the remote task was cancelled", "Both: neither error tells you anything about what was sent"]}
+  answer={0}
+  explanation="RemoteA2aAgent reports 'Failed to initialize remote A2A agent' when it cannot fetch or use the card, which happens before any message is sent. 'A2A request failed' comes from the message exchange itself, so the request may have arrived and the remote agent may have finished it after the client gave up, as the notebook's slow server did."
+/>
+
+</Step>
+<Step id="contract-tests" title="Version the card and test the contract" objective="version-and-test-cards">
+
+The card is the contract between two teams that release separately. Give it a
+version with rules, and test it from both sides.
+
+**Version it like an API.** Use the card's `version` field as a semantic version:
+
+| Change | Example | Version | How it ships |
+|---|---|---|---|
+| Fix with the same skills and inputs | a better description | patch: 1.0.1 | in place |
+| Additive | a new skill, an optional field | minor: 1.1.0 | in place |
+| Breaking | a skill renamed or removed, an input that changes meaning | major: 2.0.0 | a new service (`procurement-v2`) beside 1.x, until every caller's contract test passes against it |
+
+**Procurement's test: the committed card matches the agent.** ADK's
+`AgentCardBuilder` builds the card `to_a2a` would generate from the agent's code.
+Comparing its skill ids with the committed file catches a tool renamed without
+a card change:
+
+```python title="procurement/tests/test_card.py"
+import asyncio, json, pathlib
+from google.adk.a2a.utils.agent_card_builder import AgentCardBuilder
+
+def card_drift(agent, card_path="procurement/agent-card.json") -> list[str]:
+    """Skills the agent has but the card doesn't, and the reverse."""
+    committed = {s["id"] for s in json.loads(pathlib.Path(card_path).read_text())["skills"]}
+    built = {s.id for s in asyncio.run(AgentCardBuilder(agent=agent).build()).skills}
+    return [f"missing from card: {s}" for s in sorted(built - committed)] + \
+           [f"card lists a skill the agent lacks: {s}" for s in sorted(committed - built)]
+
+def test_card_matches_agent():
+    from procurement.agent import root_agent
+    assert not card_drift(root_agent)
+```
+
+As committed it reports no drift. Rename the tool to `place_order` and it fails:
+
+```text
+tool renamed: ['missing from card: hardware_orders-place_order', 'card lists a skill the agent lacks: hardware_orders-order_hardware']
+```
+
+**The helpdesk's test: the served card still offers what the helpdesk uses.**
+It runs in the helpdesk's CI against procurement's staging URL, with the same
+ID-token auth:
+
+```python title="helpdesk/tests/test_procurement_contract.py"
+import httpx
+from google.adk.agents.remote_a2a_agent import AGENT_CARD_WELL_KNOWN_PATH
+from helpdesk.procurement_client import GoogleIdToken
+
+SUPPORTED_MAJOR = "1"
+REQUIRED_SKILL = "hardware_orders-order_hardware"
+
+def contract_problems(card: dict, base_url: str) -> list[str]:
+    problems = []
+    if card.get("version", "").split(".")[0] != SUPPORTED_MAJOR:
+        problems.append(f"version {card.get('version')} is not {SUPPORTED_MAJOR}.x")
+    if REQUIRED_SKILL not in {s["id"] for s in card.get("skills", [])}:
+        problems.append(f"skill {REQUIRED_SKILL} is missing")
+    if "text/plain" not in card.get("defaultInputModes", []):
+        problems.append("card does not accept text/plain")
+    urls = [i["url"].rstrip("/") for i in card.get("supportedInterfaces", [])]
+    if base_url.rstrip("/") not in urls:
+        problems.append(f"card advertises {urls}, not {base_url}")
+    return problems
+
+def test_procurement_contract(base_url):      # base_url: a fixture with the staging URL
+    card = httpx.get(f"{base_url}{AGENT_CARD_WELL_KNOWN_PATH}", auth=GoogleIdToken(base_url)).json()
+    assert not contract_problems(card, base_url), contract_problems(card, base_url)
+```
+
+It passes against the 1.0.0 card. Against a 2.0.0 card with the renamed skill it
+reports both problems before any employee meets them:
+
+```text
+['version 2.0.0 is not 1.x', 'skill hardware_orders-order_hardware is missing']
+```
+
+The card checks the shape of the contract, not the behaviour. Add one end-to-end
+request in staging (a known item, an order id back, no error event) to the
+helpdesk's release pipeline, run with the evalset gate from
+[Deploying ADK agents](/topics/adk/deploying-adk-agents/).
+
+</Step>
+<Step id="deploy-both-sides" title="Deploy procurement to Cloud Run and the helpdesk to Agent Runtime" objective="deploy-a2a-pair">
+
+This step needs a Google Cloud project with billing and the Cloud Run, Cloud
+Build, Artifact Registry and Agent Platform APIs enabled. It deploys
+procurement as a private Cloud Run service from a Dockerfile, in the shape the
+ADK Cloud Run guide gives for `gcloud run deploy`:
+
+```text title="procurement/requirements.txt"
+google-adk[a2a,gcp]==2.16.0
+```
+
+```dockerfile title="procurement/Dockerfile"
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+RUN adduser --disabled-password --gecos "" app && chown -R app:app /app
+COPY . procurement/
+USER app
+CMD ["sh", "-c", "uvicorn procurement.agent:a2a_app --host 0.0.0.0 --port $PORT"]
+```
+
+```bash
+PROC_SA=procurement-agent@$PROJECT.iam.gserviceaccount.com
+gcloud iam service-accounts create procurement-agent --project=$PROJECT
+gcloud projects add-iam-policy-binding $PROJECT --member=serviceAccount:$PROC_SA --role=roles/aiplatform.user
+gcloud run deploy procurement --source procurement --project=$PROJECT --region=$REGION \
+  --no-allow-unauthenticated --service-account=$PROC_SA \
+  --set-env-vars=GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION
+PROCUREMENT_URL=$(gcloud run services describe procurement --project=$PROJECT --region=$REGION \
+  --format='value(status.url)')
+gcloud run services update procurement --project=$PROJECT --region=$REGION \
+  --update-env-vars=PUBLIC_URL=$PROCUREMENT_URL
+```
+
+The service URL exists only after the first deploy, so the second command
+writes it into the card. Add `SESSIONS_ENGINE_ID=<an Agent Runtime instance id>`
+to the env vars for shared sessions, and give `$PROC_SA` access to that instance.
+
+Then the coordinator. It runs on Agent Runtime as its own service account,
+which is the one principal procurement admits:
+
+```bash
+HELP_SA=helpdesk-agent@$PROJECT.iam.gserviceaccount.com
+gcloud iam service-accounts create helpdesk-agent --project=$PROJECT
+gcloud projects add-iam-policy-binding $PROJECT --member=serviceAccount:$HELP_SA --role=roles/aiplatform.user
+gcloud run services add-iam-policy-binding procurement --project=$PROJECT --region=$REGION \
+  --member=serviceAccount:$HELP_SA --role=roles/run.invoker
+adk deploy agent_engine --project=$PROJECT --region=$REGION --display_name=helpdesk \
+  --service_account=$HELP_SA helpdesk
+```
+
+Before that deploy, `helpdesk/requirements.txt` lists
+`google-adk[a2a,gcp]==2.16.0` (the image needs the A2A SDK for `RemoteA2aAgent`),
+and `helpdesk/.env` adds `PROCUREMENT_URL=$PROCUREMENT_URL` to the
+configuration-only values from chapter 8's first lesson; `adk deploy agent_engine`
+sends it to the deployed agent as an environment variable, and `agent.py` builds
+the remote agent with `resilient_hardware_orders(os.environ["PROCUREMENT_URL"])`.
+The grant is on the procurement service, not the project: the helpdesk can call
+procurement and no other private service.
+
+Google's Agent Runtime pages do not document fetching ID tokens from inside a
+deployed agent, so run step 4's contract test from a staging Agent Runtime
+instance before you rely on it. If `fetch_id_token` cannot get a token there,
+the alternatives are an ID token minted through the IAM Credentials API for a
+service account the agent may impersonate, or hosting procurement on Agent
+Runtime as well, where calls between agents use the Agent Platform API's own
+authorization.
+
+</Step>
+<Step id="discover-registry" title="Discover procurement through Agent Registry" objective="discover-with-registry">
+
+With a hard-coded `PROCUREMENT_URL`, every move of procurement's service means a
+helpdesk redeploy, and nobody can see from one place which agents exist and
+what they offer. <Term id="agent registry">Agent Registry</Term> is Google
+Cloud's catalog of agents, MCP servers and endpoints in a project (generally
+available since June 2026). It registers Agent Runtime agents automatically,
+and Cloud Run services deployed as agents with `--functional-type=agent
+--identity-type=agent-identity`, a Preview feature of Cloud Run. Procurement's service above is
+neither, so register it by hand, from the committed card with the real URL in
+it:
+
+```bash
+gcloud agent-registry services create procurement-hardware-orders \
+  --project=$PROJECT --location=$REGION --display-name="hardware_orders" \
+  --agent-spec-type=a2a-agent-card --agent-spec-content=procurement/agent-card.deployed.json
+gcloud agent-registry agents list --project=$PROJECT --location=$REGION \
+  --filter="displayName='hardware_orders'"
+gcloud projects add-iam-policy-binding $PROJECT \
+  --member=serviceAccount:$HELP_SA --role=roles/agentregistry.viewer
+```
+
+`agent-card.deployed.json` is the committed card with the service URL in place
+of the local one. The list prints the agent's resource name,
+`projects/PROJECT/locations/REGION/agents/AGENT_ID`; put it in the helpdesk's
+`.env` as `PROCUREMENT_AGENT` in place of `PROCUREMENT_URL`. In the helpdesk,
+ADK's client (Preview in ADK) turns the entry into a `RemoteA2aAgent`:
+
+```python title="helpdesk/agent.py (the remote agent)"
+import os
+import httpx
+from google.adk.integrations.agent_registry import AgentRegistry
+from helpdesk.procurement_client import GoogleIdToken
+
+PROJECT, REGION = os.environ["GOOGLE_CLOUD_PROJECT"], os.environ["GOOGLE_CLOUD_LOCATION"]
+AGENT_NAME = os.environ["PROCUREMENT_AGENT"]
+
+registry = AgentRegistry(project_id=PROJECT, location=REGION)
+card = registry.get_agent_info(AGENT_NAME)["card"]["content"]
+url = card["supportedInterfaces"][0]["url"].rstrip("/")        # the service URL is also the token audience
+http = httpx.AsyncClient(auth=GoogleIdToken(url), timeout=httpx.Timeout(30.0, connect=5.0))
+hardware_orders = registry.get_remote_a2a_agent(AGENT_NAME, httpx_client=http)
+```
+
+`get_remote_a2a_agent` reads the entry's card from the Agent Registry API and
+builds the remote agent from it: name, description, URL and skills. Calls to
+the agent are not authenticated for you, so the client still carries the ID
+token, with the card's URL as its audience.
+
+`get_remote_a2a_agent` has no parameters for step 3's request id or fallback.
+The callback is a field you can set on the agent it returns
+(`hardware_orders.after_agent_callback = fall_back_to_ticket`). For the request
+metadata, build the agent from the registry's card yourself, which the notebook
+also runs:
+
+```python
+from a2a.client.card_resolver import parse_agent_card
+
+hardware_orders = RemoteA2aAgent(name="hardware_orders", description=DESCRIPTION,
+                                 agent_card=parse_agent_card(card),
+                                 a2a_client_factory=ClientFactory(ClientConfig(httpx_client=http)),
+                                 a2a_request_meta_provider=request_id, after_agent_callback=fall_back_to_ticket)
+``` The import needs more than the `a2a` extra: the ADK page lists `a2a` and
+`agent-identity`, and in 2.16.0 the module also imports ADK's MCP toolset, so
+install `google-adk[a2a,agent-identity,mcp]`.
+
+The notebook runs this with a stand-in registry, a subclass that answers the
+entry lookup with the local card, so ADK's own code builds the agent:
+
+```text
+RemoteA2aAgent hardware_orders | Orders standard hardware (docks, monitors, keyboards, mice) for employees from the approved catalogue.
+coordinator     CALL   transfer_to_agent {'agent_name': 'hardware_orders'}
+coordinator     RESULT transfer_to_agent {'result': None}
+[token] ID token requested for audience http://localhost:8091 (bind_id_token=False)
+hardware_orders CALL   order_hardware {'item': 'USB-C dock', 'quantity': 1.0}
+hardware_orders RESULT order_hardware {'item': 'USB-C dock', 'order_id': 'PO-7782', 'eta_days': 3.0, 'quantity': 1.0}
+hardware_orders TEXT   Order PO-7782 placed: 1 x USB-C dock, arriving in 3 days.
+hardware_orders TEXT   Order PO-7782 placed: 1 x USB-C dock, arriving in 3 days.
+--- turn took 0.0 s
+[iam] POST / authorization='Bearer stand-in-id-token aud=http://localhos'
+[procurement] placed PO-7782: 1 x USB-C dock (request None)
+```
+
+There was no card fetch this time: the card came from the registry, so only the
+message went to procurement. Two consequences. The helpdesk reads the entry once,
+when `agent.py` builds the agent, so a change to the entry reaches it at the
+next start; and the registered card is a copy, so register each new card
+version as part of procurement's release, after its own contract test passes.
+
+</Step>
+</Steps>
+
+**Run it yourself.** The chapter 8
+[A2A in production notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-07-a2a-prod.ipynb)
+starts three local procurement servers (plain, behind the IAM stand-in, and
+slow) and runs steps 1 to 4 and step 6's agent construction offline, with real
+HTTP between the processes. Its cloud cells (Cloud Run, Agent Runtime, Agent
+Registry, IAM) only print their commands until you set `RUN_CLOUD = True` in a
+project with billing, and the last cell deletes what they create.
+
+## What goes wrong
+
+- **"Agent card RPC URL must have the same origin as the location the card was
+  fetched from".** The card still advertises `http://localhost:8001` because
+  `PUBLIC_URL` was not set on the service. Set it to the service URL.
+- **401 on the card fetch.** No token, a token for the wrong audience (it must
+  be the service URL; custom domains are not accepted as audiences), or an
+  identity without `roles/run.invoker` on the service.
+- **401 with a token that looks right, from an agent that runs with Agent
+  Identity.** The token is certificate-bound, and the `*.run.app` URL is not
+  mTLS. Request `bind_id_token=False`, or call the service's mTLS URL.
+- **Every remote call fails after five seconds.** You passed your own
+  `httpx.AsyncClient` without a timeout; `RemoteA2aAgent(timeout=...)` does not
+  apply to it.
+- **A user sees no answer at all.** The remote agent failed and nothing handled
+  its error event. Add a fallback like step 3's.
+- **Duplicate orders after a retry.** The first request timed out but
+  succeeded. Send a request id and make the remote tool return the existing
+  result for a known id.
+- **The run pauses with `adk_request_credential`.** `auth_scheme` with a service
+  account credential is not exchanged for an ID token on `RemoteA2aAgent` in
+  2.16.0. Use the `httpx.Auth` client.
+- **`ModuleNotFoundError: No module named 'mcp'` when importing
+  `AgentRegistry`.** Install the `mcp` extra as well as `a2a` and
+  `agent-identity`.
+- **Conversations forget earlier messages under load.** Procurement runs with
+  `to_a2a`'s default in-memory runner on several instances. Pass a runner with a
+  shared session service.
+
+## Recap
+
+- Procurement serves a reviewed, versioned card whose URL is the public URL, with
+  a session service you chose.
+- Cloud Run's IAM admits the helpdesk only with an ID token for the service URL
+  and `roles/run.invoker`; the helpdesk adds the token with an `httpx.Auth` on the
+  client it gives `RemoteA2aAgent`.
+- Failures arrive as error events. Set the timeout on your client, fall back in
+  an `after_agent_callback`, and treat a timeout as an unknown outcome that only a
+  same-id retry may repeat.
+- Each side tests its half of the card in CI, and a breaking change is a new
+  major version on a new service.
+- Agent Registry gives the helpdesk the card without a hard-coded URL; the call
+  still needs the token.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Quickstart: Exposing a remote agent via A2A](https://adk.dev/a2a/quickstart-exposing/) (retrieved 2026-12-07: `to_a2a` with `agent_card` as an `AgentCard` or a JSON file, `runner`, the in-memory defaults, host, port and protocol only build the card's URL).
+- Google, Agent Development Kit documentation, [Google Cloud Agent Registry](https://adk.dev/integrations/agent-registry/) (retrieved 2026-12-07: Preview in ADK; `AgentRegistry(project_id, location)`, `get_remote_a2a_agent`, the `a2a` and `agent-identity` extras, remote A2A calls not authenticated for you, an `httpx.AsyncClient` with Google auth passed as `httpx_client`).
+- Google, Agent Development Kit documentation, [Deploy to Cloud Run](https://adk.dev/deploy/cloud-run/) (retrieved 2026-12-07: `gcloud run deploy --source` with a Dockerfile that runs uvicorn on `$PORT`, a non-root user, `--no-allow-unauthenticated` for private services).
+- Google, adk-python, [src/google/adk/a2a/agent/_remote_a2a_agent.py](https://github.com/google/adk-python/blob/main/src/google/adk/a2a/agent/_remote_a2a_agent.py) (version 2.16.0, read 2026-12-07: `DEFAULT_TIMEOUT` 600 seconds applied only to the client ADK creates, `a2a_client_factory`, `a2a_request_meta_provider`, failures yielded as events with `error_message`, the "Failed to initialize remote A2A agent" and "A2A request failed" messages, the card description fetched when none is set).
+- Google, adk-python, [src/google/adk/a2a/utils/agent_to_a2a.py and agent_card_builder.py](https://github.com/google/adk-python/tree/main/src/google/adk/a2a/utils) (version 2.16.0, read 2026-12-07: the default in-memory runner and bounded task store, `task_store`, `AgentCardBuilder` with one skill per agent and per tool).
+- Google, adk-python, [src/google/adk/integrations/agent_registry/agent_registry.py](https://github.com/google/adk-python/blob/main/src/google/adk/integrations/agent_registry/agent_registry.py) (version 2.16.0, read 2026-12-07: the card read from the registry entry, `httpx_client`, the module-level import of the MCP toolset).
+- Google Cloud, [Authenticating service-to-service](https://docs.cloud.google.com/run/docs/authenticating/service-to-service) (last updated 2026-12-05: `roles/run.invoker` on the receiving service, `fetch_id_token` with the service URL as audience, custom domains not accepted as audiences, tokens expire after about an hour, user credentials not accepted by the client libraries).
+- Google Cloud, [Authenticate your AI agents](https://docs.cloud.google.com/run/docs/ai/authenticate-agents) (last updated 2026-11-30, Preview: agent-to-agent calls on Cloud Run use ID tokens checked by `roles/run.invoker`; bound tokens are accepted only over mTLS, `bind_id_token=False` for a non-mTLS URL).
+- Google Cloud, [Use automatic registration for agents](https://docs.cloud.google.com/agent-registry/automatic-registration) (last updated 2026-12-01: Agent Runtime agents registered automatically, Cloud Run with `--functional-type=agent` and `--identity-type=agent-identity`, the card read from `/.well-known/agent-card.json`, `gcloud agent-registry agents list`).
+- Google Cloud, [Use manual registration](https://docs.cloud.google.com/agent-registry/manual-registration) (last updated 2026-12-04: `gcloud agent-registry services create` with `--agent-spec-type=a2a-agent-card` and `--agent-spec-content`).
+- Google Cloud, [Agent Registry release notes](https://docs.cloud.google.com/agent-registry/release-notes) (retrieved 2026-12-07: Preview on 2026-04-22, generally available on 2026-06-18, A2A 1.0 cards supported).
+- Google Cloud, [Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity) (last updated 2026-12-07: a parent agent that looks up a remote subagent in Agent Registry needs `roles/agentregistry.viewer`; agent identity credentials are certificate-bound).
+- Google Cloud, [Configure Agent Platform features for Cloud Run](https://docs.cloud.google.com/run/docs/ai/agent-platform-features) (last updated 2026-12-03: Preview, `--functional-type=agent --identity-type=agent-identity`).
+- Verified by running against [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) with a2a-sdk 1.4.0 and google-auth 2.63.3 (2026-12-07: the 401 refusal and the ID-token client, the `adk_request_credential` pause with a service-account `auth_scheme`, the ignored `timeout` with a caller's client, the remote order placed after a timeout, the fallback ticket, the same-id retry, both contract tests, the same-origin error, the `mcp` import error and the registry-built agent with a stand-in lookup).

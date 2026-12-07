@@ -231,6 +231,16 @@
   "remote agent": {
     "definition": "An agent that runs in another service and is reached over the network, in ADK through RemoteA2aAgent. It sees only the messages sent to it, never the caller's session state, tools or history."
   },
+  "id token": {
+    "definition": "A short-lived token, signed by Google, that names the identity holding it and the service it is for (its audience). A private Cloud Run service admits a request only with an ID token whose audience is the service's URL, from an identity with the Cloud Run Invoker role. It lasts about an hour. Not the same as an access token, which calls Google APIs.",
+    "href": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+    "linkLabel": "Authenticating service-to-service"
+  },
+  "agent registry": {
+    "definition": "Google Cloud's catalog of the agents, MCP servers and endpoints in a project, holding each A2A agent's card. Agents on Agent Runtime are registered automatically; others can be registered from their card. ADK's AgentRegistry client builds a RemoteA2aAgent from an entry.",
+    "href": "https://docs.cloud.google.com/agent-registry/overview",
+    "linkLabel": "Agent Registry overview"
+  },
   "stubbed model": {
     "definition": "A fake model that returns scripted responses, so a test runs the real agent (tools, callbacks, Runner) deterministically, without an API key. In ADK it is a BaseLlm subclass that overrides generate_content_async."
   },
