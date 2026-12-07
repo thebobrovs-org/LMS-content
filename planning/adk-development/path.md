@@ -76,7 +76,7 @@ and this path links to it for the "which and why"); not low-code agents
 
 ### Ch 0 · Foundations: what ADK is and the alternatives (L100 to L200)
 
-Added on 2026-12-07 at Shachar's request: "we are missing what ADK is and what it is not as a chapter, what are the current market alternatives etc.. we should have chapter 0 - foundation". Conceptual: no notebook (each plan says why). In `paths/adk-development.mdx` it is level 1 (the schema numbers levels from 1), so chapters 1 to 7 and the capstone are levels 2 to 9 there. Plan ids (0.x, 1.1 to 7.3, C.1) do not change. The two Foundations lessons name other chapters by title, not number, because the chapter references inside the existing lessons and notebooks are renumbered separately to match the path.
+Added on 2026-12-07 at Shachar's request: "we are missing what ADK is and what it is not as a chapter, what are the current market alternatives etc.. we should have chapter 0 - foundation". Conceptual: no notebook (each plan says why). In `paths/adk-development.mdx` it is level 1 (the schema numbers levels from 1), so chapters 1 to 7 and the capstone are levels 2 to 9 there. The topic map and plan file names keep their original ids (0.x, 1.1 to 7.3, C.1). Everything a learner sees uses the app's numbering, where Foundations is chapter 1: the lessons, the notebooks, and the headings and text inside the plan files were all shifted up by one (plan 2.1's heading reads 3.1). The two Foundations lessons name other chapters by title, not number.
 
 | ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
 |---|---|---|---|---|
