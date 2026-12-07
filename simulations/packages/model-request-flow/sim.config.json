@@ -1,0 +1,12 @@
+{
+  "id": "model-request-flow",
+  "title": "What ADK sends the model, field by field",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-missing-key-stops",
+      "hint": "Predict what happens when the instruction says {language} without a question mark and state has no language key, then step to Missing: the turn stops before the model is called."
+    }
+  ]
+}

@@ -78,7 +78,7 @@ quiz:
     answer: 0
     explanation: "ADK translates requests, tools and responses for each model class, so tools, sessions, callbacks and the Runner stay the same. You install the extension (google-adk[extensions]), set ANTHROPIC_API_KEY and pass AnthropicLlm(model=...) as the model. Keeping the model in configuration makes this a one-line change, which chapter 7's evaluations rely on."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## Most of an agent's behaviour is a few fields
@@ -89,12 +89,19 @@ read them reliably. Before chapter 3 gives it real tools, this lesson tunes the
 four things that decide most of its behaviour: the instruction, the description,
 the model's settings and the model itself.
 
-<Figure
-  src="/media/adk-model-request.svg"
-  alt="What ADK sends to the model on each call: a system instruction built from the agent's instruction with state values filled in, plus an identity line ADK adds with the agent's name and description; the session's events as conversation history; the tool declarations; and the generation config with any response schema. The description's main reader is a parent agent that routes requests."
-  caption="Where each field ends up. The instruction holds this model's rules; the description is mainly for the agent that routes here, and ADK only echoes it in an identity line."
-  width={720}
-/>
+Before you edit any of them, see where each field ends up. ADK rebuilds the
+request from the agent's fields before every model call. Predict first: the
+instruction says `{language}`, without a `?`, and the session has no `language`
+key. Does the model see an empty string, the literal placeholder, or nothing at all?
+
+<Simulation id="model-request-flow" />
+
+Two things to take from it. The instruction and the description reach the model
+by different routes: the instruction is this model's rules, and the description
+arrives only as one identity line, because its main reader is a parent agent that
+routes. And a template is filled while the request is built, so a missing key
+without `?` stops the turn before anything is sent: no model call, no tokens, an
+exception in your code.
 
 ## Tune the helpdesk
 

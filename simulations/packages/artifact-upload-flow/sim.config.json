@@ -1,0 +1,12 @@
+{
+  "id": "artifact-upload-flow",
+  "title": "What happens to an uploaded file",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-placeholder-not-bytes",
+      "hint": "Predict what the session keeps of a 1.8 MB upload, then step to the stored message: a one-line placeholder, while the bytes sit in the artifact service."
+    }
+  ]
+}

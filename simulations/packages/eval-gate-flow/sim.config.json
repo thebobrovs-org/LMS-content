@@ -1,0 +1,12 @@
+{
+  "id": "eval-gate-flow",
+  "title": "adk eval as a CI gate for the helpdesk",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-gate-blocks-deploy",
+      "hint": "Predict what the CI job does after the instruction's lookup sentence is deleted, then step to Blocked: adk eval exits 1, so the deploy step never runs."
+    }
+  ]
+}

@@ -80,18 +80,24 @@ another that behave very differently.
 as a design choice. This lesson builds them and looks at what each child agent
 receives.
 
-<Figure
-  src="/media/adk-transfer-vs-call.svg"
-  alt="Two panels. Left, transfer: the user asks the coordinator, the coordinator calls transfer_to_agent, and the accounts sub-agent answers the user and keeps the next message. Right, call: the coordinator calls the kb_summariser AgentTool with a request, gets the summary back as a tool result, and the coordinator answers the user and keeps the next message."
-  caption="A sub-agent takes the conversation; an AgentTool hands a result back to the agent that called it."
-  width={720}
-/>
-
 - A <Term id="sub-agent">sub-agent</Term> is listed in a parent's `sub_agents`.
   The parent's model can hand it the conversation through
   <Term id="agent transfer">agent transfer</Term>.
 - An <Term id="agenttool">AgentTool</Term> wraps an agent as a tool. The parent
   calls it, gets a result, and stays in charge.
+
+Watch both on the helpdesk first. The coordinator below has one sub-agent,
+accounts, and one AgentTool, kb_summariser. Predict who gets the employee's
+second message after accounts has answered the first, then step through a
+transfer, a call, and a sub-agent on a short leash.
+
+<Simulation id="transfer-vs-call-flow" />
+
+A sub-agent takes the conversation, and keeps it: the printer question went to
+accounts because it answered last, and came back only because accounts chose to
+transfer. An AgentTool hands a result back: kb_summariser ran in its own
+throwaway session and the coordinator stayed the one talking. **Explain it:** why
+did accounts have to transfer back while kb_summariser never had to?
 
 The code below starts from the chapter 5 helpdesk and refers to its tools by name:
 `lookup_ticket` and `create_ticket` (chapter 3), `reset_password` (chapter 5) and

@@ -1,0 +1,12 @@
+{
+  "id": "conformance-replay-flow",
+  "title": "Record a baseline, replay it, catch a change",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-request-mismatch",
+      "hint": "Predict what a reworded instruction does to a replay, then step to Edit: the first model request no longer matches the recording, so the test fails in turn 0."
+    }
+  ]
+}

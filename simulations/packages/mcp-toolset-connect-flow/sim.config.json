@@ -1,0 +1,12 @@
+{
+  "id": "mcp-toolset-connect-flow",
+  "title": "How an McpToolset reaches the knowledge base, and what happens when it can't",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-transport-is-a-parameter",
+      "hint": "Predict what else changes when KB_MCP_URL moves the toolset to a remote server over HTTP, then step to HTTP: only the connection parameters change; the filter, the tools and the agent stay as they are."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "a2a-remote-call-flow",
+  "title": "What crosses the A2A boundary",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-state-stays-home",
+      "hint": "Predict what procurement's instruction renders for user:department, then step to Message: only the request text crosses, so it renders empty."
+    }
+  ]
+}

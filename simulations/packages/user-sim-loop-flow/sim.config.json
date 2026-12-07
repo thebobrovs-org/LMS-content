@@ -1,0 +1,12 @@
+{
+  "id": "user-sim-loop-flow",
+  "title": "A simulated user, then the judges",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-reference-criteria-drop",
+      "hint": "Predict which criterion can't judge a simulated case, then step to No reference: tool_trajectory_avg_score has no expected turns and is not evaluated."
+    }
+  ]
+}

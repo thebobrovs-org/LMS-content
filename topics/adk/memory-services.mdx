@@ -46,6 +46,15 @@ quiz:
       - "Copy every past session into user: state at the start of each chat"
     answer: 0
     explanation: "With load_memory, turns that don't need memory pay nothing extra; turns that do pay one tool call and one more model call. preload_memory searches before every model call of every turn and adds whatever it finds, which the notebook showed happening on a plain ticket question. Copying past sessions into state puts them all in the request on every turn."
+  - id: preload-per-call
+    objective: choose-recall-mode
+    question: "With preload_memory, a turn makes three model calls because the model calls two tools. How many memory searches run, and where do their results go?"
+    choices:
+      - "One, at the start of the turn; its results are saved as an event in the session"
+      - "Three, one before each call; the results go into that request only, not the history"
+      - "Three, one before each call; each result is stored as an event for later turns"
+    answer: 1
+    explanation: "preload_memory runs while each model request is built, searching with the user's message every time, so three calls mean three searches. What it finds is inserted into that request inside PAST_CONVERSATIONS tags and is not an event, so the session's history, the event stream and compaction never see it."
   - id: reset-code-in-memory
     objective: scope-memory
     question: "During a password reset, the user pastes the one-time code from the reset portal into the chat. At the end of the conversation your app calls add_session_to_memory. What is wrong?"
@@ -56,7 +65,7 @@ quiz:
     answer: 1
     explanation: "add_session_to_memory stores what the session contains (the in-memory service keeps the events verbatim; Memory Bank extracts facts from them), with no filter for secrets. A secret in long-term memory outlives the session, can be recalled into later prompts and is exposed if memory is ever leaked or poisoned. Scope per user limits who can recall it, not the risk. Conversations like this must not be saved as they are: send only chosen events with add_events_to_memory, restrict Memory Bank's topics, or skip saving that session."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## State remembers fields; memory remembers conversations
@@ -228,6 +237,23 @@ the event stream or a compaction summary ([Context compaction and caching](/topi
 If some fact turns out to be needed on nearly every turn, that is also a sign it
 should become a field: a `user:` state key your code writes when it learns the
 value.
+
+Follow both tools through the same two questions in **Two ways to recall memory**.
+Predict first: the ticket question takes two model calls with `preload_memory`, so
+how many searches does it make?
+
+<Simulation id="memory-recall-flow" />
+
+The difference is who starts the search. With `load_memory` it is the model, with
+a query it writes, and only when it decides memory might help. With
+`preload_memory` it is the request itself: every model call is built with a search
+on the user's message first, so a ticket question that calls one tool pays two
+searches, and whatever they find is added to that request and then dropped,
+never stored as an event.
+
+**Explain it.** Why is the laptop question cheaper with `preload_memory` and the
+ticket question cheaper with `load_memory`, and what would a third model call in
+the ticket turn add?
 
 </Step>
 <Step id="memory-bank" title="Swap in Memory Bank (needs Google Cloud)" objective="add-to-memory">

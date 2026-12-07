@@ -27,6 +27,10 @@ flashcards:
     objective: configure-tool-auth
     front: Where do an agent's API keys and OAuth client secret come from?
     back: "From a secret store (Secret Manager in Google Cloud, a local .env file in development) at startup, into the tool's auth credential. Never from the instruction, the code or session state: the model reads the instruction, code ends up in repositories, and state is stored with the conversation. User tokens come from the consent flow and are kept by the credential service."
+  - id: resume-order
+    objective: handle-consent-pause
+    front: "The adk_request_credential function response arrives. What does ADK do before the model sees anything?"
+    back: "It matches the response to its request by id and checks the OAuth state, reruns the paused tool without a model call, exchanges the code at the token URL with the client secret it kept, and saves the token in the Runner's credential service. The tool then calls the API, and only its result reaches the model."
 quiz:
   - id: status-vs-calendar
     objective: pick-credential-type
@@ -54,7 +58,7 @@ quiz:
       - "A new user message saying the user has signed in, so ADK reruns the paused tool call"
       - "The callback URL as a new user message, which ADK parses to exchange the code"
     answer: 0
-    explanation: "ADK waits for the answer to its own function call. The response, matched by id, carries the AuthConfig with auth_response_uri (the callback URL) and redirect_uri set; ADK exchanges the code for a token itself, stores it, and reruns the tool that asked. A plain message, with or without the callback URL in its text, starts a new turn without a credential, so the tool asks again, and the URL's code goes to the model."
+    explanation: "ADK waits for the answer to its own function call. The response, matched by id, carries the AuthConfig with auth_response_uri (the callback URL) and redirect_uri set; ADK reruns the tool that asked and, before its function runs, exchanges the code for a token itself and stores it. A plain message, with or without the callback URL in its text, starts a new turn without a credential, so the tool asks again, and the URL's code goes to the model."
   - id: asked-every-time
     objective: handle-consent-pause
     question: "In your own app, users have to consent to calendar access in every new session, though adk web only asked once. What is missing?"
@@ -294,12 +298,23 @@ async for event in runner.run_async(user_id="u_7", session_id=session.id, new_me
 In `adk web` you never write this: the dev UI recognises the request and opens
 the consent window itself.
 
-<Figure
-  src="/media/adk-oauth-consent-sequence.svg"
-  alt="Sequence of a user OAuth tool call in ADK. 1: the model calls find_free_slots; ADK has no token for this user. 2: ADK emits an adk_request_credential function call, marked long-running, with an auth config, and a pending result; the run ends. 3: the client app opens the auth_uri with its registered redirect_uri in the user's browser. 4: the user signs in and consents at the provider. 5: the provider redirects the browser to the redirect_uri with a code. 6: the client sends a function response named adk_request_credential with the callback URL in a new run. 7: ADK exchanges the code for a token at the token URL and stores it in the credential service. 8: ADK runs find_free_slots again with the credential, and the model answers."
-  caption="The run stops at step 2 and starts again at step 6. Everything in between is your client app and the user's browser."
-  width={720}
-/>
+Before you write the consent and resume code, follow the whole round trip once.
+Predict what happens when the same employee comes back the next day, then step
+through **Pause, consent, resume** to the "Next day" step:
+
+<Simulation id="credential-resume-flow" />
+
+The run really does stop at the pause: everything between the request and the
+function response is your client and the employee's browser, and ADK picks the
+call up again by its id. The code, the token and the client secret never pass
+through the model. And once ADK has exchanged the code, the token belongs to the
+Runner's credential service, not to the session, which is why the next day's
+session needs no consent. Only the function response resumes the call: a plain
+message after consent leaves ADK's request unanswered, so the tool asks again.
+
+**Explain it.** Why does ADK rerun `find_free_slots` on the function response
+without a new model call, and what would change in the "Next day" step if the
+Runner had no credential service?
 
 </Step>
 <Step id="consent" title="Send the user to consent" objective="handle-consent-pause">
@@ -349,9 +364,9 @@ async for event in runner.run_async(user_id="u_7", session_id=session.id, new_me
     ...
 ```
 
-ADK exchanges the code for a token at the token URL (authenticating with the
-client secret it kept), reruns `find_free_slots` with the credential, and the
-model answers:
+ADK reruns `find_free_slots`; before the function runs, ADK exchanges the code
+for a token at the token URL (authenticating with the client secret it kept)
+and stores the token, and the model answers:
 
 ```text
 helpdesk  RESULT {'status': 'success', 'calendar_of': 'u_7@acme.example', 'free': ['2026-12-08T10:00', '2026-12-08T14:30']}
@@ -415,5 +430,5 @@ Secret Manager and service account snippets above are the parts that do.
 
 - Google, Agent Development Kit documentation, [Authenticating with tools](https://github.com/google/adk-docs/blob/main/docs/tools-custom/authentication.md) (retrieved 2026-12-07: `AuthScheme` and `AuthCredential`, `token_to_scheme_credential`, service account helpers and scopes, the Google OAuth URLs, the `adk_request_credential` event, appending a registered `redirect_uri`, sending back `auth_response_uri`, `Runner(credential_service=...)` with `InMemoryCredentialService` and `SessionStateCredentialService` as experimental, the warning about tokens in session state, the experimental `AuthenticatedFunctionTool`).
 - Google, Agent Development Kit documentation, [Secret Manager](https://github.com/google/adk-docs/blob/main/docs/integrations/secret-manager.md) (retrieved 2026-12-07: `SecretManagerClient` and `get_secret` with a secret version resource name, installed through an ADK extra).
-- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/authenticated_function_tool.py`, `auth/auth_handler.py`, `auth/credential_service/in_memory_credential_service.py`, `integrations/secret_manager/secret_client.py`, `tools/mcp_tool/mcp_toolset.py`, `tools/mcp_tool/mcp_tool.py`, `cli/fast_api.py` and the bundled dev UI, and the package metadata (read 2026-12-07: `McpToolset`'s `auth_scheme`, `auth_credential` and `header_provider` and the `Bearer` header it sends, the hidden `credential` parameter, `response_for_auth_required`, the authorization URL parameters, `google-cloud-secret-manager` declared in the `gcp`, `all` and `test` extras, the in-memory credential service the API server creates, the dev UI opening the `authUri` itself).
+- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/authenticated_function_tool.py`, `auth/auth_handler.py`, `auth/auth_preprocessor.py`, `auth/credential_manager.py`, `auth/credential_service/in_memory_credential_service.py`, `integrations/secret_manager/secret_client.py`, `tools/mcp_tool/mcp_toolset.py`, `tools/mcp_tool/mcp_tool.py`, `cli/fast_api.py` and the bundled dev UI, and the package metadata (read 2026-12-07: `McpToolset`'s `auth_scheme`, `auth_credential` and `header_provider` and the `Bearer` header it sends, the hidden `credential` parameter, `response_for_auth_required`, the paused tool rerun on the function response before the next model call and the exchanged token saved to the credential service, the authorization URL parameters, `google-cloud-secret-manager` declared in the `gcp`, `all` and `test` extras, the in-memory credential service the API server creates, the dev UI opening the `authUri` itself).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version this lesson's code was run against with a test OAuth provider and the offline stand-in model: the 401 without a key, the `adk_request_credential` event and its arguments, the redirect with a code, the resumed result, and no second consent with a credential service).

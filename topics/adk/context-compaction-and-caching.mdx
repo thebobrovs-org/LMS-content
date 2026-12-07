@@ -46,6 +46,15 @@ quiz:
       - "A model with a longer context window, so every turn still fits"
     answer: 1
     explanation: "History is what grows, and compaction is the lever that shrinks it: older events are replaced by a summary, so the prompt stays bounded and the model focuses on recent turns. Caching discounts a stable prefix but sends the same, ever-growing tokens, and it cannot help the model's focus. A longer window postpones the problem and keeps paying for every token. Put anything that must survive exactly (ids, decisions) in state, which compaction does not touch."
+  - id: events-after-compaction
+    objective: configure-compaction
+    question: "A sliding window (compaction_interval=5) has compacted a 30-turn session six times. An evaluation replays the session's events. What does it find?"
+    choices:
+      - "Only the six summaries and the newest turns, since compaction deleted the rest"
+      - "Every original event, plus six appended summary events it can tell apart"
+      - "Every original event, with its text rewritten to match the latest summary"
+    answer: 1
+    explanation: "Compaction appends an event whose actions.compaction holds the summary and the time range it covers. It changes what later model requests carry, not what the session stores, so the notebook's 120 events became 126 and evaluations, the dev UI and your code still see all of them."
   - id: timestamp-first
     objective: configure-caching
     question: "Caching is configured, the instruction is 6,000 tokens, yet usage_metadata never shows cached tokens. The instruction begins \"Current time: {current_time}.\" with the time updated by a callback on every turn. What is the fix?"
@@ -56,7 +65,7 @@ quiz:
     answer: 0
     explanation: "A cache matches only an identical prefix. With the time in the system instruction, the fingerprint of the prefix changes on every call, so ADK never finds a match to cache. With static_instruction set, ADK sends the fixed text as the system instruction and moves the templated instruction into the request contents, after the cacheable part. A longer TTL or more reuses per cache cannot help a prefix that never repeats: no cache is ever created to live longer."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## Two levers for two different problems
@@ -209,9 +218,26 @@ state after compaction: {'user:language': 'English', 'user:last_ticket': 'T-1071
   width={720}
 />
 
+The chart shows the prompt shrinking. What happens to the session behind it?
+Predict how many events the 30-turn session holds with compaction on, then step
+through **When compaction runs, and what it keeps**:
+
+<Simulation id="compaction-trigger-flow" />
+
+Compaction adds and never deletes. The summary is one more event, written by the
+agent's own model, and only the requests built after it read the summary instead
+of the events it covers. The trigger decides when that happens: the sliding
+window on a schedule of invocations, the token threshold when a prompt grows past
+its limit, checked before model calls as well as after each invocation.
+
+**Explain it.** Why does the session end with 126 events rather than fewer than
+120, and why does the sliding window compact after invocation 5 even though the
+prompt is still small?
+
 Read the result:
 
-- **The sliding window** compacted after invocations 5, 10, 15, 20 and 25, so the
+- **The sliding window** compacted after invocations 5, 10, 15, 20, 25 and 30 (the
+  last shows only in the event count, since no turn 31 follows), so the
   prompt peaked just over 1,100 estimated tokens. It summarises on schedule, even when
   the history is still small.
 - **The token threshold** let the history grow until the last model call of turn

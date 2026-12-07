@@ -29,6 +29,10 @@ flashcards:
     objective: run-three-ways
     front: What is each of `adk run`, `adk web` and `adk api_server` for?
     back: "`adk run`: chat in the terminal. `adk web`: a browser dev UI that shows every event, the state and traces, for development only. `adk api_server`: a FastAPI server so other code can create sessions and send messages over HTTP."
+  - id: key-read-at-first-call
+    objective: choose-credentials
+    front: "`GOOGLE_API_KEY` is misspelled in `helpdesk/.env`. At which point does `adk run helpdesk` fail, and with what message?"
+    back: "Not while loading: the CLI loads `.env`, imports the package and `agent.py`, finds `root_agent` and builds a Runner without reading the key. The first model call fails with \"No API key was provided\"."
 quiz:
   - id: no-root-agent
     objective: scaffold-project
@@ -67,7 +71,7 @@ quiz:
     answer: 2
     explanation: "A YAML agent's model key takes only a model name string; a model object such as LiteLlm must still be built in Python and referenced from model_code. Name, model, description and instruction are exactly what YAML handles well, and editing an instruction without code is a reason to choose YAML, not to avoid it. Agent Config is also still experimental in the Python CLI, so production agents in this path stay in Python."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## The project you will build
@@ -89,21 +93,27 @@ assumes the idea of a model calling tools in a loop and goes straight to code.
 An ADK project is an ordinary Python package with one rule: it exposes a variable
 named <Term>root_agent</Term>. Everything the CLI does starts from that object.
 
-<Figure
-  src="/media/adk-project-anatomy.svg"
-  alt="A helpdesk folder holding agent.py with root_agent, __init__.py, .env and .gitignore, and a .adk folder of local session data. Arrows from the parent folder lead to adk run, adk web and adk api_server, which all load the same root_agent."
-  caption="One package, one root_agent, three ways to run it. The CLI runs from the folder that contains the agent package."
-  width={720}
-/>
-
 - **`agent.py`** defines `root_agent`. ADK looks for it in three places, in this
   order: the `helpdesk` package itself, `helpdesk/agent.py`, then a
   `helpdesk/root_agent.yaml` file.
 - **`__init__.py`** holds one line, `from . import agent`, so the package exposes
   the agent module.
-- **`.env`** holds the model credentials. ADK loads it when it loads the agent.
+- **`.env`** holds the model credentials. ADK loads it when it loads the agent,
+  before it imports any of the package's code.
 - **`.gitignore`** keeps `.env` and `.adk/` out of git. `.adk/` is where the ADK
   CLI (`adk web`, `adk run`) keeps local sessions and artifacts between restarts.
+
+Watch the CLI load the helpdesk package before you build it. One question to
+settle first: if `GOOGLE_API_KEY` is misspelled in `.env`, does `adk run` fail
+while it loads the agent, or later?
+
+<Simulation id="adk-cli-load-flow" />
+
+Loading only reads files: `.env` into the environment, then the package and
+`agent.py` until a `root_agent` turns up. Nothing in that path checks a
+credential, so a bad key survives loading, survives the Runner, and surfaces at
+the first model call. Read an error by when it appears: "No root_agent found"
+is a loading problem, "No API key was provided" a credentials problem.
 
 ## Build and run it
 

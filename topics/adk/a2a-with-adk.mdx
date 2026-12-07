@@ -75,12 +75,20 @@ boundary in ADK.
 
 <Simulation id="a2a-vs-mcp-flow" />
 
-<Figure
-  src="/media/adk-a2a-boundary.svg"
-  alt="Two processes side by side. Left, the helpdesk on port 8000: the coordinator, a RemoteA2aAgent named hardware_orders, and the helpdesk session with user:department and user:last_ticket. Right, procurement on port 8001: the hardware_orders agent, its order_hardware tool, and its own session. Between them, crossing the boundary: a GET for the agent card, the message with the request text, and task status and results coming back. Listed as not crossing: session state, memory, tools, instructions and models."
-  caption="Only messages cross. Each side keeps its own session, tools and model."
-  width={720}
-/>
+The next simulation is the ADK side of the same boundary, with the helpdesk
+you will build below: the coordinator on port 8000 and procurement's
+hardware-ordering agent on port 8001. The helpdesk session holds
+`user:department = Finance`. Predict what procurement's instruction renders for
+it, then step through the call and the refused card at the end.
+
+<Simulation id="a2a-remote-call-flow" />
+
+Only messages crossed: the card on the way out, the request text, and task
+updates on the way back. Procurement's agent and tool ran in its own process,
+with its own empty session, so the department never reached it. The card is
+also what ADK checks before it sends anything: a card fetched from one origin
+that points at another is refused. **Explain it:** procurement needs the
+employee's department to pick the cost centre. Where should it come from?
 
 ## Build both sides
 

@@ -435,6 +435,19 @@ workflow ([chapter 6](/topics/adk/graph-workflows/)) each tool node can carry it
 </Step>
 </Steps>
 
+Step through the three outcomes of one `lookup_ticket` call: a ticket that isn't
+there, one that is, and a service that times out. Before the timeout step,
+commit to an answer: under `RetryConfig(max_attempts=3)`, does ADK rerun only the
+tool call, or more?
+
+<Simulation id="tool-call-retry-flow" />
+
+The retry arrow does not go back to the tool. It goes back to the agent node,
+and the next arrow is a new request to the model. That is the cost of a retry
+(a model call per attempt, four in the lesson's run) and its danger: whatever
+the tool did before it raised happens again on the next attempt, which is why
+`exceptions` should name only errors a second try can fix.
+
 **Run it yourself.** Part 1 of the chapter 3
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-02-tools.ipynb)
 builds these tools, prints their declarations and runs the retry, with a Gemini

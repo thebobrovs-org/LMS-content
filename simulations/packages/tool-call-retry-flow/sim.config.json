@@ -1,0 +1,12 @@
+{
+  "id": "tool-call-retry-flow",
+  "title": "A tool call that times out, with and without RetryConfig",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-retry-reruns-turn",
+      "hint": "Predict what ADK runs again when lookup_ticket raises under a RetryConfig, then step to Retry: the agent node reruns the whole turn, so the model is called again and asks for the tool again."
+    }
+  ]
+}
