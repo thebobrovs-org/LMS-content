@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="A test pyramid for an ADK agent. The wide base is unit tests of tools, callbacks, plugins and workflow routers: no model, milliseconds, run on every commit. The middle layer is stubbed-model runs and conformance replays: the whole agent runs against scripted or recorded model responses, in seconds, on every pull request. The narrow top is evals with adk eval: a real model, minutes and API cost, run on pull requests that change prompts, models or tools, and before a release.">
+  <rect width="760" height="400" fill="#ffffff"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380" y="30" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Test the code as code; save the model for evals</text>
+
+    <polygon points="260,70 360,70 410,150 210,150" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <text x="310" y="104" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Evals</text>
+    <text x="310" y="124" text-anchor="middle" font-size="11.5" fill="#334155">adk eval, real model</text>
+
+    <polygon points="208,156 412,156 466,246 154,246" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="310" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Whole-agent replays</text>
+    <text x="310" y="212" text-anchor="middle" font-size="11.5" fill="#334155">stubbed model, conformance</text>
+
+    <polygon points="150,252 470,252 530,352 90,352" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="310" y="292" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Unit tests</text>
+    <text x="310" y="312" text-anchor="middle" font-size="11.5" fill="#334155">tools, callbacks, plugins, routers</text>
+
+    <g font-size="11.5" fill="#334155">
+      <text x="440" y="96" font-weight="600" fill="#0f172a">Minutes, API cost, varies run to run</text>
+      <text x="440" y="114">Prompt, model or tool changes; before a release</text>
+      <text x="490" y="190" font-weight="600" fill="#0f172a">Seconds, no API key</text>
+      <text x="490" y="208">Every pull request</text>
+      <text x="550" y="290" font-weight="600" fill="#0f172a">Milliseconds, no model</text>
+      <text x="550" y="308">Every commit</text>
+    </g>
+    <text x="380" y="384" text-anchor="middle" font-size="11.5" fill="#475569">A bug a lower layer can catch should never be found first by a higher one.</text>
+  </g>
+</svg>

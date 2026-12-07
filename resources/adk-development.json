@@ -236,5 +236,47 @@
     "title": "Codelab: ADK and A2A on Agent Runtime",
     "url": "https://codelabs.developers.google.com/adk-a2a-agent-runtime",
     "note": "Optional extra practice on A2A between ADK agents, hosted on Agent Runtime. Agent Runtime is a Google Cloud service, so this needs a Google Cloud project with billing."
+  },
+  {
+    "type": "link",
+    "topic": "adk/testing-agents",
+    "title": "ADK docs: Why evaluate agents (conformance testing)",
+    "url": "https://adk.dev/evaluate/",
+    "note": "The official page for spec.yaml, adk conformance record and adk conformance test. Remember the replay plugin this lesson adds. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/testing-agents",
+    "title": "pytest-asyncio documentation",
+    "url": "https://pytest-asyncio.readthedocs.io/en/latest/",
+    "note": "How async tests, fixtures and asyncio_mode work, for the stubbed-model tests. Reference."
+  },
+  {
+    "type": "link",
+    "topic": "adk/adk-eval",
+    "title": "ADK docs: Evaluation criteria",
+    "url": "https://adk.dev/evaluate/criteria/",
+    "note": "Every built-in criterion with its config, when to use it and how to read the score. Reference."
+  },
+  {
+    "type": "link",
+    "topic": "adk/adk-eval",
+    "title": "ADK docs: Why evaluate agents",
+    "url": "https://adk.dev/evaluate/",
+    "note": "Test files, evalsets, the dev UI's Eval tab, adk eval and AgentEvaluator. About 20 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/user-simulation-and-rubrics",
+    "title": "ADK docs: User simulation",
+    "url": "https://adk.dev/evaluate/user-sim/",
+    "note": "Conversation scenarios, pre-built and custom personas, and the simulator config. About 15 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/user-simulation-and-rubrics",
+    "title": "ADK docs: Custom metrics",
+    "url": "https://adk.dev/evaluate/custom_metrics/",
+    "note": "Write a code metric and register it in the eval config. About 10 min."
   }
 ]

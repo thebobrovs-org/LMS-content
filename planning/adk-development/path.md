@@ -122,9 +122,9 @@ and this path links to it for the "which and why"); not low-code agents
 
 | ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
 |---|---|---|---|---|
-| 6.1 | `testing-agents` | Unit-test tools and callbacks without a model, and catch regressions with recorded conformance baselines. | — | figure ★ |
-| 6.2 | `adk-eval` | Write test files and evalsets, pick trajectory and response criteria with thresholds, and run `adk eval` in CI. | agent-eval-datasets, agent-eval-criteria | reuse sim `trajectory-match-explorer` ★ |
-| 6.3 | `user-simulation-and-rubrics` | Evaluate multi-turn behaviour with a simulated user and rubric criteria, and read the efficiency metrics. | agent-eval-criteria | reuse sim `eval-case-explorer` ★ |
+| 6.1 | `testing-agents` | Unit-test tools and callbacks without a model, and catch regressions with recorded conformance baselines. | — | figure ★ · published |
+| 6.2 | `adk-eval` | Write test files and evalsets, pick trajectory and response criteria with thresholds, and run `adk eval` in CI. | agent-eval-datasets, agent-eval-criteria | reuse sim `trajectory-match-explorer` ★ · published |
+| 6.3 | `user-simulation-and-rubrics` | Evaluate multi-turn behaviour with a simulated user and rubric criteria, and read the efficiency metrics. | agent-eval-criteria | reuse sim `eval-case-explorer` ★ · published |
 
 ### Ch 7 · Ship and operate (L400, needs Google Cloud)
 

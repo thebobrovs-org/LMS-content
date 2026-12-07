@@ -227,5 +227,38 @@
   },
   "remote agent": {
     "definition": "An agent that runs in another service and is reached over the network, in ADK through RemoteA2aAgent. It sees only the messages sent to it, never the caller's session state, tools or history."
+  },
+  "stubbed model": {
+    "definition": "A fake model that returns scripted responses, so a test runs the real agent (tools, callbacks, Runner) deterministically, without an API key. In ADK it is a BaseLlm subclass that overrides generate_content_async."
+  },
+  "conformance test": {
+    "definition": "An ADK test that replays a recorded baseline (model responses, events and the final session) and fails when the agent's model requests, events or session differ from it. Recorded and replayed with adk conformance against a running adk web.",
+    "href": "https://adk.dev/evaluate/",
+    "linkLabel": "ADK evaluation"
+  },
+  "golden dataset": {
+    "definition": "A curated, fixed set of inputs with the outputs you would accept (for an agent, the expected tool calls as well as the expected reply), run on every version so results can be compared."
+  },
+  "evalset": {
+    "definition": "An ADK file (.evalset.json) of eval cases, each a session with its own id, initial state and expected tool calls and responses, or a conversation scenario for user simulation. adk eval and the dev UI's Eval tab run it.",
+    "href": "https://adk.dev/evaluate/",
+    "linkLabel": "ADK evaluation"
+  },
+  "tool trajectory score": {
+    "definition": "tool_trajectory_avg_score: the ADK criterion that gives each turn 1.0 if its tool calls match the expected ones (EXACT, IN_ORDER or ANY_ORDER) and 0.0 if not, averaged over the turns. Its default threshold is 1.0."
+  },
+  "user simulation": {
+    "definition": "An evaluation mode in which a model plays the user, generating each user turn from a starting prompt, a conversation plan and optionally a persona, so the agent is tested on conversations nobody scripted.",
+    "href": "https://adk.dev/evaluate/user-sim/",
+    "linkLabel": "ADK user simulation"
+  },
+  "rubric": {
+    "definition": "A written, checkable statement about a good response or tool use that an LLM judge marks as met or not. ADK's rubric-based criteria score the share of rubrics met."
+  },
+  "multi-turn criteria": {
+    "definition": "ADK criteria that judge a whole conversation rather than one turn: multi_turn_task_success_v1, multi_turn_trajectory_quality_v1 and multi_turn_tool_use_quality_v1. They call the Vertex AI evaluation service."
+  },
+  "efficiency criteria": {
+    "definition": "ADK's tool_call_count_v1, inference_call_count_v1, token_usage_v1 and invocation_duration_v1: reported for every eval run, always with status INFORMATIONAL, never passing or failing a case. Compare them across runs."
   }
 }

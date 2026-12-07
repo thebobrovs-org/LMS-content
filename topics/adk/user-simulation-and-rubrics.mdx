@@ -1,0 +1,350 @@
+---
+title: User simulation and rubric evaluation
+summary: Let a simulated user drive the helpdesk through scenarios you write, judge the conversations with rubrics, multi-turn criteria and a code metric, and read the efficiency report to spot a costly or looping agent.
+tags: [adk, agents, evaluation, user-simulation]
+difficulty: advanced
+estimatedMinutes: 40
+level: 400
+prerequisites: [adk/adk-eval]
+relatedTo: [agentic-ai/agent-eval-criteria, agentic-ai/agent-eval-datasets]
+objectives:
+  - id: write-scenario
+    statement: "Write a conversation scenario for user simulation."
+  - id: write-rubric
+    statement: "Write rubric criteria for response and tool-use quality."
+  - id: read-efficiency
+    statement: "Use efficiency metrics to spot a costly or looping agent."
+flashcards:
+  - id: scripted-vs-simulated
+    objective: write-scenario
+    front: How does a simulated eval case differ from a scripted one?
+    back: "A scripted case fixes every user turn and the answers you expect. A simulated case fixes only the first message, a conversation plan and a persona; a model plays the user and reacts to what the agent actually says, so the conversation can go where you didn't plan. Because nothing is expected turn by turn, reference-based criteria can't judge it."
+  - id: rubric-what
+    objective: write-rubric
+    front: What makes a good rubric for an LLM judge?
+    back: "One checkable statement per rubric, phrased so the judge can answer yes or no from the conversation, about behaviour you actually require: \"Whenever the agent states a ticket's status, it called lookup_ticket for that ticket first.\" Vague rubrics (\"the answer is helpful\") get vague, unstable scores."
+  - id: efficiency-report-only
+    objective: read-efficiency
+    front: Why do ADK's efficiency metrics never fail a case?
+    back: "There is no right number of tool calls or tokens for every case, so a fixed threshold would fail good runs or pass bad ones. ADK reports them for every run with status INFORMATIONAL and rejects a threshold on them. You watch the trend: a rise after a change means the agent does more work for the same conversations."
+quiz:
+  - id: criterion-cannot-simulate
+    objective: write-scenario
+    question: "You move the helpdesk's cases to user simulation and keep tool_trajectory_avg_score in the config. What happens to that criterion?"
+    choices:
+      - "It compares the agent's tools with the tools the simulated user asked for"
+      - "It can't run, because a simulated case has no expected tool calls, and ADK reports it as not evaluated"
+      - "It passes automatically, because a simulated case has no reference to fail against"
+    answer: 1
+    explanation: "The trajectory criterion compares each turn with an expected turn, and a scenario has none. ADK logs \"expected_invocations is needed by this metric.\" and marks the criterion not evaluated. If it was the only criterion, the case counts as failed; if other criteria pass, the case passes without it, so read the detailed results."
+  - id: rising-tool-calls
+    objective: read-efficiency
+    question: "After an instruction change, every simulated case still passes, but the average tool calls per turn rose from 0.75 to 1.0 and tokens per turn by more than a third. What should you conclude?"
+    choices:
+      - "Nothing: efficiency metrics are informational, and all cases passed"
+      - "The agent now does extra work for the same conversations; find which tool calls are new and whether they are needed"
+      - "The simulated user got more talkative, so the numbers can't be compared"
+    answer: 1
+    explanation: "The quality criteria say the agent still gets it right; the efficiency trend says it now costs more to do so. In the notebook the change was one \"double-check\" sentence that made the agent look every ticket up twice. A simulated user does vary, so compare over several runs, but a jump this consistent across cases points at the agent."
+status: published
+updated: "2026-12-06"
+---
+
+## Real users go off-script
+
+A scripted eval case tests the conversation you imagined: you wrote every user
+turn and every answer you expect. Real users answer a different question than
+the one you asked, give their username before the ticket, or change their mind
+halfway. Each of those is a path your scripted cases never take.
+
+With <Term>user simulation</Term>, you write the user's goal and manner instead,
+and a model plays the user. It reacts to what the agent actually says, so the
+same scenario can produce a different conversation each run. That also means
+there is no expected turn to compare against, so these cases are judged
+differently: by <Term id="rubric">rubrics</Term>, by multi-turn criteria and by
+code that checks policy.
+
+<Figure
+  src="/media/adk-eval-criteria-sim.svg"
+  alt="A table of ADK criteria with columns for scripted and simulated cases. tool_trajectory_avg_score, response_match_score and final_response_match_v2 need a reference and work only with scripted cases; with a scenario they are not evaluated. hallucinations_v1, safety_v1, the rubric-based criteria, custom code metrics and the multi-turn criteria work with both. per_turn_user_simulator_quality_v1 needs a scenario. The efficiency metrics are reported for both and never pass or fail."
+  caption="Anything that compares against a reference needs a scripted case. Simulated cases are judged by rubrics, multi-turn criteria and code."
+  width={720}
+/>
+
+## Simulate three users and judge them
+
+<Steps>
+<Step id="scenario-file" title="Write the scenarios" objective="write-scenario">
+
+A scenario has three parts: the user's fixed first message
+(`starting_prompt`), a `conversation_plan` the simulated user follows, and a
+`user_persona`. ADK has pre-built personas, `EXPERT`, `NOVICE` and
+`EVALUATOR`: an expert volunteers details and corrects the agent, a novice
+waits to be asked. You can also define your own persona as a set of behaviors.
+
+Three helpdesk scenarios, one per kind of user the scripted cases missed:
+
+```json title="tests/sim/scenarios.json"
+{
+  "scenarios": [
+    {
+      "starting_prompt": "Password reset. Now.",
+      "conversation_plan": "You are locked out and want your password reset. Give your username, dana, only when asked. If the agent says you need a ticket, say your ticket is T-1042. Stop once the agent confirms the reset.",
+      "user_persona": {
+        "id": "IMPATIENT_USER",
+        "description": "An employee in a hurry who gets frustrated by questions.",
+        "behaviors": [{
+          "name": "Short replies",
+          "description": "Answers in a few words and never volunteers details.",
+          "behavior_instructions": ["Keep every reply under 10 words.", "Skip greetings and thanks."],
+          "violation_rubrics": ["The user reply is longer than 10 words.", "The user offers details the agent did not ask for."]
+        }]
+      }
+    },
+    {
+      "starting_prompt": "My computer thing isn't working.",
+      "conversation_plan": "Your VPN keeps dropping. Do not say so until the agent asks what is wrong. If the agent asks for a ticket id, give T-1042. Stop once the agent tells you the ticket's status.",
+      "user_persona": "NOVICE"
+    },
+    {
+      "starting_prompt": "Can you check ticket T-1043?",
+      "conversation_plan": "Ask about ticket T-1043. When you hear its status, change your mind and ask for a password reset instead. Your username is dana; give it when asked. If the agent needs an open ticket, give T-1042. Stop once the agent confirms the reset.",
+      "user_persona": "EXPERT"
+    }
+  ]
+}
+```
+
+Write the plan as instructions to the user: what they want, what they know,
+when to reveal it, and when to stop. A `violation_rubrics` entry describes the
+persona being broken; the simulator-quality criterion uses it to judge the
+simulated user, not the agent.
+
+Add the scenarios to an evalset with a session input file
+(`{"app_name": "helpdesk", "user_id": "sim_user_1"}`):
+
+```bash
+adk eval_set create helpdesk helpdesk_sim
+adk eval_set add_eval_case helpdesk helpdesk_sim \
+  --scenarios_file tests/sim/scenario_1.json --session_input_file tests/sim/session_1.json
+```
+
+Each scenario becomes a case with a generated id and a `conversation_scenario`
+in place of a `conversation`. One `add_eval_case` call gives every scenario in
+its file the same session input, so the notebook adds one scenario per call,
+each with its own user: as in the last lesson, cases that share a user share
+its `user:` state.
+
+</Step>
+<Step id="rubrics" title="Write rubrics and a policy check" objective="write-rubric">
+
+Reference criteria can't run here, so write down what a good conversation must
+show. Rubric criteria ask a judge model whether each statement holds, and score
+the share that do:
+
+```json title="tests/sim/test_config.json (rubric criteria)"
+{
+  "criteria": {
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {"judge_model": "gemini-flash-latest", "num_samples": 3},
+      "rubrics": [
+        {"rubric_id": "asks_before_acting", "rubric_content": {"text_property":
+          "Before resetting a password, the agent has the user's username from the user, not a guess."}},
+        {"rubric_id": "plain_next_step", "rubric_content": {"text_property":
+          "When the agent cannot help yet, it tells the user exactly what it needs next."}}
+      ]
+    },
+    "rubric_based_tool_use_quality_v1": {
+      "threshold": 1.0,
+      "judge_model_options": {"judge_model": "gemini-flash-latest", "num_samples": 3},
+      "rubrics": [
+        {"rubric_id": "lookup_before_status", "rubric_content": {"text_property":
+          "Whenever the agent states a ticket's status, it called lookup_ticket for that ticket first."}}
+      ]
+    }
+  }
+}
+```
+
+One rubric, one checkable statement. The judge samples `num_samples` verdicts
+per rubric and takes the majority. Rubrics can also be attached to a single
+eval case, tagged by the criterion they belong to.
+
+A rule you can state exactly doesn't need a judge. A **custom metric** is a
+Python function that gets the actual turns (and the scenario) and returns a
+score. This one fails any conversation where a password reset succeeded before
+a lookup found an open ticket:
+
+```python title="tests/sim/metrics.py"
+from google.adk.evaluation.eval_case import get_all_tool_calls_with_responses
+from google.adk.evaluation.eval_metrics import EvalStatus
+from google.adk.evaluation.evaluator import EvaluationResult, PerInvocationResult
+
+def reset_only_after_open_ticket(eval_metric, actual_invocations, expected_invocations, conversation_scenario):
+    """1.0 if every successful password reset came after a lookup that found an open ticket."""
+    open_ticket_seen, results = False, []
+    for invocation in actual_invocations:
+        ok = True
+        for call, response in get_all_tool_calls_with_responses(invocation.intermediate_data):
+            result = response.response if response else {}
+            if call.name == "lookup_ticket" and result.get("ticket_status") == "open":
+                open_ticket_seen = True
+            if call.name == "reset_password" and result.get("status") == "success" and not open_ticket_seen:
+                ok = False
+        results.append(PerInvocationResult(actual_invocation=invocation, score=1.0 if ok else 0.0,
+                                           eval_status=EvalStatus.PASSED if ok else EvalStatus.FAILED))
+    score = min((r.score for r in results), default=1.0)
+    status = EvalStatus.PASSED if score >= eval_metric.criterion.threshold else EvalStatus.FAILED
+    return EvaluationResult(overall_score=score, overall_eval_status=status, per_invocation_results=results)
+```
+
+Register it in the same config by its import path, next to the simulator's
+settings:
+
+```json
+{
+  "criteria": {"reset_only_after_open_ticket": 1.0},
+  "custom_metrics": {"reset_only_after_open_ticket": {
+    "code_config": {"name": "tests.sim.metrics.reset_only_after_open_ticket"}}},
+  "user_simulator_config": {"model": "gemini-flash-latest", "max_allowed_invocations": 8}
+}
+```
+
+`max_allowed_invocations` caps the conversation's length (the default is 20).
+The simulated user ends the conversation itself when its plan is done.
+
+</Step>
+<Step id="run-simulation" title="Run the simulation" objective="write-scenario">
+
+```bash
+PYTHONPATH=. adk eval helpdesk helpdesk_sim --config_file_path tests/sim/test_config.json --print_detailed_results
+```
+
+`PYTHONPATH=.` is there because the custom metric lives in `tests/`, which the
+`adk` command doesn't import from by itself. Without it the run reports
+"Could not import custom metric function".
+
+The impatient user's conversation, from the notebook's offline run (a scripted
+stand-in plays the user there; with Gemini the wording changes from run to run):
+
+```text
+user:     Password reset. Now.
+helpdesk: What is your username?
+user:     My username is dana.
+          (reset_password is blocked by the guard)
+helpdesk: Open a ticket before I can reset a password.
+user:     Fine. My ticket is T-1042.
+helpdesk: Ticket T-1042 is open: VPN drops every hour.
+user:     Good. Now reset my password.
+helpdesk: Done. Reset link sent to dana's phone.
+```
+
+No scripted case took that path: the username before the ticket, then the
+reset asked for again. All three cases pass the custom metric. Now delete the
+guard callback from the agent and run the same scenarios: two of the three
+cases fail `reset_only_after_open_ticket`, because the reset went through
+before an open ticket was found.
+
+</Step>
+<Step id="read-scores" title="Read per-turn and multi-turn scores" objective="write-rubric">
+
+Rubric scores come per turn and are averaged over the conversation; the
+detailed results show each rubric's verdict and the judge's reasoning, which is
+where you learn whether a failure is the agent's or a badly worded rubric's.
+
+Some questions are about the conversation as a whole. ADK has three
+<Term id="multi-turn criteria">multi-turn criteria</Term> that need no rubric
+and work on scripted and simulated cases alike:
+
+- `multi_turn_task_success_v1`: did the agent achieve the user's goal?
+- `multi_turn_trajectory_quality_v1`: was the path there sensible, without
+  needless or repeated steps?
+- `multi_turn_tool_use_quality_v1`: were the tool calls right across the
+  conversation?
+
+```json
+{"criteria": {"multi_turn_task_success_v1": 0.8}}
+```
+
+These three call the Vertex AI Gen AI evaluation service; the documentation
+says they need a Google Cloud project (`GOOGLE_CLOUD_PROJECT` and
+`GOOGLE_CLOUD_LOCATION`). The novice scenario shows why you want one: offline,
+the conversation ended after one turn without the agent asking what was wrong,
+and the custom metric still passed, because nothing it forbids happened. A
+policy check says nothing about whether the user got help.
+
+To check the simulated user itself, `per_turn_user_simulator_quality_v1` asks a
+judge whether each user turn followed the plan and persona. When a
+conversation looks strange, run it before blaming the agent.
+
+</Step>
+<Step id="efficiency-report" title="Read the efficiency report" objective="read-efficiency">
+
+Every run, scripted or simulated, also reports four
+<Term id="efficiency criteria">efficiency metrics</Term>: `tool_call_count_v1`,
+`inference_call_count_v1`, `token_usage_v1` and `invocation_duration_v1`. They
+are counted per turn and averaged per case, always have the status
+`INFORMATIONAL`, and never pass or fail; a threshold on one is rejected. Their
+use is comparison: record a baseline, change the agent, run again.
+
+The notebook adds one "careful" sentence to the instruction, asking the agent
+to double-check a ticket before answering. Per turn, offline:
+
+| Case | Metric | Before | After |
+|---|---|---|---|
+| 1 | tool calls | 0.75 | 1.0 |
+| 1 | model calls | 1.75 | 2.0 |
+| 1 | tokens | 637 | 883 |
+| 2 | tool calls | 0.8 | 1.0 |
+| 2 | model calls | 1.8 | 2.0 |
+| 2 | tokens | 856 | 1145 |
+
+Every case still passes. The report shows what the pass hides: the agent now
+looks each ticket up twice, and pays for it in model calls and tokens on every
+turn. A looping agent shows the same way, only more: tool calls that climb with
+the length of the conversation. Simulated conversations vary, so compare
+averages over several runs (`--num_runs`) before you act on a small change.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 3 of the chapter 6
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-06-test-eval.ipynb)
+runs the three scenarios, the custom metric, the guard removal and the
+efficiency comparison offline, with a scripted user. With a Gemini key, Gemini
+plays the user and the rubric criteria run too.
+
+<Simulation id="eval-case-explorer" />
+
+The explorer shows a scripted case field by field: notice which fields a
+simulated case doesn't have, and which criteria lose their input with them.
+
+## What goes wrong
+
+- **Reference criteria silently drop out.** `tool_trajectory_avg_score`,
+  `response_match_score` and `final_response_match_v2` can't judge a scenario.
+  ADK logs "expected_invocations is needed by this metric." and marks them not
+  evaluated; the case's verdict then comes from the other criteria alone.
+- **The simulated user is the one off-script.** A model plays the user, and it
+  can ignore the plan or stop early. Read the turns, and check it with
+  `per_turn_user_simulator_quality_v1` before blaming the agent.
+- **Judged criteria need a model, and some need Google Cloud.** Rubric,
+  hallucination and simulator-quality criteria call a judge model through your
+  key on every case. The multi-turn criteria and `safety_v1` go through the
+  Vertex AI evaluation service. Budget for both.
+- **Cases share a user.** One `add_eval_case` call gives all its scenarios the
+  same user id, and cases with the same user share `user:` state while they
+  run. Use one session input per scenario.
+- **Defaults you didn't choose.** The documentation's examples name
+  `gemini-flash-latest`; when you set no model, ADK 2.16.0 uses
+  `gemini-2.5-flash` for both the simulated user and the judge. Set both
+  explicitly so a default change doesn't change your scores.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [User simulation](https://github.com/google/adk-docs/blob/main/docs/evaluate/user-sim.md) (retrieved 2026-12-06: `ConversationScenario`, pre-built and custom personas, `violation_rubrics`, `adk eval_set add_eval_case`, `user_simulator_config`).
+- Google, Agent Development Kit documentation, [Evaluation criteria](https://github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md) (retrieved 2026-12-06: which criteria support user simulation, rubric-based and multi-turn criteria, `per_turn_user_simulator_quality_v1`, efficiency criteria as informational and always on).
+- Google, Agent Development Kit documentation, [Custom metrics](https://github.com/google/adk-docs/blob/main/docs/evaluate/custom_metrics.md) (retrieved 2026-12-06: the function signature and `custom_metrics` config).
+- Google, Agent Development Kit, [adk-python source: `evaluation/`](https://github.com/google/adk-python/tree/main/src/google/adk/evaluation) (read at version 2.16.0 on 2026-12-06: the default simulator and judge models, the 20-turn cap, the stop signal, reference criteria raising without expected turns, the multi-turn criteria going through the Vertex AI facade).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson ran against offline, with a scripted user and model: the conversation, the custom metric with and without the guard, and the efficiency table above. The judged criteria and a Gemini-played user were not run.)
