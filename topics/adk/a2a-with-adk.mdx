@@ -18,7 +18,7 @@ flashcards:
   - id: sub-agent-vs-remote
     objective: consume-a2a
     front: How is a remote A2A agent different from an ordinary sub-agent?
-    back: "A sub-agent runs in your process and reads your session. A remote agent (`RemoteA2aAgent`) is a client for an agent running somewhere else: ADK sends it messages over HTTP and turns its replies into events. It has its own session, state, tools and model, which you never see."
+    back: "A sub-agent runs in your process, in your session. A remote agent (`RemoteA2aAgent`) is a client for an agent running somewhere else: ADK sends it messages over HTTP and turns its replies into events. It has its own session, state, tools and model, which you never see."
   - id: card-is-contract
     objective: expose-a2a
     front: What does an A2A agent card tell a client?
@@ -32,31 +32,31 @@ quiz:
     objective: a2a-boundary
     question: "Procurement runs its own hardware-ordering agent, deployed and released on its own schedule. How should the helpdesk use it?"
     choices:
+      - "Call it over A2A as a RemoteA2aAgent, through procurement's agent card"
       - "Import procurement's agent module and add it to the coordinator's sub_agents"
-      - "Call it over A2A as a RemoteA2aAgent, using the agent card procurement publishes"
-      - "Copy its instruction and tools into a new local sub-agent"
-    answer: 1
+      - "Copy its instruction and tools into a new local sub-agent you maintain"
+    answer: 0
     explanation: "An agent another team owns and deploys belongs behind a network boundary, where its card is the contract and each side can change its internals without breaking the other. Importing the module couples two release schedules and two sets of credentials into one process; copying it forks the code. In-process sub-agents and AgentTools are for specialists you own."
   - id: missing-user-state
     objective: a2a-boundary
     question: "The helpdesk session has user:department = \"Finance\". The remote hardware_orders agent's instruction says \"department {user:department?}\", and it renders as \"department \" with nothing after it. Why?"
     choices:
       - "It is a bug: RemoteA2aAgent should copy user: keys into the remote session"
-      - "It is expected: only the message crosses, and the remote agent has its own, empty session state"
-      - "The remote agent needs output_key set before it can read state"
-    answer: 1
-    explanation: "A2A sends messages, not sessions. The remote agent runs in another process with its own session service, where user:department was never set, so the optional placeholder renders empty. If procurement needs the department, the helpdesk must say it in the request (or send it as request metadata), and procurement decides whether to trust it."
+      - "The remote agent needs output_key set before it can read any state"
+      - "Only the message crosses; the remote session has its own, empty state"
+    answer: 2
+    explanation: "This is expected: A2A sends messages, not sessions. The remote agent runs in another process with its own session service, where user:department was never set, so the optional placeholder renders empty. If procurement needs the department, the helpdesk must say it in the request (or send it as request metadata), and procurement decides whether to trust it."
   - id: same-origin
     objective: consume-a2a
     question: "The procurement server's card advertises http://localhost:8001. The helpdesk points RemoteA2aAgent at http://127.0.0.1:8001/.well-known/agent-card.json, and the transfer fails with \"Agent card RPC URL must have the same origin as the location the card was fetched from\". What is the fix?"
     choices:
-      - "Fetch the card from the origin it advertises (http://localhost:8001), or have the server advertise the host clients use"
-      - "Disable TLS verification on the client so the origins match"
+      - "Disable TLS verification on the client so that the two origins match"
+      - "Fetch the card from http://localhost:8001, the origin the card advertises"
       - "Add the remote agent to the coordinator's tools instead of its sub_agents"
-    answer: 0
-    explanation: "ADK refuses a card whose RPC URL is on a different origin from where the card was fetched, so a card cannot redirect your messages to some other server. localhost and 127.0.0.1 are different origins even on one machine. Fetch the card from the advertised origin, or pass the host and port clients really use to to_a2a (in production, the service's public URL). TLS has nothing to do with it."
+    answer: 1
+    explanation: "ADK refuses a card whose RPC URL is on a different origin from where the card was fetched, so a card cannot redirect your messages to some other server. localhost and 127.0.0.1 are different origins even on one machine. Fetch the card from the advertised origin, or have the server advertise the host and port clients really use. In production that is the service's public https URL: pass protocol=\"https\" (and port 443) to to_a2a, because RemoteA2aAgent accepts a plain http RPC URL only on a loopback host. Disabling TLS verification changes neither origin."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## When the specialist belongs to someone else
@@ -69,8 +69,9 @@ call it across a network boundary, and <Term id="a2a">A2A</Term> (Agent2Agent) i
 the protocol for that boundary.
 
 [A2A and MCP](/topics/agentic-ai/a2a-and-mcp/) covers when to use A2A and how it
-differs from MCP. Step through it again here if you need the recap; this lesson
-then builds both sides of the boundary in ADK.
+differs from MCP. The simulation below recaps that difference; skip it if you
+have done the Architect lesson. This lesson then builds both sides of the
+boundary in ADK.
 
 <Simulation id="a2a-vs-mcp-flow" />
 
@@ -87,7 +88,10 @@ then builds both sides of the boundary in ADK.
 <Step id="expose-agent" title="Expose the hardware-ordering agent" objective="expose-a2a">
 
 Procurement's agent is an ordinary ADK agent in its own package. `to_a2a` wraps
-it in a Starlette app that speaks A2A and serves an agent card. This side needs
+it in a Starlette app that speaks A2A and serves an
+<Term id="agent card">agent card</Term>: a JSON description of the agent at a
+well-known URL, which clients read to learn what it does and where to send
+messages. This side needs
 the A2A extra: `pip install "google-adk[a2a]==2.16.0"`.
 
 ```python title="procurement/agent.py"
@@ -132,8 +136,11 @@ uvicorn procurement.agent:a2a_app --host localhost --port 8001
 ```
 
 `to_a2a` does not open a port itself. Its `port` (and `host`, default
-`localhost`) only build the URL written into the card, so they must match where
-you really serve it. If you don't pass a `runner`, it creates one with in-memory
+`localhost`, and `protocol`, default `http`) only build the URL written into the
+card, so they must match where you really serve it. A plain `http` URL is fine
+here because `localhost` is a loopback host; `RemoteA2aAgent` refuses an `http`
+card or RPC URL on any other host, so a deployed card needs `protocol="https"`
+and the public host and port (usually 443). If you don't pass a `runner`, it creates one with in-memory
 session, artifact and memory services, which is fine on a laptop and wrong for a
 deployed service (chapter 7). The alternative, `adk api_server --a2a`, serves
 every agent folder that contains an `agent.json` card you write yourself, next to
@@ -195,7 +202,8 @@ curl http://localhost:8001/.well-known/agent-card.json
 ADK built it from the agent: the name and description, one skill for the agent
 and one per tool (from the docstring), and the endpoint. This shape is A2A
 protocol 1.0, from the `a2a-sdk` 1.x that `google-adk[a2a]==2.16.0` installs;
-older examples on the web show a `url` field and `protocolVersion` 0.2.x. ADK
+older examples on the web show a `url` field and a `protocolVersion` of 0.2.x
+or 0.3.0. ADK
 works with both SDK lines. To control exactly what you publish, pass your own
 `AgentCard` (or a JSON file) as `agent_card=`.
 
@@ -218,13 +226,14 @@ coordinator = coordinator.clone(update={"sub_agents": [accounts.clone(), hardwar
 ```
 
 `AGENT_CARD_WELL_KNOWN_PATH` is `/.well-known/agent-card.json`. The coordinator
-routes to it by its description, exactly as in the first lesson. Create a session
-that holds two `user:` values, to see whether they cross, and ask for a dock with
-the `ask` helper from the first lesson:
+routes to it by its description, exactly as in
+[Sub-agents and AgentTools](/topics/adk/sub-agents-and-agent-tools/). Create a
+session that holds two `user:` values, to see whether they cross, and ask for a
+dock with the `ask` helper from that lesson:
 
 ```python
-runner = Runner(app_name="helpdesk_app", agent=coordinator, session_service=session_service)
-session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1",
+runner = Runner(app_name="helpdesk", agent=coordinator, session_service=session_service)
+session = await session_service.create_session(app_name="helpdesk", user_id="u_1",
                                                state={"user:department": "Finance", "user:last_ticket": "T-1042"})
 await ask(runner, session, "I need a USB-C dock for my desk")
 ```
@@ -256,7 +265,8 @@ context id, request and response. The remote side streams its tool call and
 result as updates, so you see them, but they ran there. The final text arrives
 twice: once in a status message and once as the task's artifact, its result.
 
-Look at `quantity: 1.0` and `eta_days: 3.0`. The remote tool returned integers;
+(The order of the keys in those dicts can differ from run to run; the values
+don't.) Look at `quantity: 1.0` and `eta_days: 3.0`. The remote tool returned integers;
 they crossed as JSON numbers and came back as floats. Treat everything that
 crosses as serialized data, and validate it on arrival.
 
@@ -302,8 +312,8 @@ sides need an identity.
 
 - **On the server,** `to_a2a(security_schemes=..., default_skill_security=...)`
   only writes the schemes into the card; the ADK source says they are not
-  enforced by the Starlette app. Enforcement belongs in front of it: Agent
-  Runtime's or Cloud Run's IAM, or an API gateway (chapter 7).
+  enforced by the Starlette app. Enforcement belongs in front of it:
+  <Term id="agent runtime">Agent Runtime</Term>'s or Cloud Run's IAM, or an API gateway (chapter 7).
 - **On the client,** `RemoteA2aAgent` takes `auth_scheme` and `auth_credential`
   (the same types as authenticated tools in
   [chapter 2](/topics/adk/authenticated-tools/)) and attaches the credential to
@@ -328,8 +338,8 @@ from the coordinator.
   id="remote-tool-ran-where"
   objective="a2a-boundary"
   question="The helpdesk's event stream shows a hardware_orders event with CALL order_hardware. Where did order_hardware run?"
-  choices={["In the helpdesk process, because the call appears in its event stream", "In the procurement process; the helpdesk only received a status update describing it", "Nowhere: the event is a prediction the coordinator's model made"]}
-  answer={1}
+  choices={["In the procurement process; the helpdesk got an update about it", "In the helpdesk process, because the call appears in its event stream", "Nowhere: the event is a prediction the coordinator's model made"]}
+  answer={0}
   explanation="The tool belongs to the remote agent and ran in procurement's process, with procurement's credentials. The remote side streamed its progress as A2A updates, and RemoteA2aAgent turned them into events so you can trace them. The helpdesk never had the tool and could not have called it."
 />
 
@@ -340,6 +350,9 @@ from the coordinator.
   `http://127.0.0.1:8001`. ADK logs "Failed to resolve remote A2A agent" and the
   remote agent's event carries the error. Fetch the card from the advertised
   origin, or build the card with the host and port clients use.
+- **"Agent card RPC URL must use https, or http on a loopback host".** The card
+  was built with `to_a2a`'s default `protocol="http"` and a real host name. Build
+  it with `protocol="https"` and the public port.
 - **The card points at the wrong port.** `to_a2a(port=...)` must match uvicorn's
   `--port`; otherwise the card advertises an endpoint nobody listens on.
 - **Expecting shared state.** The remote agent can't read `user:` keys,

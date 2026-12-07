@@ -191,7 +191,7 @@
     "definition": "A design in which a person approves, corrects or supplies input for an agent's action before it takes effect."
   },
   "sub-agent": {
-    "definition": "An agent listed in another agent's sub_agents. The parent gets a transfer_to_agent tool for it, and once control moves the sub-agent answers the user directly and sees the shared conversation. An agent can have only one parent.",
+    "definition": "An agent listed in another agent's sub_agents. In the default chat mode the parent gets a transfer_to_agent tool for it, and once control moves the sub-agent answers the user directly and sees the shared conversation. An agent can have only one parent.",
     "href": "https://adk.dev/workflows/collaboration/",
     "linkLabel": "Agent collaboration in ADK"
   },
@@ -293,5 +293,10 @@
   },
   "service account": {
     "definition": "A Google Cloud identity for software rather than a person. A deployed agent calls models and Google APIs as its service account, with exactly the IAM roles granted to it."
+  },
+  "agent card": {
+    "definition": "The JSON description an A2A agent publishes, at /.well-known/agent-card.json: its name, description, endpoint URL, capabilities, skills and security schemes. ADK's to_a2a builds one from the agent; RemoteA2aAgent fetches it to learn where and how to send messages.",
+    "href": "https://a2a-protocol.org/latest/specification/",
+    "linkLabel": "A2A protocol specification"
   }
 }
