@@ -27,6 +27,10 @@ flashcards:
     objective: modify-calls
     front: What does returning a value from an after-callback do?
     back: "after_model_callback's LlmResponse replaces the model's reply, and after_tool_callback's dict replaces the tool's result before the model reads it. after_agent_callback is the exception: its Content is added as one more event after the agent's own; it cannot replace them."
+  - id: after-tool-after-skip
+    objective: short-circuit
+    front: A before_tool_callback returns a dict, so the tool is skipped. Does after_tool_callback still run?
+    back: "Yes. The before-callback's dict becomes the tool's result, and ADK runs after_tool_callback on it before yielding the function response event. A skipped model call is different: when before_model_callback returns an LlmResponse, after_model_callback does not run."
   - id: instruction-vs-callback
     objective: pick-callback
     front: Why does a rule like "no password reset without an open ticket" belong in a callback rather than the instruction?
@@ -79,7 +83,7 @@ quiz:
     answer: 2
     explanation: "Returning Content from before_agent_callback skips the agent's whole run and ends the invocation with that content as the agent's answer. Because the agent never ran, after_agent_callback does not run either, and nothing calls the model. In the notebook the session holds two events: the user's message and the notice."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## A request versus a guarantee
@@ -95,13 +99,6 @@ that ADK itself calls at a fixed point of every run, whatever the model decided.
 Rules that must hold go in callbacks. [ADK agents and tools](/topics/agentic-ai/adk-agents-and-tools/)
 introduced the six callbacks in one section; this lesson uses each of them on the
 helpdesk and shows exactly when they fire.
-
-<Figure
-  src="/media/adk-callback-chain.svg"
-  alt="The six ADK callbacks in the order they fire for a helpdesk turn with one tool call: before_agent; before_model, the first model call, after_model; the function call event; before_tool, the tool, after_tool; the function response event; before_model, the second model call, after_model; the final text event; after_agent. Each before callback can return a value that skips its step; each after callback can return a value that replaces the result, except after_agent, whose value is added as an extra event."
-  caption="Where the six callbacks fire in a turn with one tool call. Before-callbacks can veto their step; after-callbacks can replace its result."
-  width={700}
-/>
 
 | Callback | Runs | Receives | Return a value to |
 |---|---|---|---|
@@ -119,6 +116,36 @@ falls back to positional only when that fails, so keeping the parameter names in
 the table is safest. The two agent callbacks exist on every agent;
 the four model and tool callbacks are on `LlmAgent` (`Agent`), and a callback can
 be a plain `def` or an `async def`.
+
+### Try it: what does a returned value skip?
+
+The simulation draws one helpdesk turn: the user asks about T-1042 and the model
+calls `lookup_ticket` once. The agent's run is the outer frame; inside it, each
+model call and the tool call sit between their own before- and after-callbacks.
+Predict first: a teammate's `before_tool_callback` returns `{}` "to mean no
+objection". What happens to `lookup_ticket`? Then set `before_tool` to `{}` and
+step through the turn. Afterwards, try a value from `before_agent`, from
+`before_model` and from `after_agent`, and watch what each one leaves out.
+
+<Simulation id="callback-chain" />
+
+With every callback returning `None`, the numbers give the order: `before_agent`,
+then `before_model` and `after_model` around the first model call, then
+`before_tool` and `after_tool` around the tool, then the model callbacks again
+around the second call, and `after_agent` last. A value from a before-callback
+takes the place of its step, but how much it skips depends on the step. A
+`before_agent_callback`'s `Content` skips the whole run, `after_agent_callback`
+included. A `before_model_callback`'s `LlmResponse` skips the model call and its
+`after_model_callback`, and when the stand-in reply is text, the turn ends there.
+A `before_tool_callback`'s dict, `{}` included, skips only the tool:
+`after_tool_callback` still runs, on your dict, and the model reads it as the
+tool's result. `after_agent_callback` never replaces anything: its `Content`
+arrives as one more event after the agent's answer.
+
+**Explain it.** For each of the three before-callbacks, say which steps a
+returned value skips and what takes their place. Then say why a
+`before_tool_callback` that returns `{}` still hides the ticket from the model,
+and what it should return to let the tool run.
 
 ## Put the helpdesk's rules in code
 
@@ -358,7 +385,7 @@ runner = Runner(app_name="helpdesk", agent=traced, session_service=session_servi
 await ask("What's the status of T-1042?")
 ```
 
-The callbacks interleave with the events exactly as the figure shows:
+The callbacks interleave with the events exactly as the simulation shows:
 
 ```text
   [before_agent]
@@ -421,4 +448,4 @@ runs all five steps, with a Gemini API key or the offline stand-in model.
 - Google, Agent Development Kit documentation, [Callbacks](https://github.com/google/adk-docs/blob/main/docs/callbacks/index.md) (retrieved 2026-12-06: the six callbacks, `None` versus a returned object, what each before and after callback's value does, `after_agent_callback` appends).
 - Google, Agent Development Kit documentation, [Types of callbacks](https://github.com/google/adk-docs/blob/main/docs/callbacks/types-of-callbacks.md) (retrieved 2026-12-06: parameter names, agent callbacks on every agent and model and tool callbacks on `LlmAgent`, async callbacks and lists, `before_agent_callback` skips `after_agent_callback`, only `None` lets a tool run, non-dict tool results wrapped after the callback).
 - Google, Agent Development Kit documentation, [Design patterns and best practices for callbacks](https://github.com/google/adk-docs/blob/main/docs/callbacks/design-patterns-and-best-practices.md) (retrieved 2026-12-06: guardrail and skipping patterns; callbacks run inline, so avoid blocking work; make side effects idempotent).
-- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson's code was run against with a scripted model: the callback order for a one-tool turn, the guard's dict as the function response, the request edited but the session unchanged, `{}` skipping a tool, a skipped agent leaving two events, `**kwargs` callbacks, tool callback lists stopping on the first non-`None` value and model and agent callback lists on the first truthy one).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson's code was run against with a scripted model: the callback order for a one-tool turn, the guard's dict as the function response, the request edited but the session unchanged, `{}` skipping a tool while `after_tool_callback` still runs on it, a `before_model_callback` response skipping `after_model_callback`, a skipped agent leaving two events, an `after_agent_callback` value appended as an extra event, `**kwargs` callbacks, tool callback lists stopping on the first non-`None` value and model and agent callback lists on the first truthy one).
