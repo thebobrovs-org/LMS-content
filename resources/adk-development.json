@@ -26,5 +26,75 @@
     "title": "AI models for ADK agents",
     "url": "https://adk.dev/agents/models/",
     "note": "Every supported model provider and how to connect it: Gemini, Claude, LiteLLM, Ollama, vLLM and model routing."
+  },
+  {
+    "type": "link",
+    "topic": "adk/function-tools",
+    "title": "ADK function tools",
+    "url": "https://adk.dev/tools-custom/function-tools/",
+    "note": "The reference for function tools: parameters, return values, ToolContext, long-running tools and agents as tools."
+  },
+  {
+    "type": "link",
+    "topic": "adk/function-tools",
+    "title": "Retrying failed nodes",
+    "url": "https://adk.dev/graphs/retry/",
+    "note": "RetryConfig in ADK 2: which errors to retry, attempts and backoff. Read with this lesson's warning that a retry reruns the model call."
+  },
+  {
+    "type": "link",
+    "topic": "adk/built-in-and-openapi-tools",
+    "title": "Limitations for ADK tools",
+    "url": "https://adk.dev/tools/limitations/",
+    "note": "Which built-in tools can't be combined with others, and the AgentTool and bypass_multi_tools_limit workarounds."
+  },
+  {
+    "type": "link",
+    "topic": "adk/built-in-and-openapi-tools",
+    "title": "OpenAPI tools",
+    "url": "https://adk.dev/tools-custom/openapi-tools/",
+    "note": "How OpenAPIToolset turns a spec into tools, with authentication for every generated tool."
+  },
+  {
+    "type": "link",
+    "topic": "adk/mcp-toolsets",
+    "title": "Model Context Protocol tools in ADK",
+    "url": "https://adk.dev/tools-custom/mcp-tools/",
+    "note": "McpToolset over stdio and streamable HTTP, tool filters, authentication headers and the deployment rule for defining toolsets."
+  },
+  {
+    "type": "link",
+    "topic": "adk/mcp-toolsets",
+    "title": "Agent-exposed MCP server",
+    "url": "https://adk.dev/tools-custom/mcp-tools/agent-as-server/",
+    "note": "to_mcp_server for a whole agent, and a hand-written server for single ADK tools."
+  },
+  {
+    "type": "link",
+    "topic": "adk/authenticated-tools",
+    "title": "Authenticating with tools",
+    "url": "https://adk.dev/tools-custom/authentication/",
+    "note": "Auth schemes and credentials, service accounts and ID tokens, and the client side of the interactive OAuth flow. About 20 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/authenticated-tools",
+    "title": "Secret Manager for ADK",
+    "url": "https://adk.dev/integrations/secret-manager/",
+    "note": "Reading API keys and client secrets from Google Cloud Secret Manager. Needs a Google Cloud project."
+  },
+  {
+    "type": "link",
+    "topic": "adk/skills-for-adk-agents",
+    "title": "Skills for ADK agents",
+    "url": "https://adk.dev/skills/",
+    "note": "SkillToolset, the skill folder layout, the three loading levels and the validation rules."
+  },
+  {
+    "type": "link",
+    "topic": "adk/skills-for-adk-agents",
+    "title": "Agent Skills specification",
+    "url": "https://agentskills.io/specification",
+    "note": "The open format ADK skills follow, shared with coding agents."
   }
 ]
