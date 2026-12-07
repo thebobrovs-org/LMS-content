@@ -18,16 +18,18 @@
     ],
     "adk-cli-load-flow": [
       "adk/adk-project-anatomy"
+    ],
     "adk-deploy-pipeline-flow": [
       "adk/deploying-adk-agents"
     ],
     "adk-event-stream": [
       "adk/runner-and-events"
     ],
-    "adk-stack-layers-flow": [
-      "adk/what-adk-is-and-isnt"
     "adk-span-tree-flow": [
       "adk/tracing-adk-agents"
+    ],
+    "adk-stack-layers-flow": [
+      "adk/what-adk-is-and-isnt"
     ],
     "agent-credential-flow": [
       "agentic-ai/agent-identity-and-access"
@@ -74,15 +76,17 @@
     "capstone-architecture-explorer": [
       "agentic-ai/capstone-agent-design-review"
     ],
+    "capstone-replacement-flow": [
+      "adk/capstone-helpdesk-agent"
+    ],
     "compaction-trigger-flow": [
       "adk/context-compaction-and-caching"
+    ],
     "confirmation-resume-flow": [
       "adk/human-confirmation"
     ],
     "conformance-replay-flow": [
       "adk/testing-agents"
-    "capstone-replacement-flow": [
-      "adk/capstone-helpdesk-agent"
     ],
     "context-budget-explorer": [
       "adk/context-compaction-and-caching",
@@ -153,6 +157,7 @@
     ],
     "mcp-toolset-connect-flow": [
       "adk/mcp-toolsets"
+    ],
     "memory-recall-flow": [
       "adk/memory-services"
     ],
@@ -257,6 +262,7 @@
     ],
     "transfer-vs-call-flow": [
       "adk/sub-agents-and-agent-tools"
+    ],
     "user-sim-loop-flow": [
       "adk/user-simulation-and-rubrics"
     ],
