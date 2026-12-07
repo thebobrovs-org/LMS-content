@@ -1,0 +1,14 @@
+{
+  "id": "adk-event-stream",
+  "title": "One question, one event stream",
+  "version": "1.0.0",
+  "props": {
+    "streaming": { "type": "boolean", "default": true }
+  },
+  "checkpoints": [
+    {
+      "id": "observe-event-stream",
+      "hint": "Follow a streamed helpdesk turn to its final response: the Runner appends the function call, commits the state delta with the function response, forwards the partial chunks without storing them, and only the complete reply is final."
+    }
+  ]
+}
