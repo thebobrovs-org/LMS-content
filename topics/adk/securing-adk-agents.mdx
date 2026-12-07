@@ -360,6 +360,41 @@ resource (one secret, one bucket) rather than the project. The person deploying
 needs the Service Account User role on this account. On Cloud Run the same idea
 is `-- --service-account=$SA` after the ADK flags.
 
+**Or give the agent an identity of its own.** A service account is still a
+shared kind of principal: anyone allowed to act as it, or to deploy another agent
+with it, gets its roles. <Term id="agent identity">Agent Identity</Term>, in
+Preview on Agent Runtime and Cloud Run, gives one agent instance its own
+principal, with certificates and tokens bound to it, and audit logs that name
+the agent. Turn it on with the deploy config instead of `--service_account`:
+
+```bash
+echo '{ "identity_type": "AGENT_IDENTITY" }' > helpdesk/.agent_engine_config.json
+adk deploy agent_engine --project=$PROJECT --region=$REGION --display_name=helpdesk helpdesk
+IDENTITY=$(gcloud ai reasoning-engines describe $ENGINE_ID --project=$PROJECT \
+  --location=$REGION --format="value(spec.effectiveIdentity)")
+gcloud secrets add-iam-policy-binding ticket-api-key --project=$PROJECT \
+  --member="principal://$IDENTITY" --role=roles/secretmanager.secretAccessor
+```
+
+`$ENGINE_ID` is the number at the end of the resource name that the deploy
+printed. The identity looks like
+`agents.global.org-ORG_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/REGION/reasoningEngines/ENGINE_ID`;
+prefix it with `principal://` in an IAM binding. It already has its own model
+calls, sessions, memories, logs and metrics, so grant only what the tools add,
+one resource at a time. Three rules from Google's guide:
+
+- **No project-level roles.** Don't grant `roles/aiplatform.user` to an agent
+  identity, as you did for the service account: it would let the agent change
+  other agents in the project.
+- **The principal belongs to the instance.** Deleting and recreating the agent
+  creates a new principal, and the old grants don't carry over. Update the
+  instance (`--agent_engine_id`) instead.
+- **Guard the update permission.** Anyone with `aiplatform.reasoningEngines.update`
+  on the agent can change its code and run as it.
+
+On Cloud Run the same choice is `gcloud beta run deploy` with
+`--functional-type=agent --identity-type=agent-identity` (also Preview).
+
 For actions on the employee's own data, prefer acting as the employee (OAuth,
 covered in chapter 3) over a powerful service identity: the agent can then do
 only what the employee could.
@@ -413,9 +448,11 @@ same model.
 
 ## Sources
 
+- Google Cloud, [Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity) (last updated 2026-12-07: `identity_type` `AGENT_IDENTITY` in `.agent_engine_config.json` before `adk deploy`, the principal format, `spec.effectiveIdentity`, default access to the agent's own logging, metrics, model access, sessions and memories, no project-level roles such as `roles/aiplatform.user`, a recreated agent gets a new principal, the `aiplatform.reasoningEngines.update` warning).
+- Google Cloud, [Configure Agent Platform features for Cloud Run](https://docs.cloud.google.com/run/docs/ai/agent-platform-features) (last updated 2026-12-03: Preview, `gcloud beta run deploy` with `--functional-type=agent --identity-type=agent-identity`).
 - Google, Agent Development Kit documentation, [Safety and security](https://adk.dev/safety/) (retrieved 2026-12-07: agent-auth and user-auth, policy in tool context that the model cannot change, before-tool callbacks and plugins as guardrails, Gemini's configurable filters off by default, the Model Armor plugin, escaping model output, indirect injection through tools).
 - Google, Agent Development Kit documentation, [Model Armor plugin](https://adk.dev/integrations/model-armor/) (retrieved 2026-12-07: the `gcp` extra, `prompt_template_name`, `response_template_name`, full template names in one region, `block_on_screening_failure` defaulting to blocking; its statement that tool results are skipped predates 2.16.0).
-- Google, Agent Development Kit documentation, [Tool confirmation](https://github.com/google/adk-docs/blob/main/docs/tools-custom/confirmation.md) (retrieved 2026-12-07: `require_confirmation`, the `adk_request_confirmation` response with `confirmed`, `DatabaseSessionService` and `VertexAiSessionService` not supported).
+- Google, Agent Development Kit documentation, [Tool confirmation](https://adk.dev/tools-custom/confirmation/) (retrieved 2026-12-07: `require_confirmation`, the `adk_request_confirmation` response with `confirmed`, `DatabaseSessionService` and `VertexAiSessionService` not supported).
 - Google, Agent Development Kit, [`integrations/model_armor/` and `tools/preload_memory_tool.py` in google-adk 2.16.0](https://github.com/google/adk-python/tree/main/src/google/adk/integrations/model_armor) (read 2026-12-07 in the installed package: `tool_output_template_name` screened in `after_tool_callback`, in overlapping 65,536-character chunks, the blocked-tool-output message, latest user content only, transient content skipped, preloaded memory inserted as transient content).
 - Google Cloud, [Managing access for deployed agents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access) (last updated 2026-12-01: the AI Platform Reasoning Engine Service Agent is the default identity, shared by agents that set no identity or custom service account).
 - Google Cloud, [Set up the environment for Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup) (last updated 2026-12-04: a custom service account likely needs `roles/aiplatform.user`; the deployer needs the Service Account User role).

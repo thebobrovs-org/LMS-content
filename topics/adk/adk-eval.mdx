@@ -50,6 +50,36 @@ quiz:
       - "Copy the agent's new wording into the reference answer"
     answer: 0
     explanation: "ROUGE-1 counts shared words, not meaning. The same reference gives \"Ticket T-1042 is closed: VPN drops every hour.\" a score of 0.89, a pass for a wrong answer, so lowering the threshold lets more wrong answers through. Copying today's wording only moves the problem to the next run. An LLM-judged criterion asks whether the answers mean the same thing."
+  - id: order-free-trajectory
+    objective: choose-criteria
+    question: "The helpdesk must call lookup_ticket and check_device, in either order. With tool_trajectory_avg_score at 1.0 and the default match, the case fails whenever the model calls check_device first. What should you change?"
+    choices:
+      - "Lower the threshold to 0.5"
+      - "Set match_type to ANY_ORDER and keep 1.0"
+      - "Set match_type to IN_ORDER and keep 1.0"
+      - "Remove the trajectory criterion from the gate"
+    answer: 1
+    explanation: "The default EXACT match wants the same calls in the same order. ANY_ORDER still requires both calls with their arguments but drops the order, which is what you mean. IN_ORDER keeps the order and only allows extra calls in between. A 0.5 threshold would also pass a run that skipped a call, and removing the criterion loses the check that the lookup happened."
+  - id: mean-over-runs
+    objective: run-eval-ci
+    question: "With --num_runs 3 and the default config, a case's response_match_score runs are 1.0, 1.0 and 0.6, against a threshold of 0.8. What does adk eval report for that criterion?"
+    choices:
+      - "FAILED, because one run fell below 0.8"
+      - "PASSED, because it judges the mean, 0.87"
+      - "Not evaluated, because the runs disagree"
+      - "FAILED, unless the case was saved in adk web"
+    answer: 1
+    explanation: "By default each criterion is judged on its mean score over the runs, so one bad run can still pass. To require every run to pass, add a cross-run rule to test_config.json: multi_run_config.cross_run_criteria with method pass_rate and threshold 1.0. A case that flips between runs is a finding, not noise."
+  - id: preset-state
+    objective: write-evalset
+    question: "An eval case checks that a reset goes through when user:last_ticket is already an open ticket. Where do you put that starting value?"
+    choices:
+      - "In the user's message, as text the agent can read"
+      - "In test_config.json, next to the thresholds"
+      - "In the case's session_input, under state"
+      - "In intermediate_data, as an expected tool result"
+    answer: 2
+    explanation: "session_input holds the app name, the user id and the state the session starts with, so the case begins exactly where you need it. Text in the message is just something the model may or may not use, test_config.json holds criteria, and intermediate_data holds the tool calls you expect, not what the session already knows."
 status: published
 updated: "2026-12-07"
 ---
@@ -344,7 +374,7 @@ key it also runs the LLM-judged criterion.
 
 ## Sources
 
-- Google, Agent Development Kit documentation, [Why evaluate agents](https://github.com/google/adk-docs/blob/main/docs/evaluate/index.md) (retrieved 2026-12-06: test files and evalsets, `test_config.json`, the default criteria, the dev UI's Eval tab and Add current session, `adk eval` and `AgentEvaluator`).
-- Google, Agent Development Kit documentation, [Evaluation criteria](https://github.com/google/adk-docs/blob/main/docs/evaluate/criteria.md) (retrieved 2026-12-06: `tool_trajectory_avg_score` match types, `response_match_score` as ROUGE-1, `final_response_match_v2` and its judge options, efficiency criteria as informational).
+- Google, Agent Development Kit documentation, [Why evaluate agents](https://adk.dev/evaluate/) (retrieved 2026-12-06: test files and evalsets, `test_config.json`, the default criteria, the dev UI's Eval tab and Add current session, `adk eval` and `AgentEvaluator`).
+- Google, Agent Development Kit documentation, [Evaluation criteria](https://adk.dev/evaluate/criteria/) (retrieved 2026-12-06: `tool_trajectory_avg_score` match types, `response_match_score` as ROUGE-1, `final_response_match_v2` and its judge options, efficiency criteria as informational).
 - Google, Agent Development Kit, [adk-python source: `evaluation/`](https://github.com/google/adk-python/tree/main/src/google/adk/evaluation) (read at version 2.16.0 on 2026-12-06: `AgentEvaluator` defaults to two runs, the judge defaults, the not-evaluated status and how a case's verdict is formed).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the lesson ran against with a scripted model: the 5 and 2-of-5 results, the scores, the exit code, the ROUGE scores and the shared-user failure quoted above).

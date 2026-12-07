@@ -1072,7 +1072,7 @@ var FlowKit = (function () {
 var SPEC = {
   title: "The helpdesk's find_free_slots tool needs employee u_7's calendar token. ADK finds none in the Runner's credential service, emits an adk_request_credential call and ends the run with a pending result. The client app sends the employee to the provider's consent page and gets a code back, then resumes with a function response. ADK reruns the tool, exchanges the code at the token URL with the client secret it kept, saves the token in the credential service and calls the calendar. A second session of the same user finds the token there, with no consent. A plain message instead of the function response gets pending again",
   brief: "The helpdesk's find_free_slots tool needs an employee's calendar token: the credential service, the client app, the provider and a second session.",
-  cellWidth: 148,
+  cellWidth: 140,
   intro: "Employee u_7 asks the helpdesk for a slot to swap a laptop. The find_free_slots tool reads the employee's own calendar, so it needs their OAuth token. Press Step to follow the first request.",
   predict: {
     question: "The same employee starts a second session the next day. What happens when find_free_slots runs?",
@@ -1095,8 +1095,8 @@ var SPEC = {
     { id: "client", label: "Client app", sub: "redirect_uri", icon: "chat", zone: "app", at: [0, 1] },
     { id: "agent", label: "helpdesk", sub: "model + Runner", icon: "agent", zone: "adk", at: [1, 1] },
     { id: "tool", label: "find_free_slots", sub: "needs a token", zone: "adk", at: [2, 1] },
-    { id: "credsvc", label: "Credential svc", sub: "InMemory", icon: "key", zone: "adk", at: [1, 2] },
-    { id: "auth", label: "ADK auth", sub: "keeps the secret", icon: "lock", zone: "adk", at: [2, 2] },
+    { id: "credsvc", label: "Credentials", sub: "in memory", icon: "key", zone: "adk", at: [1, 2] },
+    { id: "auth", label: "ADK auth", sub: "has the secret", icon: "lock", zone: "adk", at: [2, 2] },
     { id: "consent", label: "Consent page", sub: "provider", icon: "globe", zone: "prov", at: [3, 0] },
     { id: "cal", label: "Calendar API", sub: "Bearer token", icon: "server", zone: "prov", at: [3, 1] },
     { id: "tokenurl", label: "Token URL", sub: "code to token", icon: "key", zone: "prov", at: [3, 2] },

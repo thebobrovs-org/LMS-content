@@ -54,6 +54,36 @@ quiz:
       - "A conformance test that replays the recorded baseline run"
     answer: 2
     explanation: "A conformance test fails if the agent's model requests, events or final session differ from the recording. An upgrade can change what the framework sends to the model or which events and state it produces, with your code untouched. Conformance replay compares exactly that against a recording, without a model call. Tool unit tests cannot see it because the tools did not change."
+  - id: state-delta-in-unit-test
+    objective: unit-test-code
+    question: "Your unit test calls lookup_ticket(\"T-1042\", tool_context) with the fake context, then reads the session from the session service. user:last_ticket isn't there. What is going on?"
+    choices:
+      - "The tool forgot to write the key, so fix the tool"
+      - "No Runner ran: the write is in tool_context.actions.state_delta"
+      - "user: keys are saved only by a persistent session service"
+      - "The fake context has to be created through a Runner"
+    answer: 1
+    explanation: "Inside a unit test nothing commits the tool's state change. It lands in tool_context.actions.state_delta, which is exactly what the Runner would commit after the tool returns. Assert on the delta. The prefix decides who shares a value, not whether a unit test sees it, and the fake context needs no Runner."
+  - id: read-the-recording
+    objective: conformance-test
+    question: "A teammate's pull request rewords the helpdesk's instruction and also commits newly recorded generated-recordings.yaml files. Replay passes in CI. What should the reviewer read?"
+    choices:
+      - "Nothing more: replay passed, so behaviour is unchanged"
+      - "Only the instruction diff, since recordings are generated"
+      - "The diff of the recorded YAML: what the change did to requests and events"
+      - "A fresh recording made by the reviewer, to confirm it"
+    answer: 2
+    explanation: "Replay passes because the baseline was recorded again with the change, so it proves nothing about the change itself. The new recordings are the evidence: their diff shows how the model requests, events and final session changed. Reviewing them is the point of committing a baseline."
+  - id: ci-calls-gemini
+    objective: stub-model
+    question: "An integration test imports root_agent and runs it with InMemoryRunner. On your laptop it passes; in CI it fails with an authentication error from Gemini. What is the fix that keeps it a test?"
+    choices:
+      - "Add a Gemini API key to the CI secrets"
+      - "Run it with a stubbed model: root_agent.clone(update={\"model\": fake})"
+      - "Skip the test in CI and run it only locally"
+      - "Replace it with adk conformance record in CI"
+    answer: 1
+    explanation: "The test calls the real model, so it depends on a key, costs money and varies between runs. Cloning the agent with a stubbed model keeps its tools and callbacks and makes the run deterministic and free. A key would make it an eval, skipping it hides the wiring it checks, and recording is how you make a baseline, not a test."
 status: published
 updated: "2026-12-07"
 ---
@@ -482,7 +512,7 @@ baseline and breaks it. None of part 1 needs an API key.
 
 ## Sources
 
-- Google, Agent Development Kit documentation, [Why evaluate agents](https://github.com/google/adk-docs/blob/main/docs/evaluate/index.md) (retrieved 2026-12-06: conformance testing, `spec.yaml`, the RecordingsPlugin, `adk conformance record` and `test`, replay mode).
+- Google, Agent Development Kit documentation, [Why evaluate agents](https://adk.dev/evaluate/) (retrieved 2026-12-06: conformance testing, `spec.yaml`, the RecordingsPlugin, `adk conformance record` and `test`, replay mode).
 - Google, Agent Development Kit, [adk-python source: `cli/conformance` and `cli/plugins/replay_plugin.py`](https://github.com/google/adk-python/tree/main/src/google/adk/cli) (read at version 2.16.0 on 2026-12-06: the fixed `127.0.0.1:8000` client, the replay plugin, the request, event and session comparisons).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version every test in this lesson was run against: 15 pytest tests offline, a conformance record and replay, and both regressions with the error text quoted above).
 - pytest-asyncio, [Configuration: asyncio_mode](https://pytest-asyncio.readthedocs.io/en/latest/reference/configuration.html) (retrieved 2026-12-06: `auto` mode runs `async def` tests without a marker).
