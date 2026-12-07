@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="Trace waterfall of one helpdesk turn that looks up closed ticket T-1043. invoke_workflow helpdesk and invoke_agent helpdesk span the whole 1.2 seconds. The first generate_content span starts at 4 ms; its own work ends where the execute_tool lookup_ticket span starts, but the span stays open until the tool finishes. execute_tool lookup_ticket takes 1201 ms. The second generate_content span takes 1 ms at the end. Each span is labelled with the event it produces: function call, function response, final text.">
+  <rect width="760" height="360" fill="#ffffff"/>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#dbeafe"/><line x1="0" y1="0" x2="0" y2="6" stroke="#93c5fd" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">One turn, one trace: "What's the status of T-1043?"</text>
+    <!-- time axis: x=250 is 0 ms, x=610 is 1210 ms -->
+    <g font-size="10.5" fill="#64748b" text-anchor="middle">
+      <line x1="250" y1="52" x2="610" y2="52" stroke="#cbd5e1"/>
+      <text x="250" y="46">0 ms</text><text x="370" y="46">400</text><text x="490" y="46">800</text><text x="610" y="46">1210 ms</text>
+    </g>
+    <g stroke="#e2e8f0" stroke-dasharray="3 4"><line x1="370" y1="54" x2="370" y2="290"/><line x1="490" y1="54" x2="490" y2="290"/></g>
+    <g font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#0f172a">
+      <text x="20" y="80">invoke_workflow helpdesk</text>
+      <text x="34" y="118">invoke_agent helpdesk</text>
+      <text x="48" y="156">generate_content</text>
+      <text x="48" y="194">execute_tool lookup_ticket</text>
+      <text x="48" y="232">generate_content</text>
+    </g>
+    <rect x="250" y="66" width="360" height="20" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+    <rect x="251" y="104" width="358" height="20" rx="4" fill="#ccfbf1" stroke="#0f766e"/>
+    <!-- first model call: own work 4 to 5 ms then open while the tool runs -->
+    <rect x="251" y="142" width="358" height="20" rx="4" fill="url(#hatch)" stroke="#2563eb"/>
+    <rect x="251" y="142" width="4" height="20" fill="#2563eb"/>
+    <rect x="252" y="180" width="357" height="20" rx="4" fill="#fef3c7" stroke="#b45309"/>
+    <rect x="606" y="218" width="4" height="20" fill="#2563eb"/>
+    <g font-size="11" fill="#334155">
+      <text x="618" y="80">1209 ms</text>
+      <text x="618" y="118">1206 ms</text>
+      <text x="618" y="156">1202 ms *</text>
+      <text x="618" y="194" font-weight="600" fill="#b45309">1201 ms</text>
+      <text x="618" y="232">1 ms</text>
+    </g>
+    <!-- events -->
+    <g font-size="11" fill="#0f172a">
+      <rect x="262" y="246" width="150" height="22" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+      <text x="337" y="261" text-anchor="middle">event 1: function call</text>
+      <line x1="255" y1="164" x2="275" y2="246" stroke="#2563eb"/>
+      <rect x="418" y="246" width="170" height="22" rx="6" fill="#fffbeb" stroke="#b45309"/>
+      <text x="503" y="261" text-anchor="middle">event 2: function response</text>
+      <line x1="560" y1="202" x2="530" y2="246" stroke="#b45309"/>
+      <rect x="600" y="246" width="140" height="22" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+      <text x="670" y="261" text-anchor="middle">event 3: final text</text>
+      <line x1="608" y1="240" x2="640" y2="246" stroke="#2563eb"/>
+    </g>
+    <g font-size="11.5" fill="#334155">
+      <text x="20" y="306">* In ADK 2.16.0 a model span stays open while the tool calls it asked for run (hatched),</text>
+      <text x="20" y="324">so its duration includes the tool's. The slow step is the span whose own bar holds the time:</text>
+      <text x="20" y="342">here execute_tool lookup_ticket, the slow ticket archive.</text>
+    </g>
+  </g>
+</svg>

@@ -126,8 +126,9 @@ ones on the same attributes (`gen_ai.usage.input_tokens` and `output_tokens`).
 Every span has a counterpart in the event stream from chapter 2.
 
 Step through the T-1042 turn span by span and watch which event each span yields.
-The run ends on T-1043, the slow turn step 4 diagnoses: predict which of its two
-1.2-second spans did the work before you step there.
+The run ends on T-1043, the slow turn step 4 diagnoses. Before you step there,
+predict when model call 1's span ends: it asks for `lookup_ticket`, and the
+lookup takes 1.2 seconds.
 
 <Simulation id="adk-span-tree-flow" />
 
@@ -136,6 +137,9 @@ or the final text, and each tool call yields its response. The two spans above
 them frame the turn and yield nothing. A parent span's duration includes its
 children's, and in ADK 2.16.0 so does a model span's, which stays open while the
 tool it asked for runs. Start offsets, not durations, say who did the work.
+**Explain it:** if the archive lookup were cached and took 5 ms, about how long
+would model call 1's span last, and why does it shrink though the model is
+unchanged?
 
 | Span | What it is | Event it produces |
 |---|---|---|
@@ -201,6 +205,15 @@ invoke_workflow helpdesk               +    0 ms   1209 ms
     execute_tool lookup_ticket         +    5 ms   1201 ms
     generate_content scripted-helpdesk + 1208 ms      1 ms  tokens in=116 out=13
 ```
+
+Drawn as a waterfall, the same five spans show where the time went:
+
+<Figure
+  src="/media/adk-trace-span-tree.svg"
+  alt="Trace waterfall for T-1043: invoke_workflow and invoke_agent span 1.2 seconds; the first generate_content starts at 4 ms and stays open, hatched, until the tool finishes; execute_tool lookup_ticket takes 1201 ms; the second generate_content takes 1 ms. Labels connect the first model call to event 1, the function call; the tool to event 2, the function response; and the second model call to event 3, the final text."
+  caption="The slow T-1043 turn as a waterfall. The hatched part of the first model span is time it stays open while the tool runs; the tool's own bar, starting 1 ms later, holds the 1.2 s."
+  width={760}
+/>
 
 Two spans claim about 1.2 s, and only one of them did the work. In ADK 2.16.0 a
 `generate_content` span stays open while the tool calls it requested run, so its

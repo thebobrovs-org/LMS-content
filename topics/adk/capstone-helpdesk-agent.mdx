@@ -165,19 +165,8 @@ Four of six steps are code. That ratio is typical, and it is why the capstone is
 a <Term id="workflow">workflow</Term> with two small agents in it, not one agent
 with every tool.
 
-Here is where that map leads: the reference solution's replacement flow, with the
-code in teal and the models in violet. Before you step through, predict what
-happens when `u_9` asks to replace `LT-0042`, a laptop registered to `u_7`.
-
-<Simulation id="capstone-replacement-flow" />
-
-The refusal moved no token: nothing paused, nothing was filed and nothing was
-remembered, because a pure function said no before any of those steps could run,
-using the user id from the session rather than anything the employee typed. That
-is the payoff of the map. Every branch the policy can take is a line of code a
-unit test can pin, and the two agents only ever decide what the request means
-and how to say the answer. The build steps below get you there one requirement
-at a time; keep this flow in mind as the shape you are aiming for.
+The reference solution at the end steps through this flow; save it for after
+your own attempt.
 
 ## Build it
 
@@ -626,6 +615,34 @@ Open these only after your own attempt. The reference is about 180 lines on top
 of the chapter 8 package: `model.py` (the shared `MODEL`, moved out of `agent.py`
 so modules can import it without a cycle), `replacement.py` and `agent.py`. The
 notebook also holds the tests and the evalset.
+
+<details>
+<summary>Show the reference architecture</summary>
+
+<Figure
+  src="/media/adk-capstone-architecture.svg"
+  alt="Reference architecture of the finished helpdesk. Inside the App named helpdesk, a Workflow runs START, the classify agent and the route_request function. Route other goes to the front_desk agent with conversation history, lookup_ticket, create_ticket and the knowledge base MCP toolset filtered to search_kb and read_article. Route laptop_replacement goes to replace_laptop, a dynamic node that calls get_device and get_warranty on the device API with a key from Secret Manager, then check_policy, which refuses, repairs, or for a replacement pauses at ask_manager until the manager answers; then file_ticket with three tries and a 5 second timeout, and the write_reply agent with load_memory. Two plugins cover every agent: ToolAuditPlugin and ModelArmorPlugin. Below, Agent Runtime provides Agent Platform Sessions, Memory Bank, Cloud Trace and a narrow helpdesk-agent service account. CI runs pytest and adk eval before adk deploy."
+  caption="The finished helpdesk. Four of six steps are code; the two agents decide only what needs language."
+  width={780}
+/>
+
+</details>
+
+With your build working, check it against the reference's replacement flow, with
+the code in teal and the models in violet. Before you step through, predict what
+the reference does when `u_9` asks to replace `LT-0042`, a laptop registered to
+`u_7`, and what your own build does.
+
+<Simulation id="capstone-replacement-flow" />
+
+The refusal moved no token: nothing paused, nothing was filed and nothing was
+remembered, because a pure function said no before any of those steps could run,
+using the user id from the session rather than anything the employee typed. Every
+branch the policy can take is a line of code a unit test can pin, and the two
+agents only ever decide what the request means and how to say the answer. If your
+build paused, filed or remembered anything for `u_9`, compare its order with this
+one. **Explain it:** why does the reference remember `user:asset_id` only after
+`decide()` has run, not straight after the lookup?
 
 <details>
 <summary>Show helpdesk/replacement.py</summary>

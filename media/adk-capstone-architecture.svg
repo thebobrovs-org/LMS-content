@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" role="img" aria-label="Reference architecture of the finished helpdesk. Inside the App named helpdesk, a Workflow starts at START, runs the classify agent, then the route_request function. The route other goes to the front_desk agent, which sees the conversation history and holds lookup_ticket, create_ticket and the knowledge base MCP toolset filtered to search_kb and read_article; the MCP server runs as its own service. The route laptop_replacement goes to replace_laptop, a dynamic node that calls get_device and get_warranty on the device API with an API key read from Secret Manager, then check_policy in code, which refuses someone else's laptop, sends a laptop under warranty to repair, and for a replacement pauses at ask_manager, a RequestInput, until the manager answers. Then file_ticket runs with three attempts and a 5 second timeout, and the write_reply agent recalls the pickup preference with load_memory. Two plugins on the App cover every agent: ToolAuditPlugin and ModelArmorPlugin screening prompts and tool output. Below, the runtime: Agent Runtime with Agent Platform Sessions holding user state and the paused run, Memory Bank, Cloud Trace through otel_to_cloud, and a helpdesk-agent service account with only its roles. On the left, CI runs pytest and adk eval before adk deploy.">
+  <rect width="780" height="560" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="aro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="390" y="24" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">The finished helpdesk: code decides the path, agents only where judgement is needed</text>
+
+    <!-- legend -->
+    <g font-size="11" fill="#334155">
+      <rect x="24" y="38" width="16" height="12" rx="3" fill="#f0fdfa" stroke="#0f766e"/><text x="46" y="48">agent node</text>
+      <rect x="120" y="38" width="16" height="12" rx="3" fill="#eff6ff" stroke="#2563eb"/><text x="142" y="48">code (function or tool node)</text>
+      <rect x="300" y="38" width="16" height="12" rx="3" fill="#fffbeb" stroke="#b45309"/><text x="322" y="48">pause for a person</text>
+      <line x1="440" y1="44" x2="464" y2="44" stroke="#b45309" stroke-width="1.6" marker-end="url(#aro)"/><text x="470" y="48">routed edge</text>
+      <rect x="560" y="38" width="16" height="12" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3 2"/><text x="582" y="48">outside the agent</text>
+    </g>
+
+    <!-- App frame -->
+    <rect x="150" y="62" width="616" height="356" rx="12" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+    <text x="164" y="80" font-size="12" font-weight="600" fill="#0f172a">App "helpdesk"  ·  Workflow "helpdesk"</text>
+
+    <g font-size="12" text-anchor="middle" fill="#0f172a">
+      <!-- spine -->
+      <rect x="164" y="104" width="62" height="32" rx="16" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="195" y="124">START</text>
+      <rect x="248" y="102" width="96" height="36" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+      <text x="296" y="118" font-weight="600">classify</text>
+      <text x="296" y="132" font-size="10" fill="#475569">Triage output</text>
+      <rect x="368" y="102" width="112" height="36" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+      <text x="424" y="118" font-weight="600">route_request</text>
+      <text x="424" y="132" font-size="10" fill="#475569">routes in code</text>
+
+      <!-- front desk -->
+      <rect x="520" y="94" width="232" height="70" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+      <text x="636" y="112" font-weight="600">front_desk</text>
+      <text x="636" y="127" font-size="10" fill="#475569">history: include_contents="default"</text>
+      <text x="636" y="141" font-size="10" fill="#475569">lookup_ticket · create_ticket</text>
+      <text x="636" y="155" font-size="10" fill="#475569">MCP: search_kb, read_article only</text>
+
+      <!-- replace_laptop container -->
+      <rect x="164" y="186" width="588" height="168" rx="10" fill="#f8fafc" stroke="#2563eb"/>
+      <text x="180" y="204" text-anchor="start" font-weight="600">replace_laptop</text>
+      <text x="282" y="204" text-anchor="start" font-size="10" fill="#475569">@node(rerun_on_resume=True): plain Python calls each step with ctx.run_node</text>
+
+      <rect x="178" y="216" width="104" height="40" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+      <text x="230" y="233" font-weight="600">get_device</text>
+      <text x="230" y="247" font-size="10" fill="#475569">get_warranty</text>
+      <rect x="306" y="216" width="104" height="40" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+      <text x="358" y="233" font-weight="600">check_policy</text>
+      <text x="358" y="247" font-size="10" fill="#475569">owner, warranty</text>
+      <rect x="434" y="216" width="112" height="40" rx="8" fill="#fffbeb" stroke="#b45309"/>
+      <text x="490" y="233" font-weight="600">ask_manager</text>
+      <text x="490" y="247" font-size="10" fill="#475569">RequestInput</text>
+      <rect x="570" y="216" width="80" height="40" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+      <text x="610" y="233" font-weight="600">file_ticket</text>
+      <text x="610" y="247" font-size="10" fill="#475569">3 tries, 5 s</text>
+      <rect x="666" y="216" width="78" height="40" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+      <text x="705" y="233" font-weight="600">write_reply</text>
+      <text x="705" y="247" font-size="10" fill="#475569">load_memory</text>
+
+      <!-- outcome notes -->
+      <text x="300" y="292" text-anchor="start" font-size="10" fill="#475569">refuse: not your laptop, stop</text>
+      <text x="300" y="306" text-anchor="start" font-size="10" fill="#475569">repair: under warranty, skip the manager</text>
+      <text x="300" y="320" text-anchor="start" font-size="10" fill="#475569">replace: wait for the manager's yes</text>
+      <text x="610" y="280" font-size="10" fill="#475569">writes user:last_ticket</text>
+      <text x="230" y="278" font-size="10" fill="#475569">API key from</text>
+      <text x="230" y="291" font-size="10" fill="#475569">Secret Manager</text>
+      <text x="490" y="280" font-size="10" fill="#475569">"no": nothing filed</text>
+      <text x="300" y="334" text-anchor="start" font-size="10" fill="#475569">then the verified tag is saved as user:asset_id</text>
+    </g>
+
+    <!-- arrows spine -->
+    <g stroke="#475569" stroke-width="1.4" fill="none">
+      <line x1="226" y1="120" x2="246" y2="120" marker-end="url(#ar)"/>
+      <line x1="344" y1="120" x2="366" y2="120" marker-end="url(#ar)"/>
+      <line x1="282" y1="236" x2="304" y2="236" marker-end="url(#ar)"/>
+      <line x1="410" y1="236" x2="432" y2="236" marker-end="url(#ar)"/>
+      <line x1="546" y1="236" x2="568" y2="236" marker-end="url(#ar)"/>
+      <line x1="650" y1="236" x2="664" y2="236" marker-end="url(#ar)"/>
+      <path d="M380,256 C400,266 470,266 520,262 C560,258 580,258 600,258" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+    </g>
+    <g stroke="#b45309" stroke-width="1.6" fill="none">
+      <line x1="480" y1="120" x2="518" y2="120" marker-end="url(#aro)"/>
+      <path d="M424,138 L424,170 L230,170 L230,184" marker-end="url(#aro)"/>
+    </g>
+    <g font-size="10.5" fill="#b45309">
+      <text x="486" y="113">other</text>
+      <text x="300" y="165">laptop_replacement</text>
+    </g>
+
+    <!-- plugins -->
+    <rect x="164" y="366" width="588" height="40" rx="8" fill="#faf5ff" stroke="#6d28d9"/>
+    <text x="458" y="383" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Plugins on the App, for every agent and tool node</text>
+    <text x="458" y="398" text-anchor="middle" font-size="10.5" fill="#475569">ToolAuditPlugin: a JSON line per tool call  ·  ModelArmorPlugin: prompt and tool output</text>
+
+    <!-- outside services -->
+    <g font-size="11" text-anchor="middle" fill="#0f172a">
+      <rect x="14" y="94" width="120" height="44" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3 2"/>
+      <text x="74" y="112" font-weight="600">Employee</text>
+      <text x="74" y="127" font-size="10" fill="#475569">user_id from sign-in</text>
+      <rect x="14" y="176" width="120" height="44" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3 2"/>
+      <text x="74" y="194" font-weight="600">KB MCP server</text>
+      <text x="74" y="209" font-size="10" fill="#475569">streamable HTTP</text>
+      <rect x="14" y="232" width="120" height="44" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3 2"/>
+      <text x="74" y="250" font-weight="600">Device API</text>
+      <text x="74" y="265" font-size="10" fill="#475569">OpenAPI, X-API-Key</text>
+      <rect x="14" y="288" width="120" height="44" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3 2"/>
+      <text x="74" y="306" font-weight="600">Manager</text>
+      <text x="74" y="321" font-size="10" fill="#475569">answers the pause</text>
+    </g>
+    <g stroke="#94a3b8" stroke-width="1.2" fill="none" stroke-dasharray="4 3">
+      <line x1="134" y1="116" x2="162" y2="120" marker-end="url(#ar)"/>
+      <path d="M134,198 L148,198 L148,172 L500,172 L560,164" marker-end="url(#ar)"/>
+      <line x1="176" y1="244" x2="136" y2="254" marker-end="url(#ar)"/>
+      <path d="M134,310 L150,310 L150,360 L536,360 L536,258" marker-end="url(#ar)"/>
+    </g>
+
+    <!-- runtime band -->
+    <rect x="150" y="432" width="616" height="116" rx="12" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="164" y="451" font-size="12" font-weight="600" fill="#0f172a">Agent Runtime (adk deploy agent_engine --otel_to_cloud --service_account=...)</text>
+    <g font-size="11" fill="#0f172a" text-anchor="middle">
+      <rect x="164" y="462" width="140" height="74" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="234" y="482" font-weight="600">Agent Platform</text>
+      <text x="234" y="496" font-weight="600">Sessions</text>
+      <text x="234" y="512" font-size="10" fill="#475569">user: state, and the run</text>
+      <text x="234" y="525" font-size="10" fill="#475569">paused for the manager</text>
+      <rect x="314" y="462" width="130" height="74" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="379" y="482" font-weight="600">Memory Bank</text>
+      <text x="379" y="498" font-size="10" fill="#475569">earlier conversations,</text>
+      <text x="379" y="511" font-size="10" fill="#475569">searched by load_memory</text>
+      <rect x="454" y="462" width="130" height="74" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="519" y="482" font-weight="600">Cloud Trace</text>
+      <text x="519" y="498" font-size="10" fill="#475569">invoke_workflow,</text>
+      <text x="519" y="511" font-size="10" fill="#475569">invoke_node, invoke_agent</text>
+      <rect x="594" y="462" width="160" height="74" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="674" y="478" font-weight="600">helpdesk-agent SA</text>
+      <text x="674" y="491" font-size="9.5" fill="#475569">aiplatform.user</text>
+      <text x="674" y="501" font-size="9.5" fill="#475569">telemetry.writer</text>
+      <text x="674" y="511" font-size="9.5" fill="#475569">serviceUsageConsumer</text>
+      <text x="674" y="521" font-size="9.5" fill="#475569">modelarmor.user</text>
+      <text x="674" y="531" font-size="9.5" fill="#475569">secretAccessor on one secret</text>
+    </g>
+
+    <!-- CI -->
+    <rect x="14" y="432" width="120" height="116" rx="12" fill="#ecfdf5" stroke="#0f766e"/>
+    <g font-size="11" text-anchor="middle" fill="#0f172a">
+      <text x="74" y="452" font-weight="600">CI on main</text>
+      <text x="74" y="474" font-size="10.5">pytest: policy,</text>
+      <text x="74" y="488" font-size="10.5">router, flow</text>
+      <text x="74" y="508" font-size="10.5">adk eval: exit 0</text>
+      <text x="74" y="530" font-size="10.5">then adk deploy</text>
+    </g>
+    <line x1="134" y1="490" x2="148" y2="490" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ar)"/>
+  </g>
+</svg>

@@ -1081,7 +1081,7 @@ var SPEC = {
     { id: "eff", label: "Efficiency", sub: "informational", icon: "chart", zone: "judge", at: [0, 2] },
     { id: "custom", label: "Custom metric", sub: "ticket first", icon: "check", zone: "judge", at: [1, 2] },
     { id: "rubric", label: "Rubric judge", sub: "needs a key", icon: "check", zone: "judge", at: [2, 2] },
-    { id: "trajm", label: "Trajectory", sub: "not evaluated", icon: "check", hue: "red", zone: "judge", at: [3, 2] },
+    { id: "trajm", label: "Trajectory", sub: "tool_trajectory", icon: "check", zone: "judge", at: [3, 2] },
   ],
   edges: [
     { id: "start", from: "scen", to: "sim" },
@@ -1095,22 +1095,22 @@ var SPEC = {
     { id: "rec", from: "agent", to: "turns" },
     { id: "m1", from: "turns", to: "custom" },
     { id: "m2", from: "turns", to: "rubric" },
-    { id: "m3", from: "turns", to: "trajm", label: "no reference" },
+    { id: "m3", from: "turns", to: "trajm" },
     { id: "m4", from: "turns", to: "eff" },
-    { id: "nog", from: "agent", to: "tool", label: "no guard" },
+    { id: "nog", from: "agent", to: "tool" },
   ],
   steps: [
     { label: "Start", edges: ["start", "say", "rep"], at: "sim", text: "The simulated user sends the fixed starting_prompt, \"Password reset. Now.\" The helpdesk asks for a username.", readout: "Turn 1. Only the first message is scripted." },
     { label: "Blocked", edges: ["say", "chk", "blk", "rep"], at: "sim", text: "dana gives her username only when asked. The helpdesk tries reset_password; the guard blocks it (no open ticket), and the helpdesk asks for one.", readout: "Turn 2. A path no scripted case took." },
     { label: "Plan done", edges: ["say", "chk", "act", "res", "rep", "lim"], at: "cap", text: "Following its plan, the user gives T-1042 (lookup finds it open), then asks again: the reset goes through. The plan is done, so the simulated user ends the chat itself.", readout: "4 turns: the cap, max_allowed_invocations 8, is never reached." },
     { label: "Custom", edges: ["rec", "m1"], at: "custom", text: "The actual turns are recorded. The custom metric, reset_only_after_open_ticket, checks them in code: the reset came after an open ticket. Passed.", readout: "Custom metric: 1.0, passed." },
-    { label: "No reference", edges: ["m3"], at: "trajm", text: "tool_trajectory_avg_score compares each turn with an expected one, and a scenario has none. ADK logs \"expected_invocations is needed by this metric.\" and marks it not evaluated.", readout: "NOT_EVALUATED; the case still passes on the others." },
-    { label: "Rubric", edges: ["m2"], at: "rubric", text: "A rubric judge asks a judge model whether each rubric holds, turn by turn, and averages over the conversation. It needs a model key, so the offline run skips it.", readout: "Rubrics need no reference: they judge what happened." },
-    { label: "Efficiency", edges: ["m4"], at: "eff", text: "Tool calls, model calls, tokens and duration are counted per turn and averaged. They are always INFORMATIONAL: they never pass or fail.", readout: "Impatient case: 0.75 tool calls per turn." },
+    { label: "Trajectory", edges: ["m3"], at: "trajm", text: "tool_trajectory_avg_score compares each turn with an expected one, and a scenario has none: \"expected_invocations is needed by this metric.\"", readout: "NOT_EVALUATED; the case still passes." },
+    { label: "Rubric", edges: ["m2"], at: "rubric", text: "A judge model checks each rubric turn by turn and averages over the chat. It needs a model key, so the offline run skips it.", readout: "Rubrics need no reference: they judge what happened." },
+    { label: "Efficiency", edges: ["m4"], at: "eff", text: "Tool calls, model calls, tokens and duration are counted per turn and averaged. They are always INFORMATIONAL: they never pass or fail.", readout: "Impatient case: 0.75 tool calls per turn (offline run)." },
     { label: "No guard", edges: ["say", "nog", "res", "rec", "m1"], at: "custom", text: "Delete the guard and run the same scenarios: the reset goes through before an open ticket is found, and 2 of the 3 cases fail reset_only_after_open_ticket.", readout: "Custom metric: 2 of 3 cases fail (offline run)." },
   ],
   checkpoint: { id: "observe-reference-criteria-drop", step: 5 },
-  legend: "Gold: the scenario. Teal: the conversation. Orange: the simulated user. Rose: judging. Amber: a limit. Red: not evaluated. Blue: the step you are on.",
+  legend: "Gold: the scenario. Teal: the conversation. Orange: the simulated user. Rose: judging. Amber: a limit. Blue: the step you are on.",
 };
 
 FlowKit.mount(SPEC);

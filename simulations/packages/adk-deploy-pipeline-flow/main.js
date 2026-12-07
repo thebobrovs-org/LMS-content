@@ -1074,14 +1074,14 @@ var SPEC = {
   nodes: [
     { id: "push", label: "git push", sub: "to main", icon: "flow", at: [0, 0] },
     { id: "evalb", label: "adk eval", sub: "the gate", icon: "check", zone: "ci", at: [1, 0] },
-    { id: "dep", label: "adk deploy", sub: "cloud_run", icon: "terminal", zone: "ci", at: [2, 0] },
+    { id: "dep", label: "adk deploy", sub: "the CLI", icon: "terminal", zone: "ci", at: [2, 0] },
     { id: "ae", label: "Agent Runtime", sub: "agentengine://", icon: "cloud", hue: "rose", at: [3, 0] },
     { id: "copy", label: "Copy folder", sub: "no .adk, .env", icon: "doc", zone: "pk", at: [1, 1] },
     { id: "docker", label: "Dockerfile", sub: "adk api_server", icon: "doc", zone: "pk", at: [2, 1] },
     { id: "gc", label: "gcloud run", sub: "deploy --source", icon: "cloud", zone: "pk", at: [3, 1] },
     { id: "emp", label: "Employee", sub: "two messages", icon: "person", at: [0, 2] },
-    { id: "ia", label: "Instance A", sub: "memory://", icon: "server", zone: "cr", at: [1, 2] },
-    { id: "ib", label: "Instance B", sub: "Session not found", icon: "server", hue: "red", zone: "cr", at: [2, 2] },
+    { id: "ia", label: "Instance A", sub: "first message", icon: "server", zone: "cr", at: [1, 2] },
+    { id: "ib", label: "Instance B", sub: "second message", icon: "server", zone: "cr", at: [2, 2] },
   ],
   edges: [
     { id: "tr", from: "push", to: "evalb" },
@@ -1096,15 +1096,15 @@ var SPEC = {
   ],
   steps: [
     { label: "Gate", edges: ["tr", "ok"], at: "dep", text: "A push to main runs the release job. adk eval runs the evalset first: both cases pass, it exits 0, so the deploy step runs.", readout: "adk eval: 2 of 2 passed, exit 0." },
-    { label: "Package", edges: ["pkg", "df"], at: "docker", text: "adk deploy is a packager. It copies the agent folder, skipping .adk/ and what .gitignore lists (.env), and writes a Dockerfile: google-adk[a2a], your requirements.txt, and a CMD that runs adk api_server.", readout: "No session flag: --session_service_uri=memory://" },
+    { label: "Package", edges: ["pkg", "df"], at: "docker", text: "adk deploy is a packager. It copies the agent folder, skipping .adk/ and what .gitignore lists (.env), and writes a Dockerfile whose CMD runs adk api_server.", readout: "Left out: .adk/ and .env." },
     { label: "Ship", edges: ["sub", "up"], at: "ia", text: "It runs gcloud run deploy --source on the copy. GOOGLE_GENAI_USE_ENTERPRISE=1 goes with it, so the service calls Gemini as its own identity: no API key.", readout: "A new revision serves traffic." },
-    { label: "Message 1", edges: ["m1"], at: "ia", text: "An employee's first message creates a session on instance A. With memory://, the session lives in that container's memory and nowhere else.", readout: "Instance A holds the session." },
-    { label: "Message 2", edges: ["m2"], at: "ib", text: "Under load Cloud Run adds instances, and the second message lands on instance B, which has never seen that session: HTTP 404, Session not found.", readout: "Fix: pass --session_service_uri (agentengine://, a database)." },
-    { label: "Agent Runtime", edges: ["tr", "ok", "ar"], at: "ae", text: "adk deploy agent_engine instead points sessions and memory at agentengine://<the new instance>. Every .env value except project and service account becomes an environment variable, so a key left there ships.", readout: "Sessions and Memory Bank come with the runtime; artifacts don't." },
+    { label: "Message 1", edges: ["m1"], at: "ia", text: "An employee's first message reaches instance A, which creates the session and answers.", readout: "Instance A holds the session." },
+    { label: "Message 2", edges: ["m2"], at: "ib", text: "Under load Cloud Run adds instances, and the second message lands on instance B, which has never seen that session: HTTP 404, Session not found.", readout: "No flag meant memory://. Fix: --session_service_uri." },
+    { label: "Agent Runtime", edges: ["tr", "ok", "ar"], at: "ae", text: "adk deploy agent_engine points sessions and memory at agentengine:// instead. Every .env value but project and service account ships, keys too.", readout: "Sessions and Memory Bank come with the runtime; artifacts don't." },
     { label: "Gate fails", edges: ["tr"], text: "Someone drops search_kb from the agent's tools. adk eval: 1 of 2 cases pass, exit 1. The job fails at this step, and the deploy step never runs.", readout: "adk eval: 1 of 2 passed, exit 1: nothing ships." },
   ],
   checkpoint: { id: "observe-memory-sessions-lost", step: 5 },
-  legend: "Orange: the CI job. Teal: what adk deploy builds. Gold: the Cloud Run service. Rose: Agent Runtime. Red: lost. Blue: the step you are on.",
+  legend: "Orange: the CI job. Teal: what adk deploy builds. Gold: the Cloud Run service. Rose: Agent Runtime. Blue: the step you are on.",
 };
 
 FlowKit.mount(SPEC);
