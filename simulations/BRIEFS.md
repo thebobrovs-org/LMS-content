@@ -423,7 +423,7 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 
 ## ADK-F19. Three ways to add Google Search
 
-- **Lesson:** `topics/adk/built-in-and-openapi-tools.mdx`, "Tools you don't have to write" (replaces `adk-builtin-tool-arrangements.svg`).
+- **Lesson:** `topics/adk/built-in-and-openapi-tools.mdx`, step "Hit the built-in tool limit, and work around it", after the printed request tools (replaces `adk-builtin-tool-arrangements.svg`).
 - **Objective:** Given the helpdesk with function tools, the learner can say what ADK sends to Gemini when `google_search` sits beside them, behind an `AgentTool`, or behind `GoogleSearchTool(bypass_multi_tools_limit=True)`, and where the sources end up.
 - **Picture (flow kit, steps):** the helpdesk's request, the wrapper function tool, the inner search agent and Gemini; scenarios Mixed, AgentTool, Bypass flag.
 - **Aha:** behind a plain `AgentTool` the grounding metadata stays with the inner agent; the bypass flag copies it onto the final answer.
@@ -453,7 +453,7 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 
 ## ADK-F22. One turn as a span tree
 
-- **Lesson:** `topics/adk/tracing-adk-agents.mdx`, step "Map the spans to the events" (replaces `adk-trace-span-tree.svg`; `trace-waterfall-explorer` stays for practice).
+- **Lesson:** `topics/adk/tracing-adk-agents.mdx`, step "Map the spans to the events"; the waterfall figure `adk-trace-span-tree.svg` stays in step "Find the slow span" to draw the timing, and `trace-waterfall-explorer` stays for practice.
 - **Objective:** Given a helpdesk turn's trace, the learner can map each span to the event it yields and blame the slow span by start offsets.
 - **Picture (flow kit, steps):** invoke_workflow, invoke_agent, two generate_content spans and execute_tool, the three events below, export to Cloud Trace.
 - **Aha:** on T-1043 the model span stays open while its tool runs; the tool span, starting 1 ms later, did the work.
@@ -473,7 +473,7 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 
 ## ADK-F24. The capstone's replacement flow
 
-- **Lesson:** `topics/adk/capstone-helpdesk-agent.mdx`, "The order that works" (replaces `adk-capstone-architecture.svg` from the reference solution).
+- **Lesson:** `topics/adk/capstone-helpdesk-agent.mdx`, "Reference solution", just above `replacement.py`, as a check after the learner's own attempt (it would give away the hints if placed before "Build it"); `adk-capstone-architecture.svg` stays in its reveal.
 - **Objective:** Given the replacement brief, the learner can trace a request through triage, the code-built policy, the manager's pause and the retried ticket, and say why the policy is code.
 - **Picture (flow kit, steps):** the Workflow with classify, route_request and front_desk; the replace_laptop dynamic node with lookups, decide(), user:asset_id, ask_manager, file_ticket and write_reply.
 - **Aha:** u_9 asking for u_7's laptop is refused by decide() with the session's user id: no pause, no ticket, nothing remembered.

@@ -104,8 +104,10 @@ Every control that stopped the call sat between untrusted text and a privileged
 action, and none of them asked the model to behave: a callback checked the target
 against the session, a router kept the reset tool away from the agent that reads
 articles, Model Armor screened the tool output, a person confirmed the one risky
-call, and IAM capped what the tool's identity can reach. The steps below build
-each one and print the runs the simulation follows.
+call, and IAM capped what the tool's identity can reach. **Explain it:** the
+guard already refused the CFO reset. Why is keeping the reset tool away from
+kb_agent still worth doing? The steps below build each one and print the runs
+the simulation follows.
 
 ## Attack the helpdesk, then stop it
 

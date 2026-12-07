@@ -1056,15 +1056,15 @@ var SPEC = {
   density: "compact",
   intro: "An employee asks \"What's the status of T-1042?\" and ADK writes one trace for the invocation. Press Step to see which span opens when, and which event each one yields.",
   predict: {
-    question: "In T-1043's trace two spans each claim about 1.2 s. Which did the work?",
+    question: "Model call 1 asks for lookup_ticket. When does its generate_content span end?",
     options: [
-      { id: "gc", label: "generate_content, call 1" },
-      { id: "tool", label: "execute_tool lookup_ticket" },
-      { id: "agent", label: "invoke_agent" },
+      { id: "call", label: "When it returns the function call" },
+      { id: "tool", label: "When the tool finishes" },
+      { id: "turn", label: "When the whole turn ends" },
     ],
     answer: "tool",
     revealAt: 5,
-    why: "The model span stays open while its tool runs; the tool span starts 1 ms later and holds the time.",
+    why: "In ADK 2.16.0 a model span stays open while the tool calls it asked for run.",
   },
   zones: [
     { id: "tr", title: "One trace = one invocation", short: "One trace", hue: "teal" },
@@ -1073,7 +1073,7 @@ var SPEC = {
   ],
   nodes: [
     { id: "wf", label: "invoke_workflow", sub: "the root span", icon: "flow", zone: "tr", at: [0, 0] },
-    { id: "ag", label: "invoke_agent", sub: "helpdesk", icon: "agent", zone: "tr", at: [1, 0] },
+    { id: "ag", label: "invoke_agent", sub: "helpdesk", icon: "agent", zone: "tr", at: [2, 0] },
     { id: "gc1", label: "Model call 1", sub: "generate_content", icon: "chip", zone: "tr", hue: "violet", at: [1, 1] },
     { id: "tl", label: "execute_tool", sub: "lookup_ticket", icon: "tool", zone: "tr", at: [2, 1] },
     { id: "gc2", label: "Model call 2", sub: "generate_content", icon: "chip", zone: "tr", hue: "violet", at: [3, 1] },

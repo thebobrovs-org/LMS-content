@@ -150,8 +150,10 @@ Nothing in that path stores a session outside the container unless you say so:
 `adk deploy` packages what you give it and fills the gaps with in-memory
 defaults, and the first sign is a user whose second message is "not found" once
 Cloud Run runs a second instance. The gate at the front is yours too; the deploy
-command evaluates nothing. Now look at the files behind the drawing. For the
-bare command:
+command evaluates nothing. **Explain it:** the same build passed every test on
+your laptop with `adk web`. Why did message 2 work there and fail on Cloud Run?
+
+Now look at the files behind the drawing. For the bare command:
 
 ```bash
 adk deploy cloud_run --project=your-project-id --region=us-central1 \
