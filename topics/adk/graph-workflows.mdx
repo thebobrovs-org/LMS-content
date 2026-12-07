@@ -57,6 +57,15 @@ quiz:
       - "The first branch in the routing map runs as a fallback"
     answer: 0
     explanation: "A route that matches no edge selects nothing, so the run ends after the router without a reply and without an exception. The only sign is a logged warning: Node 'route_ticket' has conditional/DEFAULT edges but none were matched by the emitted route(s): network. The branch will end. Add a DEFAULT_ROUTE entry to catch every other value (the triage workflow sends them to general_reply), and test each category your classifier can return."
+  - id: unlabelled-edge-hides-unmatched
+    objective: route-in-code
+    question: "route_ticket's edges are access, hardware and an unlabelled edge to audit_log, a function that returns None. There is no DEFAULT_ROUTE edge. T-1042 is classified network. What happens after route_ticket?"
+    choices:
+      - "audit_log runs, then the run ends with no reply and no warning"
+      - "audit_log runs, then ADK logs that no route matched"
+      - "Nothing runs, and ADK logs that no route matched"
+    answer: 0
+    explanation: "An unlabelled edge runs whatever the route, so audit_log runs. No labelled edge matches network, so neither branch starts and no reply is written. ADK logs its warning only when nothing at all runs next, and here audit_log did, so the missing branch leaves no trace in the logs. A DEFAULT_ROUTE edge, or a test per category, catches it."
   - id: sequential-deprecated
     objective: migrate-workflow-agents
     question: "Constructing a SequentialAgent in ADK Python 2.16 prints a DeprecationWarning. What replaces it?"
@@ -372,22 +381,51 @@ itself becomes a workflow, or call the workflow from a node.
 builds the graph step by step and prints every node's output, with a Gemini API
 key or the offline stand-in model.
 
-## Trace one ticket by hand
+## Run a ticket through the graph
 
-Before you run a graph, you should be able to predict its trace. For "My laptop
-screen flickers":
+Before you run a graph, you should be able to predict its trace: which nodes run,
+what each one receives, and where the run stops. The simulation below draws this
+lesson's triage graph and steps one ticket through it. Answer its question first.
+Then press **Step** on "Screen flickers" and watch the route, the edges that
+match it and the join; then pick T-1042, the VPN ticket from earlier chapters,
+turn the `DEFAULT_ROUTE` edge off and run it.
 
-| Step | Node | Receives | Emits |
-|---|---|---|---|
-| 1 | `classify` (agent) | the employee's message | `output`: `{'category': 'hardware', ...}` |
-| 2 | `route_ticket` (function) | that dict, validated into `Triage` | `route='hardware'`, `output`: the `Triage` |
-| 3 | `lookup_asset` and `check_warranty` (functions, in parallel) | the `Triage` | one dict each |
-| 4 | `gather` (`JoinNode`) | both dicts | `{'lookup_asset': {...}, 'check_warranty': {...}}` |
-| 5 | `summarize_hardware` (function) | the joined dict | one sentence |
-| 6 | `hardware_reply` (agent) | that sentence, as its only message | the reply text |
+<Simulation id="workflow-run" />
 
-`access_reply` and `general_reply` never run for this ticket: their edges carry
-routes nobody emitted.
+Four rules decide every step, and they come from the runtime, not from the
+model. When a node emits a route, the edges whose label matches it run. An edge
+with no label always runs, like the one from `classify` to `route_ticket`. A
+`DEFAULT_ROUTE` edge runs only when no label matched, so a hardware ticket skips
+`general_reply`. A `JoinNode` runs once all of its predecessors have finished, and
+until then it holds the outputs that have arrived. When nothing at all matches, the
+branch ends: no exception, no reply, one logged warning.
+
+`audit_log` is not part of the triage code above. It shows what an unlabelled edge
+from a router does: `(route_ticket, audit_log)` runs it on every ticket, alongside
+the routed branch. It returns `None`, so it adds no second terminal output. It also
+hides the unmatched route: with it in the graph, a "network" ticket and no default
+edge ends with no reply and no warning, because something did run after the router.
+
+**Explain it.** In your own words: why does the hardware ticket make two model
+calls although it runs seven nodes, and why does adding an unlabelled edge to
+`route_ticket` make an unmatched route harder to notice?
+
+<Steps>
+<Step id="trace-hardware-run" title="Trace the hardware ticket" objective="pass-data">
+
+In Workflow run, pick "Screen flickers" with both edge toggles as they start and
+press **Step** until `gather` shows "waiting: 1 of 2". Say what `gather` holds at
+that moment, and what `hardware_reply` will receive when its turn comes.
+
+</Step>
+<Step id="break-the-default" title="Remove the default branch" objective="route-in-code">
+
+Pick "T-1042: VPN drops", turn the `DEFAULT_ROUTE` edge off and run it. Then turn
+"No label → audit_log" on and run it again. Write the test you would add so that
+neither run could reach production unnoticed.
+
+</Step>
+</Steps>
 
 <Quiz
   id="who-authors-function-events"

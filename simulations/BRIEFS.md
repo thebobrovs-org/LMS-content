@@ -34,6 +34,9 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | B13 | Requirements to a model | choosing-a-model | open | | |
 | B14 | Low-code or code pressure test | low-code-or-code | open | | |
 | B15 | What autonomy costs (radar) | what-is-an-agent | preview | claude | |
+| ADK-ES | One question, one event stream | adk/runner-and-events | preview | claude | |
+| ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | preview | claude | |
+| ADK-WR | Workflow run (`workflow-run`) | adk/graph-workflows, adk/dynamic-workflows | preview | claude | |
 
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
 the interactive-opportunities audit of 17 Nov 2026 (its top 10) and still need a concept note.
@@ -190,3 +193,34 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 - **Misconception:** "An agent is a free upgrade: it is just smarter."
 - **Checkpoint:** `observe-autonomy-cost` (new): an agent on a task a lighter design already solves.
 - **Sources:** the lesson's "What autonomy costs" list and Anthropic, "Building effective agents" (agentic systems trade latency and cost for task performance). Levels are ordinal and illustrative.
+
+## ADK-ES. One question, one event stream
+
+- **Lesson:** `topics/adk/runner-and-events.mdx` (ADK development path, 1.2), "Why state changes ride on events".
+- **Objective:** Given the helpdesk turn "What's the status of T-1042?", the learner can say which events `run_async` yields, which one `is_final_response()` marks, when the tool's state change reaches the session, and which yielded events never do.
+- **Picture:** the agent, the Runner, the session (history and state) and your code's `async for`; one event per step, appended and committed (green) or, for a partial chunk, forwarded only (red dashed).
+- **Aha:** with streaming on, your code gets six events and the session keeps four: the user's message is stored but not yielded, the partial chunks are yielded but not stored, and the delta lands with the function response.
+- **Misconception:** "Every event my code receives is saved, and a tool's state write is saved when the line runs."
+- **Checkpoint:** `observe-event-stream` (new).
+- **Sources:** the lesson's ADK runtime and events references; google-adk 2.16.0 (`runners.py`, `BaseSessionService.append_event`, `Event.is_final_response`). Wording and chunking are illustrative.
+
+## ADK-4.1. Where the callbacks fire
+
+- **Lesson:** `topics/adk/callbacks.mdx` (ADK development path), "Try it: what does a returned value skip?"
+- **Objective:** Given one helpdesk turn with one `lookup_ticket` call and a return value for each of the six callbacks, the learner can predict which callbacks fire, in what order, and which steps are skipped.
+- **Picture:** the turn left to right inside the agent's run: `before_agent`, then model call 1, the tool and model call 2, each between its before- and after-callback, then `after_agent`; the events the Runner yields drop into a lane underneath.
+- **Aha:** a `before_tool_callback` that returns `{}` skips the tool, and `after_tool_callback` and the second model call still see `{}`.
+- **Misconception:** "An empty dict means no objection" (and "after_agent_callback can rewrite the answer").
+- **Checkpoint:** `observe-short-circuit` (new): a before_tool_callback's value stood in for the tool.
+- **Sources:** the lesson's ADK callbacks sources; google-adk 2.16.0 run with a scripted model through every option (2026-12-07). Replies and stand-in values are illustrative.
+
+## ADK-WR. Workflow run
+
+- **Lessons:** `topics/adk/graph-workflows.mdx` (ADK development path, 5.2), "Run a ticket through the graph" (`scenario: "route"`, the default); `topics/adk/dynamic-workflows.mdx` (5.3), the timeout step (`scenario: "retry"`).
+- **Objective (route):** Given a ticket and the triage graph's edges, the learner can predict which nodes run, which edges fire, what the JoinNode waits for, and where the run ends.
+- **Objective (retry):** Given a `RetryConfig` and a failure, the learner can predict how many attempts run, when each starts, and what reaches `run_async`.
+- **Picture:** the lesson's triage graph, agents violet and functions teal, stepped node by node: the route `route_ticket` emitted, each routed edge stamped match, no match, DEFAULT skipped or no label, the JoinNode "waiting: 1 of 2"; toggles for the `DEFAULT_ROUTE` edge and an illustrative unlabelled edge to `audit_log`. For retries, a timeline with one row per attempt, the wait before each, and the jitter range and base delay under the defaults.
+- **Aha:** an unmatched route raises nothing: the branch ends with one logged warning (and with an unlabelled edge beside it, not even that). `RetryConfig()` with no `exceptions` retries a bug five times.
+- **Misconception:** "An unmatched route raises an error or falls back to a branch"; "retries only happen for transient errors".
+- **Checkpoints:** `observe-unmatched-route` and `observe-retry-policy` (new), one per scenario.
+- **Sources:** the lessons' ADK graph and retry sources; google-adk 2.16.0 (`workflow/_graph.py` `get_next_pending_nodes`, `workflow/_join_node.py`, `workflow/utils/_retry_utils.py`), every route and timeline run on 2026-12-07. Ticket categories and the lookups' finish order are illustrative; the jittered waits are one real run's draws.

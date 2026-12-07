@@ -1,0 +1,18 @@
+{
+  "id": "workflow-run",
+  "title": "Workflow run",
+  "version": "1.0.0",
+  "props": {
+    "scenario": { "type": "string", "default": "route" }
+  },
+  "checkpoints": [
+    {
+      "id": "observe-unmatched-route",
+      "hint": "Run T-1042 (classified network) with the DEFAULT_ROUTE edge off: nothing runs after route_ticket, and ADK only logs a warning."
+    },
+    {
+      "id": "observe-retry-policy",
+      "hint": "In the retry scenario, run the TypeError bug under RetryConfig() defaults: with no exceptions list, the bug is retried until all five attempts are used."
+    }
+  ]
+}
