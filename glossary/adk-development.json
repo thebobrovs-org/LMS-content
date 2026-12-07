@@ -278,7 +278,7 @@
     "definition": "The record of one request as a tree of timed spans. In ADK, one invocation (one user message and everything the agent did for it) is one trace."
   },
   "span": {
-    "definition": "One timed operation in a trace, such as a model call or a tool call, nested under the span of the operation that started it. Its length shows where the time went."
+    "definition": "One timed operation in a trace, such as a model call or a tool call, nested under the span of the operation that started it. Its start and length show where the time went."
   },
   "prompt injection": {
     "definition": "Input crafted to override an LLM application's instructions. In a direct injection the person using the application writes it; in an indirect one it arrives in content the application reads, such as a document or a tool result."
