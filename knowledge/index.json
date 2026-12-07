@@ -47,6 +47,7 @@
       "agentic-ai/capstone-agent-design-review"
     ],
     "context-budget-explorer": [
+      "adk/context-compaction-and-caching",
       "agentic-ai/context-engineering"
     ],
     "context-loading-flow": [
@@ -101,6 +102,7 @@
       "agentic-ai/mcp-tools-and-integrations"
     ],
     "memory-timeline-flow": [
+      "adk/memory-services",
       "agentic-ai/sessions-state-memory"
     ],
     "model-requirement-picker": [
@@ -141,6 +143,7 @@
       "ml-systems/spmd-multi-host"
     ],
     "state-scope-explorer": [
+      "adk/session-state-in-code",
       "agentic-ai/sessions-state-memory"
     ],
     "systolic-array": [

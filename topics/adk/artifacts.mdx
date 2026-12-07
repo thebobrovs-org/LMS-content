@@ -1,0 +1,315 @@
+---
+title: "Artifacts: files in and out of an agent"
+summary: Keep uploaded logs and generated reports as named, versioned artifacts that tools load and save through an artifact service, so files stay out of state and out of the prompt.
+tags: [adk, agents, artifacts, files]
+difficulty: intermediate
+estimatedMinutes: 30
+level: 200
+prerequisites: [adk/session-state-in-code]
+relatedTo: [adk/memory-services]
+objectives:
+  - id: save-load-artifact
+    statement: "Save, version and load an artifact from a tool."
+  - id: choose-artifact-or-state
+    statement: "Choose an artifact or state for a piece of data."
+flashcards:
+  - id: artifact-vs-state
+    objective: choose-artifact-or-state
+    front: What goes in session state and what goes in an artifact?
+    back: "State holds small JSON values the agent reads by key: ids, settings, flags. An artifact holds a file: bytes with a MIME type, named and versioned, stored by an artifact service. Keep the filename (and version) in state if you need it; keep the bytes in the artifact."
+  - id: artifact-versions
+    objective: save-load-artifact
+    front: What happens when a tool saves an artifact under a name that already exists, and what does `load_artifact(name)` return?
+    back: "The service adds a new version (numbered from 0) and `save_artifact` returns its number; nothing is overwritten. `load_artifact(name)` returns the latest version; pass `version=N` to get an older one."
+quiz:
+  - id: where-log-goes
+    objective: choose-artifact-or-state
+    question: "A user attaches a 2 MB VPN log so the helpdesk can find the error. Where should the log go?"
+    choices:
+      - "Into session state as a string, so every tool can read it"
+      - "Into an artifact, with a tool that loads it and returns only the error lines"
+      - "Into the instruction, so the model reads the whole log on every call"
+    answer: 1
+    explanation: "A file belongs in an artifact service: state is meant for small serializable values and is loaded with the session, and anything in the instruction or history is sent to the model on every call. The notebook's scan_log tool loads the 1.8 MB log from the artifact and returns a few dozen tokens: two errors and the first one's line."
+  - id: wrong-version
+    objective: save-load-artifact
+    question: "The helpdesk regenerated incident_T-1042.md after the ticket closed (version 1). An audit asks for the report exactly as it was first sent to the user. Your code calls load_artifact(\"incident_T-1042.md\"). What does it get?"
+    choices:
+      - "Version 0, because the first version is the original"
+      - "Version 1, because loading without a version returns the latest"
+      - "An error, because two versions share the name"
+    answer: 1
+    explanation: "Without a version, load_artifact returns the latest. To reproduce what was sent, store the version number when you send or link the file (save_artifact returns it, and the event's artifact_delta records it) and load it with version=0. Saving under an existing name never overwrites and never fails; it adds a version."
+  - id: user-scoped-file
+    objective: save-load-artifact
+    question: "A tool saves the employee's laptop specification sheet as specs.pdf. In the employee's next conversation another tool calls load_artifact(\"specs.pdf\") and gets None. What fixes it?"
+    choices:
+      - "Save it as user:specs.pdf, which is scoped to the user rather than the session"
+      - "Call load_artifact with version=0"
+      - "Store the PDF's bytes in user: state instead"
+    answer: 0
+    explanation: "A plain artifact name belongs to one session, so a new session cannot see it. A user: prefix on the filename scopes the artifact to the app and user, across all their sessions, the same idea as user: state. The version is not the problem, and state is the wrong place for file bytes."
+status: published
+updated: "2026-12-06"
+---
+
+## Files don't belong in state
+
+The helpdesk now gets files: a user attaches a VPN log, or asks for an incident
+report to forward to their manager. Neither belongs where the agent's data has
+lived so far. State is loaded with the session and meant for small values. History
+and the instruction are sent to the model on every call, so a 2 MB log there is
+paid for, in tokens and latency, on every call of the session, and it drowns the
+question.
+
+An <Term>artifact</Term> is a named, versioned file that a tool saves or loads
+through an <Term>artifact service</Term>. Its content is a `google.genai`
+`types.Part` with `inline_data`: the bytes and a MIME type. The rule of thumb: **a
+filename in state, the bytes in an artifact.**
+
+<Figure
+  src="/media/adk-state-artifact-memory.svg"
+  alt="A table with columns session state, artifact and memory. Holds: small JSON values; files with a MIME type, versioned; past conversations, searchable. Example: user:language; vpn.log and incident_T-1042.md; the user's laptop sentence. Scope: by prefix; session or user: in the filename; app and user. Lifetime: as long as the session, temp: one invocation; until deleted, every save adds a version; until deleted or its time to live expires. How the agent reads it: by key and templates; loaded by a tool or load_artifacts; searched by load_memory or preload_memory. Written by: tools, callbacks, output_key, state_delta; save_artifact or the save-files plugin; your app with add_session_to_memory. Backends: in-memory, database, Agent Platform Sessions; in-memory, local files, Cloud Storage; in-memory, Memory Bank, RAG corpus."
+  caption="Where each kind of data lives in ADK. With an in-memory backend, all three are lost when the process stops."
+  width={720}
+/>
+
+## Files in and out of the helpdesk
+
+<Steps>
+<Step id="artifact-service" title="Add an artifact service and the upload plugin" objective="save-load-artifact">
+
+Artifacts need an artifact service on the Runner; without one, `load_artifact`
+and `save_artifact` raise `ValueError: Artifact service is not initialized.`.
+
+Uploads need one more piece. A chat front end sends a file as an `inline_data`
+part of the user's message, and by default that part would be stored in the
+session and sent to the model on every later call. `SaveFilesAsArtifactsPlugin`
+saves each such part as an artifact before the agent runs and replaces it with a
+placeholder such as `[Uploaded Artifact: "vpn.log"]`. A plugin is registered on an
+`App`, the object that bundles the root agent with app-wide settings (chapter 4
+writes plugins of its own).
+
+Two tools use the files. `scan_log` loads an upload and returns a summary;
+`write_incident_report` saves a generated report. Continue in the same notebook:
+
+```python
+from google.adk.apps import App
+from google.adk.artifacts import InMemoryArtifactService
+from google.adk.plugins.save_files_as_artifacts_plugin import SaveFilesAsArtifactsPlugin
+from google.adk.tools.tool_context import ToolContext
+
+async def scan_log(filename: str, tool_context: ToolContext) -> dict:
+    """Scans an uploaded log file for errors and returns a short summary.
+
+    Args:
+        filename: The artifact name of the uploaded log, for example "vpn.log".
+    """
+    part = await tool_context.load_artifact(filename)
+    if part is None:
+        return {"status": "error", "error_message": f"No uploaded file named {filename}."}
+    lines = part.inline_data.data.decode("utf-8", errors="replace").splitlines()
+    errors = [line for line in lines if " ERROR " in line]
+    return {"status": "success", "lines": len(lines), "error_count": len(errors),
+            "first_error": errors[0] if errors else None}
+
+async def write_incident_report(ticket_id: str, tool_context: ToolContext) -> dict:
+    """Writes a Markdown incident report for a ticket and saves it as a downloadable file.
+
+    Args:
+        ticket_id: The ticket the report is about, for example "T-1042".
+    """
+    ticket = helpdesk.agent.TICKETS.get(ticket_id)
+    if ticket is None:
+        return {"status": "error", "error_message": f"No ticket {ticket_id}."}
+    report = f"# Incident report {ticket_id}\n\nStatus: {ticket['status']}\n\nSummary: {ticket['summary']}\n"
+    filename = f"incident_{ticket_id}.md"
+    version = await tool_context.save_artifact(
+        filename, types.Part.from_bytes(data=report.encode(), mime_type="text/markdown"))
+    return {"status": "success", "filename": filename, "version": version}
+
+root_agent = helpdesk.agent.root_agent
+files_agent = root_agent.clone(update={"tools": root_agent.tools + [scan_log, write_incident_report]})
+app = App(name="helpdesk_app", root_agent=files_agent, plugins=[SaveFilesAsArtifactsPlugin()])
+artifact_service = InMemoryArtifactService()
+files_runner = Runner(app=app, session_service=session_service, artifact_service=artifact_service)
+```
+
+`Runner(app=...)` takes the app's name from the `App`. In your project, add the two
+tools to the `tools` list in `helpdesk/agent.py`; the notebook clones the agent so
+earlier cells keep working.
+
+</Step>
+<Step id="save-upload" title="Send a file and watch it become an artifact" objective="save-load-artifact">
+
+Build a 1.8 MB log with 40,000 lines and two errors, and attach it the way a chat
+front end would, with a `display_name` that becomes the artifact's name:
+
+```python
+log = "\n".join([f"2026-12-05 09:{i % 60:02d}:00 INFO tunnel keepalive ok" for i in range(40000)]
+                + ["2026-12-05 10:00:01 ERROR tunnel closed: DPD timeout",
+                   "2026-12-05 11:00:02 ERROR tunnel closed: DPD timeout"])
+data = log.encode()
+print(f"{len(data):,} bytes")
+
+f_session = await session_service.create_session(app_name="helpdesk_app", user_id="u_7")
+message = types.Content(role="user", parts=[
+    types.Part(text="My VPN keeps dropping, here is the log."),
+    types.Part(inline_data=types.Blob(data=data, mime_type="text/plain", display_name="vpn.log")),
+])
+async for event in files_runner.run_async(user_id="u_7", session_id=f_session.id, new_message=message):
+    show(event)
+```
+
+```text
+1,800,105 bytes
+       state_delta={'save_files_as_artifacts_plugin:pending_delta': {}}
+       artifact_delta={'vpn.log': 0}
+CALL   scan_log {'filename': 'vpn.log'}
+RESULT {'status': 'success', 'lines': 40002, 'error_count': 2, 'first_error': '2026-12-05 10:00:01 ERROR tunnel closed: DPD timeout'}
+TEXT   The log has 2 errors. The first: 2026-12-05 10:00:01 ERROR tunnel closed: DPD timeout
+```
+
+The first event has no content: the plugin recorded the upload as an
+`artifact_delta` (file `vpn.log`, version 0), the artifact counterpart of a state
+delta, plus a bookkeeping key of its own in state. Then look at what the session
+kept of the user's message:
+
+```python
+stored = await session_service.get_session(app_name="helpdesk_app", user_id="u_7", session_id=f_session.id)
+print("the user's message as stored:", [p.text for p in stored.events[0].content.parts])
+```
+
+```text
+the user's message as stored: ['My VPN keeps dropping, here is the log.', '[Uploaded Artifact: "vpn.log"]']
+```
+
+</Step>
+<Step id="load-in-tool" title="Load the file in a tool, return a summary" objective="choose-artifact-or-state">
+
+`scan_log` did the work in step 2. It called `tool_context.load_artifact(filename)`,
+which returns the `Part` (or `None` if no such file exists), decoded the bytes and
+returned four small fields. The model saw a placeholder and that dict, a few dozen
+tokens, while the 1.8 MB stayed in the artifact service. Because the result is
+small, it is also cheap in every later call of the session, where it is part of
+the history.
+
+When the model itself must see a file, a screenshot for example, give the agent
+the built-in `load_artifacts` tool (`from google.adk.tools import load_artifacts`).
+It lists the session's artifacts in the instruction, and when the model calls it,
+ADK attaches the chosen file to that one request only. The content is not saved
+into the history, so the model calls it again when a later turn needs the file.
+
+</Step>
+<Step id="artifact-versions" title="Save twice, load the version you mean" objective="save-load-artifact">
+
+Ask for the report, let the ticket move on, and ask again:
+
+```python
+await ask(files_runner, f_session, "Write an incident report for T-1042.")
+helpdesk.agent.TICKETS["T-1042"]["status"] = "closed"          # the ticket moves on
+await ask(files_runner, f_session, "Write an incident report for T-1042 again, it's closed now.")
+
+ids = dict(app_name="helpdesk_app", user_id="u_7", session_id=f_session.id)
+print("\nfiles:", await artifact_service.list_artifact_keys(**ids))
+print("versions:", await artifact_service.list_versions(**ids, filename="incident_T-1042.md"))
+for v in [0, None]:
+    part = await artifact_service.load_artifact(**ids, filename="incident_T-1042.md", version=v)
+    status = part.inline_data.data.decode().split("Status: ")[1].split()[0]
+    print(f"version={v}: Status {status}")
+```
+
+```text
+CALL   write_incident_report {'ticket_id': 'T-1042'}
+RESULT {'status': 'success', 'filename': 'incident_T-1042.md', 'version': 0}
+       artifact_delta={'incident_T-1042.md': 0}
+TEXT   Report saved as incident_T-1042.md (version 0).
+CALL   write_incident_report {'ticket_id': 'T-1042'}
+RESULT {'status': 'success', 'filename': 'incident_T-1042.md', 'version': 1}
+       artifact_delta={'incident_T-1042.md': 1}
+TEXT   Report saved as incident_T-1042.md (version 1).
+
+files: ['incident_T-1042.md', 'vpn.log']
+versions: [0, 1]
+version=0: Status open
+version=None: Status closed
+```
+
+Each save added a version and returned its number, and the event's
+`artifact_delta` recorded it. Loading without a version gave the latest. Your app
+offers the report for download by loading it the same way.
+
+A filename can also carry the `user:` prefix, with the same meaning as in state:
+
+```python
+await artifact_service.save_artifact(app_name="helpdesk_app", user_id="u_7", session_id=f_session.id,
+                                     filename="user:laptop_specs.txt",
+                                     artifact=types.Part.from_bytes(data=b"ThinkPad X1 Carbon, 2023", mime_type="text/plain"))
+later = await session_service.create_session(app_name="helpdesk_app", user_id="u_7")
+print("a later session of u_7 sees:", await artifact_service.list_artifact_keys(app_name="helpdesk_app", user_id="u_7", session_id=later.id))
+```
+
+```text
+a later session of u_7 sees: ['user:laptop_specs.txt']
+```
+
+</Step>
+<Step id="persistent-artifacts" title="Store artifacts somewhere that lasts" objective="save-load-artifact">
+
+`InMemoryArtifactService` loses every file when the process stops. Swap the
+service; the tools don't change.
+
+| Where it runs | Service | Notes |
+|---|---|---|
+| Notebook, tests | `InMemoryArtifactService()` | Lost on restart. |
+| `adk web` and `adk run` on your machine | per-agent files under `helpdesk/.adk/artifacts` (the CLI default) | Choose another with `--artifact_service_uri`: `memory://`, `file:///path` or `gs://bucket`. |
+| One machine you run | `FileArtifactService(root_dir="./artifacts")` | Files on local disk. |
+| Google Cloud | `GcsArtifactService(bucket_name="your-bucket")` | Each version is one Cloud Storage object; needs a bucket, credentials with access to it and `pip install "google-adk[gcp]"`. |
+
+```python
+from google.adk.artifacts import GcsArtifactService   # needs Google Cloud; not run here
+
+artifact_service = GcsArtifactService(bucket_name="acme-helpdesk-artifacts")
+```
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 3 of the chapter 3
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-03-state-memory.ipynb)
+uploads the log, versions the report and checks the `user:` scope, all offline if
+you have no key.
+
+## What goes wrong
+
+- **No artifact service.** A tool that calls `load_artifact` or `save_artifact` on
+  a Runner without one raises `ValueError: Artifact service is not initialized.`
+  The plugin only logs a warning and leaves the file in the message.
+- **Bytes in state or in the reply.** A tool that returns a whole file puts it into
+  the history, and every later call in the session sends it again. Return a
+  summary; keep the file in the artifact.
+- **The latest version when you meant another.** `load_artifact(name)` returns the
+  newest. If a message, a link or an audit refers to a specific file, keep the
+  version number with it.
+- **A session-scoped file needed later.** Plain names belong to one session; use
+  `user:` for files that follow the user.
+- **A text part instead of bytes.** Services accept a `Part(text=...)` too, but
+  tools that read `part.inline_data.data` then fail. Save files with
+  `types.Part.from_bytes(data=..., mime_type=...)`.
+
+<Quiz
+  id="filename-in-state"
+  objective="choose-artifact-or-state"
+  question="A later turn needs to know which report the user downloaded so it can attach it to an email. What should the download step record?"
+  choices={["The report's bytes, in a state key", "The report's filename and version, in a state key", "Nothing: the model will remember the report from the history"]}
+  answer={1}
+  explanation="A filename and version are small, serializable and exact, so they belong in state; the bytes stay in the artifact service, which returns that exact version when the email step loads it. Bytes in state bloat the session. The history may hold a summary of the report, not the file, and compaction (lesson 3.4) may summarise even that away."
+/>
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Artifacts](https://github.com/google/adk-docs/blob/main/docs/artifacts/index.md) (retrieved 2026-12-06: artifacts as `types.Part` with `inline_data`, `save_artifact` and `load_artifact` on the context, versions from 0 and latest by default, session and `user:` namespaces, listing behaviour, `InMemoryArtifactService` and `GcsArtifactService`, `LoadArtifactsTool`).
+- Google, Agent Development Kit, [adk-python save_files_as_artifacts_plugin.py](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/save_files_as_artifacts_plugin.py) (version 2.16.0: saves `inline_data` parts named by `display_name`, replaces them with an `[Uploaded Artifact: ...]` placeholder, 20 MB limit, warns when no artifact service is set).
+- Google, Agent Development Kit, [adk-python context.py](https://github.com/google/adk-python/blob/main/src/google/adk/agents/context.py) (version 2.16.0: `load_artifact`, `save_artifact` recording `artifact_delta`, and the "Artifact service is not initialized." error).
+- Google, Agent Development Kit documentation, [Command line](https://github.com/google/adk-docs/blob/main/docs/runtime/command-line.md) (retrieved 2026-12-06: `--artifact_service_uri` and the per-agent local storage default).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version the steps were run against with a scripted model: the placeholder in the stored message, the artifact deltas, versions 0 and 1, the `user:` listing).

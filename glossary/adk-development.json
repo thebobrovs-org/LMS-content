@@ -54,5 +54,53 @@
     "definition": "An open-source library that calls many model providers (OpenAI, Anthropic, Ollama and others) through one interface. ADK's LiteLlm model class uses it.",
     "href": "https://adk.dev/agents/models/litellm/",
     "linkLabel": "LiteLLM models in ADK"
+  },
+  "session state": {
+    "definition": "The key-value data attached to an ADK session. Keys carry their scope as a prefix: none for this session, user: for one user across sessions, app: for everyone, temp: for one invocation. Changes are saved through events.",
+    "href": "https://adk.dev/sessions/state/",
+    "linkLabel": "State"
+  },
+  "output_key": {
+    "definition": "An LlmAgent setting that saves the agent's final response into session state under the given key, on the event that carries the response. With output_schema, the parsed value is stored.",
+    "href": "https://adk.dev/sessions/state/",
+    "linkLabel": "State"
+  },
+  "session service": {
+    "definition": "ADK's storage backend for sessions, their events and state: InMemorySessionService (lost on restart), DatabaseSessionService (a SQL database you run) or VertexAiSessionService (Agent Platform Sessions).",
+    "href": "https://adk.dev/sessions/session/",
+    "linkLabel": "Session"
+  },
+  "memory service": {
+    "definition": "ADK's interface for long-term knowledge across sessions: your app adds finished sessions or chosen events to it, and the agent searches it with the load_memory or preload_memory tool.",
+    "href": "https://adk.dev/sessions/memory/",
+    "linkLabel": "Memory"
+  },
+  "memory bank": {
+    "definition": "Agent Platform's managed long-term memory on Google Cloud. It extracts facts from conversations with an LLM, consolidates them per user and searches them by meaning. ADK reaches it through VertexAiMemoryBankService.",
+    "href": "https://adk.dev/sessions/memory/",
+    "linkLabel": "Memory Bank in ADK"
+  },
+  "artifact": {
+    "definition": "A named, versioned file (bytes plus a MIME type, held in a google.genai Part) that an ADK agent saves or loads through an artifact service. Each save of the same name adds a version.",
+    "href": "https://adk.dev/artifacts/",
+    "linkLabel": "Artifacts"
+  },
+  "artifact service": {
+    "definition": "ADK's storage backend for artifacts: InMemoryArtifactService, FileArtifactService on local disk, or GcsArtifactService on Cloud Storage.",
+    "href": "https://adk.dev/artifacts/",
+    "linkLabel": "Artifacts"
+  },
+  "context compaction": {
+    "definition": "Replacing older events in what an ADK agent sends to the model with an LLM-written summary, triggered every N invocations or when the prompt passes a token threshold. The events stay in the session.",
+    "href": "https://adk.dev/context/compaction/",
+    "linkLabel": "Context compaction"
+  },
+  "context caching": {
+    "definition": "Reusing a model's processed prompt prefix across calls, so the cached tokens are billed at a discount and processed faster. In ADK, ContextCacheConfig on the App turns on Gemini's explicit caching.",
+    "href": "https://adk.dev/context/caching/",
+    "linkLabel": "Context caching"
+  },
+  "static_instruction": {
+    "definition": "An LlmAgent field for instruction text that never changes. ADK sends it first, as the system instruction, and moves the templated instruction after it, which keeps the start of every request identical for caching."
   }
 }
