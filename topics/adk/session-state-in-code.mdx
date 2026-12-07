@@ -33,37 +33,37 @@ quiz:
     question: "Operations wants every helpdesk conversation, for every employee, to mention this weekend's VPN maintenance until they remove the notice. Which key fits?"
     choices:
       - "user:service_notice, written into each employee's state"
-      - "app:service_notice, written once"
       - "temp:service_notice, written at the start of each turn"
-    answer: 1
+      - "app:service_notice, written once by an ops script"
+    answer: 2
     explanation: "An app: key is one value shared by every user and session of the app, so one write reaches everyone and one write removes it. A user: key is per user: you would have to write it for every employee, and new employees would miss it. A temp: key disappears after each invocation, so something would have to rewrite it on every turn."
   - id: gone-after-restart
     objective: pick-session-service
     question: "A Python script runs the helpdesk with Runner(..., session_service=InMemorySessionService()). Users set their language with set_language, which writes user:language. After every deploy the language is gone. Why?"
     choices:
-      - "user: keys expire after each session, so the language must be set again"
-      - "InMemorySessionService keeps state in the process, and a deploy starts a new process"
-      - "set_language must return the language so the Runner can save it"
-    answer: 1
-    explanation: "The prefix decides who shares a value; the session service decides whether it survives. InMemorySessionService holds sessions and user and app state in the Python process, so a restart loses all of it. Use DatabaseSessionService or Agent Platform Sessions. user: keys do not expire with a session; they reach the user's other sessions. The tool's write is already recorded through tool_context.state; what it returns is for the model."
+      - "The session service keeps all state in the process, and a deploy replaces it"
+      - "user: keys expire when a session ends, so every new session starts without them"
+      - "The Runner saves a tool's state change only if the tool returns the new value"
+    answer: 0
+    explanation: "The prefix decides who shares a value; the session service decides whether it survives. InMemorySessionService holds sessions and user and app state in the Python process, so a restart loses all of it. Use DatabaseSessionService or Agent Platform Sessions. user: keys do not expire with a session; they reach the user's other sessions. The tool's write is recorded through tool_context.state whatever the tool returns; the return value is for the model."
   - id: direct-edit-lost
     objective: read-write-state
     question: "An admin endpoint runs: s = await session_service.get_session(...); s.state[\"user:language\"] = \"German\". The next turn still replies in French. What should the endpoint do?"
     choices:
-      - "Call get_session again so the new value is loaded from storage"
-      - "Write the value through an event, for example runner.run_async(..., state_delta={\"user:language\": \"German\"})"
-      - "Use a temp: key, which takes effect immediately"
-    answer: 1
-    explanation: "Session services save state when an event carrying a state_delta is appended. Editing the state of a fetched Session object creates no event, so nothing is stored: the in-memory service returned a copy, and a database service never sees the write. Sending the change as the state_delta of a run (or setting it from a tool or callback) records it in an event. A temp: key would not be saved at all."
+      - "Call get_session again, so the edited object is reloaded"
+      - "Write it under a temp: key, which applies immediately"
+      - "Send it as the state_delta of a runner.run_async call"
+    answer: 2
+    explanation: "Session services save state when an event carrying a state_delta is appended. Editing the state of a fetched Session object creates no event, so nothing is stored: the in-memory service returned a copy, and a database service never sees the write. Sending the change as run_async(..., state_delta={\"user:language\": \"German\"}) attaches it to the message event (a tool or callback can record it too). Fetching again returns the stored, unchanged value, and a temp: key would not be saved at all."
   - id: temp-next-turn
     objective: choose-state-scope
     question: "lookup_ticket stores the raw ticket record in temp:ticket_record. On the user's next message, another tool reads temp:ticket_record and gets nothing. What happened?"
     choices:
-      - "temp: keys last for one invocation, and the next message is a new invocation"
-      - "temp: keys can only be read by the tool that wrote them"
-      - "The session service failed to commit the event"
-    answer: 0
-    explanation: "A temp: key is shared by every step of one invocation (all tool calls, model calls and sub-agents handling one user message) and is stripped before events are saved. The next message starts a new invocation with no temp: values. If the record is needed later, store a small session key such as last_ticket_id, and look the ticket up again."
+      - "temp: keys are private to the tool that wrote them, so other tools see nothing"
+      - "temp: keys last one invocation, and the next message starts a new one"
+      - "The session service dropped that event, so the value was never committed"
+    answer: 1
+    explanation: "A temp: key is shared by every step of one invocation (all tool calls, model calls and sub-agents handling one user message) and is stripped before events are saved. The next message starts a new invocation with no temp: values. Other tools in the same invocation do see it, and nothing failed to commit. If the record is needed later, store a small session key such as last_ticket_id, and look the ticket up again."
 status: published
 updated: "2026-12-06"
 ---
@@ -105,7 +105,8 @@ their scope in a prefix:
 
 The instruction is a template (chapter 1): `{key?}` inserts a state value, or an
 empty string if the key is missing. Prefixed keys work the same way. In
-`helpdesk/agent.py`, rewrite the start of the instruction:
+`helpdesk/agent.py`, rewrite the start of the instruction, and keep chapter 2's
+remaining rules (devices, knowledge base, search, skills) below these lines:
 
 ```python title="helpdesk/agent.py"
 INSTRUCTION = """You are the IT helpdesk for Acme's employees.
@@ -138,7 +139,7 @@ def show(event):
         if part.function_call:
             print(f"CALL   {part.function_call.name} {part.function_call.args}")
         if part.function_response:
-            print(f"RESULT {str(part.function_response.response)[:160]}")
+            print(f"RESULT {' '.join(str(part.function_response.response).split())[:160]}")
         if part.text:
             print(f"TEXT   {part.text.strip()[:160]}")
     if event.actions.state_delta:
@@ -161,16 +162,16 @@ async def state_of(service, session):
     return s.state
 
 session_service = InMemorySessionService()
-runner = Runner(app_name="helpdesk_app", agent=root_agent, session_service=session_service)
+runner = Runner(app_name="helpdesk", agent=root_agent, session_service=session_service)
 ```
 
 An operations script can set the notice once, from any session. An `app:` key
 belongs to the app, so a session of a different user sees it immediately:
 
 ```python
-ops = await session_service.create_session(app_name="helpdesk_app", user_id="ops",
+ops = await session_service.create_session(app_name="helpdesk", user_id="ops",
                                            state={"app:service_notice": "VPN maintenance Saturday 22:00-23:00."})
-s3 = await session_service.create_session(app_name="helpdesk_app", user_id="u_2")
+s3 = await session_service.create_session(app_name="helpdesk", user_id="u_2")
 print("u_2 sees:", s3.state)
 ```
 
@@ -212,10 +213,10 @@ service, so the sessions you already created stay:
 ```python
 import importlib, helpdesk.agent
 importlib.reload(helpdesk.agent)
-runner = Runner(app_name="helpdesk_app", agent=helpdesk.agent.root_agent, session_service=session_service)
+runner = Runner(app_name="helpdesk", agent=helpdesk.agent.root_agent, session_service=session_service)
 
-s1 = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
-await ask(runner, s1, "Please reply in French from now on.")
+s1 = await session_service.create_session(app_name="helpdesk", user_id="u_1")
+events = await ask(runner, s1, "Please reply in French from now on.")
 ```
 
 ```text
@@ -230,8 +231,8 @@ chapter 1. The reply's wording is the model's and will differ. Now open a new
 session for the same user and one for a different user:
 
 ```python
-s2 = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
-other = await session_service.create_session(app_name="helpdesk_app", user_id="u_2")
+s2 = await session_service.create_session(app_name="helpdesk", user_id="u_1")
+other = await session_service.create_session(app_name="helpdesk", user_id="u_2")
 print("u_1, new session:", s2.state)
 print("u_2, new session:", other.state)
 ```
@@ -269,8 +270,8 @@ class Triage(BaseModel):
 for key in ["triage", "temp:triage"]:
     triage_agent = Agent(name="triage", model=MODEL, instruction="Classify the employee's IT problem.",
                          output_schema=Triage, output_key=key)
-    triage_runner = Runner(app_name="helpdesk_app", agent=triage_agent, session_service=session_service)
-    t = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+    triage_runner = Runner(app_name="helpdesk", agent=triage_agent, session_service=session_service)
+    t = await session_service.create_session(app_name="helpdesk", user_id="u_1")
     print(f"--- output_key={key!r}")
     await ask(triage_runner, t, "My VPN drops every hour")
     print("state afterwards:", await state_of(session_service, t))
@@ -297,7 +298,7 @@ same app.
 
 Some values matter only while one message is being handled. Give chapter 2's
 `lookup_ticket` a budget of two lookups per message, counted in a `temp:` key. In
-`helpdesk/tools.py`, add the constant and the three counter lines at the top of the
+`helpdesk/tools.py`, add the constant and the four counter lines at the top of the
 function; the rest is chapter 2's code:
 
 ```python title="helpdesk/tools.py"
@@ -334,7 +335,7 @@ one more:
 import helpdesk.tools
 importlib.reload(helpdesk.tools)
 importlib.reload(helpdesk.agent)
-runner = Runner(app_name="helpdesk_app", agent=helpdesk.agent.root_agent, session_service=session_service)
+runner = Runner(app_name="helpdesk", agent=helpdesk.agent.root_agent, session_service=session_service)
 
 await ask(runner, s1, "What about T-1042, T-1043 and T-1099?")
 print("\nstate after the turn:", await state_of(session_service, s1))
@@ -390,18 +391,18 @@ DB_URL = "sqlite+aiosqlite:///./helpdesk_sessions.db"
 
 async def main(phase):
     session_service = DatabaseSessionService(db_url=DB_URL)
-    runner = Runner(app_name="helpdesk_app", agent=root_agent, session_service=session_service)
+    runner = Runner(app_name="helpdesk", agent=root_agent, session_service=session_service)
     if phase == "first":
-        await session_service.create_session(app_name="helpdesk_app", user_id="u_1", session_id="s_db")
+        await session_service.create_session(app_name="helpdesk", user_id="u_1", session_id="s_db")
         for text in ["Please reply in French from now on.", "What's the status of T-1042?"]:
             msg = types.Content(role="user", parts=[types.Part(text=text)])
             async for event in runner.run_async(user_id="u_1", session_id="s_db", new_message=msg):
                 if event.is_final_response():
                     print("helpdesk:", event.content.parts[0].text)
     else:
-        old = await session_service.get_session(app_name="helpdesk_app", user_id="u_1", session_id="s_db")
+        old = await session_service.get_session(app_name="helpdesk", user_id="u_1", session_id="s_db")
         print("restored state:", old.state, "|", len(old.events), "events")
-        new = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+        new = await session_service.create_session(app_name="helpdesk", user_id="u_1")
         print("new session state:", new.state)
 
 asyncio.run(main(sys.argv[1]))
@@ -452,19 +453,37 @@ service.
 | Notebook, tests | `InMemorySessionService` | no | Not safe across threads; one process only. |
 | `adk run`, `adk web`, `adk api_server` on your machine | per-agent SQLite at `helpdesk/.adk/session.db` (the CLI default) | yes | Pass `--session_service_uri` to choose another: `memory://`, `sqlite:///sessions.db`, a PostgreSQL URL or `agentengine://<id>`. |
 | One server you run | `DatabaseSessionService(db_url=...)` | yes | SQLite for one machine; PostgreSQL or MySQL for several replicas, with row locks per session. |
-| Managed on Google Cloud | `VertexAiSessionService` (Agent Platform Sessions) | yes | Needs a Google Cloud project, an Agent Runtime instance and `pip install "google-adk[gcp]"`; chapter 7 deploys with it. |
+| Managed on Google Cloud | `VertexAiSessionService` (Agent Platform Sessions) | yes | Needs a Google Cloud project, an <Term id="agent runtime">Agent Runtime</Term> instance and `pip install "google-adk[gcp]"`; chapter 7 deploys with it. |
 
 So the CLI already keeps your local sessions between runs, while a Runner you build
 with `InMemorySessionService` does not. Code that worked in `adk web` and loses
 everything in your own script usually differs only in this line.
 
-ADK can also **rewind** a session: `await runner.rewind_async(user_id=...,
-session_id=..., rewind_before_invocation_id=...)` undoes that invocation and
-everything after it, keeping the rewound events in the log for auditing. It
-restores session-scoped keys only. In the notebook, a turn that changed `step` and
-filed a ticket was rewound: `step` went back to its earlier value, while
-`user:last_ticket` and the ticket itself stayed. Rewind restores ADK's session data,
-not `user:` or `app:` state, and not the outside world.
+ADK can also **rewind** a session: `runner.rewind_async(...)` undoes one
+invocation and everything after it, keeping the rewound events in the log for
+auditing. Back in the notebook, record the conversation's step as a session key
+with each message (`state_delta` attaches it to the user's message event), file a
+ticket in the second turn, then rewind that turn:
+
+```python
+rw = await session_service.create_session(app_name="helpdesk", user_id="u_3")
+await ask(runner, rw, "My VPN drops every hour.", quiet=True, state_delta={"step": "triage"})
+filed = await ask(runner, rw, "File a ticket: VPN drops every hour", quiet=True,
+                  state_delta={"step": "ticket filed"})
+print("before rewind:", await state_of(session_service, rw))
+await runner.rewind_async(user_id="u_3", session_id=rw.id,
+                          rewind_before_invocation_id=filed[0].invocation_id)
+print("after rewind: ", await state_of(session_service, rw))
+```
+
+```text
+before rewind: {'step': 'ticket filed', 'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.', 'user:last_ticket': 'T-1044'}
+after rewind:  {'step': 'triage', 'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.', 'user:last_ticket': 'T-1044'}
+```
+
+`step` went back to `triage`, while `user:last_ticket` and the ticket itself
+stayed. Rewind restores session-scoped keys only: not `user:` or `app:` state,
+and not the outside world.
 
 ## What goes wrong
 
@@ -481,15 +500,15 @@ not `user:` or `app:` state, and not the outside world.
   the user sets it again in every conversation.
 - **A `temp:` value read on the next message.** It is gone. Store a small id in a
   session or `user:` key and fetch the data again.
-- **Objects in state.** Values must be JSON-serializable: strings, numbers,
+- **Objects in state.** Values must be JSON-serialisable: strings, numbers,
   booleans, lists and dicts of them. Keep an id in state and the object elsewhere;
-  files go to artifacts (lesson 3.3).
+  files go to artifacts ([Artifacts: files in and out of an agent](/topics/adk/artifacts/)).
 
 <Quiz
   id="scope-for-each"
   objective="choose-state-scope"
   question="The helpdesk is asking an employee a series of questions to fill in a hardware request. Where should it keep the answers collected so far, which matter only for this conversation?"
-  choices={["In plain session keys, such as request_model and request_reason", "In user: keys, so they are ready next time", "In temp: keys, so they don't clutter the session"]}
+  choices={["In plain session keys, such as request_model and request_reason", "In user: keys, so a half-finished request is ready in their next chat", "In temp: keys, so the partial answers never clutter the saved session"]}
   answer={0}
   explanation="Answers that belong to one conversation and must last across its turns are session state: no prefix. user: keys would leak a half-finished request into the employee's other conversations. temp: keys would be lost after each message, so the agent would forget the earlier answers."
 />

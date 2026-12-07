@@ -32,4 +32,4 @@ review-by: 2027-03-06
 
 **Observed.** In google-adk 2.16.0: with `SaveFilesAsArtifactsPlugin` on the App, an uploaded 1.8 MB log was stored as an artifact and the stored user message held only `[Uploaded Artifact: "vpn.log"]`; a tool read it with `load_artifact`; saving a report twice produced versions 0 and 1 and loading without a version returned version 1; a `user:` artifact was listed from a new session of the same user; calling `save_artifact` with no artifact service raised `ValueError: Artifact service is not initialized.`
 
-**Limits.** `GcsArtifactService` (Google Cloud Storage) was checked in source and documentation only. The plugin leaves an internal state key behind in 2.16.0.
+**Limits.** A load by the plain name looks only in the session's namespace, with no fallback to the user's: a user-scoped file is saved and loaded by its `user:` name (checked in the in-memory service's source). `GcsArtifactService` (Google Cloud Storage) was checked in source and documentation only. The plugin leaves an internal state key behind in 2.16.0.

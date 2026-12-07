@@ -30,31 +30,31 @@ flashcards:
 quiz:
   - id: big-stable-instruction
     objective: configure-caching
-    question: "A support agent has a 12,000-token policy manual in its instruction and dozens of tools. Chats are short, three or four turns, and many users chat every hour. What cuts its cost most directly?"
+    question: "A support agent has a 12,000-token policy manual in its instruction, and every answer must apply it. It also has dozens of tools. Each chat runs 15 to 20 turns with several tool calls per turn. What cuts its cost most directly?"
     choices:
-      - "Compaction with compaction_interval=2"
-      - "Context caching of the stable prefix, with the manual in static_instruction"
-      - "A token threshold of 4,000 on compaction"
-    answer: 1
-    explanation: "The cost is a large prefix that is identical on every call and reused often: that is what caching discounts, without losing anything. Compaction summarises conversation history, which is short here, and cannot touch the instruction or the tool declarations. Keep the manual in static_instruction so per-user values don't break the prefix."
+      - "Caching the stable prefix, with the manual in static_instruction"
+      - "Compaction with compaction_interval=2, so each chat's history stays short"
+      - "Moving the manual into a skill, so it is loaded only when the model asks"
+    answer: 0
+    explanation: "The cost is a large prefix that is identical on every model call: dozens of calls per chat send the same manual and tool declarations. That is what caching discounts, without losing anything. ADK reuses its explicit cache within each session, and Gemini's implicit caching also rewards the same stable prefix across users. Compaction summarises conversation history and cannot touch the instruction or the tool declarations. A skill helps when few turns need the procedure; a manual every answer applies would be loaded on every turn anyway, and then it sits in the growing history. Keep the manual in static_instruction so per-user values don't break the prefix."
   - id: two-hundred-turns
     objective: configure-compaction
     question: "An IT agent stays in one session all day with an engineer: 200 turns of logs, commands and results. Late turns are slow and the model starts mixing up early and recent results. What should you configure?"
     choices:
-      - "Context caching, so the long history is cheaper to send"
-      - "Event compaction, so old turns are summarised and the prompt stays bounded"
-      - "A larger model with a longer context window"
+      - "Context caching, so the long history is billed at the cached rate"
+      - "Event compaction, so older turns are replaced by a summary"
+      - "A model with a longer context window, so every turn still fits"
     answer: 1
-    explanation: "History is what grows, and compaction is the lever that shrinks it: older events are replaced by a summary, so the prompt stops growing and the model focuses on recent turns. Caching discounts a stable prefix but sends the same, ever-growing tokens, and it cannot help the model's focus. A longer window postpones the problem and keeps paying for every token. Put anything that must survive exactly (ids, decisions) in state, which compaction does not touch."
+    explanation: "History is what grows, and compaction is the lever that shrinks it: older events are replaced by a summary, so the prompt stays bounded and the model focuses on recent turns. Caching discounts a stable prefix but sends the same, ever-growing tokens, and it cannot help the model's focus. A longer window postpones the problem and keeps paying for every token. Put anything that must survive exactly (ids, decisions) in state, which compaction does not touch."
   - id: timestamp-first
     objective: configure-caching
     question: "Caching is configured, the instruction is 6,000 tokens, yet usage_metadata never shows cached tokens. The instruction begins \"Current time: {current_time}.\" with the time updated by a callback on every turn. What is the fix?"
     choices:
-      - "Raise ttl_seconds so caches live longer"
-      - "Move the fixed text into static_instruction and keep the time in instruction, after the prefix"
-      - "Lower min_tokens to 0"
-    answer: 1
-    explanation: "A cache matches only an identical prefix. With the time in the system instruction, the fingerprint of the prefix changes on every call, so ADK never finds a match to cache. With static_instruction set, ADK sends the fixed text as the system instruction and moves the templated instruction into the request contents, after the cacheable part. TTL and min_tokens cannot help a prefix that never repeats."
+      - "Put the fixed text in static_instruction, the time in instruction"
+      - "Raise ttl_seconds so one cache outlives several turns of the session"
+      - "Raise cache_intervals to 100 so each cache is reused for longer"
+    answer: 0
+    explanation: "A cache matches only an identical prefix. With the time in the system instruction, the fingerprint of the prefix changes on every call, so ADK never finds a match to cache. With static_instruction set, ADK sends the fixed text as the system instruction and moves the templated instruction into the request contents, after the cacheable part. A longer TTL or more reuses per cache cannot help a prefix that never repeats: no cache is ever created to live longer."
 status: published
 updated: "2026-12-06"
 ---
@@ -74,8 +74,8 @@ each part. This lesson configures two of them in ADK:
 
 Neither is worth configuring blind. Measure first.
 
-Predict before you start: after the history and tool cuts, you cache the prefix.
-How many tokens does the model still read? Then step through **Context budget
+Predict before you start: after trimming history and tools in the explorer, you
+cache the prefix. How many tokens does the model still read? Then step through **Context budget
 explorer**.
 
 <Simulation id="context-budget-explorer" props={{ mode: "guided" }} />
@@ -86,7 +86,7 @@ explorer**.
 <Step id="long-session" title="Run a long session" objective="measure-context">
 
 Continue in the chapter's notebook. Thirty ticket questions in one session make
-the history grow the way a long conversation does. A `before_model_callback` keeps
+the history grow the way a long conversation does. A <Term id="before_model_callback">before_model_callback</Term> keeps
 a copy of each model request so you can look inside it ([Callbacks](/topics/adk/callbacks/) in chapter 4 covers them;
 returning `None` lets the call go ahead).
 
@@ -106,15 +106,15 @@ def keep_request(callback_context, llm_request):
 
 async def long_session(compaction=None, turns=30):
     agent = root_agent.clone(update={"before_model_callback": keep_request})
-    app = App(name="helpdesk_app", root_agent=agent, events_compaction_config=compaction)
+    app = App(name="helpdesk", root_agent=agent, events_compaction_config=compaction)
     service = InMemorySessionService()
     r = Runner(app=app, session_service=service)
-    s = await service.create_session(app_name="helpdesk_app", user_id="u_1", state={"user:language": "English"})
+    s = await service.create_session(app_name="helpdesk", user_id="u_1", state={"user:language": "English"})
     per_turn = []
     for t in range(turns):
         events = await ask(r, s, f"What's the status of T-{1042 + t}?", quiet=True)
         per_turn.append(next(e.usage_metadata.prompt_token_count for e in events if e.usage_metadata))
-    return per_turn, await service.get_session(app_name="helpdesk_app", user_id="u_1", session_id=s.id)
+    return per_turn, await service.get_session(app_name="helpdesk", user_id="u_1", session_id=s.id)
 ```
 
 </Step>
@@ -175,8 +175,9 @@ ways (each pair must be set together):
   include again, so consecutive summaries connect).
 - **Token threshold:** `token_threshold` (summarise once the latest prompt, plus
   what was added after it, reaches this size) and `event_retention_size` (how many
-  recent events to keep raw). If both pairs are set, the token threshold wins for
-  that turn.
+  recent events to keep raw). If both pairs are set and the threshold is reached,
+  the token threshold decides that turn's compaction; otherwise the sliding
+  window applies.
 
 The summary is written by an LLM: by default the agent's own model through
 `LlmEventSummarizer`; pass `summarizer=LlmEventSummarizer(llm=...)` to use a
@@ -203,7 +204,7 @@ state after compaction: {'user:language': 'English', 'user:last_ticket': 'T-1071
 
 <Figure
   src="/media/adk-context-tokens-per-turn.svg"
-  alt="Line chart of prompt tokens per turn over a 30-turn helpdesk session. Without compaction the count climbs steadily from about 550 to about 2,950. With a sliding window of 5 invocations and overlap 1, it drops back after turns 5, 10, 15, 20 and 25 and stays under about 1,100. With a token threshold of 1,500 and 4 retained events, it climbs to about 1,420 at turn 12, whose last model call crossed the threshold, drops to about 690 at turn 13, climbs again and drops at turn 23."
+  alt="Line chart of prompt tokens per turn over a 30-turn helpdesk session. Without compaction the count climbs steadily from about 550 to about 2,950. With a sliding window of 5 invocations and overlap 1, it drops back after turns 5, 10, 15, 20 and 25 and peaks just over 1,100. With a token threshold of 1,500 and 4 retained events, it climbs to about 1,420 at turn 12, whose last model call crossed the threshold, drops to about 690 at turn 13, climbs again and drops at turn 23."
   caption="The three runs above, from the chapter 3 notebook. The stand-in model's counts are estimates; the shape is what matters."
   width={720}
 />
@@ -211,7 +212,7 @@ state after compaction: {'user:language': 'English', 'user:last_ticket': 'T-1071
 Read the result:
 
 - **The sliding window** compacted after invocations 5, 10, 15, 20 and 25, so the
-  prompt never passed about 1,100 estimated tokens. It summarises on schedule, even when
+  prompt peaked just over 1,100 estimated tokens. It summarises on schedule, even when
   the history is still small.
 - **The token threshold** let the history grow until the last model call of turn
   12 crossed 1,500, then compacted, keeping the newest events raw. It summarises
@@ -239,7 +240,7 @@ and writes no summary.
 <Step id="configure-caching" title="Configure caching on a stable prefix" objective="configure-caching">
 
 `ContextCacheConfig` on the `App` turns on Gemini's **explicit** context caching
-for every agent in the app (the class is marked experimental). Its settings:
+for every agent in the app (the ADK docs mark the feature experimental). Its settings:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -255,7 +256,7 @@ later request has the same fingerprint and the prefix reaches the model's minimu
 sends only the rest of the request with it.
 
 So anything that changes per user or per turn must not sit in that prefix. Put the
-fixed rules in `static_instruction`: ADK then sends them as the system instruction
+fixed rules in <Term>static_instruction</Term>: ADK then sends them as the system instruction
 and moves the templated `instruction` into the request contents, after the
 cacheable part.
 
@@ -273,10 +274,10 @@ cached_agent = root_agent.clone(update={
                    "Service notice for everyone: {app:service_notice?}",     # changes per user
     "before_model_callback": keep_request,
 })
-cache_app = App(name="helpdesk_app", root_agent=cached_agent,
+cache_app = App(name="helpdesk", root_agent=cached_agent,
                 context_cache_config=ContextCacheConfig(min_tokens=4096, ttl_seconds=600, cache_intervals=10))
 cache_runner = Runner(app=cache_app, session_service=session_service)
-c_session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+c_session = await session_service.create_session(app_name="helpdesk", user_id="u_1")
 
 requests.clear()
 for q in ["What's the status of T-1042?", "And T-1043?"]:
@@ -302,8 +303,11 @@ templated instruction is in contents: True
 ```
 
 The structure is what this run proves: the fixed rules are the system instruction,
-and the per-user line travels as a user content just before the latest message
-(the two `user` entries at the end), outside the prefix. `cached` is `None` here
+and the per-user line travels as a user content at the end of the request, after
+the history. In this request, the second model call of turn 2, the two `user`
+entries at the end are the tool result and then the per-user line; on a turn's
+first call the line sits just before the user's new message. Either way it falls
+outside the cached prefix. `cached` is `None` here
 for two reasons. The stand-in model makes no caches: only ADK's Gemini model class
 does. And even on Gemini, the helpdesk's prefix is a few hundred tokens, far below
 the minimum, so ADK would not create a cache. This is a measurement, not a failure:
