@@ -70,8 +70,8 @@ updated: "2026-12-06"
 
 ## State is the agent's scratchpad, and the prefix is its scope
 
-Chapter 1 showed that a tool's `tool_context.state["last_ticket"] = ...` rides on
-an event as a state delta, and the Runner commits it. Chapter 2 gave the helpdesk
+Chapter 2 showed that a tool's `tool_context.state["last_ticket"] = ...` rides on
+an event as a state delta, and the Runner commits it. Chapter 3 gave the helpdesk
 tools that write state, such as `create_ticket` recording `user:last_ticket`. This
 lesson is about the two decisions every value in state needs: **who should see it**
 and **how long it must last**. Get either wrong and the bug is silent: a value set in
@@ -103,9 +103,9 @@ their scope in a prefix:
 <Steps>
 <Step id="template-state" title="Read state in the instruction" objective="read-write-state">
 
-The instruction is a template (chapter 1): `{key?}` inserts a state value, or an
+The instruction is a template (chapter 2): `{key?}` inserts a state value, or an
 empty string if the key is missing. Prefixed keys work the same way. In
-`helpdesk/agent.py`, rewrite the start of the instruction, and keep chapter 2's
+`helpdesk/agent.py`, rewrite the start of the instruction, and keep chapter 3's
 remaining rules (devices, knowledge base, search, skills) below these lines:
 
 ```python title="helpdesk/agent.py"
@@ -122,7 +122,7 @@ Service notice for everyone: {app:service_notice?}
 Use the `?` form for all three: a new user has none of them yet, and without the
 `?` their first message would fail with `Context variable not found`.
 
-Now drive the agent from a notebook or script, as in chapter 1, with a helper that
+Now drive the agent from a notebook or script, as in chapter 2, with a helper that
 prints each event and any state or artifact change it carries:
 
 ```python
@@ -203,7 +203,7 @@ root_agent = Agent(
     model=MODEL,
     description="Answers employees' IT questions and looks up and files their tickets.",
     instruction=INSTRUCTION,
-    tools=[lookup_ticket, create_ticket, set_language],   # plus your other chapter 2 tools
+    tools=[lookup_ticket, create_ticket, set_language],   # plus your other chapter 3 tools
 )
 ```
 
@@ -227,7 +227,7 @@ TEXT   Done. I'll reply in French from now on.
 ```
 
 The delta rides on the function response event, as `last_ticket` did in
-chapter 1. The reply's wording is the model's and will differ. Now open a new
+chapter 2. The reply's wording is the model's and will differ. Now open a new
 session for the same user and one for a different user:
 
 ```python
@@ -253,7 +253,7 @@ plain `language`, the new session would start without it.
 
 <Term>output_key</Term> is the third way to write state: the agent saves its own
 final response under that key, on the event that carries the response. You used it
-for the triage agent in chapter 1. The prefix rules apply to it too. Run the same
+for the triage agent in chapter 2. The prefix rules apply to it too. Run the same
 triage agent with a plain key and with a `temp:` key:
 
 ```python
@@ -289,17 +289,17 @@ state afterwards: {'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.'
 
 With `"triage"` the parsed dict stays in the session, where later turns and other
 code can read it. With `"temp:triage"` a later agent in the **same** invocation
-could read it (chapter 5's workflows pass values that way), but nothing is saved.
+could read it (chapter 6's workflows pass values that way), but nothing is saved.
 The `user:` and `app:` keys appear in both because this is the same user in the
 same app.
 
 </Step>
 <Step id="temp-state" title="Keep a per-turn value in temp:" objective="choose-state-scope">
 
-Some values matter only while one message is being handled. Give chapter 2's
+Some values matter only while one message is being handled. Give chapter 3's
 `lookup_ticket` a budget of two lookups per message, counted in a `temp:` key. In
 `helpdesk/tools.py`, add the constant and the four counter lines at the top of the
-function; the rest is chapter 2's code:
+function; the rest is chapter 3's code:
 
 ```python title="helpdesk/tools.py"
 MAX_LOOKUPS_PER_TURN = 2
@@ -360,7 +360,7 @@ TEXT   There is no ticket T-1099. Ask the user to check the id.
 ```
 
 The three calls of the first turn shared the counter, yet no `state_delta` line
-ever showed it (the lines you do see are chapter 2's `user:last_ticket`): the session service applies `temp:` keys to the running session
+ever showed it (the lines you do see are chapter 3's `user:last_ticket`): the session service applies `temp:` keys to the running session
 for the rest of the invocation, then strips them from the event before storing it.
 The next message started from zero, so the lookup of T-1099 ran and found no
 such ticket.
@@ -431,7 +431,7 @@ the `db` extra, `from google.adk.sessions import DatabaseSessionService` fails w
 </Step>
 </Steps>
 
-**Run it yourself.** Part 1 of the chapter 3
+**Run it yourself.** Part 1 of the chapter 4
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-03-state-memory.ipynb)
 runs every step above, with a Gemini API key or the offline stand-in model.
 
@@ -453,7 +453,7 @@ service.
 | Notebook, tests | `InMemorySessionService` | no | Not safe across threads; one process only. |
 | `adk run`, `adk web`, `adk api_server` on your machine | per-agent SQLite at `helpdesk/.adk/session.db` (the CLI default) | yes | Pass `--session_service_uri` to choose another: `memory://`, `sqlite:///sessions.db`, a PostgreSQL URL or `agentengine://<id>`. |
 | One server you run | `DatabaseSessionService(db_url=...)` | yes | SQLite for one machine; PostgreSQL or MySQL for several replicas, with row locks per session. |
-| Managed on Google Cloud | `VertexAiSessionService` (Agent Platform Sessions) | yes | Needs a Google Cloud project, an <Term id="agent runtime">Agent Runtime</Term> instance and `pip install "google-adk[gcp]"`; chapter 7 deploys with it. |
+| Managed on Google Cloud | `VertexAiSessionService` (Agent Platform Sessions) | yes | Needs a Google Cloud project, an <Term id="agent runtime">Agent Runtime</Term> instance and `pip install "google-adk[gcp]"`; chapter 8 deploys with it. |
 
 So the CLI already keeps your local sessions between runs, while a Runner you build
 with `InMemorySessionService` does not. Code that worked in `adk web` and loses

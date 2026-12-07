@@ -196,7 +196,7 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 
 ## ADK-ES. One question, one event stream
 
-- **Lesson:** `topics/adk/runner-and-events.mdx` (ADK development path, 1.2), "Why state changes ride on events".
+- **Lesson:** `topics/adk/runner-and-events.mdx` (ADK development path, 2.2), "Why state changes ride on events".
 - **Objective:** Given the helpdesk turn "What's the status of T-1042?", the learner can say which events `run_async` yields, which one `is_final_response()` marks, when the tool's state change reaches the session, and which yielded events never do.
 - **Picture:** the agent, the Runner, the session (history and state) and your code's `async for`; one event per step, appended and committed (green) or, for a partial chunk, forwarded only (red dashed).
 - **Aha:** with streaming on, your code gets six events and the session keeps four: the user's message is stored but not yielded, the partial chunks are yielded but not stored, and the delta lands with the function response.
@@ -216,7 +216,7 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 
 ## ADK-WR. Workflow run
 
-- **Lessons:** `topics/adk/graph-workflows.mdx` (ADK development path, 5.2), "Run a ticket through the graph" (`scenario: "route"`, the default); `topics/adk/dynamic-workflows.mdx` (5.3), the timeout step (`scenario: "retry"`).
+- **Lessons:** `topics/adk/graph-workflows.mdx` (ADK development path, 6.2), "Run a ticket through the graph" (`scenario: "route"`, the default); `topics/adk/dynamic-workflows.mdx` (6.3), the timeout step (`scenario: "retry"`).
 - **Objective (route):** Given a ticket and the triage graph's edges, the learner can predict which nodes run, which edges fire, what the JoinNode waits for, and where the run ends.
 - **Objective (retry):** Given a `RetryConfig` and a failure, the learner can predict how many attempts run, when each starts, and what reaches `run_async`.
 - **Picture:** the lesson's triage graph, agents violet and functions teal, stepped node by node: the route `route_ticket` emitted, each routed edge stamped match, no match, DEFAULT skipped or no label, the JoinNode "waiting: 1 of 2"; toggles for the `DEFAULT_ROUTE` edge and an illustrative unlabelled edge to `audit_log`. For retries, a timeline with one row per attempt, the wait before each, and the jitter range and base delay under the defaults.

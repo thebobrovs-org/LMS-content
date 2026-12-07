@@ -87,7 +87,7 @@ explorer**.
 
 Continue in the chapter's notebook. Thirty ticket questions in one session make
 the history grow the way a long conversation does. A <Term id="before_model_callback">before_model_callback</Term> keeps
-a copy of each model request so you can look inside it ([Callbacks](/topics/adk/callbacks/) in chapter 4 covers them;
+a copy of each model request so you can look inside it ([Callbacks](/topics/adk/callbacks/) in chapter 5 covers them;
 returning `None` lets the call go ahead).
 
 ```python
@@ -205,7 +205,7 @@ state after compaction: {'user:language': 'English', 'user:last_ticket': 'T-1071
 <Figure
   src="/media/adk-context-tokens-per-turn.svg"
   alt="Line chart of prompt tokens per turn over a 30-turn helpdesk session. Without compaction the count climbs steadily from about 550 to about 2,950. With a sliding window of 5 invocations and overlap 1, it drops back after turns 5, 10, 15, 20 and 25 and peaks just over 1,100. With a token threshold of 1,500 and 4 retained events, it climbs to about 1,420 at turn 12, whose last model call crossed the threshold, drops to about 690 at turn 13, climbs again and drops at turn 23."
-  caption="The three runs above, from the chapter 3 notebook. The stand-in model's counts are estimates; the shape is what matters."
+  caption="The three runs above, from the chapter 4 notebook. The stand-in model's counts are estimates; the shape is what matters."
   width={720}
 />
 
@@ -232,7 +232,7 @@ fuller summaries, following ADK's default prompt (keep the user's request, key
 decisions, information obtained, open questions, the language and the tool names
 used), but any summary is lossy. Keep facts that must survive exactly in state.
 
-`ContextFilterPlugin(num_invocations_to_keep=N)`, a prebuilt plugin (chapter 4),
+`ContextFilterPlugin(num_invocations_to_keep=N)`, a prebuilt plugin (chapter 5),
 is the blunt alternative: it drops all but the last N invocations from each request
 and writes no summary.
 
@@ -319,19 +319,19 @@ manual, many tool declarations) runs into thousands of tokens.
 
 Compare runs by the counts on the events, not by feel: prompt tokens per turn,
 `cached_content_token_count` once caching applies, latency, and whether the answers
-are still right (chapter 6 turns that last check into evaluations). Then choose:
+are still right (chapter 7 turns that last check into evaluations). Then choose:
 
 | Symptom in the numbers | Lever |
 |---|---|
 | History dominates late turns and grows without bound | Compaction (a token threshold for uneven turns, a sliding window for steady ones) |
 | A large instruction and tool block, identical on every call, many calls per hour | Caching, with the fixed part in `static_instruction` |
 | Both | Both: compaction bounds the history, caching discounts the fixed prefix |
-| Tool declarations dominate | Neither: give the agent fewer tools (filter MCP toolsets, chapter 2) or move procedures into skills |
+| Tool declarations dominate | Neither: give the agent fewer tools (filter MCP toolsets, chapter 3) or move procedures into skills |
 
 </Step>
 </Steps>
 
-**Run it yourself.** Part 4 of the chapter 3
+**Run it yourself.** Part 4 of the chapter 4
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-03-state-memory.ipynb)
 runs all three sessions, draws the chart and inspects the cached agent's request.
 With a key, the counts are Gemini's own.

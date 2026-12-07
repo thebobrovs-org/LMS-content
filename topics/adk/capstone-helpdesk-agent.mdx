@@ -126,7 +126,7 @@ design note can cite them:
 
 The [chapter notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-08-capstone.ipynb)
 provides what the brief assumes exists: stand-ins for the device API and the
-knowledge base, the helpdesk package as chapter 7 left it, and a check cell per
+knowledge base, the helpdesk package as chapter 8 left it, and a check cell per
 requirement. Two laptops are on record: `LT-0042`, a ThinkPad registered to `u_7`
 whose warranty ended on 2026-03-14, and `LT-0077`, a MacBook registered to `u_9`
 and under warranty until 2030-09-02. Plan on about three hours for the offline
@@ -180,7 +180,7 @@ notebook's "Your build" cell lists it.
 
 Put a `classify` agent with an `output_schema` first, a plain function after it
 that routes on the result, and two branches: the replacement flow and the front
-desk you built in chapters 2 to 4. [Graph workflows](/topics/adk/graph-workflows/)
+desk you built in chapters 3 to 5. [Graph workflows](/topics/adk/graph-workflows/)
 has every piece. Decide what each branch receives: the replacement flow needs the
 triage result, and the front desk must still answer "Is it still open?" from the
 conversation.
@@ -218,7 +218,7 @@ still open?" after a question about T-1042 looks up T-1042.
 </Step>
 <Step id="r2-mcp-and-auth" title="R2: connect the knowledge base and the device API" objective="ship-end-to-end">
 
-Connect the knowledge base, chapter 2's MCP server, so that the agent that reads
+Connect the knowledge base, chapter 3's MCP server, so that the agent that reads
 articles cannot rewrite them ([MCP toolsets in ADK](/topics/adk/mcp-toolsets/)),
 and so that the same code runs on a laptop and in a container. Connect the device
 API, which wants an API key ([Authenticated tools](/topics/adk/authenticated-tools/)),
@@ -488,7 +488,7 @@ invoke_workflow helpdesk                     +    0 ms    127 ms
 Code steps are `invoke_node` spans, model steps sit under `invoke_agent`. The two
 device lookups run one after the other; if that latency matters, a fan-out with a
 `JoinNode` ([Graph workflows](/topics/adk/graph-workflows/)) runs them side by
-side. Chapter 7's audit plugin logged `get_device`, `get_warranty` and
+side. Chapter 8's audit plugin logged `get_device`, `get_warranty` and
 `load_memory` with ids and outcome only.
 
 </details>
@@ -604,12 +604,12 @@ Use it to grade yourself. The capstone is done when every row is met.
 | Evalset passing in CI | `pytest` and `adk eval` run before the deploy step, pass on your code, and fail when you remove the ownership check. |
 | Trace shown | You have read one trace of the replacement flow and can name the span for each step: the triage agent, the routing function, each device lookup, the policy, the ticket call and the reply agent. In the cloud, the same trace in Cloud Trace. |
 | Design note | One row per requirement with choice, rejected alternative and lesson, plus the risks you accepted. |
-| Stretch | The two lookups run in parallel; a smoke test after deploy proves the pause and resume on Agent Runtime; the OAuth calendar tool from chapter 2 books the swap appointment. |
+| Stretch | The two lookups run in parallel; a smoke test after deploy proves the pause and resume on Agent Runtime; the OAuth calendar tool from chapter 3 books the swap appointment. |
 
 ## Reference solution
 
 Open these only after your own attempt. The reference is about 180 lines on top
-of the chapter 7 package: `model.py` (the shared `MODEL`, moved out of `agent.py`
+of the chapter 8 package: `model.py` (the shared `MODEL`, moved out of `agent.py`
 so modules can import it without a cycle), `replacement.py` and `agent.py`. The
 notebook also holds the tests and the evalset.
 
@@ -798,7 +798,7 @@ app = App(name="helpdesk", root_agent=root_agent, plugins=plugins)
 
 The same folder runs under `adk web`, `adk api_server` and `adk eval`, and the
 manager's answer arrives over HTTP as a `functionResponse` to `/run`, exactly as
-a confirmation did in chapter 4.
+a confirmation did in chapter 5.
 
 </details>
 

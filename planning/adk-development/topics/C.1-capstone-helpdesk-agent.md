@@ -6,7 +6,7 @@
 ## Why / What / How
 - **Why:** Each chapter added one capability in a guided notebook. The capstone checks the learner can combine them without the guide rails and defend the choices.
 - **What:** A brief for a new helpdesk feature (laptop replacement requests) that needs every chapter: a workflow with a triage agent, MCP and authenticated tools, state and memory, a human approval, an evalset that passes in CI, deployment with traces, and security controls.
-- **How:** The learner builds from the chapter 7 notebook state, then writes a one-page design note mapping each choice to its lesson. The lesson gives the brief, a rubric and a reference solution behind a reveal.
+- **How:** The learner builds from the chapter 8 notebook state, then writes a one-page design note mapping each choice to its lesson. The lesson gives the brief, a rubric and a reference solution behind a reveal.
 
 ## Learning objectives
 - `ship-end-to-end`: Build, evaluate and deploy an ADK agent that meets a written brief.
@@ -38,6 +38,6 @@
 
 ## Drift from the plan (2026-12-07)
 - The brief is written as eight numbered requirements (R1 to R8), each with one or more chapters behind it, instead of one requirement per chapter; the build checklist has one `<Step>` per requirement plus "map the process" (folded into the order section) and the design note.
-- Authenticated tools: the device inventory API with an API key (chapter 2.4), read from Secret Manager in production. The OAuth calendar booking is a stretch goal, because its consent flow needs a test OAuth provider and would double the notebook without testing a new integration point.
+- Authenticated tools: the device inventory API with an API key (chapter 3.4), read from Secret Manager in production. The OAuth calendar booking is a stretch goal, because its consent flow needs a test OAuth provider and would double the notebook without testing a new integration point.
 - Quiz: seven frontmatter items plus one inline, scenario items on the reference's choices rather than strictly one per chapter.
 - Two knowledge records added from what building the reference showed: `claim/adk-workflow-tool-nodes-and-eval`, `claim/adk-preload-memory-query`.
