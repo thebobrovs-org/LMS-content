@@ -24,7 +24,7 @@
       <text x="420" y="100">expected tools</text>
       <text x="420" y="130">reference answer</text>
       <text x="420" y="160">reference + judge</text>
-      <text x="420" y="190">judge model</text>
+      <text x="420" y="190">judge or Vertex AI</text>
       <text x="420" y="220">rubrics + judge</text>
       <text x="420" y="250">your function</text>
       <text x="420" y="280">Vertex AI eval</text>
