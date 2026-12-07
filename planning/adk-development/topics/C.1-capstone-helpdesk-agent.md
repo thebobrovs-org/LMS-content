@@ -1,7 +1,7 @@
 # C.1 Capstone: ship the helpdesk agent
 
 **Topic id:** `adk/capstone-helpdesk-agent` · **Level:** 400 · **Difficulty:** advanced · **Est:** 120 min (mostly build)
-**Chapter:** Capstone · **Status:** plan-approved
+**Chapter:** Capstone · **Status:** published (2026-12-07)
 
 ## Why / What / How
 - **Why:** Each chapter added one capability in a guided notebook. The capstone checks the learner can combine them without the guide rails and defend the choices.
@@ -27,11 +27,17 @@
 - **Simulation?** No.
 - **Figures:** reference architecture of the finished helpdesk (SVG), shown after the reveal.
 - **Steps:** brief → build checklist (one `<Step>` per requirement) → design note template → reveal.
-- **Lab:** notebook `adk-capstone.ipynb` with checks per requirement and a reference solution.
+- **Lab:** notebook `adk-08-capstone.ipynb` (named like the chapter notebooks) with checks per requirement and a reference solution.
 
 ## Assessment
 - **Quiz:** scenario items on choices made in the brief (one per chapter).
 - **Rubric:** in the lesson, for self-assessment: each requirement met, evalset passing, trace shown, design note.
 
 ## Sources / notes
-- All chapter sources. **Open question:** whether the LMS can show a self-check rubric beyond quiz items, or it stays prose.
+- All chapter sources. **Open question:** whether the LMS can show a self-check rubric beyond quiz items, or it stays prose. Resolved for now: the rubric is a prose table, the reference solution and design note sit behind `<details>`, and the notebook's per-requirement checks are the self-check.
+
+## Drift from the plan (2026-12-07)
+- The brief is written as eight numbered requirements (R1 to R8), each with one or more chapters behind it, instead of one requirement per chapter; the build checklist has one `<Step>` per requirement plus "map the process" (folded into the order section) and the design note.
+- Authenticated tools: the device inventory API with an API key (chapter 2.4), read from Secret Manager in production. The OAuth calendar booking is a stretch goal, because its consent flow needs a test OAuth provider and would double the notebook without testing a new integration point.
+- Quiz: seven frontmatter items plus one inline, scenario items on the reference's choices rather than strictly one per chapter.
+- Two knowledge records added from what building the reference showed: `claim/adk-workflow-tool-nodes-and-eval`, `claim/adk-preload-memory-query`.
