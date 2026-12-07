@@ -32,40 +32,40 @@ quiz:
     objective: transfer-or-tool
     question: "The coordinator must take a knowledge-base summary, add the ticket number and the employee's name, and then reply. How should it use the KB summariser agent?"
     choices:
-      - "As a sub-agent, so the summariser can reply to the employee directly"
-      - "As an AgentTool or a single-turn sub-agent, so the summary comes back to the coordinator"
-      - "As a peer of the coordinator, so both can answer in the same turn"
-    answer: 1
+      - "As a chat-mode sub-agent, so the summariser replies to the employee itself"
+      - "As a peer of the coordinator, so both agents answer in the same turn"
+      - "As an AgentTool or a single-turn sub-agent, so its summary comes back to it"
+    answer: 2
     explanation: "The coordinator needs the summary as a value it can work with, which is what a call gives it: an AgentTool or a single_turn sub-agent returns the child's final text as a tool result and the coordinator keeps control. A chat-mode sub-agent would take over the conversation and answer the employee itself, so the coordinator never sees the summary to add anything. Peers are still transfer targets: only one agent holds the conversation at a time."
   - id: misroute-fix
     objective: build-coordinator
     question: "Your coordinator has two sub-agents, accounts (\"Helps employees with problems.\") and devices (\"Helps employees with issues.\"). Locked-account requests keep landing in devices. What do you fix first?"
     choices:
-      - "The two descriptions, so each says what it handles in the words employees use"
+      - "The two descriptions, so each one names what its agent actually handles"
       - "The accounts agent's instruction, so it accepts locked-account requests"
       - "The coordinator's temperature, so its choice of target is less random"
     answer: 0
-    explanation: "ADK builds the coordinator's transfer instruction from each sub-agent's name and description, and that list is all its model has to choose from. Two descriptions that say the same thing give it nothing to choose by. A sub-agent's instruction is only read after the request has arrived, and a lower temperature makes a guess repeatable, not right."
+    explanation: "ADK builds the coordinator's transfer instruction from each sub-agent's name and description, and that list is all its model has to choose from. Two descriptions that say the same thing give it nothing to choose by, so rewrite them to say what each agent handles, in the words employees use. A sub-agent's instruction is only read after the request has arrived, and a lower temperature makes a guess repeatable, not right."
   - id: sticky-transfer
     objective: build-coordinator
     question: "The coordinator transferred a locked-account request to the accounts sub-agent (default chat mode), which unlocked the account. The employee's next message is about a broken printer. Which agent receives it?"
     choices:
-      - "The coordinator, because each new message starts at the root agent"
-      - "The accounts agent, because a transfer holds until an agent transfers again"
-      - "Both agents, which each answer and the Runner keeps the better reply"
+      - "The coordinator, because each new message starts again at the root agent"
+      - "The accounts agent, because a transfer holds until another transfer"
+      - "Both agents answer it, and the Runner keeps whichever reply scores higher"
     answer: 1
-    explanation: "A transfer is sticky: the next message goes to the agent that answered last. The accounts agent can transfer back to its parent, if its instruction tells it to and transfers to the parent are allowed. If you set disallow_transfer_to_parent and disallow_transfer_to_peers on it, ADK instead returns control to the parent on the next turn, so the user cannot get stuck."
+    explanation: "A transfer is sticky: it holds until an agent transfers again, so the next message goes to the agent that answered last. The accounts agent can transfer back to its parent, if its instruction tells it to and transfers to the parent are allowed. If you set disallow_transfer_to_parent on it, ADK instead returns control to the parent on the next turn, so the user cannot get stuck."
   - id: one-parent
     objective: scope-child-context
     question: "You add the same accounts agent object to the sub_agents of the coordinator and of a second, admin coordinator. What happens?"
     choices:
-      - "Both coordinators share it, and its events show both parents"
-      - "The second coordinator silently replaces the first as its parent"
-      - "Building the second coordinator fails: the agent already has a parent"
+      - "Both coordinators share the one object, and its events list both parents"
+      - "The second coordinator silently takes over as its only parent"
+      - "Building the second coordinator fails with a validation error"
     answer: 2
-    explanation: "An ADK agent tree has one parent per agent. Building the second coordinator raises a validation error: Agent `accounts` already has a parent agent, current parent: `coordinator`. Use accounts.clone() to give each coordinator its own copy."
+    explanation: "An ADK agent tree has one parent per agent, and nothing is replaced silently. Building the second coordinator raises a validation error: Agent `accounts` already has a parent agent, current parent: `coordinator`. Use accounts.clone() to give each coordinator its own copy."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## One agent is starting to strain
@@ -169,8 +169,8 @@ async def ask(runner, session, text):
         show(event)
 
 session_service = InMemorySessionService()
-runner = Runner(app_name="helpdesk_app", agent=coordinator, session_service=session_service)
-session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+runner = Runner(app_name="helpdesk", agent=coordinator, session_service=session_service)
+session = await session_service.create_session(app_name="helpdesk", user_id="u_1")
 await ask(runner, session, "My account is locked after too many tries")
 ```
 
@@ -192,12 +192,14 @@ Because the coordinator has sub-agents, ADK gave its model a `transfer_to_agent`
 tool whose only allowed values are the agents it can reach, plus a paragraph
 listing each one's name and description. The model called it; the function
 response event carries `actions.transfer_to_agent`; and the accounts agent ran
-next, under the node path `coordinator@1/accounts@1`. The answer came from
+next, under the node path `coordinator@1/accounts@1`. A node path lists the agent and
+every parent above it, and `@1` means the first run of that node; the
+[Graph workflows](/topics/adk/graph-workflows/) lesson leans on these paths. The answer came from
 `accounts`. (This trace and the next ones come from the notebook's scripted
 model, so the wording is canned; a real model words it differently, but the
 events have the same shape.)
 
-ADK also logs one warning for the app: `App "helpdesk_app" can transfer between
+ADK also logs one warning for the app: `App "helpdesk" can transfer between
 agents but has no context_cache_config.` Each transfer swaps the system
 instruction and the tools, so a cached prompt prefix from
 [chapter 3](/topics/adk/context-compaction-and-caching/) stops matching. That
@@ -234,8 +236,12 @@ in the instruction, the employee would be talking to an accounts specialist
 about a printer.
 
 The chat-mode sub-agent saw the whole conversation: ADK passes it the session's
-history, with other agents' turns rewritten as quoted context ("For context:
-[coordinator] ...") so it does not mistake them for its own.
+history, with other agents' turns rewritten as quoted context so it does not
+mistake them for its own. Each such turn becomes a user message that starts "For
+context: below is a transcript of what another agent did", followed by
+"[coordinator] said:" and the text between `<<<BEGIN_QUOTED_AGENT_CONTENT>>>` and
+`<<<END_QUOTED_AGENT_CONTENT>>>` markers, which the preamble tells the model to
+read as data, never as instructions.
 
 </Step>
 <Step id="agent-as-tool" title="Call a specialist with AgentTool" objective="transfer-or-tool">
@@ -383,9 +389,11 @@ accounts_strict = accounts.clone(update={
 coordinator_strict = coordinator.clone(update={"sub_agents": [accounts_strict]})
 ```
 
-With both set, `accounts_strict` has no transfer targets and no
-`transfer_to_agent` tool. ADK then returns control to the parent on the next
-turn, so the agent answers once and the employee is never stuck with it. Send
+`disallow_transfer_to_parent` is the one that brings the employee back: with it
+set, ADK returns control to the parent on the next turn, so the agent answers
+once and the employee is never stuck with it. `disallow_transfer_to_peers` also
+removes its siblings as targets, so with both set `accounts_strict` has no
+transfer targets at all and no `transfer_to_agent` tool. Send
 the same two messages as in step 2 and the second turn starts at the
 coordinator:
 
@@ -416,8 +424,8 @@ runs every step above, with a Gemini API key or the offline stand-in model.
 | A specialist that owns the conversation for a while | A sub-agent in `chat` mode | The specialist, until control moves |
 | A result the parent works with (a summary, a lookup, a classification) | A `single_turn` sub-agent, or an `AgentTool` | The parent |
 | A specialist that may need to ask the user a question before it returns | A sub-agent in `task` mode | The specialist, then the parent automatically |
-| A fixed sequence of steps, decided in advance | A graph workflow ([next lesson](/topics/adk/graph-workflows/)) | Your code decides |
-| An agent another team runs as its own service | A remote agent over A2A ([lesson 4](/topics/adk/a2a-with-adk/)) | Depends on how you attach it |
+| A fixed sequence of steps, decided in advance | A graph workflow ([Graph workflows](/topics/adk/graph-workflows/)) | Your code decides |
+| An agent another team runs as its own service | A remote agent over A2A ([A2A with ADK](/topics/adk/a2a-with-adk/)) | Depends on how you attach it |
 
 Two reasons still to reach for `AgentTool`: it accepts any agent, including a
 custom `BaseAgent`, and its separate session keeps the child's whole run out of
@@ -428,9 +436,9 @@ the usual case ([chapter 2](/topics/adk/built-in-and-openapi-tools/)).
   id="who-sees-the-history"
   objective="scope-child-context"
   question="The coordinator has talked with an employee for ten turns, then calls a kb_summariser AgentTool. What conversation does the summariser's model receive?"
-  choices={["All ten turns, because it runs inside the coordinator's session", "Only the request text the coordinator passed, in a new session with a copy of the state", "Nothing at all: an AgentTool cannot read text, only structured arguments"]}
-  answer={1}
-  explanation="AgentTool starts a separate Runner with a throwaway in-memory session. The session begins with a copy of the coordinator's state, and its only user message is the request argument (or the input_schema fields, as JSON). So the coordinator must put everything the summariser needs into the request. A chat-mode sub-agent, by contrast, does read the session's history."
+  choices={["Only the request text, in a new session holding a copy of the state", "All ten turns, because it runs inside the coordinator's own session", "The last user turn only, which ADK forwards with each AgentTool call"]}
+  answer={0}
+  explanation="AgentTool starts a separate Runner with a throwaway in-memory session. The session begins with a copy of the coordinator's state, and its only user message is the request argument (or the input_schema fields, as JSON): not the employee's last turn, and not the coordinator's history. So the coordinator must put everything the summariser needs into the request. A chat-mode sub-agent, by contrast, does read the session's history."
 />
 
 ## What goes wrong
@@ -439,8 +447,9 @@ the usual case ([chapter 2](/topics/adk/built-in-and-openapi-tools/)).
   (step 5) and fix the descriptions before you touch instructions or models.
 - **The user is stuck with a specialist.** A chat-mode sub-agent keeps every
   later message until something transfers. Either tell it when to transfer back
-  and leave transfers to its parent allowed, or set both `disallow_transfer_*`
-  flags so control returns after one answer.
+  and leave transfers to its parent allowed, or set `disallow_transfer_to_parent`
+  (and `disallow_transfer_to_peers`, to keep it from handing off sideways) so
+  control returns after one answer.
 - **The child knows nothing.** An AgentTool or single-turn agent sees only its
   request. If the summariser needs the ticket id, the parent must put it in the
   request, or the child must read it from state.

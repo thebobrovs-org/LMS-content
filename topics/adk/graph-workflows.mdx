@@ -20,7 +20,7 @@ flashcards:
   - id: node-edge-route
     objective: build-workflow
     front: In an ADK 2.0 Workflow, what are a node, an edge and a route?
-    back: "A node is one step: an agent, a tool, a plain function or another workflow. An edge says which node runs after which; a chain like `(\"START\", a, b)` is two edges. A route is a value a node emits with `Event(route=...)`; only the outgoing edges labelled with that value (or `DEFAULT_ROUTE`) run."
+    back: "A node is one step: an agent, a tool, a plain function or another workflow. An edge says which node runs after which; a chain like `(\"START\", a, b)` is two edges. A route is a value a node emits with `Event(route=...)`: the outgoing edges labelled with that value run, unlabelled edges always run, and a `DEFAULT_ROUTE` edge runs only when no label matches."
   - id: what-moves-to-code
     objective: route-in-code
     front: In a graph workflow, which decisions move from the model to your code?
@@ -35,16 +35,16 @@ quiz:
     question: "Every helpdesk ticket must be classified into access, hardware or software, and each category always goes to the same handling steps. How should you build the routing?"
     choices:
       - "A coordinator agent with three sub-agents, whose model picks one from their descriptions"
-      - "A Workflow: a classifier agent with an output_schema, then a function node that emits the category as a route"
-      - "One agent whose instruction lists the three procedures and asks it to follow the right one"
-    answer: 1
-    explanation: "The categories and their branches are known in advance, so only the classification needs a model. With output_schema the classifier returns a validated value, and a function node routes on it the same way every time, without a second model call and without letting text in the ticket choose the branch. Transfer by description, or one long instruction, leaves the branch choice to a model on every ticket."
+      - "One agent whose instruction lists all three procedures and tells it to follow the right one"
+      - "A Workflow: a classifier with output_schema, then a function node that routes on its value"
+    answer: 2
+    explanation: "The categories and their branches are known in advance, so only the classification needs a model. With output_schema the classifier returns a validated value, and a function node routes on it the same way every time, without a second model call and without letting text in the ticket invent or skip a branch. Transfer by description, or one long instruction, leaves the branch choice to a model on every ticket."
   - id: what-node-receives
     objective: pass-data
     question: "In the triage workflow, hardware_reply runs after summarize_hardware returns the string \"Asset LT-0042 (ThinkPad X1 Carbon (2023)), warranty active until 2027-03-31.\" What does hardware_reply's model receive as its conversation?"
     choices:
       - "The employee's original message, then the classifier's JSON, then the summary"
-      - "Only the summary string, as one user message"
+      - "Only the summary string, as a single user message"
       - "The whole session history, because agents always read the session"
     answer: 1
     explanation: "A workflow passes each node the output of the node before it. When the workflow is built, ADK clones each agent node in single_turn mode with include_contents set to none, so the model sees only its node input: here, one message holding the summary. If the reply needs the employee's words, a node must pass them along, or the agent must read them from state."
@@ -52,28 +52,28 @@ quiz:
     objective: route-in-code
     question: "route_ticket emits route=\"network\", and the routing map has entries only for \"access\" and \"hardware\". What happens?"
     choices:
-      - "The workflow raises an error naming the unmatched route"
-      - "The first branch in the map runs as a fallback"
-      - "No outgoing edge runs, and the workflow ends without a reply"
-    answer: 2
-    explanation: "A route that matches no edge simply selects nothing, so the run ends after the router, quietly. Add a DEFAULT_ROUTE entry to catch every other value (the triage workflow sends them to general_reply), and test each category your classifier can return."
+      - "Nothing runs after the router, and ADK only logs a warning"
+      - "The workflow raises an error that names the unmatched route"
+      - "The first branch in the routing map runs as a fallback"
+    answer: 0
+    explanation: "A route that matches no edge selects nothing, so the run ends after the router without a reply and without an exception. The only sign is a logged warning: Node 'route_ticket' has conditional/DEFAULT edges but none were matched by the emitted route(s): network. The branch will end. Add a DEFAULT_ROUTE entry to catch every other value (the triage workflow sends them to general_reply), and test each category your classifier can return."
   - id: sequential-deprecated
     objective: migrate-workflow-agents
     question: "Constructing a SequentialAgent in ADK Python 2.16 prints a DeprecationWarning. What replaces it?"
     choices:
-      - "A Workflow whose edges chain the same agents from START, passing each output to the next"
-      - "An LlmAgent with the same agents as sub-agents in chat mode"
-      - "Nothing yet: the warning only asks you to pin google-adk below 2.0"
-    answer: 0
-    explanation: "The warning reads: SequentialAgent is deprecated in favor of Workflow and will be removed in a future version. Workflow cannot yet be used as an LlmAgent sub-agent. A chain of edges from START runs the agents in order, and each node's output becomes the next node's input, so the output_key and {template} hand-off becomes an edge. Sub-agents in chat mode are transfer targets chosen by a model, which is a different pattern."
+      - "An LlmAgent with the same agents as its sub-agents in chat mode"
+      - "A Workflow with edges that chain the same agents from START"
+      - "A LoopAgent with max_iterations=1 around the same agents"
+    answer: 1
+    explanation: "The warning reads: SequentialAgent is deprecated in favor of Workflow and will be removed in a future version. Workflow cannot yet be used as an LlmAgent sub-agent. A chain of edges from START runs the agents in order, and each node's output becomes the next node's input, so the output_key and {template} hand-off becomes an edge. Sub-agents in chat mode are transfer targets chosen by a model, which is a different pattern, and LoopAgent is deprecated in the same way."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## Put the known steps in code
 
 Triage has the same shape on every ticket: classify it, then send it down the
-branch for its category. In the last lesson a coordinator's model chose where to
+branch for its category. In [Sub-agents and AgentTools](/topics/adk/sub-agents-and-agent-tools/) a coordinator's model chose where to
 send each request by reading descriptions. That costs a model call, can drift
 from ticket to ticket, and lets the text of a ticket influence the route. When
 the steps are known, ADK 2.0's graph <Term id="workflow">workflows</Term> put the
@@ -145,8 +145,8 @@ def show_node(event):
           + (f" text={text[:60]!r}" if text else ""))
 
 async def run_flow(flow, text):
-    runner = Runner(app_name="helpdesk_app", node=flow, session_service=session_service)
-    session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+    runner = Runner(app_name="helpdesk", node=flow, session_service=session_service)
+    session = await session_service.create_session(app_name="helpdesk", user_id="u_1")
     msg = types.Content(role="user", parts=[types.Part(text=text)])
     async for event in runner.run_async(user_id="u_1", session_id=session.id, new_message=msg):
         show_node(event)
@@ -163,7 +163,7 @@ Each event now has a node path (`triage_flow@1/classify@1`: the first run of
 `classify` inside the first run of `triage_flow`) and an `output`. `classify`
 parsed its JSON against `Triage` and emitted the result as a dict. An agent
 without `output_schema`, like `general_reply`, leaves `output` empty: its text is
-its output, and a following node would receive that text. (As in the last lesson,
+its output, and a following node would receive that text. (As in the sub-agents lesson,
 the traces come from the notebook's scripted model; real wording differs.)
 
 </Step>
@@ -264,13 +264,16 @@ classify       triage_flow@1/classify@1             output="{'category': 'hardwa
 triage_flow    triage_flow@1/route_ticket@1         output="category='hardware' urgency='normal' summary='My laptop scre" route='hardware'
 triage_flow    triage_flow@1/lookup_asset@1         output="{'asset_id': 'LT-0042', 'model': 'ThinkPad X1 Carbon (2023)'"
 triage_flow    triage_flow@1/check_warranty@1       output="{'warranty': 'active until 2027-03-31'}"
-triage_flow    triage_flow@1/gather@1               output="{'check_warranty': {'warranty': 'active until 2027-03-31'}, "
+triage_flow    triage_flow@1/gather@1               output="{'lookup_asset': {'asset_id': 'LT-0042', 'model': 'ThinkPad "
 triage_flow    triage_flow@1/summarize_hardware@1   output='Asset LT-0042 (ThinkPad X1 Carbon (2023)), warranty active u'
 hardware_reply triage_flow@1/hardware_reply@1       output='None' text='Thanks for the details. Asset LT-0042 (ThinkPad X1 Carbon (2'
 took 1.0s
 ```
 
-Two one-second lookups took one second in all. Use `async def` for nodes that
+Two one-second lookups took one second in all. The join's dict lists its
+predecessors in the order they finished, so with two lookups that take the same
+time, `check_warranty` or `lookup_asset` may come first; read it by key, as
+`summarize_hardware` does. Use `async def` for nodes that
 wait on I/O, so parallel branches really overlap.
 
 </Step>
@@ -352,9 +355,9 @@ its reply agent sees one message: the triage.
 |---|---|
 | `SequentialAgent(sub_agents=[a, b, c])` | `Workflow(edges=[("START", a, b, c)])`; each output feeds the next node |
 | `ParallelAgent(sub_agents=[a, b])` | A tuple fan-out, `("START", (a, b))`, then `((a, b), JoinNode(name="join"), next)` |
-| `LoopAgent(sub_agents=[...], max_iterations=n)` | A routed back-edge, `(check, {"again": draft, "done": finish})`, or a loop in a dynamic workflow ([next lesson](/topics/adk/dynamic-workflows/)) with your own cap |
+| `LoopAgent(sub_agents=[...], max_iterations=n)` | A routed back-edge, `(check, {"again": draft, "done": finish})`, or a loop in a dynamic workflow ([Dynamic workflows, retries and human input](/topics/adk/dynamic-workflows/)) with your own cap |
 | `output_key` plus a `{key}` template between steps | The node's output on the edge; `input_schema` to type it |
-| An `LlmAgent` coordinator choosing sub-agents | Unchanged, and still the right tool when the route is not known in advance (previous lesson) |
+| An `LlmAgent` coordinator choosing sub-agents | Unchanged, and still the right tool when the route is not known in advance ([Sub-agents and AgentTools](/topics/adk/sub-agents-and-agent-tools/)) |
 
 The warning's second sentence matters when you migrate a team: a `Workflow`
 cannot be a sub-agent of an `LlmAgent` (the constructor rejects it). If a
@@ -389,9 +392,9 @@ routes nobody emitted.
 <Quiz
   id="who-authors-function-events"
   objective="build-workflow"
-  question="A chat front end shows only events authored by agents it knows (classify, access_reply, hardware_reply, general_reply). After moving triage to a Workflow, which events does it stop showing?"
-  choices={["None: function nodes do not produce events", "The function nodes' events, which the workflow itself authors", "The agents' events, which are now authored by the workflow"]}
-  answer={1}
+  question="A chat front end shows only events authored by agents it knows (classify, access_reply, hardware_reply, general_reply). After moving triage to a Workflow, which events will it not show?"
+  choices={["None: function nodes run silently and produce no events at all", "The agents' events, which the workflow now authors in their place", "The function nodes' events, which the workflow itself authors"]}
+  answer={2}
   explanation="Agent nodes still author their own events. Function nodes (route_ticket, lookup_asset, gather, summarize_hardware) produce events too, carrying their output or route, and their author is the workflow's name, triage_flow. They have no text content, so a front end that shows text loses nothing, but logging and analytics that filter by author need to know the workflow's name."
 />
 
@@ -402,15 +405,17 @@ routes nobody emitted.
   Pydantic `ValidationError` ("Input should be a valid dictionary or instance of
   Triage", `input_value=None`). Return `Event(route=..., output=node_input)`.
 - **A route matches nothing.** With no `DEFAULT_ROUTE`, an unexpected category
-  ends the run after the router, with no error and no reply. Add a default branch
-  and test every value the classifier can return.
+  ends the run after the router, with no exception and no reply. The only trace
+  is a logged warning: "Node 'route_ticket' has conditional/DEFAULT edges but
+  none were matched by the emitted route(s): network. The branch will end." Add a
+  default branch and test every value the classifier can return.
 - **Two branches both finish with an output.** A workflow may have only one
   terminal output. Two parallel branches that both end without a join fail at run
   time with `WorkflowConfigurationError: Workflow <name>: multiple terminal nodes
   produced output (2). A workflow must have at most one terminal output.` End
   them in a `JoinNode`.
 - **A cycle with no condition.** `("START", a, b, a)` is rejected when the
-  `Workflow` is built: "Unconditional cycle detected: b -> a -> b. Cycles must
+  `Workflow` is built with a message such as "Unconditional cycle detected: b -> a -> b. Cycles must
   include at least one conditional (routed) edge". Loops need a route that can
   exit.
 - **A chat-mode agent in the middle.** An agent with `mode="chat"` placed after

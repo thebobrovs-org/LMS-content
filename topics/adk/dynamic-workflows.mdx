@@ -30,38 +30,38 @@ flashcards:
 quiz:
   - id: unbounded-redraft
     objective: write-dynamic-workflow
-    question: "A redraft loop reads: while not verdict['ok']: draft = await ctx.run_node(draft_reply, request); verdict = await ctx.run_node(policy_check, draft). What is wrong with it?"
+    question: "A redraft loop reads: verdict = {'ok': False}; while not verdict['ok']: draft = await ctx.run_node(draft_reply, request); verdict = await ctx.run_node(policy_check, draft). What is wrong with it?"
     choices:
-      - "Nothing: the loop exits as soon as a draft passes the policy check"
-      - "It has an exit condition but no cap, so a model that keeps breaking the policy loops until something external stops it"
-      - "ctx.run_node cannot be called twice for the same agent in one node"
-    answer: 1
-    explanation: "The exit condition only helps if a passing draft eventually arrives. Give the loop a hard limit (for attempt in range(MAX_DRAFTS)) and a fallback for when it is reached, such as handing the ticket to a person. Calling the same agent more than once is fine: each call is a new child run with its own id (draft_reply@1, draft_reply@2)."
+      - "It has an exit condition but no cap on the number of attempts"
+      - "ctx.run_node cannot call the same agent twice inside one node run"
+      - "Nothing: it stops as soon as a draft passes the policy check"
+    answer: 0
+    explanation: "The exit condition only helps if a passing draft eventually arrives; a model that keeps breaking the policy loops until something external stops it. Give the loop a hard limit (for attempt in range(MAX_DRAFTS)) and a fallback for when it is reached, such as handing the ticket to a person. Calling the same agent more than once is fine: each call is a new child run with its own id (draft_reply@1, draft_reply@2)."
   - id: where-retries-belong
     objective: configure-retry-timeout
     question: "file_ticket calls the ticket API, which sometimes answers 503. Where should the retry live?"
     choices:
-      - "On file_ticket, as a RetryConfig that lists the 503 exception and NodeTimeoutError, letting the exception propagate"
       - "Inside file_ticket, in a try/except Exception block that returns an error dict"
-      - "On the whole workflow, so any failure anywhere starts the run again"
-    answer: 0
-    explanation: "Set the policy on the node that can fail and let the exception reach the runtime, which retries just that node with backoff. Catching Exception and returning a dict hides the failure, so nothing is retried. A policy on the whole workflow repeats far more work, including steps with side effects that already succeeded."
+      - "On file_ticket itself, as a RetryConfig whose exceptions list the 503"
+      - "In the reply agent's instruction, telling it to try again when a tool fails"
+    answer: 1
+    explanation: "Set the policy on the node that can fail (listing the 503 exception and NodeTimeoutError) and let the exception reach the runtime, which retries just that node with backoff. Catching Exception and returning a dict hides the failure, so nothing is retried. An instruction cannot retry anything: file_ticket is a function node, and no model sits between it and the runtime."
   - id: in-memory-pause
     objective: pause-for-input
     question: "The licence workflow is paused, waiting for a manager. The server restarts. Sessions use InMemorySessionService. What is lost?"
     choices:
-      - "Nothing: the pending RequestInput is stored in the workflow object"
-      - "Only the retry attempt counts; the pause itself is kept"
-      - "The whole session: its events, the pending request and the outputs of the steps that already ran"
+      - "Nothing: the pending RequestInput is kept on the Workflow object itself"
+      - "Only the retry attempt counts; the pause itself is restored"
+      - "The whole session, with the pending request and the step outputs"
     answer: 2
-    explanation: "A paused workflow is just events in its session: the request-input call and the outputs it will replay. An in-memory session service keeps them in the process, so a restart loses them and the manager's answer has nothing to resume. Use a persistent session service (SQLite or a database here, Agent Platform sessions in production)."
+    explanation: "A paused workflow is just events in its session: the request-input call and the outputs of the steps that already ran, which it will replay. The Workflow object holds no run state. An in-memory session service keeps them in the process, so a restart loses them and the manager's answer has nothing to resume. Use a persistent session service (SQLite or a database here, Agent Platform sessions in production)."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## When a graph is not enough
 
-The triage graph from the last lesson has a fixed shape. Real processes loop
+The triage graph from [Graph workflows](/topics/adk/graph-workflows/) has a fixed shape. Real processes loop
 until a check passes, retry a flaky API, give up after a while and wait hours
 for a person. You could draw all of that as nodes and back-edges, but a loop with
 a counter is clearer as a loop. ADK's dynamic workflows let you write it in plain
@@ -124,7 +124,7 @@ reply_flow = Workflow(name="reply_flow", edges=[("START", reply_with_policy)])
 ```
 
 `policy_check` is code, not a model: the rule is exact, so the check should be.
-Run it with the `run_flow` helper from the last lesson:
+Run it with the `run_flow` helper from Graph workflows:
 
 ```python
 await run_flow(reply_flow, "Asset LT-0042 (ThinkPad X1 Carbon (2023)), warranty active until 2027-03-31. The screen flickers.")
@@ -154,7 +154,7 @@ lists the workflow itself (`reply_flow@1`).
 <Step id="nest-workflows" title="Nest the loop in the triage graph" objective="write-dynamic-workflow">
 
 A `Workflow` is a node, and so is a dynamic workflow, so they compose. Wrap the
-hardware lookups from the last lesson and the policy-checked reply in their own
+hardware lookups from Graph workflows and the policy-checked reply in their own
 workflow, and plug it into the triage graph as the hardware branch:
 
 ```python title="helpdesk/triage.py"
@@ -197,7 +197,8 @@ workflow.
 
 ```python title="helpdesk/tickets.py"
 import asyncio, time
-from google.adk.workflow import RetryConfig, NodeTimeoutError
+from google.adk import Context, Workflow
+from google.adk.workflow import node, RetryConfig, NodeTimeoutError
 
 class TicketApiUnavailable(Exception):
     """The ticket API answered 503."""
@@ -219,8 +220,21 @@ ticket_flow = Workflow(name="ticket_flow", edges=[("START", file_ticket)])
 ```
 
 The fake API fails in a scripted order so you can watch each mechanism:
-attempt 1 raises, attempt 2 hangs, attempt 3 succeeds. Run it and print each
-event's `error_code` as well:
+attempt 1 raises, attempt 2 hangs, attempt 3 succeeds. Run it with Graph
+workflows' `show_node`, plus a line for each event's `error_code`:
+
+```python
+def show_errors(event):
+    show_node(event)
+    if event.error_code:
+        print(f"{'':14} error_code={event.error_code}: {event.error_message}")
+
+runner = Runner(app_name="helpdesk", node=ticket_flow, session_service=session_service)
+session = await session_service.create_session(app_name="helpdesk", user_id="u_1")
+message = types.Content(role="user", parts=[types.Part(text="Printer on floor 3 is offline")])
+async for event in runner.run_async(user_id="u_1", session_id=session.id, new_message=message):
+    show_errors(event)
+```
 
 ```text
    file_ticket attempt 1 at t=0.0s
@@ -246,8 +260,29 @@ notebook hides those logs to keep the trace short).
 | `jitter` (random spread, as a fraction of the delay) | 1.0 | 0.0, so the timeline is exact |
 | `exceptions` (classes or names; subclasses match) | almost everything | the 503 and the timeout |
 
-A node without `retry_config` is never retried. Only a name in `exceptions` (or
-a subclass of one) is: a bug fails once and stops.
+A node without `retry_config` is never retried, unless the `Workflow` around it
+sets one: a workflow's `retry_config` is inherited by every graph node in it that
+has none of its own. With a policy, only a name in `exceptions` (or a subclass of
+one) is retried, so a bug fails once and stops. Here `file_ticket_bug` is the
+same node with a policy that lists only `TicketApiUnavailable`, and a bug in its
+body:
+
+```python
+@node(retry_config=RetryConfig(max_attempts=3, initial_delay=0.5, exceptions=[TicketApiUnavailable]))
+async def file_ticket_bug(ctx: Context, node_input: str) -> dict:
+    print(f"   file_ticket_bug attempt {ctx.attempt_count}")
+    return {"ticket_id": "T-2003", "summary": node_input["summary"]}     # bug: node_input is a str
+
+runner = Runner(app_name="helpdesk", node=Workflow(name="ticket_flow", edges=[("START", file_ticket_bug)]),
+                session_service=session_service)
+session = await session_service.create_session(app_name="helpdesk", user_id="u_1")
+try:
+    async for event in runner.run_async(user_id="u_1", session_id=session.id, new_message=message):
+        show_errors(event)
+except Exception as e:
+    print("run_async raised", type(e).__name__, e)
+```
+
 
 ```text
    file_ticket_bug attempt 1
@@ -322,7 +357,7 @@ async def licence_flow(ctx: Context, node_input: str):
 
 root_agent = Workflow(name="licence_wf", edges=[("START", licence_flow)])
 session_service = SqliteSessionService("helpdesk_sessions.db")
-runner = Runner(app_name="helpdesk_app", node=root_agent, session_service=session_service)
+runner = Runner(app_name="helpdesk", node=root_agent, session_service=session_service)
 ```
 
 `ask_manager` is a <Term id="human input node">human input node</Term>. It keeps
@@ -337,10 +372,10 @@ or `decline` answers it.
 ```python title="licence_app.py"
 async def main(command):
     if command == "start":
-        session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1", session_id="s_licence")
+        session = await session_service.create_session(app_name="helpdesk", user_id="u_1", session_id="s_licence")
         message = types.Content(role="user", parts=[types.Part(text="I need a Figma licence")])
     else:
-        session = await session_service.get_session(app_name="helpdesk_app", user_id="u_1", session_id="s_licence")
+        session = await session_service.get_session(app_name="helpdesk", user_id="u_1", session_id="s_licence")
         request = next(e for e in reversed(session.events) if e.long_running_tool_ids)
         call = request.get_function_calls()[0]
         print("   answering", call.name, call.id[:8], "->", command)
@@ -396,8 +431,9 @@ as its output, and the flow finished. In production that is what makes a pause
 safe to leave for hours: a deploy or a crash in between changes nothing.
 
 It works because the session lives in SQLite. `SqliteSessionService` ships with
-ADK (it is what `adk web --session_service_uri sqlite:///...` uses); chapter 3
-covers the database and managed session services. With `InMemorySessionService`
+ADK and needs no extra install, unlike chapter 3's `DatabaseSessionService` with
+`sqlite+aiosqlite` (it is what `adk web --session_service_uri sqlite:///...`
+uses); chapter 3 covers the database and managed session services. With `InMemorySessionService`
 the same restart starts from nothing: a new service has no session to resume.
 
 </Step>
