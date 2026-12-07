@@ -15,7 +15,7 @@ touches:
   - objective:adk/mcp-toolsets#connect-mcp
   - objective:adk/mcp-toolsets#filter-mcp-tools
   - objective:adk/mcp-toolsets#serve-mcp
-  - item:adk/mcp-toolsets#cloud-run-stdio
+  - item:adk/mcp-toolsets#stdio-env-key
   - item:adk/mcp-toolsets#silent-tool-loss
   - item:adk/mcp-toolsets#stdio-env
   - step:adk/mcp-toolsets:http-server
@@ -33,4 +33,4 @@ review-by: 2027-03-07
 
 **Claim.** One `McpToolset` connects to one MCP server, either by starting it as a child process over stdio (`StdioConnectionParams`) or by URL over streamable HTTP (`StreamableHTTPConnectionParams`), and `tool_filter` limits which of the server's tools are declared to the model. If the toolset cannot connect (a missing command, a refused connection, a timeout after the 5 second default), ADK logs an error and runs the agent without that toolset's tools instead of failing. `to_mcp_server(agent)` serves an ADK agent as an MCP server with one tool named after the agent, described by its description, taking a `request` string.
 
-**Limits.** A stdio server must exist wherever the agent runs and gets almost none of the parent's environment. `mcp` is not a core ADK dependency, and `mcp` 2 renamed `FastMCP` to `MCPServer`, so older server examples fail to import. Remote servers need their own authentication, for example headers on the connection parameters.
+**Limits.** A stdio server must exist wherever the agent runs and gets almost none of the parent's environment. `mcp` is not a core ADK dependency, and `mcp` 2 renamed `FastMCP` to `MCPServer`, so older server examples fail to import; the `[mcp]` extra allows `mcp>=1.24,<3`, so an environment that needs `MCPServer` should also ask for `mcp>=2`. Remote servers need their own authentication, for example headers on the connection parameters.

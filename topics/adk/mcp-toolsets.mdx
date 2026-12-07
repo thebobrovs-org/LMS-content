@@ -28,40 +28,40 @@ flashcards:
     front: Your stdio MCP server works when you run it in a terminal but fails under McpToolset with a missing API key. Why?
     back: "A stdio server does not inherit your environment. On Linux and macOS it gets only HOME, LOGNAME, PATH, SHELL, TERM and USER, plus whatever you pass in StdioServerParameters(env=...). Pass the variables the server needs explicitly."
 quiz:
-  - id: cloud-run-stdio
+  - id: stdio-env-key
     objective: connect-mcp
-    question: "The helpdesk connects to the knowledge base with StdioConnectionParams(command=\"npx\", args=[\"-y\", \"@acme/kb-mcp\"]). It works on your laptop. Deployed to Cloud Run, it answers how-to questions from memory and never searches the knowledge base. What is the likely cause?"
+    question: "The knowledge base server reads KB_TOKEN from its environment. You export KB_TOKEN in your shell, and running the server there works. Started by an McpToolset over stdio, with no env argument, every search_kb result says the token is missing. Why?"
     choices:
-      - "Cloud Run blocks the MCP protocol, so MCP only works locally"
-      - "The container has no npx or package for the server, so the toolset fails to start, and ADK runs the agent without its tools"
-      - "The model on Cloud Run is a different version that ignores MCP tools"
-    answer: 1
-    explanation: "A stdio server runs as a child process wherever the agent runs, so its command and everything it needs must be in the container. When the toolset cannot connect, ADK logs \"will run without the tools from toolset\" and carries on, which is why the symptom is a worse answer rather than a crash. Either add the server to the image and pass its environment, or deploy the server as a service and connect with StreamableHTTPConnectionParams."
+      - "McpToolset starts the server in a sandbox that blocks reading environment variables"
+      - "ADK strips variables whose names end in _TOKEN before it starts a child process"
+      - "The child inherits only PATH, HOME and a few others, plus what you pass in env"
+    answer: 2
+    explanation: "With no env argument, the MCP client starts a stdio server with a short default environment: on Linux and macOS HOME, LOGNAME, PATH, SHELL, TERM and USER. Everything else in your shell, API keys included, stays behind. Pass what the server needs in StdioServerParameters(env=...). There is no sandbox and no name-based filtering: a variable you pass in env arrives unchanged."
   - id: pick-kb-tools
     objective: filter-mcp-tools
     question: "The knowledge base server offers search_kb, read_article, update_article and delete_article. The helpdesk answers employees' questions. Which tool_filter is right?"
     choices:
-      - "[\"search_kb\", \"read_article\"]"
       - "None, and an instruction saying never to edit or delete articles"
-      - "[\"search_kb\", \"read_article\", \"update_article\"], so the agent can fix articles it finds wrong"
-    answer: 0
+      - "[\"search_kb\", \"read_article\"]"
+      - "[\"search_kb\", \"read_article\", \"update_article\"], so it can fix wrong articles"
+    answer: 1
     explanation: "The helpdesk only reads the knowledge base. A filter is a guarantee: update_article and delete_article are never declared, so a confused model or a ticket containing injected text cannot reach them. An instruction is only a request. Letting an agent rewrite the articles other agents and people rely on is a decision for a separate, reviewed workflow."
   - id: silent-tool-loss
     objective: connect-mcp
     question: "After a server change, the helpdesk stops using the knowledge base. There is no exception, and the agent still answers. Where do you look first?"
     choices:
-      - "The model's temperature, which may have changed"
-      - "The application log, for ADK's error that the agent will run without the tools from the McpToolset"
-      - "The session state, where ADK stores the list of MCP tools"
-    answer: 1
-    explanation: "ADK treats a toolset that fails to load as a degraded agent, not a failed one: it logs an error naming the toolset and the reason (a missing command, a refused connection, a timeout) and sends the model a request without those tools. Alert on that log line in production, and check the toolset at startup with get_tools() if a missing tool should stop the service."
+      - "The application log, for ADK's error that the agent runs without the toolset"
+      - "The session's events, where ADK records an error event for a toolset that fails to load"
+      - "The last model call's trace, where the MCP refusal appears as a tool error result"
+    answer: 0
+    explanation: "ADK treats a toolset that fails to load as a degraded agent, not a failed one: it logs an error naming the toolset and the reason (a missing command, a refused connection, a timeout) and sends the model a request without those tools. No event is added to the session, and the model never calls a tool it was not offered, so there is no tool error to trace. Alert on that log line in production, and check the toolset at startup with get_tools() if a missing tool should stop the service."
 status: published
 updated: "2026-12-07"
 ---
 
 ## A toolset, not a tool
 
-[MCP tools and integrations](/topics/agentic-ai/mcp-tools-and-integrations/)
+[Tools and integrations through MCP](/topics/agentic-ai/mcp-tools-and-integrations/)
 covered when to reach a system through the Model Context Protocol. If you want
 the options laid out again, explore them here.
 
@@ -89,8 +89,10 @@ server, and which of the server's tools the model gets to see.
 <Steps>
 <Step id="stdio-server" title="Write a small MCP server" objective="connect-mcp">
 
-The `mcp` package arrived with `google-adk[mcp]` in lesson 2.1 (the extra
-resolves to `mcp` 2.x). Its `MCPServer` class turns decorated functions into
+The `mcp` package arrived with `google-adk[mcp]` and `mcp>=2` in
+[Function tools the model uses well](/topics/adk/function-tools/). The extra on
+its own allows `mcp` 1.x too, and an environment that already has 1.x keeps it;
+the import below needs `mcp` 2. Its `MCPServer` class turns decorated functions into
 MCP tools. Save the knowledge base server as `helpdesk/kb_server.py`:
 
 ```python title="helpdesk/kb_server.py"
@@ -242,7 +244,8 @@ over HTTP: ['read_article', 'search_kb']
 ```
 
 `StreamableHTTPConnectionParams` also takes `headers` (for example an
-`Authorization` header for a remote server, which lesson 2.4 returns to),
+`Authorization` header for a remote server, which
+[Authenticated tools](/topics/adk/authenticated-tools/) returns to),
 `timeout` (5 seconds by default) and `sse_read_timeout`. `SseConnectionParams`
 exists for servers that still speak the older HTTP with Server-Sent Events
 transport, which the specification has replaced with streamable HTTP.
@@ -324,8 +327,8 @@ a real model words it its own way. Two details show up here that you will meet
 again: the `env` argument (the server needs the API key, and a stdio server
 inherits almost nothing) and the longer `timeout`.
 
-The agent's `description`, which until now only mattered to a parent agent,
-is now the whole interface a stranger sees. To expose single tools instead of
+The agent's `description`, which until now was one line of the agent's own
+system instruction, is now the whole interface a stranger sees. To expose single tools instead of
 an agent, the ADK docs show a hand-written MCP server that converts each tool
 with `adk_to_mcp_tool_type` and calls its `run_async` with no tool context. That
 suits tools that don't read state or the user id: `lookup_ticket` writes to
@@ -344,9 +347,9 @@ the offline stand-in model.
   id="timeout-or-missing"
   objective="connect-mcp"
   question="A new stdio server imports a large library at startup and takes eight seconds to answer. What does an McpToolset with default settings do?"
-  choices={["Waits as long as the server needs", "Gives up after its 5 second timeout; ADK logs the failure and runs the agent without that toolset's tools", "Retries until the server answers, then caches the tool list"]}
-  answer={1}
-  explanation="StdioConnectionParams and StreamableHTTPConnectionParams both default to a 5 second timeout. A slower server fails to connect, and ADK carries on without its tools. Raise timeout for servers you know are slow to start, as the to_mcp_server client in step 5 does."
+  choices={["Waits for the server, because the 5 second timeout only applies to each tool call", "Raises ConnectionError from run_async, so the turn fails until you raise timeout", "Gives up after 5 seconds, and the agent runs without that toolset's tools"]}
+  answer={2}
+  explanation="StdioConnectionParams and StreamableHTTPConnectionParams both default to a 5 second timeout, which bounds how long ADK waits to connect to the server. A slower server fails to connect, ADK logs the failure, and the turn goes on without its tools rather than raising. Raise timeout for servers you know are slow to start, as the to_mcp_server client in step 5 does."
 />
 
 ## What goes wrong
@@ -376,6 +379,6 @@ the offline stand-in model.
 - Google, Agent Development Kit documentation, [Model Context Protocol tools](https://github.com/google/adk-docs/blob/main/docs/tools-custom/mcp-tools/index.md) (retrieved 2026-12-07: the `[mcp]` extra, the deployment rule that `McpToolset` is defined synchronously in `agent.py`, `StdioConnectionParams`, `StreamableHTTPConnectionParams` with `headers`, `timeout` and `sse_read_timeout`, `SseConnectionParams`, `tool_filter`, `close()`, picking the transport by environment).
 - Google, Agent Development Kit documentation, [Agent-exposed MCP server](https://github.com/google/adk-docs/blob/main/docs/tools-custom/mcp-tools/agent-as-server.md) (retrieved 2026-12-07: `to_mcp_server(agent)`, exposing individual tools with `adk_to_mcp_tool_type` and `run_async` with `tool_context=None`).
 - Model Context Protocol, [Specification 2025-06-18: Transports](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/basic/transports.mdx) (retrieved 2026-12-07: stdio and streamable HTTP as the standard transports; streamable HTTP replaces HTTP+SSE).
-- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/mcp_tool/mcp_toolset.py`, `tools/mcp_tool/mcp_session_manager.py`, `tools/mcp_tool/mcp_tool.py`, `agents/llm_agent.py` (read 2026-12-06: tool listing and `tool_filter`, the 5 second default timeouts, the error logged when a toolset fails to load and the agent continuing without it).
+- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/mcp_tool/mcp_toolset.py`, `tools/mcp_tool/mcp_session_manager.py`, `tools/mcp_tool/mcp_tool.py`, `agents/llm_agent.py`, the package metadata (read 2026-12-06: the `[mcp]` extra allowing `mcp>=1.24,<3`; tool listing and `tool_filter`, the 5 second default timeouts, the error logged when a toolset fails to load and the agent continuing without it).
 - MCP Python SDK, `mcp` 2.3.0 as installed by `google-adk[mcp]==2.16.0`, `mcp/client/stdio`, `mcp/server/mcpserver` (read 2026-12-06: the inherited environment variables for stdio servers, `MCPServer` replacing `FastMCP`, streamable HTTP on 127.0.0.1 at `/mcp`).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version this lesson's code was run against: the tool lists over stdio and HTTP, the filtered list, the MCP result shape, the failed-toolset log, and the `to_mcp_server` declaration and reply with the offline stand-in model).

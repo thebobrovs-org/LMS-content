@@ -32,35 +32,35 @@ quiz:
     objective: work-around-limits
     question: "Your agent has three function tools. You add google_search and run it on a Gemini 2.5 model through the Gemini API. The first model call fails with 400 INVALID_ARGUMENT. Which change keeps all four capabilities?"
     choices:
-      - "Move google_search into its own agent and give the main agent an AgentTool for it"
       - "List google_search first in the tools list so the model sees it before the functions"
-      - "Turn on structured output so the model returns the search query as JSON"
-    answer: 0
-    explanation: "Gemini models before version 3 refuse a request that mixes a built-in tool with function declarations, and ADK sends the request as you configured it. With search on its own agent behind an AgentTool, the main agent's request holds only function declarations, and the search agent's request holds only the built-in tool. GoogleSearchTool(bypass_multi_tools_limit=True) does the same wrapping for you. Order in the list and output format change nothing."
+      - "Move google_search into its own agent and give the main agent an AgentTool for it"
+      - "Set output_schema on the agent so search results come back as structured JSON"
+    answer: 1
+    explanation: "Gemini models before version 3 refuse a request that mixes a built-in tool with function declarations, and ADK sends the request as you configured it. With search on its own agent behind an AgentTool, the main agent's request holds only function declarations, and the search agent's request holds only the built-in tool. GoogleSearchTool(bypass_multi_tools_limit=True) does the same wrapping for you. The order of the tools list changes nothing, and an output schema doesn't remove the built-in tool from the request."
   - id: forty-operations
     objective: import-openapi
     question: "The device inventory spec has 40 operations, including wipeDevice and deleteDevice. The helpdesk only needs to read a device and its warranty. What should the OpenAPIToolset expose?"
     choices:
-      - "All 40, so the model can handle any question about devices"
-      - "The read operations, plus wipe and delete behind an instruction that says never to use them"
-      - "Only get_device and get_warranty, through tool_filter"
+      - "All 40, and an instruction listing which operations the helpdesk may call"
+      - "Every GET operation, since read-only calls can't change any device"
+      - "Only get_device and get_warranty, selected with tool_filter"
     answer: 2
-    explanation: "Every exposed operation is a tool the model can choose, by mistake or because injected text in a ticket told it to. An instruction asks; a filter guarantees, because a filtered operation is never declared to the model. Forty declarations also cost context on every call and make the right tool harder to pick. Expose what the agent needs, and give it its own API credential with only those permissions."
+    explanation: "Every exposed operation is a tool the model can choose, by mistake or because injected text in a ticket told it to. An instruction asks; a filter guarantees, because a filtered operation is never declared to the model. Forty declarations also cost context on every call and make the right tool harder to pick. Read-only operations can still return data the helpdesk has no business showing. Expose what the agent needs, and give it its own API credential with only those permissions."
   - id: localhost-blocked
     objective: import-openapi
     question: "During development your OpenAPI tools call a service on http://127.0.0.1:8001, and every call returns \"Execution Error: Blocked host: 127.0.0.1\". What is going on?"
     choices:
-      - "The service is down; start it and the error goes away"
-      - "ADK's generated REST tools refuse loopback and private addresses unless you set allow_private_network_access=True"
-      - "The spec's server URL must use https, so ADK refuses plain http"
-    answer: 1
+      - "ADK's REST tools refuse loopback hosts unless allow_private_network_access=True"
+      - "The service isn't listening on 8001; start it and the blocked-host error goes away"
+      - "ADK refuses plain-http server URLs; change the spec's servers entry to https"
+    answer: 0
     explanation: "By default the tools an OpenAPIToolset generates refuse loopback, private, link-local (including cloud metadata) and .internal or .local targets, so a model can't be steered into calling internal endpoints. For a service you deliberately run on your own machine or private network, pass allow_private_network_access=True. A stopped service gives a connection error instead, and plain http is allowed."
   - id: show-sources
     objective: add-builtin-tools
     question: "Your app shows only the helpdesk's final text. The helpdesk answers outage questions with Google Search. What else should the app display?"
     choices:
       - "Nothing: the model already blends the search results into its answer"
-      - "The sources from the event's grounding_metadata, and the search suggestions when the response includes them"
+      - "The sources in grounding_metadata, and Search suggestions when present"
       - "The raw search results, so the user can check every snippet the model read"
     answer: 1
     explanation: "A grounded response carries grounding_metadata: the pages used (grounding_chunks, each with a title and uri), which sentences they support, and a search_entry_point whose rendered_content is the Search suggestions widget. Showing the sources lets the user check the answer, and Google's terms require you to display the Search suggestions when you receive them. The raw results are not returned to you."
@@ -179,21 +179,28 @@ helpdesk_v2 = Agent(name="helpdesk", model="gemini-flash-latest",
                     tools=[lookup_ticket, create_ticket, GoogleSearchTool(bypass_multi_tools_limit=True)])
 ```
 
-The notebook prints the tools in each request. Run against a recording stand-in
-model, the three agents send:
+An <Term id="agenttool">AgentTool</Term> wraps an agent so another agent calls
+it like a function: the request goes in as text and the inner agent's answer
+comes back as the result. [Sub-agents and AgentTools](/topics/adk/sub-agents-and-agent-tools/)
+covers it properly.
+
+The notebook prints the tools in each request, sorted by name. Run against a
+recording stand-in model, `mixed`, `helpdesk_v1` and `helpdesk_v2` send:
 
 ```text
-search and a function tool on one agent:
-   request tools: ['built-in google_search', 'function lookup_ticket']
+search and function tools on one agent:
+   request tools: ['built-in google_search', 'function create_ticket', 'function lookup_ticket']
 search behind an AgentTool:
-   request tools: ['function lookup_ticket', 'function status_search']
+   request tools: ['function create_ticket', 'function lookup_ticket', 'function status_search']
 search with bypass_multi_tools_limit=True:
-   request tools: ['function google_search_agent', 'function lookup_ticket']
+   request tools: ['function create_ticket', 'function google_search_agent', 'function lookup_ticket']
 ```
 
 Both workarounds keep the built-in tool out of the helpdesk's request. They
-differ in what comes back. A plain `AgentTool` returns only the inner agent's
-text: its grounding metadata stays behind. With the bypass flag, ADK builds an
+differ in what comes back. By default an `AgentTool` returns only the inner
+agent's text, and its grounding metadata stays behind;
+`AgentTool(agent=status_agent, propagate_grounding_metadata=True)` copies it
+onto the parent's response. With the bypass flag, ADK builds an
 agent named `google_search_agent` on the same model and copies the search's
 grounding metadata onto the helpdesk's final response, so step 2's code still
 finds the sources. The flag exists only for `GoogleSearchTool` and
@@ -320,8 +327,19 @@ device_tools = OpenAPIToolset(spec_str=spec, spec_str_type="yaml",
 ```
 
 A filtered operation is never declared to the model, so no instruction and no
-injected text can make the agent call it. Give the agent `device_tools` and ask
-about a warranty, and every call comes back as an error result:
+injected text can make the agent call it. Give an agent `device_tools` and ask
+about a warranty, with the `ask` helper from the last lesson:
+
+```python
+from helpdesk.agent import MODEL
+
+device_agent = Agent(name="helpdesk", model=MODEL, tools=[device_tools])
+runner = Runner(app_name="helpdesk", agent=device_agent, session_service=session_service)
+session = await session_service.create_session(app_name="helpdesk", user_id="u_7")
+await ask(runner, session, "Is my laptop LT-0042 still under warranty?")
+```
+
+Every call comes back as an error result:
 
 ```text
 Tool get_warranty execution failed. ... Execution Error: Blocked host: 127.0.0.1
@@ -395,7 +413,7 @@ add a Gemini API key.
 
 | You need | Use | Watch for |
 |---|---|---|
-| Logic you own: your data, checks, state | A function tool (lesson 2.1) | Docstring and types are the prompt |
+| Logic you own: your data, checks, state | A function tool ([Function tools the model uses well](/topics/adk/function-tools/)) | Docstring and types are the prompt |
 | Fresh facts from the web, or exact calculation | A built-in tool: `google_search`, `BuiltInCodeExecutor` | Gemini only; mixing with function tools fails on models before Gemini 3; show sources |
 | An existing HTTP API with an OpenAPI spec | `OpenAPIToolset` | Filter the operations; the spec's summaries are the descriptions; localhost needs a flag |
 | A system that already runs an MCP server | `McpToolset` (next lesson) | Filter the tools; stdio or HTTP decides where it can run |
@@ -406,8 +424,9 @@ add a Gemini API key.
   tool and function tools in one request on a model that doesn't accept the mix.
   Use the bypass flag or an `AgentTool`.
 - **No sources in the answer.** The search runs inside an `AgentTool`, whose
-  grounding metadata does not reach the parent. Use the bypass flag, or have the
-  inner agent name its sources in text.
+  grounding metadata does not reach the parent by default. Use the bypass flag,
+  pass `propagate_grounding_metadata=True` to the `AgentTool`, or have the inner
+  agent name its sources in text.
 - **`Blocked host` from every OpenAPI tool.** The target is localhost or a
   private address; set `allow_private_network_access=True` only for services you
   intend the agent to reach.
@@ -423,5 +442,5 @@ add a Gemini API key.
 - Google, Agent Development Kit documentation, [Understanding Google Search grounding](https://github.com/google/adk-docs/blob/main/docs/grounding/google_search_grounding.md) (retrieved 2026-12-06: `groundingChunks`, `groundingSupports`, `searchEntryPoint`, displaying citations).
 - Google, Agent Development Kit documentation, [Gemini API Code Execution tool for ADK](https://github.com/google/adk-docs/blob/main/docs/integrations/code-execution.md) (retrieved 2026-12-06: `BuiltInCodeExecutor`, Gemini 2 and later, used by itself in an agent).
 - Google, Agent Development Kit documentation, [OpenAPI tools](https://github.com/google/adk-docs/blob/main/docs/tools-custom/openapi-tools.md) (retrieved 2026-12-06: one `RestApiTool` per operation, tool names from the `operationId` in snake_case, auth applied to every generated tool).
-- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/google_search_tool.py`, `agents/llm_agent.py`, `tools/openapi_tool/openapi_spec_parser/openapi_toolset.py`, `utils/model_name_utils.py` (read 2026-12-06: `tool_filter` by tool name or predicate, the `ValueError` for non-Gemini models, the `google_search_agent` substitution only when the flag is set, the 400 error Gemini models before 3 return for the mix, `allow_private_network_access` defaulting to off).
+- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/google_search_tool.py`, `tools/agent_tool.py`, `agents/llm_agent.py`, `tools/openapi_tool/openapi_spec_parser/openapi_toolset.py`, `utils/model_name_utils.py` (read 2026-12-06: `tool_filter` by tool name or predicate, the `ValueError` for non-Gemini models, the `google_search_agent` substitution only when the flag is set, the 400 error Gemini models before 3 return for the mix, `allow_private_network_access` defaulting to off, `propagate_grounding_metadata` off by default on `AgentTool`).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version this lesson's code was run against with a recording stand-in model: the request tools for each arrangement, the generated tool names, the `Blocked host` error, the grounding metadata reaching the parent only with the bypass flag).

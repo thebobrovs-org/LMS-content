@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="The Python function create_ticket on the left and the declaration ADK sends the model on the right. The function name becomes the declaration name, the whole docstring becomes the single description, summary becomes a required string, category typed as a Literal becomes a required enum, urgency with a default becomes an optional enum with that default. The ToolContext parameter and the return type annotation have no counterpart in the declaration.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="The Python function create_ticket on the left and the declaration ADK sends the model on the right. The function name becomes the declaration name, the whole docstring becomes the single description, summary becomes a required string, category typed as a Literal becomes a required enum, urgency with a default becomes an optional enum with that default. The ToolContext parameter has no counterpart in the declaration, and neither does the return type annotation with the Gemini API; on Vertex AI ADK adds a response schema built from it.">
   <rect width="760" height="400" fill="#ffffff"/>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
@@ -24,7 +24,8 @@
       <text x="64" y="316" fill="#0f766e">summary: The problem in ...</text>
       <text x="64" y="334" fill="#0f766e">urgency: "high" only if ..."""</text>
     </g>
-    <text x="32" y="368" font-size="11.5" fill="#64748b">Grey: never sent to the model.</text>
+    <text x="32" y="358" font-size="11.5" fill="#64748b">Grey: not sent to the model. On Vertex AI only,</text>
+    <text x="32" y="374" font-size="11.5" fill="#64748b">ADK also sends a response schema from -&gt; dict.</text>
 
     <rect x="430" y="46" width="314" height="336" rx="14" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
     <text x="446" y="70" font-size="13" font-weight="600" fill="#0f172a">Function declaration</text>

@@ -6,7 +6,7 @@ title: "In ADK 2, an LLM agent's RetryConfig reruns the whole agent node, model 
 scope: "google-adk 2.16.0 (ADK Python 2.x workflow runtime) as run on 2026-12-06"
 sources:
   - "ADK documentation, \"Retry\", github.com/google/adk-docs/blob/main/docs/graphs/retry.md (retrieved 2026-12-06: RetryConfig on a node, max_attempts, delays, backoff, jitter and the exceptions list)"
-  - "google-adk 2.16.0, src/google/adk/workflow/_retry_config.py and _node_runner.py and src/google/adk/agents/llm_agent.py (read 2026-12-06: defaults max_attempts 5, initial_delay 1.0, max_delay 60, backoff_factor 2, jitter 1; exceptions given by class or name, None retries nothing; without a policy an error event is yielded and the exception leaves run_async)"
+  - "google-adk 2.16.0, src/google/adk/workflow/_retry_config.py and _node_runner.py and src/google/adk/agents/llm_agent.py (read 2026-12-06: defaults max_attempts 5, initial_delay 1.0, max_delay 60, backoff_factor 2, jitter 1; exceptions given by class or name, exceptions=None retries every exception except WorkflowConfigurationError and WorkflowInvariantError, and an agent with no retry_config is not retried; without a policy an error event is yielded and the exception leaves run_async)"
   - "google-adk 2.16.0, run with a scripted model in notebooks/adk-02-tools.ipynb part 1 (2026-12-06: a tool failing twice then succeeding under RetryConfig(max_attempts=3) gave four model calls and the log \"Dropping function calls with no matching function response\")"
 touches:
   - adk/function-tools
