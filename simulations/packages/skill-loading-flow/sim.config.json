@@ -1,0 +1,12 @@
+{
+  "id": "skill-loading-flow",
+  "title": "Where a loaded skill goes",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-body-stays-in-history",
+      "hint": "Predict where the runbook is after load_skill, then step to the next turn: the SKILL.md body stays in the history and rides along on every later call."
+    }
+  ]
+}

@@ -21,6 +21,10 @@ flashcards:
     objective: save-load-artifact
     front: What happens when a tool saves an artifact under a name that already exists, and what does `load_artifact(name)` return?
     back: "The service adds a new version (numbered from 0) and `save_artifact` returns its number; nothing is overwritten. `load_artifact(name)` returns the latest version; pass `version=N` to get an older one."
+  - id: upload-placeholder
+    objective: save-load-artifact
+    front: "A user's message carries a file as an inline_data part. What does SaveFilesAsArtifactsPlugin do with it, and what if the Runner has no artifact service?"
+    back: "Before the agent runs, it saves the part as an artifact named by its display_name, records the version in the next event's artifact_delta, and replaces the part with a placeholder such as [Uploaded Artifact: \"vpn.log\"], which is all the session stores. With no artifact service it only logs a warning and leaves the file in the message, so it is stored and resent on every call."
 quiz:
   - id: where-log-goes
     objective: choose-artifact-or-state
@@ -50,7 +54,7 @@ quiz:
     answer: 1
     explanation: "A plain artifact name belongs to one session, so a new session cannot see it. A user: prefix on the filename scopes the artifact to the app and user, across all their sessions, the same idea as user: state. Both tools must use the prefixed name: load_artifact(\"specs.pdf\") looks only in the session's namespace, even when user:specs.pdf exists. The version is not the problem, and state is the wrong place for file bytes."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## Files don't belong in state
@@ -184,6 +188,23 @@ print("the user's message as stored:", [p.text for p in stored.events[0].content
 ```text
 the user's message as stored: ['My VPN keeps dropping, here is the log.', '[Uploaded Artifact: "vpn.log"]']
 ```
+
+Follow the same upload, then the rest of this lesson, in **What happens to an
+uploaded file**. Predict first what the session keeps of the 1.8 MB, then step
+through to the last step, where the Runner has no artifact service:
+
+<Simulation id="artifact-upload-flow" />
+
+The bytes went one way and the conversation another. The plugin put the file in
+the artifact service before the agent ran, so the session, and every request
+built from it, carries one placeholder line; only a tool that loads the artifact
+ever touches the bytes, and what it returns is what the model reads. Without an
+artifact service nothing diverts the file: it stays in the message and is sent
+again on every call, and the tools fail.
+
+**Explain it.** Why does the model see `[Uploaded Artifact: "vpn.log"]` and not the
+file, and what would it see on its fifth call of the session if the Runner had no
+artifact service?
 
 </Step>
 <Step id="load-in-tool" title="Load the file in a tool, return a summary" objective="choose-artifact-or-state">

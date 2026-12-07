@@ -53,6 +53,15 @@ quiz:
       - "Never: only SKILL.md reaches the model, and references are for human readers"
     answer: 1
     explanation: "Resources are the third level. load_skill_from_dir reads them into memory, but none is sent to the model until, following the body, it asks for one with load_skill_resource(skill_name, file_path). That is how a skill can carry long reference material without paying for it in every conversation that loads the skill."
+  - id: what-state-keeps
+    objective: package-skill
+    question: "The model has called load_skill for vpn-troubleshooting. What does session state now hold for that skill?"
+    choices:
+      - "The SKILL.md body, which ADK reads back into the instruction on every call"
+      - "The skill's name, under _adk_activated_skill_helpdesk, and nothing else"
+      - "The body and every reference file, so a later session can reuse them"
+    answer: 1
+    explanation: "load_skill records the activation, the skill's name, under the agent's activated-skill key. The body travels as the tool's function response, so it lives in the history, not in state or the instruction. Reference files reach the model only through load_skill_resource, and nothing of it carries over to another session."
 status: published
 updated: "2026-12-07"
 ---
@@ -267,6 +276,22 @@ These runs used the notebook's offline stand-in model, which loads the skill
 straight away. A real model in the default lazy mode may call `list_skills`
 first, one more call, unless the instruction names the skill, as the helpdesk's
 does below.
+
+Where does the runbook go once it is loaded? Predict first, then step through
+**Where a loaded skill goes**, a printer question and then the VPN question, to
+the next turn:
+
+<Simulation id="skill-loading-flow" />
+
+The runbook travelled as a tool result. `load_skill` copied the body into the
+history, `load_skill_resource` added the one file the body pointed to, and state
+received only the skill's name. Nothing takes them out again: by default a loaded
+skill stays active for the session, so the next question, even one about the
+printer, pays for the runbook too.
+
+**Explain it.** Why does the printer question in the last step cost more than
+the printer question in the first, and what would the request carry if the
+runbook had been loaded in a different session?
 
 </Step>
 </Steps>
