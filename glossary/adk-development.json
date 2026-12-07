@@ -260,5 +260,38 @@
   },
   "efficiency criteria": {
     "definition": "ADK's tool_call_count_v1, inference_call_count_v1, token_usage_v1 and invocation_duration_v1: reported for every eval run, always with status INFORMATIONAL, never passing or failing a case. Compare them across runs."
+  },
+  "adk deploy": {
+    "definition": "The ADK CLI command that packages an agent folder into a container and deploys it: `adk deploy agent_engine` to Agent Runtime, `cloud_run` to Cloud Run, `gke` to Google Kubernetes Engine, `docker` to a local container.",
+    "href": "https://adk.dev/deploy/",
+    "linkLabel": "ADK deployment docs"
+  },
+  "agent runtime": {
+    "definition": "Google Cloud Agent Platform's managed runtime that deploys, operates and scales agents, used with its Sessions and Memory Bank services (formerly Agent Engine; the ADK command and the API resource keep the old names)."
+  },
+  "opentelemetry": {
+    "definition": "The open standard for traces, metrics and logs. ADK emits its spans and metrics through OpenTelemetry using the GenAI semantic conventions, so any compatible backend (Cloud Trace, Jaeger, Grafana) can read them.",
+    "href": "https://opentelemetry.io/",
+    "linkLabel": "OpenTelemetry"
+  },
+  "trace": {
+    "definition": "The record of one request as a tree of timed spans. In ADK, one invocation (one user message and everything the agent did for it) is one trace."
+  },
+  "span": {
+    "definition": "One timed operation in a trace, such as a model call or a tool call, nested under the span of the operation that started it. Its length shows where the time went."
+  },
+  "prompt injection": {
+    "definition": "Input crafted to override an LLM application's instructions. In a direct injection the person using the application writes it; in an indirect one it arrives in content the application reads, such as a document or a tool result."
+  },
+  "model armor": {
+    "definition": "Google Cloud's service that screens prompts and responses, for example for prompt injection and jailbreaks, harmful content, malicious URLs and sensitive data, using templates of filters. ADK calls it through `ModelArmorPlugin`.",
+    "href": "https://adk.dev/integrations/model-armor/",
+    "linkLabel": "Model Armor plugin for ADK"
+  },
+  "least privilege": {
+    "definition": "Giving each agent, tool and identity only the access its job needs, so a mistake or an attack can do no more than that job allows."
+  },
+  "service account": {
+    "definition": "A Google Cloud identity for software rather than a person. A deployed agent calls models and Google APIs as its service account, with exactly the IAM roles granted to it."
   }
 }

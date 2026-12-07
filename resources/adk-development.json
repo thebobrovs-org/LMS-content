@@ -278,5 +278,54 @@
     "title": "ADK docs: Custom metrics",
     "url": "https://adk.dev/evaluate/custom_metrics/",
     "note": "Write a code metric and register it in the eval config. About 10 min."
+  },
+  {
+    "type": "link",
+    "topic": "adk/deploying-adk-agents",
+    "title": "Codelab: deploy, manage and observe an ADK agent on Cloud Run",
+    "url": "https://codelabs.developers.google.com/deploy-manage-observe-adk-cloud-run",
+    "note": "Optional extra practice in your own Google Cloud project (billing needed): deploys an ADK agent to Cloud Run, manages it and observes it."
+  },
+  {
+    "type": "link",
+    "topic": "adk/deploying-adk-agents",
+    "title": "Codelab: Agents CLI from development to production",
+    "url": "https://codelabs.developers.google.com/agents-cli-agent-platform/agents-cli-agent-platform",
+    "note": "Optional: the Agents CLI path to Agent Runtime, with generated CI/CD and an evaluation step. Needs a Google Cloud project with billing."
+  },
+  {
+    "type": "link",
+    "topic": "adk/deploying-adk-agents",
+    "title": "Deploy to Agent Runtime",
+    "url": "https://adk.dev/deploy/agent-runtime/",
+    "note": "The ADK reference for `adk deploy agent_engine`, the Agents CLI path, and testing a deployed agent over REST."
+  },
+  {
+    "type": "link",
+    "topic": "adk/tracing-adk-agents",
+    "title": "ADK agent activity traces",
+    "url": "https://adk.dev/observability/traces/",
+    "note": "The span names ADK emits, OTLP and Google Cloud export, and the programmatic setup used in this lesson."
+  },
+  {
+    "type": "link",
+    "topic": "adk/tracing-adk-agents",
+    "title": "ADK agent activity metrics",
+    "url": "https://adk.dev/observability/metrics/",
+    "note": "Every metric ADK records (durations, token usage, tool and model calls per invocation) and the experimental per-turn token metrics."
+  },
+  {
+    "type": "link",
+    "topic": "adk/securing-adk-agents",
+    "title": "ADK safety and security",
+    "url": "https://adk.dev/safety/",
+    "note": "Google's guide to the same layers this lesson applies: identity and authorization, in-tool guardrails, callbacks and plugins, sandboxed code execution."
+  },
+  {
+    "type": "link",
+    "topic": "adk/securing-adk-agents",
+    "title": "Model Armor plugin for ADK",
+    "url": "https://adk.dev/integrations/model-armor/",
+    "note": "Setup and configuration of `ModelArmorPlugin`: templates, blocked messages and what happens when screening fails."
   }
 ]
