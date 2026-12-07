@@ -103,7 +103,7 @@ offline.
 <Steps>
 <Step id="audit-checklist" title="Audit the project before you deploy" objective="production-checklist">
 
-Run through five questions with the chapter 6 helpdesk in front of you. Each one
+Run through five questions with the chapter 7 helpdesk in front of you. Each one
 is a failure that only appears after deployment.
 
 | Check | Local habit | Production answer |
@@ -187,7 +187,7 @@ Several things happen without flags:
   `--session_service_uri` and `--memory_service_uri` set to
   `agentengine://` plus the new instance's resource name, so Agent Platform
   Sessions and Memory Bank are the helpdesk's backends. Artifacts are not: pass
-  `--artifact_service_uri=gs://your-bucket` if the agent saves files (chapter 3).
+  `--artifact_service_uri=gs://your-bucket` if the agent saves files (chapter 4).
 - **`.env` becomes the agent's environment.** Every value except
   `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_SERVICE_ACCOUNT` is sent as an
   environment variable of the deployed agent. A development key left in `.env` would ship with it, which is
@@ -222,7 +222,7 @@ curl -H "Authorization: Bearer $(gcloud auth print-access-token)" \
 ```
 
 The first call returns the new session; its `id` is the `SESSION_ID` for the
-second. The stream carries the same three events you read in chapter 1: the
+second. The stream carries the same three events you read in chapter 2: the
 `lookup_ticket` call, its result and the answer. The session now lives in Agent
 Platform Sessions, so it survives any restart or scale-out of the runtime.
 
@@ -244,7 +244,7 @@ The generated `CMD` now carries both URIs, and `--no-allow-unauthenticated` went
 to `gcloud run deploy` unchanged. Callers need an identity token
 (`curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" ...`) and
 use the same `/apps/helpdesk/users/{user}/sessions` and `/run` endpoints as
-`adk api_server` in chapter 1.
+`adk api_server` in chapter 2.
 
 The service URIs are written into the container's command line, so a database
 URL with a password in it would sit in the image definition. Prefer
@@ -258,9 +258,9 @@ use PostgreSQL, the image also needs the `db` extra and an async driver in
 <Step id="gate-on-evals" title="Promote only on a passing evalset" objective="production-checklist">
 
 Neither deploy command evaluates anything. The gate is an evalset, run by
-`adk eval` before the deploy. In your project that is chapter 6's
+`adk eval` before the deploy. In your project that is chapter 7's
 `helpdesk_core` set from [Evaluating agents with adk eval](/topics/adk/adk-eval/), five
-cases at `tests/eval/helpdesk.evalset.json`. The chapter 7 notebook's condensed
+cases at `tests/eval/helpdesk.evalset.json`. The chapter 8 notebook's condensed
 helpdesk has a different reset tool, so it writes its own two-case release
 evalset at the same path, `helpdesk_release`: a ticket lookup with
 `lookup_ticket` and a how-to question answered with `search_kb`, the
@@ -341,7 +341,7 @@ Agents CLI "Migrate eval datasets" page describes.
 </Step>
 </Steps>
 
-**Run it yourself.** Part 1 of the chapter 7
+**Run it yourself.** Part 1 of the chapter 8
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-07-ship.ipynb)
 shows what `adk deploy` generates, restarts a local API server with in-memory and
 then persistent sessions, and runs the eval gate, all offline. Its cloud cells
@@ -362,7 +362,7 @@ project with billing.
   `db` extra and a driver. List them in `requirements.txt`.
 - **An MCP toolset that worked locally fails in the cloud.** A stdio server is a
   process the agent starts, and `python:3.11-slim` has no Node.js for `npx`. Run
-  the server separately and connect over streamable HTTP (chapter 2).
+  the server separately and connect over streamable HTTP (chapter 3).
 - **A personal key in production.** `adk deploy agent_engine` sent `.env`'s
   `GOOGLE_API_KEY` to the deployed agent. Deploy with a configuration-only `.env`.
 - **A second instance instead of an update.** Re-running `adk deploy agent_engine`

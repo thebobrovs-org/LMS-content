@@ -70,7 +70,7 @@ updated: "2026-12-07"
 
 ## One agent is starting to strain
 
-After chapter 4 the helpdesk is one agent with ticket tools, a knowledge base, a
+After chapter 5 the helpdesk is one agent with ticket tools, a knowledge base, a
 password reset behind a confirmation and a growing instruction. Every turn sends
 all of it to the model, and every new rule competes with the old ones. Splitting
 it is the first scaling move, and ADK gives you two ways to attach one agent to
@@ -93,9 +93,9 @@ receives.
 - An <Term id="agenttool">AgentTool</Term> wraps an agent as a tool. The parent
   calls it, gets a result, and stays in charge.
 
-The code below starts from the chapter 4 helpdesk and refers to its tools by name:
-`lookup_ticket` and `create_ticket` (chapter 2), `reset_password` (chapter 4) and
-`search_kb` for the knowledge base. If your knowledge base is chapter 2's MCP
+The code below starts from the chapter 5 helpdesk and refers to its tools by name:
+`lookup_ticket` and `create_ticket` (chapter 3), `reset_password` (chapter 5) and
+`search_kb` for the knowledge base. If your knowledge base is chapter 3's MCP
 toolset, pass that toolset where this lesson passes `search_kb`; the chapter
 notebook defines `search_kb` as a small stand-in so it runs on its own.
 
@@ -105,7 +105,7 @@ notebook defines `search_kb` as a small stand-in so it runs on its own.
 <Step id="coordinator-and-sub-agent" title="Give account access its own agent" objective="build-coordinator">
 
 The accounts specialist owns everything about getting into an account. Add a
-small `unlock_account` tool for it, and give it chapter 4's `reset_password` with
+small `unlock_account` tool for it, and give it chapter 5's `reset_password` with
 its confirmation and its guard:
 
 ```python title="helpdesk/agent.py"
@@ -127,7 +127,7 @@ accounts = Agent(
     instruction="You handle account access problems for Acme's employees. Use unlock_account for a locked account "
                 "and reset_password for a forgotten password. For anything else, transfer back to the coordinator.",
     tools=[unlock_account, FunctionTool(reset_password, require_confirmation=True)],
-    before_tool_callback=require_open_ticket,   # chapter 4's guard moves with the tool
+    before_tool_callback=require_open_ticket,   # chapter 5's guard moves with the tool
 )
 
 coordinator = Agent(
@@ -142,7 +142,7 @@ coordinator = Agent(
 root_agent = coordinator
 ```
 
-`MODEL` is the model setting from chapter 1. Run it with a Runner, as in
+`MODEL` is the model setting from chapter 2. Run it with a Runner, as in
 [How ADK runs an agent](/topics/adk/runner-and-events/), with a helper that
 prints each event and its node path:
 
@@ -202,7 +202,7 @@ events have the same shape.)
 ADK also logs one warning for the app: `App "helpdesk" can transfer between
 agents but has no context_cache_config.` Each transfer swaps the system
 instruction and the tools, so a cached prompt prefix from
-[chapter 3](/topics/adk/context-compaction-and-caching/) stops matching. That
+[chapter 4](/topics/adk/context-compaction-and-caching/) stops matching. That
 is a cost note, not an error.
 
 </Step>
@@ -337,7 +337,7 @@ it can finish, such as which laptop model to order.
 <Step id="description-routing" title="See what the router sees" objective="build-coordinator">
 
 The coordinator's model picks a target from names and descriptions, and nothing
-else. A `before_model_callback` ([chapter 4](/topics/adk/callbacks/)) can print
+else. A `before_model_callback` ([chapter 5](/topics/adk/callbacks/)) can print
 the list ADK adds to its system instruction. Try it with two specialists whose
 descriptions don't tell them apart:
 
@@ -413,7 +413,7 @@ confused model cannot file tickets from there.
 </Step>
 </Steps>
 
-**Run it yourself.** Part 1 of the chapter 5
+**Run it yourself.** Part 1 of the chapter 6
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-05-multi-agent.ipynb)
 runs every step above, with a Gemini API key or the offline stand-in model.
 
@@ -430,7 +430,7 @@ runs every step above, with a Gemini API key or the offline stand-in model.
 Two reasons still to reach for `AgentTool`: it accepts any agent, including a
 custom `BaseAgent`, and its separate session keeps the child's whole run out of
 the parent's history. A built-in tool such as Google Search inside the child is
-the usual case ([chapter 2](/topics/adk/built-in-and-openapi-tools/)).
+the usual case ([chapter 3](/topics/adk/built-in-and-openapi-tools/)).
 
 <Quiz
   id="who-sees-the-history"

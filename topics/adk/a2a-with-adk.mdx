@@ -142,7 +142,7 @@ here because `localhost` is a loopback host; `RemoteA2aAgent` refuses an `http`
 card or RPC URL on any other host, so a deployed card needs `protocol="https"`
 and the public host and port (usually 443). If you don't pass a `runner`, it creates one with in-memory
 session, artifact and memory services, which is fine on a laptop and wrong for a
-deployed service (chapter 7). The alternative, `adk api_server --a2a`, serves
+deployed service (chapter 8). The alternative, `adk api_server --a2a`, serves
 every agent folder that contains an `agent.json` card you write yourself, next to
 the usual API.
 
@@ -313,10 +313,10 @@ sides need an identity.
 - **On the server,** `to_a2a(security_schemes=..., default_skill_security=...)`
   only writes the schemes into the card; the ADK source says they are not
   enforced by the Starlette app. Enforcement belongs in front of it:
-  <Term id="agent runtime">Agent Runtime</Term>'s or Cloud Run's IAM, or an API gateway (chapter 7).
+  <Term id="agent runtime">Agent Runtime</Term>'s or Cloud Run's IAM, or an API gateway (chapter 8).
 - **On the client,** `RemoteA2aAgent` takes `auth_scheme` and `auth_credential`
   (the same types as authenticated tools in
-  [chapter 2](/topics/adk/authenticated-tools/)) and attaches the credential to
+  [chapter 3](/topics/adk/authenticated-tools/)) and attaches the credential to
   both the card fetch and every message.
 - **Trust the card's origin.** ADK refuses a card whose RPC URL is on a different
   origin from where it was fetched, so a card cannot point your messages at
@@ -329,7 +329,7 @@ needs either.
 </Step>
 </Steps>
 
-**Run it yourself.** Part 4 of the chapter 5
+**Run it yourself.** Part 4 of the chapter 6
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-05-multi-agent.ipynb)
 starts the procurement server in the background, fetches its card, and calls it
 from the coordinator.

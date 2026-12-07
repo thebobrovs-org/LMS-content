@@ -30,7 +30,7 @@ flashcards:
 quiz:
   - id: pii-policy-all-agents
     objective: plugin-or-callback
-    question: "The helpdesk will soon have a triage agent and three specialists (chapter 5). Security wants email addresses removed from every model request any of them makes. Where should the redaction live?"
+    question: "The helpdesk will soon have a triage agent and three specialists (chapter 6). Security wants email addresses removed from every model request any of them makes. Where should the redaction live?"
     choices:
       - "A line in each agent's instruction asking it to ignore email addresses"
       - "A before_model_callback copied onto each of the four agents"
@@ -71,7 +71,7 @@ updated: "2026-12-06"
 ## One policy, many agents
 
 The last lesson put the email redaction in a `before_model_callback` on the
-helpdesk agent. In chapter 5 the helpdesk becomes a triage agent and several
+helpdesk agent. In chapter 6 the helpdesk becomes a triage agent and several
 specialists, and every one of them makes model calls. Copying the callback onto
 each agent works until someone adds an agent and forgets, or fixes the regular
 expression in one copy.
@@ -286,7 +286,7 @@ instance. `adk run` has no such option.
 </Step>
 </Steps>
 
-**Run it yourself.** Part 2 of the chapter 4
+**Run it yourself.** Part 2 of the chapter 5
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-04-control.ipynb)
 builds the App, runs the logging and freeze plugins, and starts `adk api_server`
 with `--extra_plugins`.
@@ -352,8 +352,8 @@ Reach for these before writing your own. All ship with `google-adk` 2.16.0.
 | `ReflectAndRetryToolPlugin` | `google.adk.plugins` | When a tool fails, hands the error back to the model to correct its call, up to `max_retries` times |
 | `ContextFilterPlugin` | `google.adk.plugins` | Shrinks the context sent to the model, for example to the last N invocations |
 | `GlobalInstructionPlugin` | `google.adk.plugins` | Adds one instruction to every agent in the app |
-| `SaveFilesAsArtifactsPlugin` | `google.adk.plugins` | Saves files in user messages as artifacts (chapter 3) |
-| `ModelArmorPlugin` | `google.adk.integrations.model_armor` | Screens input, output and tool output with Model Armor; needs a Google Cloud project and a Model Armor template (chapter 7) |
+| `SaveFilesAsArtifactsPlugin` | `google.adk.plugins` | Saves files in user messages as artifacts (chapter 4) |
+| `ModelArmorPlugin` | `google.adk.integrations.model_armor` | Screens input, output and tool output with Model Armor; needs a Google Cloud project and a Model Armor template (chapter 8) |
 | `BigQueryAgentAnalyticsPlugin` | `google.adk.plugins` | Logs agent activity to BigQuery for analysis; needs a Google Cloud project |
 
 ## What goes wrong

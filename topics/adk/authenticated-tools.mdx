@@ -225,7 +225,7 @@ The module reads three settings at import. Add them to `helpdesk/.env` next to
 `CALENDAR_CLIENT_ID=helpdesk-app` and `CALENDAR_CLIENT_SECRET=dev-client-secret`
 for the test provider. `adk web` and `adk run` load that file; a script of your
 own calls `load_dotenv("helpdesk/.env")` before importing the agent, as in
-chapter 1.
+chapter 2.
 
 The `credential` parameter is filled in by ADK and, like `tool_context`, never
 appears in the declaration: the model sees a tool with no parameters. Add
@@ -386,7 +386,7 @@ short-lived access tokens in memory.
 </Step>
 </Steps>
 
-**Run it yourself.** Part 4 of the chapter 2
+**Run it yourself.** Part 4 of the chapter 3
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-02-tools.ipynb)
 restarts the device service with a key, attaches it, starts the test OAuth
 provider, and walks through the pause, consent and resume, with a Gemini API

@@ -43,7 +43,7 @@ quiz:
       - "A skill, since loading one can swap in its own instruction and a cheaper model"
       - "Neither: add the three tools to the helpdesk and a paragraph to its instruction"
     answer: 0
-    explanation: "A skill adds instructions to the same agent, with the same model and the helpdesk's tools still in view; loading it cannot change the model. When a task needs a different model, its own tool set or isolation from the rest, give it its own agent. Chapter 5 builds multi-agent systems; this is the line between the two."
+    explanation: "A skill adds instructions to the same agent, with the same model and the helpdesk's tools still in view; loading it cannot change the model. When a task needs a different model, its own tool set or isolation from the rest, give it its own agent. Chapter 6 builds multi-agent systems; this is the line between the two."
   - id: what-loads
     objective: package-skill
     question: "SKILL.md's body says \"For client 1.8.x, see references/known-issues.md\". When does the model get that file's content?"
@@ -126,7 +126,7 @@ with_runbook = base.clone(update={"instruction": base.instruction + "\n\n" + RUN
 <Step id="measure-context" title="Measure what each request carries" objective="choose-skill">
 
 A <Term id="before_model_callback">before-model callback</Term> sees every request ADK builds just before it goes to
-the model. [Callbacks](/topics/adk/callbacks/) in chapter 4 covers them properly; this one only measures, in
+the model. [Callbacks](/topics/adk/callbacks/) in chapter 5 covers them properly; this one only measures, in
 characters, the three parts of the request:
 
 ```python
@@ -291,7 +291,7 @@ skill_tools = SkillToolset(skills=[load_skill_from_dir(HERE / "skills" / "vpn-tr
 #        skill_tools, GoogleSearchTool(bypass_multi_tools_limit=True)]
 ```
 
-**Run it yourself.** Part 5 of the chapter 2
+**Run it yourself.** Part 5 of the chapter 3
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-02-tools.ipynb)
 measures the runbook inline and as a skill, then runs the finished helpdesk,
 with a Gemini API key or the offline stand-in model. With a real model your

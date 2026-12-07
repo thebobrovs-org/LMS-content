@@ -143,7 +143,7 @@ meaning and stores extracted facts instead of raw messages.
 conversation ends; calling it after every turn makes a managed service process
 the same events again. To save incrementally, send only the latest events with
 `add_events_to_memory(app_name=..., user_id=..., events=[...], session_id=...)`.
-Chapter 4 shows how a callback can do that after every turn.
+Chapter 5 shows how a callback can do that after every turn.
 
 </Step>
 <Step id="load-memory" title="Recall on demand with load_memory" objective="choose-recall-mode">
@@ -259,7 +259,7 @@ extraction to the topics you choose.
 </Step>
 </Steps>
 
-**Run it yourself.** Part 2 of the chapter 3
+**Run it yourself.** Part 2 of the chapter 4
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-03-state-memory.ipynb)
 runs steps 1 to 4 and the secret-in-memory check below; step 5 is shown as code.
 
@@ -295,13 +295,13 @@ API. The fixes come before saving:
 
 - **Choose what you send.** Pass `add_events_to_memory` only the events worth
   keeping, or skip saving conversations that handled credentials (the password
-  reset flow in chapter 4 is one).
+  reset flow in chapter 5 is one).
 - **Narrow extraction.** With Memory Bank, limit the topics it extracts.
 - **Plan retention and deletion.** Memory is personal data: set a time to live
   that matches your retention rules, and know how you will delete one user's
   memories on request.
 - **Expect poisoning.** Whatever a user says can come back into a future prompt as
-  "previous conversations". Chapter 7 treats memory as an injection path.
+  "previous conversations". Chapter 8 treats memory as an injection path.
 
 <Quiz
   id="memory-or-state"

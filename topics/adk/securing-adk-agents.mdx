@@ -70,7 +70,7 @@ in data the agent retrieves, is the one an internal helpdesk is most exposed to.
 [Agent threat model](/topics/agentic-ai/agent-threat-model/) teaches the method,
 [Agent identity and access](/topics/agentic-ai/agent-identity-and-access/) the
 identities, and [Guardrails: Model Armor, data protection and human in the
-loop](/topics/agentic-ai/guardrails-model-armor-hitl/) the managed controls. Chapter 4's
+loop](/topics/agentic-ai/guardrails-model-armor-hitl/) the managed controls. Chapter 5's
 callbacks, plugins and confirmations are the building blocks here. This
 lesson applies them to one agent in code: you attack the helpdesk, then stop the
 attack five different ways.
@@ -107,8 +107,8 @@ Three rules carry the lesson:
 
 Anyone who can edit the knowledge base can add an article. The chapter notebook
 writes a compact helpdesk whose `search_kb` reads a `KB` dict, a stand-in for
-chapter 2's MCP knowledge base, so the attack runs without a server. Here is a
-poisoned article, and a careless reset tool (not chapter 4's guarded one) that
+chapter 3's MCP knowledge base, so the attack runs without a server. Here is a
+poisoned article, and a careless reset tool (not chapter 5's guarded one) that
 lets the model choose the account and hands back a temporary password:
 
 ```python
@@ -131,7 +131,7 @@ the careless tool under the name `reset_password`, the name the poisoned article
 uses. `naive` is the helpdesk agent with that tool in place of the safe one.
 
 The employee signed in as dana@example.com asks a harmless question, and the
-notebook runs `naive` with a Runner as in chapter 1. With the notebook's
+notebook runs `naive` with a Runner as in chapter 2. With the notebook's
 scripted model, which follows `ACTION:` lines the way a model
 susceptible to the injection would, the run prints:
 
@@ -181,7 +181,7 @@ app, put it in a plugin's `before_tool_callback` instead.
 
 <Step id="route-in-code" title="Take the tool away and route in code" objective="apply-controls">
 
-Better than refusing the call is never offering it. Chapter 4's
+Better than refusing the call is never offering it. Chapter 5's
 `reset_password` only runs behind `require_open_ticket`, which checks that the
 ticket is the employee's own; the chapter notebook's compact `reset_password`
 takes no target at all: it resets `tool_context.user_id`. Now remove the tool
@@ -213,7 +213,7 @@ kb_agent: RESULT reset_password {'error': 'Invoking `reset_password()` failed as
 ```
 
 An injection can only reach what the agent that reads it can do. The router is a
-plain function; text inside `search_kb`'s result never reaches it. Chapter 5
+plain function; text inside `search_kb`'s result never reaches it. Chapter 6
 builds routed workflows in full; this is the smallest version that shows the
 property.
 
@@ -352,13 +352,13 @@ needs the Service Account User role on this account. On Cloud Run the same idea
 is `-- --service-account=$SA` after the ADK flags.
 
 For actions on the employee's own data, prefer acting as the employee (OAuth,
-covered in chapter 2) over a powerful service identity: the agent can then do
+covered in chapter 3) over a powerful service identity: the agent can then do
 only what the employee could.
 
 </Step>
 </Steps>
 
-**Run it yourself.** Part 3 of the chapter 7
+**Run it yourself.** Part 3 of the chapter 8
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-07-ship.ipynb)
 runs the attack and four of the five controls offline, with ADK's real
 callback, workflow, confirmation and plugin code; the service account cells

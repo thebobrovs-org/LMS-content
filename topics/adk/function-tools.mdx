@@ -281,7 +281,7 @@ root_agent = Agent(
 ```
 
 `HELPDESK_MODEL` lets the notebook swap in its offline stand-in model; without
-it the agent uses Gemini as in chapter 1.
+it the agent uses Gemini as in chapter 2.
 
 Run it from Python with a small helper that prints each event, as in
 [How ADK runs an agent](/topics/adk/runner-and-events/). In a notebook you can
@@ -341,8 +341,8 @@ annotation, passes the context in, and leaves the parameter out of the
 declaration. It gives a tool what the model must not supply:
 
 - `tool_context.state`: session state. A write here becomes a state delta on the
-  tool's result event, as in chapter 1. The `user:` prefix keeps the value across
-  all of this user's sessions; chapter 3 covers the scopes.
+  tool's result event, as in chapter 2. The `user:` prefix keeps the value across
+  all of this user's sessions; chapter 4 covers the scopes.
 - `tool_context.user_id`: who is asking, set by your application when it calls
   `run_async(user_id=...)`. ADK does not authenticate anyone: your app checks
   who the caller is and passes that id.
@@ -430,12 +430,12 @@ history it sends. To keep the fix in your agent code, set `retry_config=` in the
 attempt, and `exceptions` limits retries to errors a second try can fix; leave it
 out and almost every exception is retried (all but ADK's own workflow errors). When a field is unset, ADK uses 5 attempts,
 a 1 second first delay doubling up to 60 seconds, with jitter. In a graph
-workflow ([chapter 5](/topics/adk/graph-workflows/)) each tool node can carry its own policy.
+workflow ([chapter 6](/topics/adk/graph-workflows/)) each tool node can carry its own policy.
 
 </Step>
 </Steps>
 
-**Run it yourself.** Part 1 of the chapter 2
+**Run it yourself.** Part 1 of the chapter 3
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-02-tools.ipynb)
 builds these tools, prints their declarations and runs the retry, with a Gemini
 API key or the offline stand-in model.

@@ -88,10 +88,10 @@ updated: "2026-12-07"
 
 ## A request versus a guarantee
 
-Chapter 4 gives the helpdesk its first risky tool: `reset_password`. The rule is simple: no reset without an open ticket the
+Chapter 5 gives the helpdesk its first risky tool: `reset_password`. The rule is simple: no reset without an open ticket the
 user filed. You could write that rule into the instruction, and the model would
 follow it most of the time. Most of the time is not good enough for a password,
-and a prompt injection in a knowledge-base article (chapter 7) aims at exactly
+and a prompt injection in a knowledge-base article (chapter 8) aims at exactly
 that gap.
 
 An instruction is a request to the model. A **callback** is a Python function
@@ -150,7 +150,7 @@ and what it should return to let the tool run.
 ## Put the helpdesk's rules in code
 
 The steps edit `helpdesk/agent.py` and drive the agent with a Runner, as in
-chapter 1. Here is a small helper for the driving script: it starts a new session
+chapter 2. Here is a small helper for the driving script: it starts a new session
 for each message and prints every event. After each change to `agent.py`,
 restart the notebook kernel (or rerun the script) so the new agent is imported.
 
@@ -182,7 +182,7 @@ async def ask(text: str, state: dict | None = None, user_id: str = "u_1"):
 <Steps>
 <Step id="before-tool-guard" title="Block a reset without an open ticket" objective="short-circuit">
 
-Add the tool. Like every chapter 2 tool, its docstring is the model's guide to
+Add the tool. Like every chapter 3 tool, its docstring is the model's guide to
 using it.
 
 ```python title="helpdesk/agent.py"
@@ -196,7 +196,7 @@ def reset_password(username: str, ticket_id: str) -> dict:
     return {"status": "success", "message": f"A reset link is on its way to {username}'s work email."}
 ```
 
-The guard needs to know who filed each ticket. Chapter 2's `create_ticket`
+The guard needs to know who filed each ticket. Chapter 3's `create_ticket`
 already records it as `reporter`, from `tool_context.user_id`. Add an open ticket
 for the test user to the store in `helpdesk/tools.py`, below `TICKETS`:
 
@@ -231,7 +231,7 @@ root_agent = Agent(
     model=MODEL,
     description="Answers employees' IT questions and looks up, opens and acts on their tickets.",
     instruction=INSTRUCTION,   # add: "To reset a password, call reset_password with the username and ticket id."
-    tools=[lookup_ticket, create_ticket, reset_password],   # plus your other chapter 2 and 3 tools
+    tools=[lookup_ticket, create_ticket, reset_password],   # plus your other chapter 3 and 4 tools
     before_tool_callback=require_open_ticket,
 )
 ```
@@ -304,7 +304,7 @@ fixes that with a hook that runs before the message is stored.
 </Step>
 <Step id="after-tool-trim" title="Trim a tool result that is too big" objective="modify-calls">
 
-The knowledge-base search from chapter 2 can return dozens of articles, and every
+The knowledge-base search from chapter 3 can return dozens of articles, and every
 one of them goes into the next model request. An `after_tool_callback` receives
 the tool's result as `tool_response` and can return a smaller one in its place:
 
@@ -336,7 +336,7 @@ a tool annotated `-> str` hands you a string.
 During a maintenance window the helpdesk should not call the model or any tool,
 just say when it will be back. A `before_agent_callback` that returns `Content`
 skips the agent's whole run and makes that content its answer. The flag lives in
-`app:` state, chapter 3's scope shared by every user and session of the app:
+`app:` state, chapter 4's scope shared by every user and session of the app:
 
 ```python title="helpdesk/agent.py"
 from google.genai import types
@@ -404,12 +404,12 @@ helpdesk TEXT Ticket T-1042 is open: VPN drops every hour.
 Run the agent in `adk web` with the same callbacks and the bracketed lines appear
 in the terminal that runs `adk web`, while the browser shows the same three events. A callback that writes `callback_context.state` puts its change
 on the next event the agent yields, as a state delta, just as a tool does
-(chapter 1).
+(chapter 2).
 
 </Step>
 </Steps>
 
-**Run it yourself.** Part 1 of the chapter 4
+**Run it yourself.** Part 1 of the chapter 5
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-04-control.ipynb)
 runs all five steps, with a Gemini API key or the offline stand-in model.
 

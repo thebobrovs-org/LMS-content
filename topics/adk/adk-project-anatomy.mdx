@@ -159,12 +159,12 @@ The agent code does not change. One variable picks the backend.
 <Term id="google_genai_use_enterprise">GOOGLE_GENAI_USE_ENTERPRISE</Term> was
 called `GOOGLE_GENAI_USE_VERTEXAI` in older ADK versions, and most tutorials
 still use the old name; both work. In production, credentials come from a
-service account or a secret manager, never from `.env` (chapter 7).
+service account or a secret manager, never from `.env` (chapter 8).
 
 </Step>
 <Step id="first-helpdesk-agent" title="Write the first helpdesk agent" objective="scaffold-project">
 
-Replace the generated agent with a helpdesk that has one stub tool. Chapter 2 is
+Replace the generated agent with a helpdesk that has one stub tool. Chapter 3 is
 about tools; for now, note that a plain Python function in `tools` becomes a
 tool the model can call.
 
@@ -272,7 +272,7 @@ YAML only declares the agent.
 </Step>
 </Steps>
 
-**Run it yourself.** The chapter 1
+**Run it yourself.** The chapter 2
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-01-first-agent.ipynb)
 builds this package, runs it and calls it over HTTP. It works with a free Gemini
 API key, or offline with a scripted stand-in model if you have none yet.
@@ -307,7 +307,7 @@ which is what all three commands do under the hood. That is the next lesson.
   question="Your team wants to put the helpdesk in front of employees today and suggests deploying adk web, since it already has a chat window. What is the problem?"
   choices={["adk web cannot call tools, so the agent would answer without looking up tickets", "adk web is a development tool, and the ADK docs say not to use it in production", "adk web only works with Agent Config YAML agents, not Python agents"]}
   answer={1}
-  explanation="adk web exists to inspect events, state and traces while you build. The ADK documentation warns it is not meant for production deployments; chapter 7 deploys the agent properly. It runs the same agent as adk run and adk api_server, tools included, and it loads Python and YAML agents alike."
+  explanation="adk web exists to inspect events, state and traces while you build. The ADK documentation warns it is not meant for production deployments; chapter 8 deploys the agent properly. It runs the same agent as adk run and adk api_server, tools included, and it loads Python and YAML agents alike."
 />
 
 ## Code or config
@@ -318,7 +318,7 @@ instruction. Three limits keep this path in Python:
 
 - **It is experimental.** In ADK Python 2.16.0, `adk create --help` still marks
   `--type=config` as not ready, and it defaults to code.
-- **Code still lives in Python.** Tools, callbacks (chapter 4) and any model that needs
+- **Code still lives in Python.** Tools, callbacks (chapter 5) and any model that needs
   constructor arguments (`LiteLlm`, for example, through the `model_code` key) are
   Python objects that the YAML file only points at.
 - **Not every tool is supported.** The Agent Config docs list the built-in tools
