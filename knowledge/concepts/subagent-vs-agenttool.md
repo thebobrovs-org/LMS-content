@@ -14,6 +14,9 @@ touches:
   - item:agentic-ai/adk-agents-and-tools#subagent-vs-agenttool
   - item:agentic-ai/adk-agents-and-tools#transfer-or-agenttool
   - item:agentic-ai/adk-agents-and-tools#who-answers-next
+  - adk/sub-agents-and-agent-tools
+  - objective:adk/sub-agents-and-agent-tools#transfer-or-tool
+  - item:adk/sub-agents-and-agent-tools#transfer-vs-call
 tags: [agents, adk, multi-agent]
 terms: [sub-agent, AgentTool, transfer_to_agent, chat mode, task mode, single_turn]
 related: [concept/adk-llmagent]

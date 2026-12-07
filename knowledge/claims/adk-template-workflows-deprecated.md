@@ -12,6 +12,9 @@ touches:
   - agentic-ai/multi-agent-orchestration
   - objective:agentic-ai/multi-agent-orchestration#pick-pattern
   - item:agentic-ai/multi-agent-orchestration#classify-then-route
+  - adk/graph-workflows
+  - objective:adk/graph-workflows#migrate-workflow-agents
+  - item:adk/graph-workflows#sequential-deprecated
 tags: [adk, workflows]
 terms: [SequentialAgent, ParallelAgent, LoopAgent, Workflow]
 related: [concept/orchestration-patterns]

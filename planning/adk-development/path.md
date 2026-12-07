@@ -114,7 +114,7 @@ and this path links to it for the "which and why"); not low-code agents
 | ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
 |---|---|---|---|---|
 | 5.1 | `sub-agents-and-agent-tools` | Build a coordinator with sub-agents and AgentTools, write descriptions that route well, and scope each agent's context. | adk-agents-and-tools | figure ★ |
-| 5.2 | `graph-workflows` | Build a Workflow of agent, tool and function nodes with code-evaluated routes and strict state boundaries; migrate a 1.x Sequential/Parallel/Loop agent. | multi-agent-orchestration | **new sim `workflow-run`** ★ |
+| 5.2 | `graph-workflows` | Build a Workflow of agent, tool and function nodes with code-evaluated routes and strict state boundaries; migrate a 1.x Sequential/Parallel/Loop agent. | multi-agent-orchestration | **new sim `workflow-run`** ★ (built separately; until it lands the lesson uses a graph figure and a worked trace) |
 | 5.3 | `dynamic-workflows` | Write loops, branches, retries and timeouts in plain Python, nest sub-workflows, and pause a node for human input. | multi-agent-orchestration | figure ★ |
 | 5.4 | `a2a-with-adk` | Expose an ADK agent over A2A and call a remote one, and say what crosses the boundary. | a2a-and-mcp | reuse sim `a2a-vs-mcp-flow` ★ + codelab |
 

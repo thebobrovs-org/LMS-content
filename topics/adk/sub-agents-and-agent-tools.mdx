@@ -1,0 +1,457 @@
+---
+title: Sub-agents and AgentTools
+summary: Split the helpdesk into a coordinator and specialists, choose between handing a specialist the conversation and calling it for a result, write descriptions that route well, and limit what each agent sees and where it can transfer.
+tags: [adk, agents, multi-agent, routing]
+difficulty: intermediate
+estimatedMinutes: 40
+level: 300
+prerequisites: [adk/models-and-instructions]
+relatedTo: [agentic-ai/adk-agents-and-tools, agentic-ai/multi-agent-orchestration]
+objectives:
+  - id: build-coordinator
+    statement: "Build a coordinator with sub-agents and explain how ADK transfers the conversation between them."
+  - id: transfer-or-tool
+    statement: "Choose between a sub-agent, an AgentTool and a single-turn sub-agent for a specialist."
+  - id: scope-child-context
+    statement: "Limit what a child agent sees and which agents it can transfer to."
+flashcards:
+  - id: transfer-vs-call
+    objective: transfer-or-tool
+    front: What is the difference between a sub-agent and an AgentTool in ADK?
+    back: "A sub-agent receives the conversation: the parent's model calls `transfer_to_agent`, and the sub-agent answers the user from then on. An AgentTool is a call: the parent's model calls the wrapped agent like a function, gets its final text back as the tool result, and writes the reply itself."
+  - id: three-modes
+    objective: transfer-or-tool
+    front: What do ADK 2.0's three agent modes (`chat`, `task`, `single_turn`) mean for a sub-agent?
+    back: "`chat` (the default for a sub-agent): it is a transfer target and talks to the user until control moves again. `task`: it may ask the user clarifying questions and returns to the parent automatically by calling `finish_task`. `single_turn`: it never talks to the user; the parent calls it like a tool and gets its result back."
+  - id: what-children-see
+    objective: scope-child-context
+    front: What conversation history does each kind of child agent see?
+    back: "A chat-mode sub-agent sees the session's history, with other agents' turns quoted as context (or only the current turn with `include_contents=\"none\"`). An AgentTool's agent sees only the request text, in a throwaway session that starts with a copy of the parent's state. A single-turn sub-agent sees only its request, in its own branch of the session."
+quiz:
+  - id: summary-to-post-process
+    objective: transfer-or-tool
+    question: "The coordinator must take a knowledge-base summary, add the ticket number and the employee's name, and then reply. How should it use the KB summariser agent?"
+    choices:
+      - "As a sub-agent, so the summariser can reply to the employee directly"
+      - "As an AgentTool or a single-turn sub-agent, so the summary comes back to the coordinator"
+      - "As a peer of the coordinator, so both can answer in the same turn"
+    answer: 1
+    explanation: "The coordinator needs the summary as a value it can work with, which is what a call gives it: an AgentTool or a single_turn sub-agent returns the child's final text as a tool result and the coordinator keeps control. A chat-mode sub-agent would take over the conversation and answer the employee itself, so the coordinator never sees the summary to add anything. Peers are still transfer targets: only one agent holds the conversation at a time."
+  - id: misroute-fix
+    objective: build-coordinator
+    question: "Your coordinator has two sub-agents, accounts (\"Helps employees with problems.\") and devices (\"Helps employees with issues.\"). Locked-account requests keep landing in devices. What do you fix first?"
+    choices:
+      - "The two descriptions, so each says what it handles in the words employees use"
+      - "The accounts agent's instruction, so it accepts locked-account requests"
+      - "The coordinator's temperature, so its choice of target is less random"
+    answer: 0
+    explanation: "ADK builds the coordinator's transfer instruction from each sub-agent's name and description, and that list is all its model has to choose from. Two descriptions that say the same thing give it nothing to choose by. A sub-agent's instruction is only read after the request has arrived, and a lower temperature makes a guess repeatable, not right."
+  - id: sticky-transfer
+    objective: build-coordinator
+    question: "The coordinator transferred a locked-account request to the accounts sub-agent (default chat mode), which unlocked the account. The employee's next message is about a broken printer. Which agent receives it?"
+    choices:
+      - "The coordinator, because each new message starts at the root agent"
+      - "The accounts agent, because a transfer holds until an agent transfers again"
+      - "Both agents, which each answer and the Runner keeps the better reply"
+    answer: 1
+    explanation: "A transfer is sticky: the next message goes to the agent that answered last. The accounts agent can transfer back to its parent, if its instruction tells it to and transfers to the parent are allowed. If you set disallow_transfer_to_parent and disallow_transfer_to_peers on it, ADK instead returns control to the parent on the next turn, so the user cannot get stuck."
+  - id: one-parent
+    objective: scope-child-context
+    question: "You add the same accounts agent object to the sub_agents of the coordinator and of a second, admin coordinator. What happens?"
+    choices:
+      - "Both coordinators share it, and its events show both parents"
+      - "The second coordinator silently replaces the first as its parent"
+      - "Building the second coordinator fails: the agent already has a parent"
+    answer: 2
+    explanation: "An ADK agent tree has one parent per agent. Building the second coordinator raises a validation error: Agent `accounts` already has a parent agent, current parent: `coordinator`. Use accounts.clone() to give each coordinator its own copy."
+status: published
+updated: "2026-12-06"
+---
+
+## One agent is starting to strain
+
+After chapter 4 the helpdesk is one agent with ticket tools, a knowledge base, a
+password reset behind a confirmation and a growing instruction. Every turn sends
+all of it to the model, and every new rule competes with the old ones. Splitting
+it is the first scaling move, and ADK gives you two ways to attach one agent to
+another that behave very differently.
+
+[ADK agents and tools](/topics/agentic-ai/adk-agents-and-tools/) introduced both
+as a design choice. This lesson builds them and looks at what each child agent
+receives.
+
+<Figure
+  src="/media/adk-transfer-vs-call.svg"
+  alt="Two panels. Left, transfer: the user asks the coordinator, the coordinator calls transfer_to_agent, and the accounts sub-agent answers the user and keeps the next message. Right, call: the coordinator calls the kb_summariser AgentTool with a request, gets the summary back as a tool result, and the coordinator answers the user and keeps the next message."
+  caption="A sub-agent takes the conversation; an AgentTool hands a result back to the agent that called it."
+  width={720}
+/>
+
+- A <Term id="sub-agent">sub-agent</Term> is listed in a parent's `sub_agents`.
+  The parent's model can hand it the conversation through
+  <Term id="agent transfer">agent transfer</Term>.
+- An <Term id="agenttool">AgentTool</Term> wraps an agent as a tool. The parent
+  calls it, gets a result, and stays in charge.
+
+The code below starts from the chapter 4 helpdesk and refers to its tools by name:
+`lookup_ticket` and `create_ticket` (chapter 2), `reset_password` (chapter 4) and
+`search_kb` for the knowledge base. If your knowledge base is chapter 2's MCP
+toolset, pass that toolset where this lesson passes `search_kb`; the chapter
+notebook defines `search_kb` as a small stand-in so it runs on its own.
+
+## Split the helpdesk
+
+<Steps>
+<Step id="coordinator-and-sub-agent" title="Give account access its own agent" objective="build-coordinator">
+
+The accounts specialist owns everything about getting into an account. Add a
+small `unlock_account` tool for it, and give it chapter 4's `reset_password` with
+its confirmation:
+
+```python title="helpdesk/agent.py"
+from google.adk.agents import Agent
+from google.adk.tools import FunctionTool
+
+def unlock_account(username: str) -> dict:
+    """Unlocks an employee's account after too many failed sign-ins.
+
+    Args:
+        username: The employee's username, for example "u1042".
+    """
+    return {"status": "success", "username": username}
+
+accounts = Agent(
+    name="accounts",
+    model=MODEL,
+    description="Handles account access: locked accounts, password resets and MFA problems.",
+    instruction="You handle account access problems for Acme's employees. Use unlock_account for a locked account "
+                "and reset_password for a forgotten password. For anything else, transfer back to the coordinator.",
+    tools=[unlock_account, FunctionTool(reset_password, require_confirmation=True)],
+)
+
+coordinator = Agent(
+    name="coordinator",
+    model=MODEL,
+    description="The front desk of Acme's IT helpdesk.",
+    instruction="You are the front desk of Acme's IT helpdesk. Answer simple questions and file tickets yourself. "
+                "Transfer account access problems to the accounts agent.",
+    tools=[lookup_ticket, create_ticket],
+    sub_agents=[accounts],
+)
+root_agent = coordinator
+```
+
+`MODEL` is the model setting from chapter 1. Run it with a Runner, as in
+[How ADK runs an agent](/topics/adk/runner-and-events/), with a helper that
+prints each event and its node path:
+
+```python
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.genai import types
+
+def show(event):
+    for part in event.content.parts if event.content else []:
+        if part.function_call:
+            print(f"{event.author:14} CALL   {part.function_call.name} {part.function_call.args}")
+        if part.function_response:
+            print(f"{event.author:14} RESULT {part.function_response.name} {part.function_response.response}")
+        if part.text:
+            print(f"{event.author:14} TEXT   {part.text.strip()[:110]}")
+    if event.actions.transfer_to_agent:
+        print(f"{'':14} transfer_to_agent={event.actions.transfer_to_agent}")
+    print(f"{'':14} node={event.node_info.path}  final={event.is_final_response()}")
+
+async def ask(runner, session, text):
+    msg = types.Content(role="user", parts=[types.Part(text=text)])
+    async for event in runner.run_async(user_id=session.user_id, session_id=session.id, new_message=msg):
+        show(event)
+
+session_service = InMemorySessionService()
+runner = Runner(app_name="helpdesk_app", agent=coordinator, session_service=session_service)
+session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+await ask(runner, session, "My account is locked after too many tries")
+```
+
+```text
+coordinator    CALL   transfer_to_agent {'agent_name': 'accounts'}
+               node=coordinator@1  final=False
+coordinator    RESULT transfer_to_agent {'result': None}
+               transfer_to_agent=accounts
+               node=coordinator@1  final=False
+accounts       CALL   unlock_account {'username': 'u1042'}
+               node=coordinator@1/accounts@1  final=False
+accounts       RESULT unlock_account {'status': 'success', 'username': 'u1042'}
+               node=coordinator@1/accounts@1  final=False
+accounts       TEXT   Done: the account u1042 is unlocked. Try signing in again.
+               node=coordinator@1/accounts@1  final=True
+```
+
+Because the coordinator has sub-agents, ADK gave its model a `transfer_to_agent`
+tool whose only allowed values are the agents it can reach, plus a paragraph
+listing each one's name and description. The model called it; the function
+response event carries `actions.transfer_to_agent`; and the accounts agent ran
+next, under the node path `coordinator@1/accounts@1`. The answer came from
+`accounts`. (This trace and the next ones come from the notebook's scripted
+model, so the wording is canned; a real model words it differently, but the
+events have the same shape.)
+
+ADK also logs one warning for the app: `App "helpdesk_app" can transfer between
+agents but has no context_cache_config.` Each transfer swaps the system
+instruction and the tools, so a cached prompt prefix from
+[chapter 3](/topics/adk/context-compaction-and-caching/) stops matching. That
+is a cost note, not an error.
+
+</Step>
+<Step id="who-answers-next" title="See who answers the next message" objective="build-coordinator">
+
+Send a second message in the same session:
+
+```python
+await ask(runner, session, "Thanks! Also, the printer on floor 3 is jammed")
+```
+
+```text
+accounts       CALL   transfer_to_agent {'agent_name': 'coordinator'}
+               node=coordinator@1/accounts@1  final=False
+accounts       RESULT transfer_to_agent {'result': None}
+               transfer_to_agent=coordinator
+               node=coordinator@1/accounts@1  final=False
+coordinator    CALL   create_ticket {'summary': 'Printer on floor 3 is jammed'}
+               node=coordinator@2  final=False
+coordinator    RESULT create_ticket {'status': 'success', 'ticket_id': 'T-2001', 'summary': 'Printer on floor 3 is jammed'}
+               node=coordinator@2  final=False
+coordinator    TEXT   I've filed T-2001 for that: Printer on floor 3 is jammed.
+               node=coordinator@2  final=True
+```
+
+The message went to `accounts`, not to the coordinator: a transfer is sticky.
+The next message goes to whichever agent answered last. The accounts agent
+handed the printer back because its instruction said so, and because ADK also
+offered it the coordinator (its parent) as a transfer target. Without that line
+in the instruction, the employee would be talking to an accounts specialist
+about a printer.
+
+The chat-mode sub-agent saw the whole conversation: ADK passes it the session's
+history, with other agents' turns rewritten as quoted context ("For context:
+[coordinator] ...") so it does not mistake them for its own.
+
+</Step>
+<Step id="agent-as-tool" title="Call a specialist with AgentTool" objective="transfer-or-tool">
+
+The knowledge-base specialist is different. Its job is to find the fix and
+summarise it, and the coordinator should stay the one talking to the employee.
+That is a call:
+
+```python title="helpdesk/agent.py"
+from google.adk.tools.agent_tool import AgentTool
+
+kb_summariser = Agent(
+    name="kb_summariser",
+    model=MODEL,
+    description="Searches the IT knowledge base and returns a two-sentence summary of the fix.",
+    instruction="Search the knowledge base for the employee's problem and summarise the fix in two sentences.",
+    tools=[search_kb],
+)
+
+coordinator = coordinator.clone(update={"tools": [lookup_ticket, create_ticket, AgentTool(kb_summariser)]})
+```
+
+Build a new Runner with this coordinator, open a new session and ask about the VPN:
+
+```text
+coordinator    CALL   kb_summariser {'request': 'My VPN keeps dropping every hour'}
+               node=coordinator@1  final=False
+coordinator    RESULT kb_summariser {'result': 'Update the VPN client to 5.2 and switch to the EU-West gateway.'}
+               node=coordinator@1  final=False
+coordinator    TEXT   From the knowledge base: Update the VPN client to 5.2 and switch to the EU-West gateway.
+               node=coordinator@1  final=True
+```
+
+The tool's declaration is built from the wrapped agent: its name, its
+description, and one string argument, `request` (or the fields of its
+`input_schema`, if it has one). None of the summariser's own events reached your
+stream. `AgentTool` ran it with a separate Runner on a throwaway in-memory
+session that starts with a copy of the coordinator's state and only the request
+text as the user's message. When it finishes, ADK copies any state changes it
+made back to the coordinator and returns its last text (validated against its
+`output_schema`, if it has one) as the tool result.
+
+</Step>
+<Step id="single-turn-mode" title="Use a single-turn sub-agent instead" objective="transfer-or-tool">
+
+ADK 2.0 added a `mode` to agents, and with it a second way to make a call. A
+sub-agent with `mode="single_turn"` is not a transfer target: ADK exposes it to
+the parent as a tool named after the agent and runs it inline in the parent's
+session. For inline delegation in Python, the ADK docs (and `AgentTool`'s own
+docstring) recommend this over wrapping the agent yourself.
+
+```python title="helpdesk/agent.py"
+coordinator = coordinator.clone(update={
+    "tools": [lookup_ticket, create_ticket],
+    "sub_agents": [accounts.clone(), kb_summariser.clone(update={"mode": "single_turn"})],
+})
+```
+
+`accounts.clone()` is there because an agent can have only one parent, and the
+original `accounts` already belongs to the first coordinator. The same VPN
+question now produces:
+
+```text
+coordinator    CALL   kb_summariser {'request': 'My VPN keeps dropping every hour'}
+               node=coordinator@1  final=False
+kb_summariser  CALL   search_kb {'query': 'My VPN keeps dropping every hour'}
+               node=coordinator@1/kb_summariser@1  final=False
+kb_summariser  RESULT search_kb {'status': 'success', 'articles': [{'id': 'KB-311', 'title': 'VPN drops every hour', 'summary': 'Update the VPN client to 5.2 and switch to the EU-West gateway.'}]}
+               node=coordinator@1/kb_summariser@1  final=False
+kb_summariser  TEXT   Update the VPN client to 5.2 and switch to the EU-West gateway.
+               node=coordinator@1/kb_summariser@1  final=True
+coordinator    RESULT kb_summariser {'result': 'Update the VPN client to 5.2 and switch to the EU-West gateway.'}
+               node=coordinator@1  final=False
+coordinator    TEXT   From the knowledge base: Update the VPN client to 5.2 and switch to the EU-West gateway.
+               node=coordinator@1  final=True
+```
+
+The result reaches the coordinator the same way, but the summariser's search is
+now in your stream and in the session, under its own node path. It still saw
+only its request: a single-turn agent runs in its own branch of the session and
+does not read the parent's conversation.
+
+| Mode | Talks to the user | Returns to the parent | How the parent reaches it |
+|---|---|---|---|
+| `chat` (default for a sub-agent) | Freely | When some agent transfers again | `transfer_to_agent` |
+| `task` | Only to ask clarifying questions | Automatically, by calling `finish_task` | A tool named after the agent |
+| `single_turn` | Never | Automatically, with its result | A tool named after the agent |
+
+Use `task` for a specialist that needs a detail or two from the employee before
+it can finish, such as which laptop model to order.
+
+</Step>
+<Step id="description-routing" title="See what the router sees" objective="build-coordinator">
+
+The coordinator's model picks a target from names and descriptions, and nothing
+else. A `before_model_callback` ([chapter 4](/topics/adk/callbacks/)) can print
+the list ADK adds to its system instruction. Try it with two specialists whose
+descriptions don't tell them apart:
+
+```python
+def show_transfer_list(callback_context, llm_request):
+    system = str(llm_request.config.system_instruction)
+    print(system[system.find("You have a list of other agents"):system.find("If you are the best")].strip())
+
+vague_a = Agent(name="support_a", model=MODEL, description="Helps employees with problems.", instruction="...")
+vague_b = Agent(name="support_b", model=MODEL, description="Helps employees with issues.", instruction="...")
+router = Agent(name="router", model=MODEL, instruction="You are the front desk of Acme's IT helpdesk.",
+               sub_agents=[vague_a, vague_b], before_model_callback=show_transfer_list)
+```
+
+Run `router` with "Hello" and the callback prints:
+
+```text
+You have a list of other agents to transfer to:
+
+
+Agent name: support_a
+Agent description: Helps employees with problems.
+
+
+Agent name: support_b
+Agent description: Helps employees with issues.
+```
+
+Nothing there says where a locked account goes, so a real model guesses, and
+asking "I'm locked out" a few times gives different answers. (The notebook's
+offline model doesn't route on descriptions at all, so this step shows the input
+rather than the failure.) A description that routes well says what the agent
+handles, in the words employees use, and is distinct from its siblings':
+"Handles account access: locked accounts, password resets and MFA problems."
+
+</Step>
+<Step id="limit-transfers" title="Keep a specialist on a short leash" objective="scope-child-context">
+
+Relying on an instruction to send the employee back is fragile. Two flags take
+the decision away from the specialist's model:
+
+```python title="helpdesk/agent.py"
+accounts_strict = accounts.clone(update={
+    "disallow_transfer_to_parent": True,
+    "disallow_transfer_to_peers": True,
+    "instruction": "You handle account access problems for Acme's employees. "
+                   "Use unlock_account for a locked account and reset_password for a forgotten password.",
+})
+coordinator_strict = coordinator.clone(update={"sub_agents": [accounts_strict]})
+```
+
+With both set, `accounts_strict` has no transfer targets and no
+`transfer_to_agent` tool. ADK then returns control to the parent on the next
+turn, so the agent answers once and the employee is never stuck with it. Send
+the same two messages as in step 2 and the second turn starts at the
+coordinator:
+
+```text
+accounts       TEXT   Done: the account u1042 is unlocked. Try signing in again.
+               node=coordinator@1/accounts@1  final=True
+---- next turn ----
+coordinator    CALL   create_ticket {'summary': 'Printer on floor 3 is jammed'}
+               node=coordinator@1  final=False
+```
+
+To narrow what a chat-mode sub-agent reads, set `include_contents="none"`: its
+model then gets only the current turn, not the earlier conversation. And keep each
+agent's tools to its own job: the accounts agent has no ticket tools, so a
+confused model cannot file tickets from there.
+
+</Step>
+</Steps>
+
+**Run it yourself.** Part 1 of the chapter 5
+[Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-05-multi-agent.ipynb)
+runs every step above, with a Gemini API key or the offline stand-in model.
+
+## Which one to use
+
+| You want | Use | Who talks to the user next |
+|---|---|---|
+| A specialist that owns the conversation for a while | A sub-agent in `chat` mode | The specialist, until control moves |
+| A result the parent works with (a summary, a lookup, a classification) | A `single_turn` sub-agent, or an `AgentTool` | The parent |
+| A specialist that may need to ask the user a question before it returns | A sub-agent in `task` mode | The specialist, then the parent automatically |
+| A fixed sequence of steps, decided in advance | A graph workflow ([next lesson](/topics/adk/graph-workflows/)) | Your code decides |
+| An agent another team runs as its own service | A remote agent over A2A ([lesson 4](/topics/adk/a2a-with-adk/)) | Depends on how you attach it |
+
+Two reasons still to reach for `AgentTool`: it accepts any agent, including a
+custom `BaseAgent`, and its separate session keeps the child's whole run out of
+the parent's history. A built-in tool such as Google Search inside the child is
+the usual case ([chapter 2](/topics/adk/built-in-and-openapi-tools/)).
+
+<Quiz
+  id="who-sees-the-history"
+  objective="scope-child-context"
+  question="The coordinator has talked with an employee for ten turns, then calls a kb_summariser AgentTool. What conversation does the summariser's model receive?"
+  choices={["All ten turns, because it runs inside the coordinator's session", "Only the request text the coordinator passed, in a new session with a copy of the state", "Nothing at all: an AgentTool cannot read text, only structured arguments"]}
+  answer={1}
+  explanation="AgentTool starts a separate Runner with a throwaway in-memory session. The session begins with a copy of the coordinator's state, and its only user message is the request argument (or the input_schema fields, as JSON). So the coordinator must put everything the summariser needs into the request. A chat-mode sub-agent, by contrast, does read the session's history."
+/>
+
+## What goes wrong
+
+- **Misrouting.** Requests land in the wrong specialist. Print the transfer list
+  (step 5) and fix the descriptions before you touch instructions or models.
+- **The user is stuck with a specialist.** A chat-mode sub-agent keeps every
+  later message until something transfers. Either tell it when to transfer back
+  and leave transfers to its parent allowed, or set both `disallow_transfer_*`
+  flags so control returns after one answer.
+- **The child knows nothing.** An AgentTool or single-turn agent sees only its
+  request. If the summariser needs the ticket id, the parent must put it in the
+  request, or the child must read it from state.
+- **"Agent `accounts` already has a parent agent".** An agent object can sit in
+  one tree once. Clone it for a second parent.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Build collaborative agent teams](https://github.com/google/adk-docs/blob/main/docs/workflows/collaboration.md) (retrieved 2026-12-06: `chat`, `task` and `single_turn` modes, automatic return through `finish_task`, delegation tools named after each sub-agent, isolated branches for task and single-turn agents, task agents must be leaves).
+- Google, Agent Development Kit documentation, [Function tools: Agent-as-a-Tool](https://github.com/google/adk-docs/blob/main/docs/tools-custom/function-tools.md) (retrieved 2026-12-06: AgentTool returns the answer to the caller, which keeps control; a sub-agent takes over the conversation; the Python note preferring a `single_turn` sub-agent).
+- Google, Agent Development Kit documentation, [Custom agent template workflows: LLM delegation and agent transfer](https://github.com/google/adk-docs/blob/main/docs/agents/custom-agents.md) (retrieved 2026-12-06: `transfer_to_agent`, distinct descriptions, `parent_agent` set from `sub_agents`, AgentTool forwards state changes).
+- Google, adk-python, [src/google/adk/tools/agent_tool.py](https://github.com/google/adk-python/blob/main/src/google/adk/tools/agent_tool.py) (version 2.16.0, read 2026-12-06: the nested Runner on a new `InMemorySessionService`, the copied state, the `request` argument, state deltas copied back, the last text returned).
+- Google, adk-python, [src/google/adk/flows/llm_flows/extensions/_agent_transfer.py](https://github.com/google/adk-python/blob/main/src/google/adk/flows/llm_flows/extensions/_agent_transfer.py) (version 2.16.0, read 2026-12-06: the transfer instruction built from names and descriptions, the targets: sub-agents, the parent and peers unless disallowed, single-turn and task agents excluded).
+- Google, adk-python, [src/google/adk/agents/llm_agent.py](https://github.com/google/adk-python/blob/main/src/google/adk/agents/llm_agent.py) (version 2.16.0, read 2026-12-06: `mode` defaults, `disallow_transfer_to_parent` returning control to the parent on the next turn, `include_contents`).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version every trace above was produced with, using a scripted model: the transfer events and node paths, the sticky transfer, the AgentTool and single-turn traces, the transfer list, the one-parent error and the uncached-transfer warning).

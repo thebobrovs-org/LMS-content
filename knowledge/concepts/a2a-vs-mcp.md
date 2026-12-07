@@ -22,6 +22,8 @@ touches:
   - item:agentic-ai/a2a-and-mcp#opaque-remote
   - item:agentic-ai/a2a-and-mcp#same-team-specialist
   - item:agentic-ai/a2a-and-mcp#helper-returns-result
+  - adk/a2a-with-adk
+  - item:adk/a2a-with-adk#other-team-agent
 tags: [agents, a2a, mcp, multi-agent]
 terms: [A2A, MCP, agent card, remote agent, task]
 related: [concept/subagent-vs-agenttool, claim/a2a-agent-card-discovery]
