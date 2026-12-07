@@ -37,6 +37,12 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | ADK-ES | One question, one event stream | adk/runner-and-events | review | claude | |
 | ADK-4.1 | Where the callbacks fire (`callback-chain`) | adk/callbacks | review | claude | |
 | ADK-WR | Workflow run (`workflow-run`) | adk/graph-workflows, adk/dynamic-workflows | review | claude | |
+| ADK-F13 | Which hook runs first (`plugin-precedence-flow`) | adk/plugins-and-apps | review | claude | |
+| ADK-F14 | A confirmation that survives a restart (`confirmation-resume-flow`) | adk/human-confirmation | review | claude | |
+| ADK-F15 | Transfer or call (`transfer-vs-call-flow`) | adk/sub-agents-and-agent-tools | review | claude | |
+| ADK-F16 | A paused workflow resumes in a new process (`request-input-resume-flow`) | adk/dynamic-workflows | review | claude | |
+| ADK-F17 | What crosses the A2A boundary (`a2a-remote-call-flow`) | adk/a2a-with-adk | review | claude | |
+| ADK-F18 | Record, replay, catch a change (`conformance-replay-flow`) | adk/testing-agents | review | claude | |
 
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from
 the interactive-opportunities audit of 17 Nov 2026 (its top 10) and still need a concept note.
@@ -224,3 +230,63 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 - **Misconception:** "An unmatched route raises an error or falls back to a branch"; "retries only happen for transient errors".
 - **Checkpoints:** `observe-unmatched-route` and `observe-retry-policy` (new), one per scenario.
 - **Sources:** the lessons' ADK graph and retry sources; google-adk 2.16.0 (`workflow/_graph.py` `get_next_pending_nodes`, `workflow/_join_node.py`, `workflow/utils/_retry_utils.py`), every route and timeline run on 2026-12-07. Ticket categories and the lookups' finish order are illustrative; the jittered waits are one real run's draws.
+
+## ADK-F13. Which hook runs first
+
+- **Lesson:** `topics/adk/plugins-and-apps.mdx`, "One policy, many agents" (replaces the figure `adk-plugin-layers.svg`, deleted).
+- **Objective:** Given an App with two plugins and an agent callback, the learner can predict which hooks run for a tool call, in what order, and what a returned value skips.
+- **Picture:** flow kit, 10 boxes: the Runner-level hooks (on_user_message, the session, before_run) and the before_tool hook point (plugin 1, plugin 2, the agent's guard, the tool); the freeze's value going back to the model as the tool result.
+- **Aha:** ResetFreeze's value ends the chain: the agent's guard and reset_password never run. For a lookup the whole chain runs.
+- **Misconception:** "The agent's own callback runs first" or "each layer gets its turn".
+- **Checkpoint:** `observe-plugin-veto-first` (new).
+- **Sources:** the lesson; google-adk 2.16.0 run with a scripted model on 2026-12-07 (on_user_message before the message is stored, before_run, plugin order, the veto skipping the agent callback). The user's address is illustrative.
+
+## ADK-F14. A confirmation that survives a restart
+
+- **Lesson:** `topics/adk/human-confirmation.mdx`, "Resume after a restart" (replaces `adk-confirmation-resume.svg`, deleted). `approval-gate-explorer` stays.
+- **Objective:** Given a `require_confirmation` tool and a restart between request and answer, the learner can say what survives, how the answer is matched, and what runs again on resume.
+- **Picture:** flow kit: process 1 (model, guard, gate), the SQLite store with the pending call, process 2 (new Runner, guard again, gate, the tool), and an in-memory store, red and dashed.
+- **Aha:** the guard runs again on the resumed call, so a ticket closed in between stops an approved reset.
+- **Misconception:** "Once a person approves, the action runs."
+- **Checkpoint:** `observe-guard-rechecks` (new).
+- **Sources:** the lesson; google-adk 2.16.0 run on 2026-12-07 with a scripted model and two Runners on one SqliteSessionService file (approve, ticket closed, deny, InMemorySessionService and SessionNotFoundError).
+
+## ADK-F15. Transfer or call
+
+- **Lesson:** `topics/adk/sub-agents-and-agent-tools.mdx`, "One agent is starting to strain" (replaces `adk-transfer-vs-call.svg`, deleted).
+- **Objective:** Given a coordinator with a chat-mode sub-agent and an AgentTool, the learner can predict who answers and who receives the next message.
+- **Picture:** flow kit: the employee, the coordinator and accounts in the helpdesk session; the AgentTool and kb_summariser with search_kb in a throwaway session.
+- **Aha:** a transfer is sticky: the printer question goes to accounts. The AgentTool's child sees only its request and hands back its last text.
+- **Misconception:** "Every message starts at the root agent."
+- **Checkpoint:** `observe-transfer-sticky` (new).
+- **Sources:** the lesson; the chapter 6 notebook executed on google-adk 2.16.0 (transfer, sticky second message, AgentTool, `disallow_transfer_to_parent`); `tools/agent_tool.py`.
+
+## ADK-F16. A paused workflow resumes in a new process
+
+- **Lesson:** `topics/adk/dynamic-workflows.mdx`, "Resume in a new process". `adk-redraft-loop.svg` and `workflow-run` stay.
+- **Objective:** Given a dynamic workflow paused on `RequestInput`, the learner can predict which nodes run again when the answer arrives in a new process, and what a new message does instead.
+- **Picture:** flow kit: a run from START (licence_flow, price_licence, ask_manager), the SQLite session, the resumed run (licence_flow again, price_licence replayed, ask_manager with the answer as output).
+- **Aha:** licence_flow reruns from the top, but price_licence's recorded output is returned, not recomputed.
+- **Misconception:** "The whole workflow reruns" or "it resumes inside ask_manager".
+- **Checkpoint:** `observe-recorded-output-replayed` (new).
+- **Sources:** the lesson; its `licence_app.py` run on google-adk 2.16.0 on 2026-12-07 in separate processes (approve, decline, a new message instead of an answer).
+
+## ADK-F17. What crosses the A2A boundary
+
+- **Lesson:** `topics/adk/a2a-with-adk.mdx`, after `a2a-vs-mcp-flow` (replaces `adk-a2a-boundary.svg`, deleted).
+- **Objective:** Given a RemoteA2aAgent sub-agent, the learner can say what crosses the boundary, where the remote tool runs, and why a card from another origin is refused.
+- **Picture:** flow kit: helpdesk :8000 (coordinator, session state, RemoteA2aAgent, events) and procurement :8001 (agent card, its agent, order_hardware).
+- **Aha:** only the request text crosses: `{user:department?}` renders empty on procurement's side.
+- **Misconception:** "A remote sub-agent shares the session like a local one."
+- **Checkpoint:** `observe-state-stays-home` (new).
+- **Sources:** the lesson; both processes run on google-adk 2.16.0 with a2a-sdk 1.x and the notebook's scripted model on 2026-12-07 (round trip, quantity 1.0, empty remote state, the same-origin refusal); `a2a/agent/_remote_a2a_agent.py`.
+
+## ADK-F18. Record, replay, catch a change
+
+- **Lesson:** `topics/adk/testing-agents.mdx`, "Record a baseline and replay it". `adk-test-pyramid.svg` stays.
+- **Objective:** Given a conformance case, the learner can say what recording writes, what replay compares, and where a reworded instruction fails.
+- **Picture:** flow kit: the test case folder (spec, session YAML, recordings), the CLI and the result, and adk web with the agent, the real model (record only), the RecordingsPlugin and the replay (plugin + replay model).
+- **Aha:** replay checks every model request against the recording, so rewording the instruction fails at turn 0 with no model and no key.
+- **Misconception:** "A wording change passes as long as the behaviour is the same."
+- **Checkpoint:** `observe-request-mismatch` (new).
+- **Sources:** the lesson (its record, replay and failure runs); google-adk 2.16.0 source read on 2026-12-07 (`cli/conformance/cli_record.py`, `cli_test.py`, `_conformance_test_google_llm.py`, `cli/plugins/recordings_plugin.py`, `replay_plugin.py`, `flows/llm_flows/core/_model_call.py`).

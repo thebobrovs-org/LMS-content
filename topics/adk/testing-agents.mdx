@@ -31,6 +31,10 @@ flashcards:
     objective: conformance-test
     front: What does an ADK conformance test compare, and what produces its baseline?
     back: "It replays each recorded model response and checks that the agent sends the same model requests, produces the same events (including state deltas) and ends with the same session. The baseline is recorded, not written: run adk web with the RecordingsPlugin and then adk conformance record."
+  - id: conformance-reworded-instruction
+    objective: conformance-test
+    front: You reword the agent's instruction and run adk conformance test. Where does it fail, and why there?
+    back: "At the first model request, in turn 0: replay compares every model request with the recording before it answers, and the instruction is part of that request. It fails with no model and no key; if the change was intended, record again and let the reviewer read the new YAML in the diff."
 quiz:
   - id: router-bug
     objective: unit-test-code
@@ -51,7 +55,7 @@ quiz:
     answer: 2
     explanation: "A conformance test fails if the agent's model requests, events or final session differ from the recording. An upgrade can change what the framework sends to the model or which events and state it produces, with your code untouched. Conformance replay compares exactly that against a recording, without a model call. Tool unit tests cannot see it because the tools did not change."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## Most of an agent is code
@@ -386,7 +390,18 @@ user_messages:
   - text: "Please reset my password, my username is dana."
 ```
 
-The spec can also set `initial_state` and a `state_delta` per message.
+The spec can also set `initial_state` and a `state_delta` per message. Before
+the commands, follow the case through a recording and a replay. Predict what a
+reworded instruction does to the replay, then step through.
+
+<Simulation id="conformance-replay-flow" />
+
+Recording writes two files, and replay checks against both: every model request
+before the replay model answers it, then the final session. That is why a
+wording change fails even if the agent would behave the same: it fails at the
+first request it touches. **Explain it:** your teammate's pull request rewords the instruction
+and also commits newly recorded YAML files. What should the reviewer read?
+
 Recording and replay both go through a running `adk web` on
 `http://127.0.0.1:8000` (the address is fixed in 2.16.0), started with the
 plugins that record and replay. Load both and leave the server running:

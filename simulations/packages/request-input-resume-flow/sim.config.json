@@ -1,0 +1,12 @@
+{
+  "id": "request-input-resume-flow",
+  "title": "A paused workflow resumes in a new process",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-recorded-output-replayed",
+      "hint": "Predict what runs again when the manager's answer arrives in a new process, then step to Resume: licence_flow reruns, and price_licence's recorded output is replayed."
+    }
+  ]
+}

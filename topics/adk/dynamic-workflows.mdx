@@ -428,7 +428,19 @@ and name. The process then exits: nothing is waiting in memory.
 </Step>
 <Step id="resume-after-restart" title="Resume in a new process" objective="pause-for-input">
 
-Answer from a second, fresh process:
+Before you run it, predict what the second process runs again when the
+manager's answer arrives, then step through the approval, a decline, and a new
+message sent instead of an answer.
+
+<Simulation id="request-input-resume-flow" />
+
+Only `licence_flow` ran again. `price_licence`'s output came back from the
+session, and the answer became `ask_manager`'s output, so a pause can wait for
+hours and survive a deploy. A new message is different: it starts a fresh run,
+and `price_licence` runs again. **Explain it:** why must the order of
+`ctx.run_node` calls be the same on every run for this replay to work?
+
+Now answer from a second, fresh process:
 
 ```bash
 python licence_app.py approve

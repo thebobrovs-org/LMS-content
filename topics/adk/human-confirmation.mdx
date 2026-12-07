@@ -65,7 +65,7 @@ quiz:
     answer: 1
     explanation: "The decision comes from a different person in a different system, much later, so the agent should start the request, tell the user it is pending, and pick up the result whenever it arrives as a FunctionResponse, for example from the HR system's webhook: that is a long-running tool. A chat confirmation asks whoever is in the conversation, the user, which is not the manager. A callback that polls holds the run open for a day and loses everything on a restart."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 ## Some actions need a person
@@ -307,12 +307,20 @@ Nothing about a paused run lives in the Runner. The run ended; what remains is
 events in the session, including the pending call that the answer is matched to.
 So the session service decides whether a pause survives a restart.
 
-<Figure
-  src="/media/adk-confirmation-resume.svg"
-  alt="A confirmation that survives a restart. The client asks for a password reset. The helpdesk server's model calls reset_password; the before-tool guard passes; the confirmation gate does not run the tool but yields an adk_request_confirmation call marked long-running, and the run ends. The events, including the pending call, are saved in the session store. The server then restarts and loses its memory. Later the client sends a function response named adk_request_confirmation with the same id and confirmed true. The new server process loads the session from the store, finds the original call by its id, runs the guard again, runs reset_password, and the model reports the result."
-  caption="The pending call is an event in the session store. A new process can pick it up as long as the store outlives the old one."
-  width={740}
-/>
+Follow one reset through a restart before you build it. The session store is
+SQLite; the server restarts between the request and the answer. Predict what
+happens when a person approves a reset for a ticket that was closed in the
+meantime, then step through, including the denial and the in-memory case.
+
+<Simulation id="confirmation-resume-flow" />
+
+The pending call is an event in the session store, so a new process can pick it
+up as long as the store outlives the old one. The answer resumes the original
+call, not a shortcut past it: the guard ran again in the new process, which is
+why the closed ticket stopped the reset after a person had said yes. With
+in-memory sessions there was nothing left to resume. **Explain it:** which ids
+does your client have to keep between the request and the answer, and why isn't
+the original `reset_password` call's id one that works?
 
 Simulate a restart: build the Runner and the session service in a function, ask
 for a reset, throw both away, build them again, and approve. With

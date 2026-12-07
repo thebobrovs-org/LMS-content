@@ -1,0 +1,12 @@
+{
+  "id": "confirmation-resume-flow",
+  "title": "A confirmation that survives a restart",
+  "version": "1.0.0",
+  "props": {},
+  "checkpoints": [
+    {
+      "id": "observe-guard-rechecks",
+      "hint": "Predict whether an approved reset runs after the ticket was closed, then step to Closed: the guard runs again on the resumed call and refuses."
+    }
+  ]
+}
