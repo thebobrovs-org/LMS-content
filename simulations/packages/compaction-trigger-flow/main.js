@@ -1078,7 +1078,7 @@ var SPEC = {
     { id: "summ", label: "Summarizer", sub: "agent's model", icon: "agent", hue: "violet", at: [2, 1] },
     { id: "model", label: "Model", sub: "reads less", icon: "chip", hue: "violet", at: [2, 2] },
     { id: "state", label: "State", sub: "untouched", icon: "database", zone: "ss", at: [3, 0] },
-    { id: "events", label: "Events", sub: "all kept", icon: "database", zone: "ss", at: [3, 1] },
+    { id: "events", label: "Events", sub: "the history", icon: "database", zone: "ss", at: [3, 1] },
     { id: "req", label: "Next request", sub: "summary + recent", icon: "doc", at: [3, 2] },
   ],
   edges: [
@@ -1092,7 +1092,7 @@ var SPEC = {
     { id: "send", from: "req", to: "model" },
   ],
   steps: [
-    { label: "Turns 1-4", edges: ["end"], at: "cfg", text: "After each invocation the Runner checks the App's config: compaction_interval 5, overlap_size 1. Four new invocations are not enough, so nothing happens.", readout: "Prompt: 555 to 821 tokens (stand-in estimates)." },
+    { label: "Turns 1-4", edges: ["end"], at: "cfg", text: "After each invocation the Runner checks the App's config: compaction_interval 5, overlap_size 1. Four new invocations are not enough, so nothing happens.", readout: "Prompt: 555 to 736 tokens (stand-in estimates)." },
     { label: "Window", edges: ["end", "bw", "sw", "app"], at: "events", text: "Invocation 5 ends: five new ones. The summarizer, the agent's own model through LlmEventSummarizer, condenses them into one summary event, appended to the session.", readout: "The next window starts one invocation back (overlap 1)." },
     { label: "Request", edges: ["bld", "send"], at: "model", text: "Turn 6's request: ADK puts the summary in place of the events it covers and sends the newer events as they are.", readout: "Turn 6 prompt: 600 tokens, not 906." },
     { label: "Kept", edges: [], at: "events", text: "After 30 turns the session holds every original event plus six summaries (after invocations 5, 10 and on to 30). Your code, the dev UI and evals still see them all.", readout: "120 events without compaction, 126 with." },
