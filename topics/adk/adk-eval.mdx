@@ -216,8 +216,8 @@ helpdesk_core:
 The detailed results show why. In `status_open` the agent answered
 "Ticket T-1042 is probably still open." with no tool call:
 `tool_trajectory_avg_score` FAILED at 0.0 and `response_match_score` FAILED at
-0.625. The command exits with status 1, which is what fails a CI step. Each run
-is also saved under `helpdesk/.adk/eval_history/`.
+0.625. Each run, passing or failing, is saved under
+`helpdesk/.adk/eval_history/`.
 
 Before you wire it into CI, follow both runs through the job. Predict what the
 pipeline does with the broken instruction, given that every unit test still
@@ -225,8 +225,9 @@ passes.
 
 <Simulation id="eval-gate-flow" />
 
-The gate is nothing more than an exit status. `adk eval` turns three failed cases
-into status 1, the CI system stops the job there, and the deploy step never
+The gate is nothing more than an exit status. `adk eval` saves the scored run,
+then turns three failed cases into status 1, which is what fails a CI step: the
+CI system stops the job there, and the deploy step never
 starts; the unit tests could not have caught it, because the code around the
 model did not change. The last step is the reason every case in this evalset
 gets its own `user_id`.

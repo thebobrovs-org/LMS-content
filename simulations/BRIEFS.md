@@ -255,7 +255,7 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 
 - **Lesson:** `topics/adk/what-adk-is-and-isnt.mdx`, "Where it sits" (replaces the figure `adk-stack-layers.svg`, which stays in `media/` because the planning notes cite it).
 - **Objective:** `place-in-stack`: given one helpdesk turn, the learner can say which layer each box belongs to and what a change of model or of session service touches.
-- **Picture:** flow kit: managed services (gold), the runtime (orange) with ADK nested inside it (teal: Runner, LlmAgent, lookup_ticket), models (violet: Gemini, Claude). Seven steps: ask, session, model, tool, commit, Claude, no session service.
+- **Picture:** flow kit: managed services (gold), the runtime (orange) with ADK nested inside it (teal: Runner, LlmAgent, lookup_ticket), models (violet: Gemini, Claude). Seven steps: ask, session, model, tool, append (each event as it is produced), Claude, no session service (a dashed in-memory store in the runtime).
 - **Aha:** switching to Claude changes one constructor argument; with no session service on Cloud Run, conversations live in memory and die with the instance.
 - **Misconception:** "ADK is tied to Gemini" and "ADK keeps our sessions."
 - **Checkpoint:** `observe-model-is-a-parameter` (new), at step 6.
@@ -275,7 +275,7 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 
 - **Lesson:** `topics/adk/models-and-instructions.mdx`, "Most of an agent's behaviour is a few fields" (replaces and deletes `adk-model-request.svg`).
 - **Objective:** `template-instruction`, `write-instruction`, `structured-output`: the learner can say where the instruction, the description, state and `output_schema` end up in the request.
-- **Picture:** flow kit: the agent's fields (teal), the LlmRequest (orange), the model (violet), session state (gold). Eight steps: template, identity, contents, send, missing key, schema, schema with tools, `output_key`.
+- **Picture:** flow kit: the agent's fields (teal), the LlmRequest (orange), the model (violet), session state (gold). Eight steps: template, identity (the system instruction sent), contents, tool declarations, missing key, schema, schema with tools, `output_key`.
 - **Aha:** `{language}` with no key stops the turn before the model is called.
 - **Misconception:** "A missing template key becomes an empty string" (only `{key?}` does).
 - **Checkpoint:** `observe-missing-key-stops` (new), at step 5.
@@ -296,16 +296,16 @@ Done: see `approval-gate-explorer` and #193. Kept here as the worked example of 
 - **Lesson:** `topics/adk/mcp-toolsets.mdx`, "A toolset, not a tool" (replaces and deletes `adk-mcp-toolset.svg`).
 - **Objective:** `connect-mcp`, `filter-mcp-tools`: the learner can follow a toolset over stdio and HTTP, say what `tool_filter` guarantees, and what happens when the server is slow.
 - **Picture:** flow kit: the helpdesk process (teal: agent, filter, toolset, MCP session), the stdio child (orange), a streamable HTTP server (gold), the model, the error log (amber). Six steps: connect, filter, declare, call, HTTP, slow.
-- **Aha:** a server slower than the 5 s timeout is dropped with a log line and no exception; the turn goes on without its tools.
-- **Misconception:** "A broken MCP server fails the turn."
-- **Checkpoint:** `observe-toolset-drops-silently` (new), at step 6.
+- **Aha:** stdio or HTTP is only a connection parameter: the filter, the tools and the agent stay the same. Then a server slower than the 5 s timeout is dropped with a log line and no exception. (The predict is the transport, not the timeout, because the lesson's quiz `timeout-or-missing` asks the timeout question.)
+- **Misconception:** "Moving the server to HTTP means rewriting the tools, or the model calls the server itself."
+- **Checkpoint:** `observe-transport-is-a-parameter` (new), at step 5.
 - **Sources:** the lesson; google-adk 2.16.0 `tools/mcp_tool/mcp_session_manager.py` (timeout 5.0), `agents/llm_agent.py` (the log line); a scripted check with mcp 2 on 2026-12-07 (filtered to 2 tools; an 8 s server dropped after 5.1 s, no tools offered, no exception).
 
 ## ADK-A6. adk eval as a CI gate
 
 - **Lesson:** `topics/adk/adk-eval.mdx`, inside the step "Run adk eval, then break the agent" (keeps `adk-eval-case.svg`).
 - **Objective:** `run-eval-ci`: the learner can say how an evalset run becomes an exit status that blocks a deploy, and why cases need their own `user_id`.
-- **Picture:** flow kit: `tests/eval/` (gold), `adk eval` (teal: inference, the agent, trajectory and response checks), the CI job (orange: exit status, deploy step), shared sessions (amber), eval history. Seven steps: run, trajectory, response, deploy, break, blocked, shared user.
+- **Picture:** flow kit: `tests/eval/` (gold), `adk eval` (teal: inference, the agent, trajectory and response checks), the CI job (orange: exit status, deploy step), shared sessions (amber), eval history. Seven steps: run, trajectory, response (and the run saved to eval history, before the exit status), deploy, break, blocked, shared user.
 - **Aha:** three failed cases make `adk eval` exit 1 and the deploy step never runs, while every unit test passes.
 - **Misconception:** "adk eval only reports; CI goes on."
 - **Checkpoint:** `observe-gate-blocks-deploy` (new), at step 6.

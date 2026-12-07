@@ -5,8 +5,8 @@
   "props": {},
   "checkpoints": [
     {
-      "id": "observe-toolset-drops-silently",
-      "hint": "Predict what a default McpToolset does when its stdio server needs 8 seconds to start, then step to Slow: after 5 seconds ADK logs an error and the turn goes on without the toolset's tools, with no exception."
+      "id": "observe-transport-is-a-parameter",
+      "hint": "Predict what else changes when KB_MCP_URL moves the toolset to a remote server over HTTP, then step to HTTP: only the connection parameters change; the filter, the tools and the agent stay as they are."
     }
   ]
 }

@@ -1050,19 +1050,19 @@ var FlowKit = (function () {
 // outages it made 4 model calls and 3 tool runs, and each rerun's request held only the user's message (the failed
 // calls were dropped). Defaults from workflow/_retry_config.py: 5 attempts, 1 s, doubling, 60 s cap, jitter 1.0.
 var SPEC = {
-  title: "One helpdesk tool call. The employee's message reaches the agent node, which sends the model a request; the model returns a function_call, ADK fills a ToolContext and runs lookup_ticket, which calls the ticket service. A missing ticket comes back as a not_found result the model passes on; a found one carries user:last_ticket as a state delta. When the service times out, the tool raises: without a retry policy the turn fails with an error event; with RetryConfig the agent node reruns the whole turn, calling the model again, and a tool that writes can act twice",
+  title: "One helpdesk tool call. The employee's message reaches the agent node, which sends the model a request; the model returns a function_call, ADK fills a ToolContext and runs lookup_ticket, which calls the ticket service. A missing ticket comes back as a not_found result the model passes on; a found one carries user:last_ticket as a state delta. When the service times out, the tool raises: without a retry policy the turn fails with an error event; with RetryConfig ADK tries again, and a tool that writes can act twice",
   cellWidth: 146,
   intro: "Employees ask the helpdesk about their tickets, and lookup_ticket asks the ticket service. Press Step to follow one call that works, one that finds nothing, and one that times out.",
   predict: {
     question: "lookup_ticket raises TicketServiceUnavailable under RetryConfig(max_attempts=3). What does ADK run again?",
     options: [
       { id: "tool", label: "Only the tool call" },
-      { id: "turn", label: "The whole agent turn, model call included" },
+      { id: "turn", label: "The whole turn, model call included" },
       { id: "none", label: "Nothing: the model decides" },
     ],
     answer: "turn",
     revealAt: 7,
-    why: "The agent is a workflow node, and a retry reruns the node from the start of the turn: the model is called again and asks for the tool again.",
+    why: "A retry reruns the agent node from the start of the turn: the model is called again and asks for the tool again.",
   },
   zones: [
     { id: "rt", title: "ADK runtime (agent node)", short: "ADK runtime", hue: "teal" },
@@ -1071,10 +1071,10 @@ var SPEC = {
   nodes: [
     { id: "user", label: "Employee", sub: "ticket status?", icon: "person", at: [0, 0] },
     { id: "model", label: "Model", sub: "picks the tool", icon: "chip", hue: "violet", at: [1, 0] },
-    { id: "node", label: "Agent node", sub: "retry_config", icon: "flow", zone: "rt", at: [1, 1] },
+    { id: "node", label: "Agent node", sub: "runs the turn", icon: "flow", zone: "rt", at: [1, 1] },
     { id: "ctx", label: "ToolContext", sub: "user_id, state", icon: "key", zone: "rt", at: [2, 1] },
     { id: "tool", label: "lookup_ticket", sub: "your function", icon: "tool", zone: "rt", at: [3, 1] },
-    { id: "err", label: "Error event", sub: "then it raises", hue: "red", at: [2, 2] },
+    { id: "err", label: "Error event", sub: "then it raises", hue: "red", at: [2, 0] },
     { id: "delta", label: "state_delta", sub: "user:last_ticket", icon: "database", at: [1, 2] },
     { id: "svc", label: "Ticket API", sub: "may time out", icon: "server", zone: "svc", at: [3, 0] },
   ],
@@ -1098,9 +1098,9 @@ var SPEC = {
     { label: "Found", edges: ["call", "fetch", "back", "result", "wr"], at: "delta", text: "Ask about T-1042 instead. The ticket exists; the tool writes tool_context.state[\"user:last_ticket\"], and the result event carries it as a state_delta for the Runner to commit.", readout: "state_delta: user:last_ticket = T-1042." },
     { label: "Timeout", edges: ["call", "fetch"], at: "svc", text: "Now the ticket service is down. lookup_ticket calls it, and the call times out.", readout: "A failure the model can't fix." },
     { label: "No retry", edges: ["raise"], at: "err", text: "The tool raises TicketServiceUnavailable. With no retry_config, ADK yields an error event, then the exception leaves run_async: the turn fails visibly.", readout: "Scripted run: 1 model call, 1 error event, then the exception." },
-    { label: "Retry", edges: ["retry", "req"], at: "model", text: "With RetryConfig(max_attempts=3, exceptions=[TicketServiceUnavailable]), the agent node reruns the turn: the model is called again, minus the failed call.", readout: "Model call 2: the whole turn reruns." },
+    { label: "Retry", edges: ["retry", "req"], at: "model", text: "With RetryConfig(max_attempts=3) listing this exception, the agent node reruns the turn: a new model call, and ADK drops the failed call from the history.", readout: "Model call 2: the whole turn reruns." },
     { label: "Third try", edges: ["fc", "fill", "call", "fetch", "back", "result", "req"], at: "model", text: "The model asks for lookup_ticket again. In the lesson's run attempt 2 times out too; attempt 3 succeeds and a fourth model call answers. Default: 5 attempts.", readout: "Scripted run: 4 model calls, 3 tool runs, 2 error events." },
-    { label: "Twice", edges: ["retry", "req", "fc", "fill", "call", "fetch"], at: "svc", text: "The same rerun hits a tool that writes. If create_ticket filed the ticket and then raised, the retry files a second one. Make it idempotent with a request id, or leave its exception out of exceptions.", readout: "A retry repeats side effects." },
+    { label: "Twice", edges: ["retry", "req", "fc", "fill", "call", "fetch"], at: "svc", text: "A tool that writes: if create_ticket files the ticket, then raises, the rerun files a second one. Make it idempotent with a request id, or leave that exception out.", readout: "A retry repeats side effects." },
   ],
   checkpoint: { id: "observe-retry-reruns-turn", step: 7 },
   legend: "Violet: the model. Teal: the ADK runtime and your tool. Gold: the ticket service. Red: an error. Blue: the step you are on.",

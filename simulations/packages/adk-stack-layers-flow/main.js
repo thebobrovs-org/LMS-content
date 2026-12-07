@@ -1050,7 +1050,7 @@ var FlowKit = (function () {
 // (runners.py), AnthropicLlm and Claude are model classes (models/anthropic_llm.py), GoogleSearchTool refuses a
 // non-Gemini model (tools/google_search_tool.py), and adk deploy targets agent_engine, cloud_run, docker and gke.
 var SPEC = {
-  title: "One IT helpdesk turn through four layers. An employee's message reaches the runtime you chose, which hosts your process; inside it ADK's Runner gets the session from the session service, runs the LlmAgent, which sends a request to the model named in its constructor and runs your lookup_ticket function, then appends the turn's events to the session service. Swapping Gemini for Claude changes only the agent's model argument. With no session service configured, sessions live in memory and are lost when the instance is recycled",
+  title: "One IT helpdesk turn through four layers. An employee's message reaches the runtime you chose, which hosts your process; inside it ADK's Runner gets the session from the session service, runs the LlmAgent, which sends a request to the model named in its constructor and runs your lookup_ticket function, and the Runner appends each event to the session service as it is produced. Policy can require Claude instead of Gemini. With no session service configured, sessions live in memory and are lost when the instance is recycled",
   cellWidth: 142,
   intro: "An employee asks the IT helpdesk about ticket T-1042. Each coloured zone is a layer you choose separately; ADK is only the teal one, inside the runtime's process. Press Step to follow the turn.",
   predict: {
@@ -1072,7 +1072,8 @@ var SPEC = {
     { id: "mdl", title: "Model", short: "Model", hue: "violet" },
   ],
   nodes: [
-    { id: "user", label: "Employee", sub: "T-1042 status?", icon: "person", at: [0, 1] },
+    { id: "user", label: "Employee", sub: "T-1042 status?", icon: "person", at: [0, 0] },
+    { id: "inmem", label: "In memory", sub: "memory://", icon: "database", zone: "rt", at: [0, 1] },
     { id: "sessions", label: "Sessions", sub: "session service", icon: "database", zone: "svc", at: [3, 0] },
     { id: "memory", label: "Memory Bank", sub: "optional", icon: "database", zone: "svc", at: [2, 0] },
     { id: "runner", label: "Runner", sub: "turn to events", icon: "flow", zone: "fw", at: [1, 1] },
@@ -1085,18 +1086,19 @@ var SPEC = {
     { id: "ask", from: "user", to: "runner", label: "ask" },
     { id: "session", from: "runner", to: "sessions", label: "get, append" },
     { id: "invoke", from: "runner", to: "agent" },
-    { id: "call", from: "agent", to: "gemini", label: "request" },
+    { id: "call", from: "agent", to: "gemini" },
     { id: "act", from: "agent", to: "tool" },
-    { id: "swap", from: "agent", to: "claude", label: "same call" },
+    { id: "swap", from: "agent", to: "claude", label: "request" },
+    { id: "local", from: "runner", to: "inmem" },
   ],
   steps: [
     { label: "Ask", edges: ["ask"], at: "runner", text: "The message reaches the runtime you chose, here a Cloud Run container, and the Runner inside it. ADK is a library in that process: the runtime hosts it, and ADK decides nothing about where it runs.", readout: "Runtime: your choice (adk deploy: agent_engine, cloud_run, gke, docker)." },
     { label: "Session", edges: ["session"], at: "sessions", text: "The Runner gets the employee's session from the session service it was given. ADK stores no sessions of its own.", readout: "Sessions: wherever the service you configured keeps them." },
     { label: "Model", edges: ["invoke", "call"], at: "gemini", text: "The Runner runs the LlmAgent, which sends its request to the model named in its constructor: here a Gemini model string.", readout: "Model: a constructor argument." },
     { label: "Tool", edges: ["act"], at: "tool", text: "The model asks for lookup_ticket(\"T-1042\"). ADK runs your Python function in your process; the model never sees the code.", readout: "Tools run where ADK runs: in your process." },
-    { label: "Commit", edges: ["session"], at: "sessions", text: "The Runner appends the turn's events (the call, the result, the answer) and their state changes to the session, through the same session service.", readout: "Default path: 4 layers, each chosen separately." },
-    { label: "Claude", edges: ["invoke", "swap"], at: "claude", text: "Policy says Claude: pass model=AnthropicLlm(model=\"claude-sonnet-4-6\") instead of the Gemini string. Nothing else changes. Only Gemini-only built-ins, such as Google Search grounding, need a gemini- model.", readout: "The model is a parameter: one argument changed." },
-    { label: "No service", edges: ["ask"], at: "runner", text: "Deployed with adk deploy cloud_run and no session service, sessions default to memory:// inside the instance. When Cloud Run recycles it, every conversation on it is gone.", readout: "Persistence: a runtime and services choice." },
+    { label: "Append", edges: ["session"], at: "sessions", text: "All along, the Runner has appended each event as it was produced: the message, the call, the result, the answer, with their state changes.", readout: "Appended event by event, not once at the end." },
+    { label: "Claude", edges: ["invoke", "swap"], at: "claude", text: "Policy says Claude: pass model=AnthropicLlm(model=\"claude-sonnet-4-6\") instead of the Gemini string. Nothing else in the agent changes; Gemini-only built-ins (Google Search) still need Gemini.", readout: "The model is a parameter." },
+    { label: "No service", edges: ["ask", "local"], at: "inmem", text: "Deployed with adk deploy cloud_run and no session service, sessions default to memory:// inside the instance. When Cloud Run recycles it, every conversation on it is gone.", readout: "Persistence: a runtime and services choice." },
   ],
   checkpoint: { id: "observe-model-is-a-parameter", step: 6 },
   legend: "Gold: managed services. Orange: the runtime. Teal: ADK and your code. Violet: models. Blue: the step you are on.",

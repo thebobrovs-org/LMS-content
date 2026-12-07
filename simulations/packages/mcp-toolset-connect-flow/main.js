@@ -1055,15 +1055,15 @@ var SPEC = {
   cellWidth: 166,
   intro: "The helpdesk gets its knowledge base tools from Acme's MCP server through one McpToolset. Press Step to follow the connection, the filter and a call, then the same toolset over HTTP and with a slow server.",
   predict: {
-    question: "The stdio server takes 8 s to start. With default settings, what does McpToolset do?",
+    question: "Set KB_MCP_URL and the toolset talks to a remote server over HTTP. What else changes?",
     options: [
-      { id: "wait", label: "Waits for it" },
-      { id: "raise", label: "Raises ConnectionError, so the turn fails" },
-      { id: "drop", label: "Gives up after 5 s; the agent runs without its tools" },
+      { id: "code", label: "The tool_filter and the tool code" },
+      { id: "params", label: "Only the connection parameters" },
+      { id: "direct", label: "The model calls the server itself" },
     ],
-    answer: "drop",
-    revealAt: 6,
-    why: "The connection timeout defaults to 5 s. A toolset that fails to load is logged as an error, and the model gets a request without its tools: no exception, no event in the session.",
+    answer: "params",
+    revealAt: 5,
+    why: "The transport is a connection parameter: StreamableHTTPConnectionParams instead of StdioConnectionParams. The filter, the two tools and the agent stay as they are, and ADK, not the model, still makes every call.",
   },
   zones: [
     { id: "ag", title: "helpdesk process", short: "helpdesk", hue: "teal" },
@@ -1099,7 +1099,7 @@ var SPEC = {
     { label: "HTTP", edges: ["list", "open", "post"], at: "http", text: "With KB_MCP_URL set, the toolset gets StreamableHTTPConnectionParams instead and posts to the server's /mcp endpoint. The server runs as its own service and can serve many agents; only the connection parameters changed.", readout: "HTTP: a shared service; same filter, same tools." },
     { label: "Slow", edges: ["list", "open", "fail"], at: "log", text: "A new server needs 8 s to start; the timeout is 5 s. No exception: ADK logs \"Agent helpdesk will run without the tools from toolset McpToolset, which failed to load: ...\" and the turn goes on.", readout: "Scripted check: gave up after 5.1 s; the model was offered no tools." },
   ],
-  checkpoint: { id: "observe-toolset-drops-silently", step: 6 },
+  checkpoint: { id: "observe-transport-is-a-parameter", step: 5 },
   legend: "Teal: the helpdesk's process. Orange: the stdio child. Gold: a remote server. Violet: the model. Amber: the log line to watch. Blue: the step you are on.",
 };
 

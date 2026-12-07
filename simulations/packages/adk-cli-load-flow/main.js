@@ -1050,7 +1050,7 @@ var FlowKit = (function () {
 // package whose .env misspelled GOOGLE_API_KEY: the agent loaded, the Runner and a session were created, and the first
 // model call failed with "No API key was provided". GOOGLE_GENAI_USE_ENTERPRISE picks the backend (the lesson).
 var SPEC = {
-  title: "What the ADK CLI loads for the helpdesk package. adk run helpdesk asks the agent loader for the agent; the loader first loads helpdesk/.env, then imports the package and looks for app or root_agent, then imports helpdesk.agent and finds root_agent, so root_agent.yaml is never read. Every command hands root_agent to a Runner. The first model call goes to the Gemini API when GOOGLE_GENAI_USE_ENTERPRISE is 0 and to Google Cloud when it is 1. adk api_server lets a program post to /run. A misspelled key is only noticed at the first model call",
+  title: "What the ADK CLI loads for the helpdesk package. adk run helpdesk asks the agent loader for the agent; the loader first loads helpdesk/.env, then imports the package and looks for app or root_agent, then imports helpdesk.agent and finds root_agent, so root_agent.yaml is never read. Every command hands root_agent to a Runner. The first model call goes to the Gemini API when GOOGLE_GENAI_USE_ENTERPRISE is 0 and to Google Cloud when it is 1. adk api_server lets a program post to /run. A misspelled key ends one of the runs",
   cellWidth: 146,
   intro: "You run adk run helpdesk from the folder that contains the helpdesk package. Press Step to see what the CLI loads, in what order, and when the API key is first read.",
   predict: {
@@ -1093,9 +1093,9 @@ var SPEC = {
   ],
   steps: [
     { label: "Command", edges: ["start"], at: "loader", text: "From the folder that contains helpdesk/, adk run helpdesk asks the agent loader for the agent named helpdesk.", readout: "Run it from the parent folder, not inside the package." },
-    { label: ".env", edges: ["dotenv"], at: "env", text: "Before it imports any code, the loader loads helpdesk/.env into the environment: GOOGLE_GENAI_USE_ENTERPRISE=0 and GOOGLE_API_KEY. Nothing reads the key yet.", readout: "Load order: .env first." },
+    { label: ".env", edges: ["dotenv"], at: "env", text: "Before it imports any code, the loader loads helpdesk/.env into the environment: GOOGLE_GENAI_USE_ENTERPRISE=0 and GOOGLE_API_KEY.", readout: "Load order: .env first." },
     { label: "Package", edges: ["pkgl"], at: "init", text: "It imports the helpdesk package and looks for a variable named app, then root_agent. __init__.py only runs from . import agent, so neither is there.", readout: "Place 1 of 3: the package. Not found." },
-    { label: "agent.py", edges: ["mod"], at: "agentpy", text: "Next it imports helpdesk.agent and finds root_agent, so it stops: root_agent.yaml, the third place, is never read. A variable with any other name is invisible, and the error then lists all three places.", readout: "Place 2 of 3: helpdesk.agent. root_agent found." },
+    { label: "agent.py", edges: ["mod"], at: "agentpy", text: "Next it looks in helpdesk.agent, already imported by __init__.py, and finds root_agent, so it stops: root_agent.yaml, the third place, is never read. A variable with any other name is invisible, and the error then lists all three places.", readout: "Place 2 of 3: helpdesk.agent. root_agent found." },
     { label: "Runner", edges: ["hand"], at: "runner", text: "Every command, adk run, adk web or adk api_server, hands the same root_agent to a Runner. The model has not been called yet.", readout: "Loaded: no model call made so far." },
     { label: "Gemini API", edges: ["key"], at: "studio", text: "You ask about T-1042. GOOGLE_GENAI_USE_ENTERPRISE is 0, so the Runner's first model call goes to the Gemini API with GOOGLE_API_KEY.", readout: "Backend chosen by one variable, not by code." },
     { label: "Google Cloud", edges: ["ent"], at: "vertex", text: "Set GOOGLE_GENAI_USE_ENTERPRISE=1 with GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION, and sign in with Application Default Credentials: the same code calls Gemini through your project.", readout: "Agent code unchanged; only .env changed." },

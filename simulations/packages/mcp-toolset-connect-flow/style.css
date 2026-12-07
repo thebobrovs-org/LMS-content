@@ -177,3 +177,5 @@ details.more[open] > summary { margin-bottom: 8px; }
   .stage.fk-explore.fk-stack .side { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
 }
 /* end flow-kit v2 */
+/* The HTTP arrow is the predict's answer: it appears from step 5, where the verdict is revealed. */
+.stage:has(.fk-steps .pill[aria-current="step"]:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"])) .fk-edge[data-edge="post"] { visibility: hidden; }

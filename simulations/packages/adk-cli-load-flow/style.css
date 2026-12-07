@@ -177,3 +177,5 @@ details.more[open] > summary { margin-bottom: 8px; }
   .stage.fk-explore.fk-stack .side { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
 }
 /* end flow-kit v2 */
+/* Dashed: the YAML config the loader never reaches when agent.py defines root_agent. */
+.fk-node[data-node="yaml"] .fk-box { stroke-dasharray: 6 4; }

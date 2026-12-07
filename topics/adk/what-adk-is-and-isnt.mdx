@@ -135,7 +135,8 @@ Every arrow that leaves the teal zone starts in ADK and ends at something you
 chose: the Runner calls whatever session service it was given, and the agent calls
 whatever model its constructor names. That is why the switch to Claude moved one
 arrow and nothing else, and why the last step lost every conversation: with no
-session service configured, nothing outside the process kept them.
+session service configured, the Runner's arrow ends in the instance's own memory,
+which goes when the instance does.
 
 - **Model.** The model is a constructor argument, not a dependency. Gemini model
   names work directly; ADK's Claude classes call Claude through the Anthropic API

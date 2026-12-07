@@ -77,14 +77,17 @@ tool code.
 Two choices matter more than anything else here: how the toolset reaches the
 server, and which of the server's tools the model gets to see.
 
-Follow one toolset through both choices, then through a failure. Before the last
-step, predict: a stdio server needs eight seconds to start, and the toolset keeps
-its default settings. Does it wait, raise, or give up?
+Follow one toolset through both choices, then through a failure. Before the HTTP
+step, predict: once `KB_MCP_URL` points the toolset at a remote server, what else
+changes: the filter and the tool code, only the connection parameters, or the
+model now calling the server itself?
 
 <Simulation id="mcp-toolset-connect-flow" />
 
 The filter sits between the server and the model, so what the model can call is
-decided in your code, not in the server's or the prompt's. The last step is the
+decided in your code, not in the server's or the prompt's. The transport sits
+below both: the HTTP step changed one connection parameter, and every call still
+went from ADK to the server, never from the model. The last step is the
 one to remember for production: a toolset that can't connect is dropped with a
 line in the log, and the agent keeps answering without it, so nothing in the
 conversation tells you the knowledge base is gone.
