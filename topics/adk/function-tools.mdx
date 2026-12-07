@@ -416,9 +416,9 @@ again and requests the tool again, and ADK drops the failed calls from the
 history it sends. To keep the fix in your agent code, set `retry_config=` in the
 `Agent(...)` constructor instead of cloning. `max_attempts` counts the first
 attempt, and `exceptions` limits retries to errors a second try can fix; leave it
-out and every exception is retried. When a field is unset, ADK uses 5 attempts,
+out and almost every exception is retried (all but ADK's own workflow errors). When a field is unset, ADK uses 5 attempts,
 a 1 second first delay doubling up to 60 seconds, with jitter. In a graph
-workflow (chapter 5) each tool node can carry its own policy.
+workflow ([chapter 5](/topics/adk/graph-workflows/)) each tool node can carry its own policy.
 
 </Step>
 </Steps>

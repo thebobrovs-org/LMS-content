@@ -5,7 +5,7 @@ tags: [adk, agents, multi-agent, routing]
 difficulty: intermediate
 estimatedMinutes: 40
 level: 300
-prerequisites: [adk/models-and-instructions]
+prerequisites: [adk/models-and-instructions, adk/function-tools, adk/human-confirmation]
 relatedTo: [agentic-ai/adk-agents-and-tools, agentic-ai/multi-agent-orchestration]
 objectives:
   - id: build-coordinator
@@ -106,7 +106,7 @@ notebook defines `search_kb` as a small stand-in so it runs on its own.
 
 The accounts specialist owns everything about getting into an account. Add a
 small `unlock_account` tool for it, and give it chapter 4's `reset_password` with
-its confirmation:
+its confirmation and its guard:
 
 ```python title="helpdesk/agent.py"
 from google.adk.agents import Agent
@@ -127,6 +127,7 @@ accounts = Agent(
     instruction="You handle account access problems for Acme's employees. Use unlock_account for a locked account "
                 "and reset_password for a forgotten password. For anything else, transfer back to the coordinator.",
     tools=[unlock_account, FunctionTool(reset_password, require_confirmation=True)],
+    before_tool_callback=require_open_ticket,   # chapter 4's guard moves with the tool
 )
 
 coordinator = Agent(
@@ -217,11 +218,11 @@ accounts       CALL   transfer_to_agent {'agent_name': 'coordinator'}
 accounts       RESULT transfer_to_agent {'result': None}
                transfer_to_agent=coordinator
                node=coordinator@1/accounts@1  final=False
-coordinator    CALL   create_ticket {'summary': 'Printer on floor 3 is jammed'}
+coordinator    CALL   create_ticket {'summary': 'Printer on floor 3 is jammed', 'category': 'hardware'}
                node=coordinator@2  final=False
-coordinator    RESULT create_ticket {'status': 'success', 'ticket_id': 'T-2001', 'summary': 'Printer on floor 3 is jammed'}
+coordinator    RESULT create_ticket {'status': 'success', 'ticket_id': 'T-1045', 'ticket_status': 'open'}
                node=coordinator@2  final=False
-coordinator    TEXT   I've filed T-2001 for that: Printer on floor 3 is jammed.
+coordinator    TEXT   I've filed T-1045 for that.
                node=coordinator@2  final=True
 ```
 
@@ -392,7 +393,7 @@ coordinator:
 accounts       TEXT   Done: the account u1042 is unlocked. Try signing in again.
                node=coordinator@1/accounts@1  final=True
 ---- next turn ----
-coordinator    CALL   create_ticket {'summary': 'Printer on floor 3 is jammed'}
+coordinator    CALL   create_ticket {'summary': 'Printer on floor 3 is jammed', 'category': 'hardware'}
                node=coordinator@1  final=False
 ```
 

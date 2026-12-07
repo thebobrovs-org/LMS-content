@@ -21,9 +21,11 @@ touches:
   - step:adk/human-confirmation:approve-or-deny
   - step:adk/human-confirmation:resume-after-restart
   - sim:approval-gate-explorer
+  - adk/securing-adk-agents
+  - step:adk/securing-adk-agents:require-confirmation
 tags: [adk, tools, human-in-the-loop]
 terms: [require_confirmation, adk_request_confirmation, LongRunningFunctionTool, tool confirmation, human in the loop, long_running_tool_ids]
-related: [claim/adk-callback-short-circuit]
+related: [claim/adk-callback-short-circuit, claim/adk-workflow-human-input]
 provenance:
   origin: authoring
   by: agent:claude
@@ -35,6 +37,6 @@ review-by: 2027-03-06
 
 **Claim.** A tool wrapped as `FunctionTool(fn, require_confirmation=True)` (or a predicate that returns `True`) is not run when the model calls it. ADK yields an `adk_request_confirmation` function call, listed in the event's `long_running_tool_ids`, plus a function response for the original call (`{'error': 'This tool call requires confirmation, please approve or reject.'}`), and the run ends. A later message in the same session with a `FunctionResponse` named `adk_request_confirmation`, carrying that call's id and `{"confirmed": true}`, runs the original call; `false` yields `{'error': 'This tool call is rejected.'}`.
 
-**Observed.** In google-adk 2.16.0: plugin and agent `before_tool_callback`s run before the confirmation gate, on the first call and again on the resumed call, so a guard that fails at approval time still blocks the tool. A wrong id raised `ValueError: Function call not found for function response ids`. The pause survived a simulated restart with `SqliteSessionService` and with `DatabaseSessionService` on SQLite; with a fresh `InMemorySessionService` the answer raised `SessionNotFoundError`. A `LongRunningFunctionTool` that returned a pending dict produced a function response the model answered; one that returned `None` ended the run on the call; a later `FunctionResponse` with the call's id and name continued the run.
+**Observed.** In google-adk 2.16.0: plugin and agent `before_tool_callback`s run before the confirmation gate, on the first call and again on the resumed call, so a guard that fails at approval time still blocks the tool. A wrong id raised `ValueError: Function call not found for function response ids`. The pause survived a simulated restart with `SqliteSessionService` and with `DatabaseSessionService` on SQLite; with a fresh `InMemorySessionService` the answer raised `SessionNotFoundError`. Re-run on 2026-12-07 with `DatabaseSessionService(db_url="sqlite+aiosqlite:///...")` in two separate processes (request in the first, `confirmed: true` answer in the second): the tool ran and the model answered, so on 2.16.0 the docs' "not supported" does not hold for `DatabaseSessionService` on SQLite. A `LongRunningFunctionTool` that returned a pending dict produced a function response the model answered; one that returned `None` ended the run on the call; a later `FunctionResponse` with the call's id and name continued the run.
 
 **Limits.** The confirmation docs (read 2026-12-06) still list `DatabaseSessionService` and `VertexAiSessionService` as unsupported; `VertexAiSessionService` needs Google Cloud and was not tested. Apps with a `ResumabilityConfig` resume confirmations differently (the docs require the invocation id); not covered here.

@@ -1,6 +1,6 @@
 # ADK Development: path blueprint (TLDR)
 
-**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · chapter 1 published · chapter 3 published
+**Path id (proposed):** `adk-development` · **Status:** MAP APPROVED (2026-12-06, Shachar) · topic plans approved (2026-12-06) · full build approved (2026-12-06, Shachar: build and publish every chapter, review at the end) · chapters 1 to 7 published (2026-12-07) · capstone plan-approved
 **Topic ids (proposed):** `topics/adk/<slug>`
 **Persona (SME):** [`personas/agentic-ai.md`](../../personas/agentic-ai.md) · **Audience reviewer:** [`personas/audience-python-developer.md`](../../personas/audience-python-developer.md)
 
@@ -72,7 +72,7 @@ and this path links to it for the "which and why"); not low-code agents
 > Chapters run in build order. Levels are depth: L100 run it, L200 build with it,
 > L300 design and integrate, L400 operate and harden. ★ = a hands-on step in the
 > chapter notebook. "Overlap" names the Architect lesson it goes deeper than.
-> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** every core topic and the capstone are `plan-approved`; chapter 1 is `published`; chapter 3 (3.1 to 3.4) is `published`; the elective is `deferred`.
+> Each topic has a plan in `topics/<id>-<slug>.md`. **Status:** chapters 1 to 7 (topics 1.1 to 7.3) are `published` (chapter 1 on 2026-12-06, chapters 2 to 7 on 2026-12-07), each with its chapter notebook `notebooks/adk-0N-<name>.ipynb`; the capstone is `plan-approved`; the elective is `deferred`.
 
 ### Ch 1 · First agent and how ADK runs it (L100)
 
@@ -122,13 +122,11 @@ and this path links to it for the "which and why"); not low-code agents
 
 | ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
 |---|---|---|---|---|
-| 6.1 | `testing-agents` | Unit-test tools and callbacks without a model, and catch regressions with recorded conformance baselines. | — | figure ★ · published |
-| 6.2 | `adk-eval` | Write test files and evalsets, pick trajectory and response criteria with thresholds, and run `adk eval` in CI. | agent-eval-datasets, agent-eval-criteria | reuse sim `trajectory-match-explorer` ★ · published |
-| 6.3 | `user-simulation-and-rubrics` | Evaluate multi-turn behaviour with a simulated user and rubric criteria, and read the efficiency metrics. | agent-eval-criteria | reuse sim `eval-case-explorer` ★ · published |
+| 6.1 | `testing-agents` | Unit-test tools and callbacks without a model, and catch regressions with recorded conformance baselines. | — | figure ★ |
+| 6.2 | `adk-eval` | Write test files and evalsets, pick trajectory and response criteria with thresholds, and run `adk eval` in CI. | agent-eval-datasets, agent-eval-criteria | reuse sim `trajectory-match-explorer` ★ |
+| 6.3 | `user-simulation-and-rubrics` | Evaluate multi-turn behaviour with a simulated user and rubric criteria, and read the efficiency metrics. | agent-eval-criteria | reuse sim `eval-case-explorer` ★ |
 
 ### Ch 7 · Ship and operate (L400, needs Google Cloud)
-
-> **Status:** 7.1, 7.2 and 7.3 are `published` (2026-12-07). Notebook: `notebooks/adk-07-ship.ipynb`.
 
 | ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
 |---|---|---|---|---|

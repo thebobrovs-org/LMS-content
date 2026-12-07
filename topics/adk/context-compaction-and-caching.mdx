@@ -5,7 +5,7 @@ tags: [adk, agents, context, performance]
 difficulty: advanced
 estimatedMinutes: 40
 level: 400
-prerequisites: [adk/session-state-in-code, adk/artifacts]
+prerequisites: [adk/runner-and-events, adk/skills-for-adk-agents, adk/session-state-in-code, adk/artifacts]
 relatedTo: [agentic-ai/context-engineering, adk/memory-services]
 objectives:
   - id: measure-context
@@ -87,7 +87,7 @@ explorer**.
 
 Continue in the chapter's notebook. Thirty ticket questions in one session make
 the history grow the way a long conversation does. A `before_model_callback` keeps
-a copy of each model request so you can look inside it (chapter 4 covers callbacks;
+a copy of each model request so you can look inside it ([Callbacks](/topics/adk/callbacks/) in chapter 4 covers them;
 returning `None` lets the call go ahead).
 
 ```python
@@ -96,7 +96,7 @@ from google.adk.apps.app import EventsCompactionConfig
 
 root_agent = helpdesk.agent.root_agent
 for i in range(1045, 1075):
-    helpdesk.agent.TICKETS[f"T-{i}"] = {"status": "open",
+    helpdesk.tools.TICKETS[f"T-{i}"] = {"status": "open",
         "summary": f"Request {i}: software install for the design team, needs licence approval"}
 
 requests = []
@@ -152,15 +152,15 @@ print("last request: ", breakdown(requests[-1]))
 ```
 
 ```text
-prompt tokens per turn: [398, 457, 519, 578, 663, 748, 833, 918, 1003, 1088, 1173, 1258, 1343, 1428, 1513, 1598, 1683, 1768, 1853, 1938, 2023, 2108, 2193, 2278, 2363, 2448, 2533, 2618, 2703, 2788]
-first request: {'instruction': 126, 'tools': 264, 'history': 7}
-last request:  {'instruction': 126, 'tools': 264, 'history': 2151}
+prompt tokens per turn: [555, 616, 678, 736, 821, 906, 991, 1076, 1161, 1246, 1331, 1416, 1501, 1586, 1671, 1756, 1841, 1926, 2011, 2096, 2181, 2266, 2351, 2436, 2521, 2606, 2691, 2776, 2861, 2946]
+first request: {'instruction': 143, 'tools': 404, 'history': 7}
+last request:  {'instruction': 145, 'tools': 404, 'history': 2151}
 ```
 
 These numbers come from the notebook's offline stand-in model, which estimates
 four characters per token; a real Gemini run reports different absolute counts with
 the same shape. On the first turn the instruction and the tool declarations are
-almost the whole request. By turn 30 the history is about 85% of it and grows by
+almost the whole request. By turn 30 the history is about 80% of it and grows by
 the same amount every turn, so history is the part to cut. The `adk web` trace view
 shows the same counts per model call.
 
@@ -194,16 +194,16 @@ print("state after compaction:", s_sliding.state)
 ```
 
 ```text
-sliding window: [398, 457, 519, 578, 663, 441, 526, 611, 696, 781, 486, 571, 656, 741, 826, 531, 616, 701, 786, 871, 576, 661, 746, 831, 916, 621, 706, 791, 876, 961]
-token threshold: [398, 457, 519, 578, 663, 748, 833, 918, 1003, 1088, 1173, 1258, 1343, 1428, 542, 627, 712, 797, 882, 967, 1052, 1137, 1222, 1307, 1392, 1477, 589, 674, 759, 844]
+sliding window: [555, 616, 678, 736, 821, 600, 685, 770, 855, 940, 645, 730, 815, 900, 985, 690, 775, 860, 945, 1030, 735, 820, 905, 990, 1075, 780, 865, 950, 1035, 1120]
+token threshold: [555, 616, 678, 736, 821, 906, 991, 1076, 1161, 1246, 1331, 1416, 692, 777, 862, 947, 1032, 1117, 1202, 1287, 1372, 1457, 739, 824, 909, 994, 1079, 1164, 1249, 1334]
 events kept in the session: 120 126
 latest summary: Conversation language: English. The user asked about tickets T-1066, T-1067, T-1068, T-1069, T-1070, T-1071; the agent looked each one up with lookup_ticket. Nothing is unresolved.
-state after compaction: {'user:language': 'English'}
+state after compaction: {'user:language': 'English', 'user:last_ticket': 'T-1071'}
 ```
 
 <Figure
   src="/media/adk-context-tokens-per-turn.svg"
-  alt="Line chart of prompt tokens per turn over a 30-turn helpdesk session. Without compaction the count climbs steadily from about 400 to about 2,800. With a sliding window of 5 invocations and overlap 1, it drops back after turns 5, 10, 15, 20 and 25 and stays under 1,000. With a token threshold of 1,500 and 4 retained events, it climbs to about 1,430 at turn 14, whose last model call crossed the threshold, drops to about 540 at turn 15, climbs again and drops at turn 27."
+  alt="Line chart of prompt tokens per turn over a 30-turn helpdesk session. Without compaction the count climbs steadily from about 550 to about 2,950. With a sliding window of 5 invocations and overlap 1, it drops back after turns 5, 10, 15, 20 and 25 and stays under about 1,100. With a token threshold of 1,500 and 4 retained events, it climbs to about 1,420 at turn 12, whose last model call crossed the threshold, drops to about 690 at turn 13, climbs again and drops at turn 23."
   caption="The three runs above, from the chapter 3 notebook. The stand-in model's counts are estimates; the shape is what matters."
   width={720}
 />
@@ -211,18 +211,18 @@ state after compaction: {'user:language': 'English'}
 Read the result:
 
 - **The sliding window** compacted after invocations 5, 10, 15, 20 and 25, so the
-  prompt never passed 1,000 estimated tokens. It summarises on schedule, even when
+  prompt never passed about 1,100 estimated tokens. It summarises on schedule, even when
   the history is still small.
 - **The token threshold** let the history grow until the last model call of turn
-  14 crossed 1,500, then compacted, keeping the newest events raw. It summarises
+  12 crossed 1,500, then compacted, keeping the newest events raw. It summarises
   only when size demands it, which suits sessions whose turns vary a lot (a pasted
   log can cross the threshold in one turn).
 - **The session kept every event.** Compaction appends summary events (120 events
   became 126) and changes what is sent: older events are replaced by the summary in
   the request. The full history stays available to your code, the dev UI and
   evaluations.
-- **State was untouched.** Compaction works on events only, so `user:language`, a
-  ticket id kept in state, artifacts and memory all survive it.
+- **State was untouched.** Compaction works on events only, so `user:language`, the
+  `user:last_ticket` the lookups kept writing, artifacts and memory all survive it.
 
 What is lost is whatever the summary leaves out. The stand-in's summary above
 lists which tickets were looked up but not their statuses, so after compaction the
@@ -291,10 +291,10 @@ print("templated instruction is in contents:", any("Reply in" in (p.text or "") 
 ```
 
 ```text
-What's the status of T-1042? | prompt: 524 | cached: None
-What's the status of T-1042? | prompt: 566 | cached: None
-And T-1043? | prompt: 579 | cached: None
-And T-1043? | prompt: 622 | cached: None
+What's the status of T-1042? | prompt: 664 | cached: None
+What's the status of T-1042? | prompt: 706 | cached: None
+And T-1043? | prompt: 719 | cached: None
+And T-1043? | prompt: 762 | cached: None
 
 system instruction starts: "You are the IT helpdesk for Acme's employees.\n- When the use"
 contents roles: ['user', 'model', 'user', 'model', 'user', 'model', 'user', 'user']

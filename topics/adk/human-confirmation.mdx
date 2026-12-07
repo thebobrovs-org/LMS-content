@@ -5,8 +5,8 @@ tags: [adk, agents, human-in-the-loop, tools]
 difficulty: advanced
 estimatedMinutes: 40
 level: 300
-prerequisites: [adk/callbacks]
-relatedTo: [agentic-ai/guardrails-model-armor-hitl]
+prerequisites: [adk/authenticated-tools, adk/session-state-in-code, adk/callbacks]
+relatedTo: [agentic-ai/guardrails-model-armor-hitl, adk/dynamic-workflows]
 objectives:
   - id: require-confirmation
     statement: "Require human confirmation before a tool runs."
@@ -126,7 +126,7 @@ root_agent = Agent(
     model=MODEL,
     description="Answers employees' IT questions and looks up, opens and acts on their tickets.",
     instruction=INSTRUCTION,
-    tools=[lookup_ticket, create_ticket, FunctionTool(reset_password, require_confirmation=True)],
+    tools=[lookup_ticket, create_ticket, FunctionTool(reset_password, require_confirmation=True)],  # plus your other tools
     before_tool_callback=require_open_ticket,
 )
 ```

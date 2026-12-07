@@ -5,7 +5,7 @@ tags: [adk, agents, artifacts, files]
 difficulty: intermediate
 estimatedMinutes: 30
 level: 200
-prerequisites: [adk/session-state-in-code]
+prerequisites: [adk/session-state-in-code, adk/function-tools]
 relatedTo: [adk/memory-services]
 objectives:
   - id: save-load-artifact
@@ -87,8 +87,9 @@ part of the user's message, and by default that part would be stored in the
 session and sent to the model on every later call. `SaveFilesAsArtifactsPlugin`
 saves each such part as an artifact before the agent runs and replaces it with a
 placeholder such as `[Uploaded Artifact: "vpn.log"]`. A plugin is registered on an
-`App`, the object that bundles the root agent with app-wide settings (chapter 4
-writes plugins of its own).
+`App`, the object that bundles the root agent with app-wide settings
+([Plugins and the App](/topics/adk/plugins-and-apps/) in chapter 4 covers both
+properly).
 
 Two tools use the files. `scan_log` loads an upload and returns a summary;
 `write_incident_report` saves a generated report. Continue in the same notebook:
@@ -119,7 +120,7 @@ async def write_incident_report(ticket_id: str, tool_context: ToolContext) -> di
     Args:
         ticket_id: The ticket the report is about, for example "T-1042".
     """
-    ticket = helpdesk.agent.TICKETS.get(ticket_id)
+    ticket = helpdesk.tools.TICKETS.get(ticket_id)
     if ticket is None:
         return {"status": "error", "error_message": f"No ticket {ticket_id}."}
     report = f"# Incident report {ticket_id}\n\nStatus: {ticket['status']}\n\nSummary: {ticket['summary']}\n"
@@ -207,7 +208,7 @@ Ask for the report, let the ticket move on, and ask again:
 
 ```python
 await ask(files_runner, f_session, "Write an incident report for T-1042.")
-helpdesk.agent.TICKETS["T-1042"]["status"] = "closed"          # the ticket moves on
+helpdesk.tools.TICKETS["T-1042"]["status"] = "closed"          # the ticket moves on
 await ask(files_runner, f_session, "Write an incident report for T-1042 again, it's closed now.")
 
 ids = dict(app_name="helpdesk_app", user_id="u_7", session_id=f_session.id)

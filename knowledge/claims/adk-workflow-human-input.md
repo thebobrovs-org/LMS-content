@@ -17,6 +17,7 @@ touches:
   - item:adk/dynamic-workflows#in-memory-pause
 tags: [adk, workflows, human-in-the-loop]
 terms: [RequestInput, adk_request_input, rerun_on_resume, SqliteSessionService]
+related: [claim/adk-action-confirmation]
 provenance:
   origin: authoring
   by: agent:claude

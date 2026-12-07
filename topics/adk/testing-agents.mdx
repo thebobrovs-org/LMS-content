@@ -5,7 +5,7 @@ tags: [adk, agents, testing, pytest, ci]
 difficulty: intermediate
 estimatedMinutes: 40
 level: 300
-prerequisites: [adk/runner-and-events]
+prerequisites: [adk/function-tools, adk/callbacks, adk/graph-workflows]
 relatedTo: [agentic-ai/agent-quality-basics, adk/adk-eval]
 objectives:
   - id: unit-test-code
@@ -74,15 +74,23 @@ hardware team, that is a bug in a function, not a finding about model quality.
 />
 
 This lesson builds the bottom two layers for the helpdesk. The chapter's
-notebook writes a compact helpdesk with the pieces earlier chapters built:
+notebook writes a compact helpdesk with the pieces earlier chapters built, in a
+simpler form than your own project so that the tests stay short:
 
-- `helpdesk/tools.py`: `lookup_ticket(ticket_id, tool_context)` returns a
-  ticket's status and records it as `user:last_ticket`; `reset_password(username)`.
-- `helpdesk/guards.py`: `block_reset_without_ticket`, the before-tool callback
-  that refuses a password reset unless the user's last ticket is open.
-- `helpdesk/triage.py`: the triage workflow, with `route_by_category`, a code
-  router that sends a classified problem to the billing, access or hardware
-  branch.
+- `helpdesk/tools.py`: chapter 2's `lookup_ticket(ticket_id, tool_context)`,
+  which returns a ticket's status and records it as `user:last_ticket`, and a
+  `reset_password(username)` without chapter 4's `ticket_id` argument.
+- `helpdesk/guards.py`: `block_reset_without_ticket`, a simpler version of
+  chapter 4's `require_open_ticket`. Instead of checking a `ticket_id` argument,
+  it refuses a password reset unless the ticket in `user:last_ticket` is open.
+  The callbacks live in their own module so a test can import them without
+  building the whole agent.
+- `helpdesk/triage.py`: a cut-down triage workflow whose code router,
+  `route_by_category`, sends a classified problem to a billing, access or
+  hardware branch, the same pattern as chapter 5's `route_ticket`.
+
+The tests carry over to your own project: point them at `require_open_ticket`
+with a `ticket_id` in `args`, and at `route_ticket` with a `Triage` value.
 
 Install pytest and its asyncio plugin next to ADK, and tell pytest where your
 code is and to run `async def` tests:
@@ -142,15 +150,15 @@ def test_lookup_records_the_ticket_as_a_state_delta(tool_context):
     lookup_ticket("T-1042", tool_context)
     assert tool_context.actions.state_delta == {"user:last_ticket": "T-1042"}
 
-def test_unknown_ticket_is_an_error_not_an_exception(tool_context):
+def test_unknown_ticket_is_a_result_not_an_exception(tool_context):
     result = lookup_ticket("T-9999", tool_context)
-    assert result["status"] == "error"
+    assert result["status"] == "not_found"
     assert tool_context.actions.state_delta == {}
 ```
 
-The last test pins a decision the helpdesk made from its first version: an
-unknown ticket is an error result the model can explain, not an exception, and
-it changes no state.
+The last test pins a decision the helpdesk made in chapter 2: an unknown ticket
+is a `not_found` result the model can explain, not an exception, and it changes
+no state.
 
 </Step>
 <Step id="test-a-callback" title="Test the guard callback" objective="unit-test-code">

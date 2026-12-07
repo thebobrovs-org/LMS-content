@@ -37,7 +37,7 @@
   {
     "type": "link",
     "topic": "adk/function-tools",
-    "title": "Retrying failed nodes",
+    "title": "Retries and timeouts",
     "url": "https://adk.dev/graphs/retry/",
     "note": "RetryConfig in ADK 2: which errors to retry, attempts and backoff. Read with this lesson's warning that a retry reruns the model call."
   },

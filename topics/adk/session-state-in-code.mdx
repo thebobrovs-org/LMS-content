@@ -5,7 +5,7 @@ tags: [adk, agents, state, sessions]
 difficulty: intermediate
 estimatedMinutes: 45
 level: 200
-prerequisites: [adk/runner-and-events]
+prerequisites: [adk/runner-and-events, adk/function-tools]
 relatedTo: [agentic-ai/sessions-state-memory]
 objectives:
   - id: read-write-state
@@ -113,6 +113,7 @@ Reply in {user:language?}, or in English if that is empty.
 The user's most recent ticket is {user:last_ticket?}.
 Service notice for everyone: {app:service_notice?}
 - When the user gives a ticket id (like T-1042), call lookup_ticket before answering.
+- File a ticket with create_ticket only when the user asks for one.
 - Keep answers under 80 words.
 """
 ```
@@ -185,6 +186,8 @@ that stores it under `user:`, put it in the agent's tools, and add one line to t
 instruction's list: `- When the user asks you to reply in another language, call set_language.`
 
 ```python title="helpdesk/agent.py"
+from google.adk.tools.tool_context import ToolContext
+
 def set_language(language: str, tool_context: ToolContext) -> dict:
     """Saves the language the user wants replies in, for this and future conversations.
 
@@ -292,61 +295,74 @@ same app.
 </Step>
 <Step id="temp-state" title="Keep a per-turn value in temp:" objective="choose-state-scope">
 
-Some values matter only while one message is being handled. Give
-`lookup_ticket` a budget of two lookups per message, counted in a `temp:` key:
+Some values matter only while one message is being handled. Give chapter 2's
+`lookup_ticket` a budget of two lookups per message, counted in a `temp:` key. In
+`helpdesk/tools.py`, add the constant and the three counter lines at the top of the
+function; the rest is chapter 2's code:
 
-```python title="helpdesk/agent.py"
+```python title="helpdesk/tools.py"
 MAX_LOOKUPS_PER_TURN = 2
 
 def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
-    """Returns the status and summary of one helpdesk ticket.
+    """Looks up one helpdesk ticket and returns its status and summary.
+
+    Call this whenever the user mentions a ticket id. Never guess a ticket's status.
 
     Args:
-        ticket_id: The ticket id, for example "T-1042".
+        ticket_id: The ticket id: "T-" followed by digits, for example "T-1042".
     """
     lookups = tool_context.state.get("temp:lookups", 0)        # this invocation only
     if lookups >= MAX_LOOKUPS_PER_TURN:
         return {"status": "error",
                 "error_message": f"Lookup limit reached for this message; ask about {ticket_id} again."}
     tool_context.state["temp:lookups"] = lookups + 1
-    if ticket_id not in TICKETS:
-        return {"status": "error", "error_message": f"No ticket {ticket_id}."}
-    t = TICKETS[ticket_id]
+    ticket_id = ticket_id.strip().upper()
+    ticket = _ticket_service().get(ticket_id)
+    if ticket is None:
+        return {"status": "not_found",
+                "error_message": f"There is no ticket {ticket_id}. Ask the user to check the id."}
+    tool_context.state["user:last_ticket"] = ticket_id
     return {"status": "success", "ticket_id": ticket_id,
-            "ticket_status": t["status"], "summary": t["summary"]}
+            "ticket_status": ticket["status"], "summary": ticket["summary"]}
 ```
 
-Reload the module and rebuild the Runner as in step 2, then ask about three
-tickets in one message, and about one more:
+Reload both modules (the agent imports the tool from `helpdesk.tools`) and rebuild
+the Runner as in step 2, then ask about three tickets in one message, and about
+one more:
 
 ```python
+import helpdesk.tools
+importlib.reload(helpdesk.tools)
 importlib.reload(helpdesk.agent)
 runner = Runner(app_name="helpdesk_app", agent=helpdesk.agent.root_agent, session_service=session_service)
 
-await ask(runner, s1, "What about T-1042, T-1043 and T-1044?")
+await ask(runner, s1, "What about T-1042, T-1043 and T-1099?")
 print("\nstate after the turn:", await state_of(session_service, s1))
-events = await ask(runner, s1, "And T-1044?")
+events = await ask(runner, s1, "And T-1099?")
 ```
 
 ```text
 CALL   lookup_ticket {'ticket_id': 'T-1042'}
 RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+       state_delta={'user:last_ticket': 'T-1042'}
 CALL   lookup_ticket {'ticket_id': 'T-1043'}
 RESULT {'status': 'success', 'ticket_id': 'T-1043', 'ticket_status': 'closed', 'summary': 'Printer driver reinstalled'}
-CALL   lookup_ticket {'ticket_id': 'T-1044'}
-RESULT {'status': 'error', 'error_message': 'Lookup limit reached for this message; ask about T-1044 again.'}
-TEXT   T-1042 is open: VPN drops every hour. T-1043 is closed: Printer driver reinstalled. Lookup limit reached for this message; ask about T-1044 again.
+       state_delta={'user:last_ticket': 'T-1043'}
+CALL   lookup_ticket {'ticket_id': 'T-1099'}
+RESULT {'status': 'error', 'error_message': 'Lookup limit reached for this message; ask about T-1099 again.'}
+TEXT   T-1042 is open: VPN drops every hour. T-1043 is closed: Printer driver reinstalled. Lookup limit reached for this message; ask about T-1099 again.
 
-state after the turn: {'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.', 'user:language': 'French'}
-CALL   lookup_ticket {'ticket_id': 'T-1044'}
-RESULT {'status': 'success', 'ticket_id': 'T-1044', 'ticket_status': 'open', 'summary': 'Laptop battery swells'}
-TEXT   T-1044 is open: Laptop battery swells.
+state after the turn: {'app:service_notice': 'VPN maintenance Saturday 22:00-23:00.', 'user:language': 'French', 'user:last_ticket': 'T-1043'}
+CALL   lookup_ticket {'ticket_id': 'T-1099'}
+RESULT {'status': 'not_found', 'error_message': 'There is no ticket T-1099. Ask the user to check the id.'}
+TEXT   There is no ticket T-1099. Ask the user to check the id.
 ```
 
 The three calls of the first turn shared the counter, yet no `state_delta` line
-ever showed it: the session service applies `temp:` keys to the running session
+ever showed it (the lines you do see are chapter 2's `user:last_ticket`): the session service applies `temp:` keys to the running session
 for the rest of the invocation, then strips them from the event before storing it.
-The next message started from zero.
+The next message started from zero, so the lookup of T-1099 ran and found no
+such ticket.
 
 </Step>
 <Step id="database-restart" title="Survive a restart with a database session service" objective="pick-session-service">
@@ -401,12 +417,13 @@ python restart_demo.py second
 ```text
 helpdesk: Done. I'll reply in French from now on.
 helpdesk: T-1042 is open: VPN drops every hour.
-restored state: {'user:language': 'French'} | 8 events
-new session state: {'user:language': 'French'}
+restored state: {'user:language': 'French', 'user:last_ticket': 'T-1042'} | 8 events
+new session state: {'user:language': 'French', 'user:last_ticket': 'T-1042'}
 ```
 
 The second process had never seen the first one's objects, yet the session, its
-eight events (four per turn) and `user:language` came back from the file. Without
+eight events (four per turn), `user:language` and `user:last_ticket` came back
+from the file. Without
 the `db` extra, `from google.adk.sessions import DatabaseSessionService` fails with
 "The 'sqlalchemy' package is required to use this feature".
 

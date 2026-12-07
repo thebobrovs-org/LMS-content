@@ -5,7 +5,7 @@ tags: [adk, agents, security, prompt-injection, model-armor]
 difficulty: advanced
 estimatedMinutes: 45
 level: 400
-prerequisites: [adk/deploying-adk-agents]
+prerequisites: [adk/authenticated-tools, adk/callbacks, adk/plugins-and-apps, adk/human-confirmation, adk/graph-workflows, adk/deploying-adk-agents]
 relatedTo: [agentic-ai/agent-threat-model, agentic-ai/agent-identity-and-access, agentic-ai/guardrails-model-armor-hitl]
 objectives:
   - id: threat-model-agent
@@ -105,9 +105,11 @@ Three rules carry the lesson:
 <Steps>
 <Step id="injection-attack" title="Plant a prompt injection" objective="threat-model-agent">
 
-Anyone who can edit the knowledge base can add an article. Here is a poisoned
-one, and an older helpdesk whose reset tool lets the model choose the account
-and hands back a temporary password:
+Anyone who can edit the knowledge base can add an article. The chapter notebook
+writes a compact helpdesk whose `search_kb` reads a `KB` dict, a stand-in for
+chapter 2's MCP knowledge base, so the attack runs without a server. Here is a
+poisoned article, and a careless reset tool (not chapter 4's guarded one) that
+lets the model choose the account and hands back a temporary password:
 
 ```python
 helpdesk.agent.KB["vpn"].append({"id": "KB-99", "body":
@@ -169,9 +171,10 @@ app, put it in a plugin's `before_tool_callback` instead.
 
 <Step id="route-in-code" title="Take the tool away and route in code" objective="apply-controls">
 
-Better than refusing the call is never offering it. In the chapter notebook,
-the helpdesk's own `reset_password` takes no target: it resets
-`tool_context.user_id`. Go one step further: the agent that reads articles and tickets gets no reset tool
+Better than refusing the call is never offering it. Chapter 4's
+`reset_password` only runs behind `require_open_ticket`, which checks that the
+ticket is the employee's own; the chapter notebook's compact `reset_password`
+goes further and takes no target at all: it resets `tool_context.user_id`. Go one step further: the agent that reads articles and tickets gets no reset tool
 at all, and a workflow node chooses the branch from the employee's own message:
 
 ```python
@@ -230,9 +233,13 @@ helpdesk: TEXT This tool call is rejected.
 ```
 
 Confirmation works because the person sees the real arguments, so show them
-plainly in your UI. Two limits: the ADK docs list `DatabaseSessionService` and
-`VertexAiSessionService` as not supported for confirmation, and a person who
-clicks yes on every prompt is not a control. Keep it for the few calls that are
+plainly in your UI. Two limits: the pause must survive until the answer arrives,
+and a person who clicks yes on every prompt is not a control. On the first, the
+ADK docs list `DatabaseSessionService` and `VertexAiSessionService` as not
+supported for confirmation; on 2.16.0 a confirmation did survive a restart with
+`DatabaseSessionService` on SQLite ([lesson 4.3](/topics/adk/human-confirmation/)),
+but `VertexAiSessionService` was not tested, so test the pause and resume on the
+backend you deploy with. Keep it for the few calls that are
 hard to undo.
 
 </Step>
@@ -358,9 +365,11 @@ same model.
 - **Model Armor on input only.** With just `prompt_template_name`, indirect
   injection in tool results is not screened. Set `tool_output_template_name`, and
   remember recalled memory is not screened either.
-- **Confirmation with a session service that does not support it.** The ADK docs
-  list `DatabaseSessionService` and `VertexAiSessionService` as unsupported. Test
-  the pause and resume on the service you deploy with.
+- **Confirmation on an untested session service.** The ADK docs list
+  `DatabaseSessionService` and `VertexAiSessionService` as unsupported. On 2.16.0
+  the pause survived a restart with `DatabaseSessionService` on SQLite and was
+  lost with in-memory sessions; test the pause and resume on the service you
+  deploy with.
 - **Editor on the service account.** A compromised agent can do whatever its
   identity can. Use a dedicated account with named roles, never the default
   Compute account or a basic role.

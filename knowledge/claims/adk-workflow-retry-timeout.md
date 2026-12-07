@@ -15,6 +15,7 @@ touches:
   - item:adk/dynamic-workflows#where-retries-belong
 tags: [adk, workflows, reliability]
 terms: [RetryConfig, NodeTimeoutError, retry_config, timeout]
+related: [claim/adk-2-agent-retry-reruns-model]
 provenance:
   origin: authoring
   by: agent:claude

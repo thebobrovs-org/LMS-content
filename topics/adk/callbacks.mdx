@@ -5,8 +5,8 @@ tags: [adk, agents, callbacks, guardrails]
 difficulty: intermediate
 estimatedMinutes: 45
 level: 300
-prerequisites: [adk/runner-and-events]
-relatedTo: [agentic-ai/adk-agents-and-tools]
+prerequisites: [adk/runner-and-events, adk/function-tools, adk/session-state-in-code]
+relatedTo: [agentic-ai/adk-agents-and-tools, adk/plugins-and-apps]
 objectives:
   - id: pick-callback
     statement: "Choose the callback that fits a requirement."
@@ -169,16 +169,13 @@ def reset_password(username: str, ticket_id: str) -> dict:
     return {"status": "success", "message": f"A reset link is on its way to {username}'s work email."}
 ```
 
-The guard needs to know who filed each ticket. Give each ticket in the store an
-`owner`, the user id of whoever filed it; in your `create_ticket` that is
-`tool_context.user_id`:
+The guard needs to know who filed each ticket. Chapter 2's `create_ticket`
+already records it as `reporter`, from `tool_context.user_id`. Add an open ticket
+for the test user to the store in `helpdesk/tools.py`, below `TICKETS`:
 
-```python title="helpdesk/agent.py"
-TICKETS = {
-    "T-1042": {"status": "open", "summary": "VPN drops every hour", "owner": "u_1"},
-    "T-1043": {"status": "closed", "summary": "Printer driver reinstalled", "owner": "u_1"},
-    "T-1050": {"status": "open", "summary": "Locked out after password expiry", "owner": "u_1"},
-}
+```python title="helpdesk/tools.py"
+TICKETS["T-1050"] = {"status": "open", "summary": "Locked out after password expiry",
+                     "category": "access", "reporter": "u_1"}
 ```
 
 Now the <Term>before_tool_callback</Term>. ADK calls it before every tool call
@@ -189,13 +186,14 @@ unless the ticket is open and belongs to the user:
 ```python title="helpdesk/agent.py"
 from google.adk.tools.base_tool import BaseTool
 from google.adk.tools.tool_context import ToolContext
+from .tools import TICKETS
 
 def require_open_ticket(tool: BaseTool, args: dict, tool_context: ToolContext) -> dict | None:
     """Blocks reset_password unless the user has an open ticket for it."""
     if tool.name != "reset_password":
         return None                                   # every other tool runs as usual
     ticket = TICKETS.get(args.get("ticket_id", ""))
-    if ticket is None or ticket["status"] != "open" or ticket["owner"] != tool_context.user_id:
+    if ticket is None or ticket["status"] != "open" or ticket["reporter"] != tool_context.user_id:
         return {"status": "error",
                 "error_message": "A password reset needs an open ticket filed by this user. "
                                  "Ask the user to open one first."}

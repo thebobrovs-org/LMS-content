@@ -5,7 +5,7 @@ tags: [adk, agents, deployment, cloud-run, agent-runtime]
 difficulty: advanced
 estimatedMinutes: 50
 level: 400
-prerequisites: [adk/runner-and-events]
+prerequisites: [adk/session-state-in-code, adk/memory-services, adk/mcp-toolsets, adk/adk-eval]
 relatedTo: [agentic-ai/deploying-agents, agentic-ai/agents-cli]
 objectives:
   - id: deploy-agent-runtime
@@ -253,7 +253,7 @@ Neither deploy command evaluates anything. The gate is the chapter 6 evalset,
 run by `adk eval` before the deploy. The notebook runs it offline:
 
 ```bash
-adk eval helpdesk tests/helpdesk.evalset.json --config_file_path tests/eval_config.json
+adk eval helpdesk tests/eval/helpdesk.evalset.json --config_file_path tests/eval/test_config.json
 ```
 
 ```text
@@ -302,7 +302,7 @@ jobs:
           GOOGLE_GENAI_USE_ENTERPRISE: "1"
           GOOGLE_CLOUD_PROJECT: ${{ vars.PROJECT_ID }}
           GOOGLE_CLOUD_LOCATION: us-central1
-        run: adk eval helpdesk tests/helpdesk.evalset.json --config_file_path tests/eval_config.json
+        run: adk eval helpdesk tests/eval/helpdesk.evalset.json --config_file_path tests/eval/test_config.json
       - name: Deploy
         run: >
           adk deploy agent_engine --project=${{ vars.PROJECT_ID }} --region=us-central1

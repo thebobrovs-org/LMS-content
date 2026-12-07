@@ -6,7 +6,7 @@ difficulty: intermediate
 estimatedMinutes: 40
 level: 300
 prerequisites: [adk/session-state-in-code]
-relatedTo: [agentic-ai/sessions-state-memory]
+relatedTo: [agentic-ai/sessions-state-memory, adk/artifacts]
 objectives:
   - id: add-to-memory
     statement: "Save a session to a memory service and recall it in a new session."
@@ -182,6 +182,7 @@ TEXT   From an earlier conversation: "My laptop is a 2023 ThinkPad X1 Carbon, an
 --- load_memory: What's the status of T-1042?
 CALL   lookup_ticket {'ticket_id': 'T-1042'}
 RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+       state_delta={'user:last_ticket': 'T-1042'}
 TEXT   T-1042 is open: VPN drops every hour.
     model calls: 2, memory searches: 0
 ```
@@ -207,6 +208,7 @@ TEXT   You told me before: "My laptop is a 2023 ThinkPad X1 Carbon, and I prefer
 --- preload_memory: What's the status of T-1042?
 CALL   lookup_ticket {'ticket_id': 'T-1042'}
 RESULT {'status': 'success', 'ticket_id': 'T-1042', 'ticket_status': 'open', 'summary': 'VPN drops every hour'}
+       state_delta={'user:last_ticket': 'T-1042'}
 TEXT   T-1042 is open: VPN drops every hour.
     model calls: 2, memory searches: 2
 ```
