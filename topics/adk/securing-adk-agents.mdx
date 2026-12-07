@@ -370,14 +370,17 @@ the agent. Turn it on with the deploy config instead of `--service_account`:
 ```bash
 echo '{ "identity_type": "AGENT_IDENTITY" }' > helpdesk/.agent_engine_config.json
 adk deploy agent_engine --project=$PROJECT --region=$REGION --display_name=helpdesk helpdesk
-IDENTITY=$(gcloud ai reasoning-engines describe $ENGINE_ID --project=$PROJECT \
-  --location=$REGION --format="value(spec.effectiveIdentity)")
+IDENTITY=$(python -c "
+import agentplatform  # from the gcp extra
+client = agentplatform.Client(project='$PROJECT', location='$REGION', http_options={'api_version': 'v1beta1'})
+name = 'projects/$PROJECT/locations/$REGION/reasoningEngines/$ENGINE_ID'
+print(client.runtimes.get(name=name).api_resource.spec.effective_identity)")
 gcloud secrets add-iam-policy-binding ticket-api-key --project=$PROJECT \
   --member="principal://$IDENTITY" --role=roles/secretmanager.secretAccessor
 ```
 
 `$ENGINE_ID` is the number at the end of the resource name that the deploy
-printed. The identity looks like
+printed. The console's Deployments page shows the same identity in its Identity column. The identity looks like
 `agents.global.org-ORG_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/REGION/reasoningEngines/ENGINE_ID`;
 prefix it with `principal://` in an IAM binding. It already has its own model
 calls, sessions, memories, logs and metrics, so grant only what the tools add,

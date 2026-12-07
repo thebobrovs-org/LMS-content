@@ -538,8 +538,10 @@ gcloud run services update-traffic helpdesk --to-revisions=helpdesk-r1=100 \
 ```
 
 On Agent Runtime, redeploy the previous release's commit to the same instance
-with `adk deploy agent_engine --agent_engine_id=...`; the CI/CD and releases
-lesson in this chapter automates both paths. In the notebook, loading `r1`
+with `adk deploy agent_engine --agent_engine_id=...`, or, if the previous
+revision is still active, move traffic back to it with a manual traffic split
+(Preview). [CI/CD and releases](/topics/adk/ci-cd-and-releases/) automates
+these paths. In the notebook, loading `r1`
 again brings the indicators back:
 
 ```text
