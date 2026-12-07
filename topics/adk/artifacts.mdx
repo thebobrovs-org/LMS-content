@@ -88,7 +88,7 @@ session and sent to the model on every later call. `SaveFilesAsArtifactsPlugin`
 saves each such part as an artifact before the agent runs and replaces it with a
 placeholder such as `[Uploaded Artifact: "vpn.log"]`. A <Term>plugin</Term> is registered on an
 <Term id="app">App</Term>, the object that bundles the root agent with app-wide settings
-([Plugins and the App](/topics/adk/plugins-and-apps/) in chapter 4 covers both
+([Plugins and the App](/topics/adk/plugins-and-apps/) in chapter 5 covers both
 properly).
 
 Two tools use the files. `scan_log` loads an upload and returns a summary;
@@ -276,7 +276,7 @@ artifact_service = GcsArtifactService(bucket_name="acme-helpdesk-artifacts")
 </Step>
 </Steps>
 
-**Run it yourself.** Part 3 of the chapter 3
+**Run it yourself.** Part 3 of the chapter 4
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-03-state-memory.ipynb)
 uploads the log, versions the report and checks the `user:` scope, all offline if
 you have no key.

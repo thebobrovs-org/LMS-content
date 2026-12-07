@@ -345,13 +345,13 @@ SessionNotFoundError Session not found: 905cd1ee-...
 `DatabaseSessionService` (with `pip install "google-adk[db]"`) behaved the same in
 our test on SQLite. The confirmation docs still list `DatabaseSessionService` and
 `VertexAiSessionService` as unsupported, so test the full pause and resume on the
-backend you deploy to; chapter 7 does it with managed sessions on Google Cloud,
+backend you deploy to; chapter 8 does it with managed sessions on Google Cloud,
 which needs a Google Cloud project.
 
 </Step>
 </Steps>
 
-**Run it yourself.** Part 3 of the chapter 4
+**Run it yourself.** Part 3 of the chapter 5
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-04-control.ipynb)
 confirms and rejects a reset, completes a manager approval, and approves a reset
 after a simulated restart.
@@ -368,7 +368,7 @@ the money.
 On the helpdesk the top track is `require_confirmation=True`: ADK holds the call
 and the tool runs only after a yes. Approvals also leave a record: the request,
 the answer and the result are all events in the session, so the dev UI, traces
-and evaluations (chapter 6) can check that a risky action was confirmed.
+and evaluations (chapter 7) can check that a risky action was confirmed.
 
 ## What goes wrong
 

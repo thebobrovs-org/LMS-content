@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-label="Four layers of an agent system, top to bottom. Managed services: sessions, memory, evaluation, identity and screening, for example Agent Platform's Sessions, Memory Bank and Gen AI evaluation, or Bedrock AgentCore. Runtime: where the process runs, such as Agent Runtime, Cloud Run, GKE, any container host or a laptop. Framework: the library you import, where ADK sits with its agents, tools, Runner, sessions and state, callbacks and plugins, workflows, adk eval, the dev UI and deploy commands, beside alternatives such as LangGraph, CrewAI and the OpenAI Agents SDK. Model: Gemini, Claude, Gemma and others through LiteLLM, Ollama or vLLM. On the right, MCP connects agents to tools and A2A connects agents to other agents, across frameworks.">
+  <rect width="760" height="470" fill="#ffffff"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Where ADK sits: a framework between the model and the runtime</text>
+
+    <!-- managed services -->
+    <rect x="24" y="46" width="580" height="88" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="40" y="67" font-size="11.5" font-weight="700" fill="#475569" letter-spacing="0.6">MANAGED SERVICES (OPTIONAL)</text>
+    <text x="40" y="87" font-size="12" fill="#334155">Sessions, memory, evaluation, identity, screening, run by a cloud provider.</text>
+    <text x="40" y="106" font-size="12" fill="#334155">Agent Platform: Sessions, Memory Bank, Gen AI evaluation, Agent Identity, Model Armor</text>
+    <text x="40" y="124" font-size="12" fill="#334155">Elsewhere: Bedrock AgentCore services, LangSmith, Microsoft Foundry</text>
+
+    <!-- runtime -->
+    <rect x="24" y="142" width="580" height="70" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+    <text x="40" y="164" font-size="11.5" font-weight="700" fill="#0f766e" letter-spacing="0.6">RUNTIME: WHERE THE PROCESS RUNS</text>
+    <text x="40" y="184" font-size="12" fill="#334155">Agent Runtime, Cloud Run, GKE, any container host (Docker, another cloud,</text>
+    <text x="40" y="200" font-size="12" fill="#334155">your own servers), or your laptop with adk web</text>
+
+    <!-- framework -->
+    <rect x="24" y="224" width="580" height="134" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="40" y="246" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing="0.6">FRAMEWORK: THE LIBRARY YOU IMPORT</text>
+    <rect x="40" y="256" width="350" height="90" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+    <text x="54" y="276" font-size="13" font-weight="700" fill="#0f172a">ADK</text>
+    <text x="90" y="276" font-size="11.5" fill="#334155">Python, TypeScript, Go, Java, Kotlin · Apache 2.0</text>
+    <text x="54" y="296" font-size="12" fill="#334155">agents and tools · Runner and events · sessions, state,</text>
+    <text x="54" y="312" font-size="12" fill="#334155">memory, artifacts · callbacks and plugins · graph</text>
+    <text x="54" y="328" font-size="12" fill="#334155">workflows · adk eval · dev UI · adk deploy</text>
+    <text x="406" y="276" font-size="11.5" font-weight="600" fill="#475569">Alternatives in this layer</text>
+    <text x="406" y="296" font-size="12" fill="#334155">LangGraph, CrewAI,</text>
+    <text x="406" y="312" font-size="12" fill="#334155">OpenAI Agents SDK, Claude</text>
+    <text x="406" y="328" font-size="12" fill="#334155">Agent SDK, Microsoft Agent</text>
+    <text x="406" y="344" font-size="12" fill="#334155">Framework, Strands, ...</text>
+
+    <!-- model -->
+    <rect x="24" y="370" width="580" height="70" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+    <text x="40" y="392" font-size="11.5" font-weight="700" fill="#b45309" letter-spacing="0.6">MODEL: DOES THE REASONING</text>
+    <text x="40" y="412" font-size="12" fill="#334155">Gemini by name; Claude through ADK's Claude class; Gemma; OpenAI, Mistral</text>
+    <text x="40" y="428" font-size="12" fill="#334155">and local models through LiteLLM, Ollama or vLLM. A parameter, not a dependency.</text>
+
+    <!-- protocols -->
+    <rect x="624" y="142" width="112" height="298" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.4"/>
+    <text x="680" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing="0.6">PROTOCOLS</text>
+    <text x="680" y="204" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">MCP</text>
+    <text x="680" y="222" text-anchor="middle" font-size="11.5" fill="#334155">agent to tools</text>
+    <text x="680" y="238" text-anchor="middle" font-size="11.5" fill="#334155">and data</text>
+    <text x="680" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">A2A</text>
+    <text x="680" y="310" text-anchor="middle" font-size="11.5" fill="#334155">agent to agent</text>
+    <text x="680" y="350" text-anchor="middle" font-size="11.5" fill="#334155">Both work across</text>
+    <text x="680" y="366" text-anchor="middle" font-size="11.5" fill="#334155">frameworks and</text>
+    <text x="680" y="382" text-anchor="middle" font-size="11.5" fill="#334155">runtimes</text>
+
+    <text x="380" y="460" text-anchor="middle" font-size="11.5" fill="#475569">Each layer is a separate choice: the same ADK agent can call Claude and run on a container outside Google Cloud.</text>
+  </g>
+</svg>

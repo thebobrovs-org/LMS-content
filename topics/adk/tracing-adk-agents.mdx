@@ -103,7 +103,7 @@ maybe_set_otel_providers([OTelHooks(span_processors=[SimpleSpanProcessor(spans)]
 
 Call it once, before the first run: a process has one tracer provider, and
 `maybe_set_otel_providers` does not replace one that is already set. Then run the
-helpdesk with a Runner as in chapter 1 and print the finished spans as a tree.
+helpdesk with a Runner as in chapter 2 and print the finished spans as a tree.
 `spans.get_finished_spans()` returns the spans; each has a `name`, a `parent`
 context, `start_time` and `end_time` in nanoseconds, and `attributes`. The
 notebook's `print_trace` helper indents each span under its parent and prints
@@ -123,7 +123,7 @@ ones on the same attributes (`gen_ai.usage.input_tokens` and `output_tokens`).
 </Step>
 <Step id="map-spans-to-events" title="Map the spans to the events" objective="read-span-tree">
 
-Every span has a counterpart in the event stream from chapter 1.
+Every span has a counterpart in the event stream from chapter 2.
 
 <Figure
   src="/media/adk-trace-span-tree.svg"
@@ -139,7 +139,7 @@ Every span has a counterpart in the event stream from chapter 1.
 | `generate_content <model>` | one model call, with the model name and token usage | the function call, or the final text |
 | `execute_tool lookup_ticket` | one tool call, with `gen_ai.tool.name` and the call id | the function response |
 
-With several agents (chapter 5) each gets its own `invoke_agent` span, so a trace
+With several agents (chapter 6) each gets its own `invoke_agent` span, so a trace
 shows which agent made which call. By default no span carries the prompt, the
 tool arguments or the reply: ADK leaves message content out of telemetry until
 you turn capture on (see "What goes wrong").
@@ -206,7 +206,7 @@ closed tickets, or set a timeout), not in the prompt.
 
 With Gemini, the time between a model span's start and its first tool span's
 start is the model's own latency; that is the number to compare when you try a
-smaller model or context caching (chapter 3).
+smaller model or context caching (chapter 4).
 
 </Step>
 <Step id="find-the-loop" title="Find the loop" objective="diagnose-from-trace">
@@ -266,7 +266,7 @@ name. `gen_ai.execute_tool.duration` per tool finds the slow archive;
 one is the loop. In Cloud Monitoring, alert on both.
 
 For your own logs, write decisions and ids, never prompts or arguments. A plugin
-(chapter 4) sees every tool call:
+(chapter 5) sees every tool call:
 
 ```python
 import json, sys
@@ -302,7 +302,7 @@ The `invocation_id` in each line is also on the trace's spans
 </Step>
 </Steps>
 
-**Run it yourself.** Part 2 of the chapter 7
+**Run it yourself.** Part 2 of the chapter 8
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-07-ship.ipynb)
 prints these span trees and metrics from real ADK runs, offline. Then practise
 the reading on a longer trace:

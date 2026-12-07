@@ -195,7 +195,7 @@ hardware_flow  helpdesk_flow@1/hardware_flow@1/reply_with_policy@1 output="I've 
 The nested workflow receives the router's output as its `START` input, and its
 single terminal output (the approved draft) becomes the branch's output. Inside a
 dynamic node you can do the same with `await ctx.run_node(triage_flow, text)`.
-Nesting keeps each piece small enough to test on its own, which chapter 6 does.
+Nesting keeps each piece small enough to test on its own, which chapter 7 does.
 
 </Step>
 <Step id="retry-config" title="Retry a flaky ticket API" objective="configure-retry-timeout">
@@ -421,7 +421,7 @@ python licence_app.py start
 On the wire, a pause is a function call named `adk_request_input` whose id is in
 the event's `long_running_tool_ids`, carrying your message, the payload and the
 response schema as JSON. That is the same shape as the long-running tools and
-confirmations of [chapter 4](/topics/adk/human-confirmation/), so a client that
+confirmations of [chapter 5](/topics/adk/human-confirmation/), so a client that
 handles those handles this. The answer is a function response with the same id
 and name. The process then exits: nothing is waiting in memory.
 
@@ -447,9 +447,9 @@ as its output, and the flow finished. In production that is what makes a pause
 safe to leave for hours: a deploy or a crash in between changes nothing.
 
 It works because the session lives in SQLite. `SqliteSessionService` ships with
-ADK and needs no extra install, unlike chapter 3's `DatabaseSessionService` with
+ADK and needs no extra install, unlike chapter 4's `DatabaseSessionService` with
 `sqlite+aiosqlite` (it is what `adk web --session_service_uri sqlite:///...`
-uses); chapter 3 covers the database and managed session services. With `InMemorySessionService`
+uses); chapter 4 covers the database and managed session services. With `InMemorySessionService`
 the same restart starts from nothing: a new service has no session to resume.
 
 </Step>
@@ -476,7 +476,7 @@ There are three ways a pause ends without "yes".
 </Step>
 </Steps>
 
-**Run it yourself.** Part 3 of the chapter 5
+**Run it yourself.** Part 3 of the chapter 6
 [Colab notebook](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/adk-05-multi-agent.ipynb)
 runs the loop, the retries and the two-process approval.
 

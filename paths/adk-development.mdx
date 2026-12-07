@@ -1,30 +1,33 @@
 ---
 title: ADK development
-summary: Build, test and ship agents in Python with Google's Agent Development Kit, one hands-on chapter at a time, from an empty folder to a deployed, evaluated helpdesk agent.
+summary: Learn where Google's Agent Development Kit fits among agent frameworks, then build, test and ship agents in Python with it, one hands-on chapter at a time, from an empty folder to a deployed, evaluated helpdesk agent.
 layout: chapters
 levels:
   - level: 1
+    title: "Foundations"
+    topics: [adk/what-adk-is-and-isnt, adk/agent-framework-landscape]
+  - level: 2
     title: "First agent and how ADK runs it"
     topics: [adk/adk-project-anatomy, adk/runner-and-events, adk/models-and-instructions]
-  - level: 2
+  - level: 3
     title: "Tools the model can use well"
     topics: [adk/function-tools, adk/built-in-and-openapi-tools, adk/mcp-toolsets, adk/authenticated-tools, adk/skills-for-adk-agents]
-  - level: 3
+  - level: 4
     title: "State, memory and artifacts"
     topics: [adk/session-state-in-code, adk/memory-services, adk/artifacts, adk/context-compaction-and-caching]
-  - level: 4
+  - level: 5
     title: "Deterministic control"
     topics: [adk/callbacks, adk/plugins-and-apps, adk/human-confirmation]
-  - level: 5
+  - level: 6
     title: "Multi-agent systems and workflows"
     topics: [adk/sub-agents-and-agent-tools, adk/graph-workflows, adk/dynamic-workflows, adk/a2a-with-adk]
-  - level: 6
+  - level: 7
     title: "Test and evaluate"
     topics: [adk/testing-agents, adk/adk-eval, adk/user-simulation-and-rubrics]
-  - level: 7
+  - level: 8
     title: "Ship and operate"
     topics: [adk/deploying-adk-agents, adk/tracing-adk-agents, adk/securing-adk-agents]
-  - level: 8
+  - level: 9
     title: "Capstone"
     topics: [adk/capstone-helpdesk-agent]
 status: published
@@ -36,10 +39,12 @@ way: an IT helpdesk agent that answers from a knowledge base, files and looks up
 tickets, asks a person before risky actions, splits work between specialists,
 and is evaluated and deployed at the end.
 
-Each chapter adds one capability to the same code and has its own Colab
-notebook. Chapters 1 to 6 run on a free Gemini API key; chapter 7 deploys to
-Google Cloud. The code is checked against ADK Python 2.16.0, including the graph
-workflows ADK 2.0 introduced.
+It opens with a short foundations chapter: what ADK is and is not, and how it
+compares with the other agent frameworks, so you know when it is the right tool.
+Each chapter after that adds one capability to the same code and has its own Colab
+notebook. Everything through the test-and-evaluate chapter runs on a free Gemini
+API key; the ship-and-operate chapter deploys to Google Cloud. The code is checked
+against ADK Python 2.16.0, including the graph workflows ADK 2.0 introduced.
 
 It is the hands-on companion to the Google Cloud Professional Agentic Architect
 path: where that path explains which design to choose and why, this one builds
