@@ -224,30 +224,6 @@ is the worked example.
   it stacks full width above it, so on the laptop it must fit the 1042 px stage and 400 px of height.
   [`platform-map-explorer`](../../simulations/packages/platform-map-explorer/main.js) is the worked example.
 
-## Sorting exercises: the sort kit
-
-When the skill is a decision the learner makes again and again (which criterion judges this case, which kind of tool
-fits this need, return or raise), and a lesson would otherwise show it as a table, let the learner make the call card
-by card instead. [`simulations/kit/sort-kit.js`](../../simulations/kit/sort-kit.js) draws two to four bins in kit
-hues, deals one card at a time, and takes the learner's pick (a pill, or the keys 1 to 4) as their prediction: the card
-lands in the bin it really belongs to, marked right or wrong, and the caption says why. A running "right first time"
-line is the readout. [`eval-criteria-sorter`](../../simulations/packages/eval-criteria-sorter/main.js) is the worked example.
-
-- **Copy the kits verbatim.** `main.js` is `sort-kit.js`, then your `SPEC`, then `SortKit.mount(SPEC)`. `style.css` is
-  `sim-kit.css`, then `sort-kit.css`. Add the sim to `ON_SORT` in `simulations/tests/sort-kit.test.mjs`, `ON_KIT` in
-  `style-kit.test.mjs`, `WIDTH_GUARDS` in `scroll-regions.test.mjs` (as `.scroll`) and `FIT` in `scripts/sim-fit.mjs`.
-- **The spec.** `title` (the board's name), `question` (one line: what the learner decides), `intro`, `bins` (`id`,
-  `label`, `sub`, `hue`, `dashed: true` for "absent" or "skipped"), `cards` (`id`, `label`, an optional `hint` shown
-  while it is dealt, `needs` shown once it lands, `bin`, `why`), the `checkpoint` and a one-line `legend`. Backticks in
-  any text show as code. Three to twelve cards, in an order that mixes the bins.
-- **A second view** (optional) is the same cards under another condition: `views` holds two entries (`id`, `caseTitle`,
-  `holds: [[label, present]]` for the case strip, `button`, `text`), and a card's `bin`, `why` and `needs` may be keyed
-  by view id. Once every card is sorted the primary button switches views, the cards whose bin changes move and are
-  marked, and the checkpoint fires on the first switch (with one view, when the last card is sorted). At least one card
-  must change bins, or the second view teaches nothing.
-- **Write the why as the lesson.** Each `why` says what the card reads and why that puts it in its bin. A wrong pick
-  is answered by the same sentence, so it must make sense to someone who chose another bin.
-
 ## Fit the screen
 
 Most learners use a laptop. On a 1280×720 screen the browser leaves about 600 px of height for

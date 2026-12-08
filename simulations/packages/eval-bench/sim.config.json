@@ -1,0 +1,14 @@
+{
+  "id": "eval-bench",
+  "title": "The eval bench: change the run, watch the judges",
+  "version": "1.0.0",
+  "props": {
+    "case": { "type": "string", "default": "scripted" }
+  },
+  "checkpoints": [
+    {
+      "id": "observe-judge-blind-spot",
+      "hint": "Make the prediction, then turn on the change it names: on the scripted case a wrong channel still passes response_match_score; on a simulated user a skipped lookup leaves the trajectory score not evaluated, and only the rubric catches it."
+    }
+  ]
+}

@@ -39,7 +39,7 @@ export const FIT = [
   "cx-instruction-vs-flow",
   "gateway-registry-flow",
   "eval-case-explorer",
-  "eval-criteria-sorter",
+  "eval-bench",
   "guardrail-layers-flow",
   "hybrid-agent-flow",
   "model-requirement-picker",
@@ -129,12 +129,6 @@ const MEASURE = () => {
 
 /** Runs the sim's main action: Step until it stops changing anything (a stepper), or else the primary button once. */
 async function runToEnd(p) {
-  // A sorting sim (simulations/kit/sort-kit.js): sort every card (each lands in its true bin whatever the pick), then
-  // press the primary button it shows at the end (a view switch), which is its tallest state.
-  for (let i = 0; i < MAX_STEPS && (await p.$("[data-bin]:visible")); i++) {
-    await p.click("[data-bin]:visible >> nth=0");
-    await p.waitForTimeout(20);
-  }
   if (!(await p.$("#step"))) {
     const primary = await p.$("button.primary");
     if (primary) await primary.click();

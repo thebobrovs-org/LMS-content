@@ -95,16 +95,18 @@ differently: by <Term id="rubric">rubrics</Term>, by multi-turn criteria and by
 code that checks policy.
 
 Which criteria can still judge a conversation that has no expected turns?
-Sort them before you read on: for each card, decide whether it judges a
-simulated-user case, is not evaluated, or is only reported. Then switch to a
-scripted case and watch which cards move.
+The bench from [Evaluating agents with adk eval](/topics/adk/adk-eval/) opens
+here on a simulated user. Predict what the trajectory score does when the agent
+skips the ticket lookup, then turn on **Skip the ticket lookup** and see which
+criteria still catch it. Switch to the scripted case and back to compare.
 
-<Simulation id="eval-criteria-sorter" />
+<Simulation id="eval-bench" props={{ case: "simulated" }} />
 
-The rule behind the sort: anything that compares against a reference (expected
-tool calls or a reference answer) needs a scripted case. Simulated cases are
-judged by rubrics, multi-turn criteria and code, and the efficiency counts are
-reported for both.
+Anything that compares against a reference (expected tool calls or a reference
+answer) needs a scripted case. Simulated cases are judged by rubrics,
+multi-turn criteria and code, and the efficiency counts are reported for both.
+A criterion with nothing to compare is skipped, not failed, which is why a
+simulated case needs criteria of its own.
 
 ## Simulate three users and judge them
 

@@ -206,6 +206,20 @@ varies and the answer matters. The ADK documentation's examples name
 rubric criteria are in the next lesson,
 [User simulation and rubric evaluation](/topics/adk/user-simulation-and-rubrics/).
 
+Put the criteria side by side on one run before you choose. The bench below
+scores a password reset the way the helpdesk's evalset would: change what the
+agent did and every criterion re-scores against its threshold. Predict first,
+then turn on **Name the wrong channel**. Word overlap is computed the way ADK
+computes it; the judge scores, and the two criteria from the next lesson, are
+illustrative.
+
+<Simulation id="eval-bench" />
+
+**Explain it:** a correct paraphrase fails `response_match_score` and a wrong
+channel passes it. Which pair of criteria would you put in `test_config.json`
+so that neither mistake gets through, and why does the extra `search_kb` call
+argue for a match type rather than a lower trajectory threshold?
+
 </Step>
 <Step id="run-adk-eval" title="Run adk eval, then break the agent" objective="run-eval-ci">
 
