@@ -378,6 +378,12 @@ for (const t of topics) {
       errors.push(`${id}: glossary term "${key}" is not defined in ${where}`);
     }
   }
+  if (data.explainer) {
+    for (const ref of [data.explainer.src, data.explainer.captions, data.explainer.poster].filter(Boolean)) {
+      const problem = mediaProblem(ref);
+      if (problem) errors.push(`${id}: explainer ${problem}`);
+    }
+  }
   const body = await checkBody(id, file, content, bodyLine);
   checkReadAlongAudio(id, file, body.readAlongs);
   touchable.set(id, { ...touchableIn(data, body.identities, tree), sims: new Set(body.sims) });

@@ -80,6 +80,25 @@ export const VideoSchema = z
     }
   });
 
+/** A same-site file in media/: `/media/<name>` ending in one of `exts` (lowercase letters, digits, `.`, `_`, `-`). */
+const mediaFile = (exts) =>
+  z.string().regex(new RegExp(`^/media/[a-z0-9][a-z0-9._-]*\\.(?:${exts.join("|")})$`), `must be a /media/ file ending in .${exts.join(" or .")}`);
+
+/**
+ * A topic's narrated video explainer (`explainer`): an MP4 in media/ that the app plays in a native player near the
+ * top of the lesson, with WebVTT captions (required: the narration must be readable without sound) and an optional
+ * poster frame. The validator checks that every file exists in media/.
+ */
+export const ExplainerSchema = z
+  .object({
+    src: mediaFile(["mp4"]),
+    captions: mediaFile(["vtt"]),
+    poster: mediaFile(["jpg", "png", "webp"]).optional(),
+    /** The video's length. */
+    duration: TimestampSchema,
+  })
+  .strict();
+
 /**
  * A learning objective's id (LMS-content#83): lowercase, digits and hyphens, unique within
  * its topic. A quiz item, a flashcard, an inline <Quiz> or a <Step> may name the objective it
@@ -147,6 +166,8 @@ export const TopicFrontmatterSchema = z
       .default([])
       .refine((list) => new Set(list.map((o) => o.id)).size === list.length, { message: "objective ids must be unique within the topic" }),
     videos: z.array(VideoSchema).default([]),
+    /** A narrated video explainer of the lesson, hosted in media/. */
+    explainer: ExplainerSchema.optional(),
     flashcards: z.array(FlashcardSchema).default([]),
     quiz: z.array(QuizItemSchema).default([]),
     status: z.enum(STATUSES).default("published"),
