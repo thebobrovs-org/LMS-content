@@ -94,12 +94,17 @@ there is no expected turn to compare against, so these cases are judged
 differently: by <Term id="rubric">rubrics</Term>, by multi-turn criteria and by
 code that checks policy.
 
-<Figure
-  src="/media/adk-eval-criteria-sim.svg"
-  alt="A table of ADK criteria with columns for scripted and simulated cases. tool_trajectory_avg_score, response_match_score and final_response_match_v2 need a reference and work only with scripted cases; with a scenario they are not evaluated. hallucinations_v1, safety_v1, the rubric-based criteria, custom code metrics and the multi-turn criteria work with both. per_turn_user_simulator_quality_v1 needs a scenario. The efficiency metrics are reported for both and never pass or fail."
-  caption="Anything that compares against a reference needs a scripted case. Simulated cases are judged by rubrics, multi-turn criteria and code."
-  width={720}
-/>
+Which criteria can still judge a conversation that has no expected turns?
+Sort them before you read on: for each card, decide whether it judges a
+simulated-user case, is not evaluated, or is only reported. Then switch to a
+scripted case and watch which cards move.
+
+<Simulation id="eval-criteria-sorter" />
+
+The rule behind the sort: anything that compares against a reference (expected
+tool calls or a reference answer) needs a scripted case. Simulated cases are
+judged by rubrics, multi-turn criteria and code, and the efficiency counts are
+reported for both.
 
 ## Simulate three users and judge them
 
