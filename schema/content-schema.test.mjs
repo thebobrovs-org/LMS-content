@@ -35,6 +35,11 @@ test("a well-formed topic parses, with defaults filled in", () => {
   assert.equal(SCHEMA_VERSION, 2);
 });
 
+test("an explainer with an MP4, captions and a poster parses", () => {
+  const r = check(TopicFrontmatterSchema, { ...topic, explainer: { src: "/media/a-b.mp4", captions: "/media/a-b.vtt", poster: "/media/a-b.jpg", duration: "5:52" } }, "t.mdx");
+  assert.deepEqual(r.problems, []);
+});
+
 test("the baseline review's fixtures all fail", () => {
   const bad = {
     "a numeric title": { ...topic, title: 42 },
@@ -45,6 +50,10 @@ test("the baseline review's fixtures all fail", () => {
     "a video chapter past the video's end": { ...topic, videos: [{ youtubeId: "dQw4w9WgXcQ", duration: "3:00", chapters: [{ at: "3:10", label: "x" }] }] },
     "an unknown key on a video": { ...topic, videos: [{ youtubeId: "dQw4w9WgXcQ", caveat: "x" }] },
     "a flashcard without back": { ...topic, flashcards: [{ front: "only" }] },
+    "an explainer without captions": { ...topic, explainer: { src: "/media/x.mp4", duration: "5:00" } },
+    "an explainer hosted off-site": { ...topic, explainer: { src: "https://example.com/x.mp4", captions: "/media/x.vtt", duration: "5:00" } },
+    "an explainer src that isn't an MP4": { ...topic, explainer: { src: "/media/x.webm", captions: "/media/x.vtt", duration: "5:00" } },
+    "an explainer path that climbs out of media/": { ...topic, explainer: { src: "/media/../x.mp4", captions: "/media/x.vtt", duration: "5:00" } },
     "an unquoted date (YAML gives a Date)": { ...topic, updated: new Date("2026-09-11") },
     "a frontmatter id overriding the path-derived id": { ...topic, id: "other/topic" },
     "an unknown key (a typo of an optional field)": { ...topic, estimatedMinute: 5 },
