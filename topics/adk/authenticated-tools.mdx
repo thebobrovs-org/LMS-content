@@ -14,6 +14,29 @@ objectives:
     statement: "Configure a tool's auth scheme and credential in ADK."
   - id: handle-consent-pause
     statement: "Handle the request-credential event and resume the run after consent."
+videos:
+  - youtubeId: QpMweHAiE4o
+    title: "Agent Sessions and Tool Authentication"
+    channel: "Google Cloud Tech"
+    duration: "3:34"
+    published: "2025-10-16"
+    why: "Shows a tool acting on user-specific data with the user's credential carried through the ADK session."
+    chapters:
+      - at: "0:42"
+        label: "Authentication and ADK sessions"
+      - at: "1:37"
+        label: "The retrieval service"
+  - youtubeId: PicStSQkpdU
+    title: "Secure ADK agents with Secret Manager"
+    channel: "Google Cloud Tech"
+    duration: "3:01"
+    published: "2025-10-10"
+    why: "Moves an ADK agent's API key from an environment variable into Secret Manager, the lesson's 'keep secrets out of code' step."
+    chapters:
+      - at: "0:53"
+        label: "Secret Manager"
+      - at: "1:44"
+        label: "Updating the code"
 flashcards:
   - id: three-identities
     objective: pick-credential-type
