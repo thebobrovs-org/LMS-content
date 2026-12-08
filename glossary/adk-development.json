@@ -17,6 +17,11 @@
     "href": "https://adk.dev/runtime/web-interface/",
     "linkLabel": "Web interface"
   },
+  "debugpy": {
+    "definition": "The Python debugger behind VS Code's Python debugging. Run a program under it (python -m debugpy --listen 5678 -m module) or from a launch configuration to stop at breakpoints and read variables.",
+    "href": "https://github.com/microsoft/debugpy",
+    "linkLabel": "debugpy"
+  },
   "agent config": {
     "definition": "ADK's YAML format (root_agent.yaml) for declaring an agent without Python. Tools and model objects are still Python, referenced by import path. Experimental in ADK Python.",
     "href": "https://adk.dev/agents/config/",

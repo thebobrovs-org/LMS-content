@@ -87,7 +87,7 @@ quiz:
     answer: 1
     explanation: "Two different services check the helpdesk's identity. get_remote_a2a_agent reads the entry, card included, from the Agent Registry API, which needs a viewer role; then every A2A call goes to procurement's Cloud Run service, which needs roles/run.invoker there. Admin is far more than reading or calling needs, and a registry entry grants nothing to anyone."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## From a laptop to two teams' services
@@ -123,14 +123,16 @@ IAM check and Google's token service.
 <Steps>
 <Step id="production-server" title="Serve procurement for production" objective="deploy-a2a-pair">
 
-Chapter 6's server had three defaults that are wrong in production: a card
-generated at startup with version `0.0.1`, a URL of `http://localhost:8001`, and an
-in-memory session service. Change each one on purpose.
+Chapter 6's server started with three defaults that are wrong in production: a card
+generated at startup with version `0.0.1` (which that lesson replaced with a file
+you wrote), a URL of `http://localhost:8001`, and an in-memory session service.
+Change each one on purpose.
 
-**The card becomes a file under version control.** Save the card `to_a2a`
-generated (chapter 6 printed it) as `procurement/agent-card.json` and set
-`"version": "1.0.0"`. From now on the card changes only in a reviewed commit,
-with a version bump that says what kind of change it is (step 4).
+**The card is a file under version control.** Chapter 6 wrote it as
+`procurement/agent-card.json`, version `1.0.0` (if you skipped that step, save
+the card `to_a2a` generated there and set `"version": "1.0.0"`). From now on the
+card changes only in a reviewed commit, with a version bump that says what kind
+of change it is (step 4).
 
 **The URL comes from the environment.** Clients reject a card whose RPC URL is
 not on the origin they fetched it from, and accept plain `http` only on a
