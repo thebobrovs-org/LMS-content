@@ -260,6 +260,8 @@ rather than searched like a data store.
   explanation="A large, shared document set belongs in a data store that the app searches, and a one-off image is simplest as a chat upload. Agent knowledge files and chat uploads both go into the model's context, capped at 800,000 tokens, so 40,000 PDFs won't fit either way, and chat uploads stay in one person's chat session, so they can't serve every employee's agent."
 />
 
+<Callout type="tip">**Exam tip.** Per-user document permissions without custom code come from an **access-controlled data store** (Agent Search or Gemini Enterprise) with ACLs from the source and identities from your identity provider, never from client-side filters. Ground an agent in private documents with a **retrieval tool pointed at the Agent Search data store**, not Google Search. Large or detail-rich media goes to Gemini by **Cloud Storage URI**, at full resolution, not as base64 or downsampled copies.</Callout>
+
 ## Sources
 
 - Google Cloud, Professional Agentic Architect exam guide, services.google.com/fh/files/misc/professional_agentic_architect_exam_guide_english.pdf (retrieved 2026-11-17: objective 1.2).

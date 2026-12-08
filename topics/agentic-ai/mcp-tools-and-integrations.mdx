@@ -369,6 +369,8 @@ team answer "which agents can book pickups?"
 
 <Callout type="note">MCP and its Google Cloud integrations move quickly: individual MCP servers, Agent Registry features and the MCP Toolbox configuration format have changed during 2026. Check each product's current page and launch stage before you rely on a detail.</Callout>
 
+<Callout type="tip">**Exam tip.** Stop teams writing their own API wrappers: use **Google Cloud MCP servers** (BigQuery, Cloud Logging and others) and host custom ones, for example on Cloud Run. Register custom servers in **Agent Registry** as Service resources with their tool spec, alongside the Google servers, so there is one governed catalogue; govern calls with IAM and Model Armor.</Callout>
+
 ## Sources
 
 - Google Cloud, "Google Cloud MCP servers overview", docs.cloud.google.com/mcp/overview (remote MCP servers run on the service's infrastructure and offer an HTTP endpoint).

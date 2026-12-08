@@ -235,6 +235,11 @@ through a remote MCP server, the platform signs the user in with three-legged OA
 user's delegated access token with each request. BigQuery queries then run as
 that user, not as a shared service account, so the user's IAM permissions and
 row-level and column-level security policies apply without extra code.
+Two separate checks apply on every call: the request carries a standard OAuth
+2.0 access token in the `Authorization: Bearer` header, never a long-lived key,
+and the calling principal needs a Conversational Analytics role on the data
+agent (`roles/geminidataanalytics.dataAgentUser` to chat with it), while access
+to the data itself is still checked against that user's own permissions.
 
 Looker works differently. A query runs with the credentials configured for it:
 with Looker API keys (a client ID and secret), every user gets that API user's
@@ -464,3 +469,4 @@ could not.
 - Google, Agent Development Kit documentation, "Agent Identity Auth Manager for ADK", github.com/google/adk-docs/blob/main/docs/integrations/agent-identity.md (retrieved 2026-11-17: Google-managed lifecycle of auth credentials; Preview release).
 - Google Cloud, Conversational Analytics API, "Integration patterns for data agents", docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/integration-patterns (retrieved 2026-11-17: the agentic platform authenticates the user through a 3-legged OAuth 2.0 flow; queries run with the authenticated user's identity rather than a shared service account, so IAM, row-level and column-level policies apply; Looker queries use the credentials supplied for a Looker API user).
 - Google Cloud, Conversational Analytics API, "Authenticate user identity and connect to a data source", docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/authentication (retrieved 2026-11-17: Looker API keys or an access token; an access token applies the target user's LookML row and column level permissions; with API keys all users share the same level of access).
+- Google Cloud, [Conversational Analytics API access control with IAM](https://docs.cloud.google.com/gemini/docs/conversational-analytics-api/access-control) (retrieved 2026-12-08: `roles/geminidataanalytics.dataAgentUser` grants permission to chat with the agents shared with the principal; IAM roles control access to agents, not to the underlying data, which the API queries with the user's credentials).

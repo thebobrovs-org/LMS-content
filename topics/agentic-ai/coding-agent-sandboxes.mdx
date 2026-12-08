@@ -378,6 +378,8 @@ untrusted until reviewed.
 
 <Callout type="note">File names, presets and features in this lesson are as documented in November 2026; coding-agent security settings change often, so check the current documentation before relying on a default.</Callout>
 
+<Callout type="tip">**Exam tip.** Code an LLM wrote is untrusted: run it in an **isolated sandbox** (GKE Agent Sandbox with gVisor or a microVM, or a managed code execution sandbox), never on a host guarded only by prompt rules or content filters. gVisor isolates the **kernel**, not the **network**: block egress, including the metadata server at `169.254.169.254`, with a Kubernetes **NetworkPolicy**. Security patches from an agent such as CodeMender still go through validation and human review.</Callout>
+
 ## Recap
 
 - Agent-generated code is untrusted until reviewed and tested; isolate where it

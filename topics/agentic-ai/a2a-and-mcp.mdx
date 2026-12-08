@@ -332,6 +332,8 @@ which document A2A agents (in Preview at the time of writing).
 
 <Callout type="note">A2A is young and moving fast: agent card field names differ between specification versions, and A2A hosting on Agent Runtime and Cloud Run, and A2A registration in Gemini Enterprise, are in Preview. Check the version each product supports before you rely on a field name.</Callout>
 
+<Callout type="tip">**Exam tip.** **MCP** connects an agent to its tools and data (vertical); **A2A** connects agents to each other (horizontal), across teams, organisations and languages, over HTTPS with an **Agent Card** for discovery. Long-running A2A tasks use **streaming (server-sent events)** or **push notifications** to a webhook, not blocking polls. Two tightly coupled agents of one team, called from nowhere else, don't need A2A: make one a **local sub-agent** of the other in the same runtime.</Callout>
+
 ## Sources
 
 - Model Context Protocol specification 2025-11-25, "Tasks" (experimental) and "Elicitation", modelcontextprotocol.io/specification/2025-11-25/basic/utilities/tasks and /client/elicitation (deferred results with status tracking and an input_required status; servers can request more information from users through the client).

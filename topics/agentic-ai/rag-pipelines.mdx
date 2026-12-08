@@ -43,6 +43,10 @@ videos:
       - at: "2:28"
         label: "Code walkthrough"
 flashcards:
+  - id: multimodal-embeddings-video
+    objective: choose-backend
+    front: How do you build text-to-video search on Google Cloud?
+    back: "Embed video segments with a multimodal embedding model (gemini-embedding-2 or multimodalembedding@001), which puts text, images and video in one vector space; index the vectors in Vector Search for approximate nearest neighbour retrieval; embed each text query with the same model and return its nearest segments."
   - id: rag-stages-card
     objective: rag-stages
     front: Name the six stages of a RAG pipeline in order.
@@ -378,6 +382,28 @@ while Google runs the index.
 Each lane down buys control and costs engineering time. Move down only for a
 need the lane above it cannot meet.
 
+### Searching images and video: multimodal embeddings
+
+Text embeddings only see text. Embedding a video's file name or path tells the
+index nothing about what is on screen. To search images or video by meaning,
+use a **multimodal embedding model** (`gemini-embedding-2`, or the older
+`multimodalembedding@001`), which embeds text, images and video into **one
+shared vector space**: a text query's vector lands near the vectors of the
+frames or clips that show it, so you can search video by text or by image.
+
+The pipeline for text-to-video search is:
+
+1. Cut each video into segments (the model returns one embedding per segment,
+   with its start and end offsets) and embed every segment. For an archive,
+   run it as a batch job.
+2. Store the segment vectors in **Vector Search** (or Agent Retrieval), whose
+   approximate nearest neighbour (ANN) index, built on Google's ScaNN
+   algorithm, returns the closest vectors quickly at scale.
+3. At query time, embed the user's text with the same model and look up its
+   nearest segments; the offsets tell the player where to start.
+
+<Callout type="tip">**Exam tip.** "Search images or video by meaning, from text" has one shape: a **multimodal embeddings** model for both the media and the query, so they share a vector space, then **Vector Search** for ANN retrieval. Text embeddings of file names, base64 strings in a vector store or pattern matching in a table are the usual wrong turns. Use the same embedding model for indexing and for queries.</Callout>
+
 A retrieval call to RAG Engine with a reranker looks like this (Python, Vertex
 AI SDK):
 
@@ -407,6 +433,8 @@ to search and the runtime runs it.
 
 ## Sources
 
+- Google Cloud, [Get multimodal embeddings](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-multimodal-embeddings) (retrieved 2026-12-08: models `gemini-embedding-2` and `multimodalembedding@001`; image and text embeddings are in the same semantic space with the same dimensionality, so they can be used interchangeably, for example to search for images by text or video by image; video embeddings returned per segment with `startOffsetSec` and `endOffsetSec`; `gemini-embedding-2` takes up to 120 frames per video at 1 FPS by default).
+- Google Cloud, [Vector Search overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/overview) (retrieved 2026-12-08: a vector search engine built on Google Research's ScaNN approximate nearest neighbour algorithm, for search, recommendation and generative AI applications).
 - Google Cloud, "RAG Engine overview", docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview (stages: ingestion, transformation, embedding, indexing, retrieval, generation).
 - Google Cloud, "Fine-tune RAG transformations", docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/fine-tune-rag-transformations (chunk_size default 1,024 tokens; chunk_overlap default 256 tokens).
 - Google Cloud, "Retrieval and ranking", docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/retrieval-and-ranking (ranking API under 100 ms; LLM reranker, one to two seconds, Gemini models; RagRetrievalConfig with top_k and Ranking).

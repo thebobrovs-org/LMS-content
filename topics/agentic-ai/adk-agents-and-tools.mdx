@@ -54,6 +54,14 @@ flashcards:
     objective: build-llmagent
     front: What does an ADK function tool's declaration come from?
     back: The Python function's name, docstring, parameters and type hints. Write the docstring for the model, describing what the tool does, when to use it and what it returns.
+  - id: include-contents-none
+    objective: compose-agents
+    front: What do include_contents="none" and output_key do on an ADK LlmAgent?
+    back: "include_contents=\"none\" sends the agent no prior conversation history, only its instruction and the current turn's input. output_key saves its final response into session state under that key, so another agent can read the result without the transcript."
+  - id: context-flood-fix
+    objective: compose-agents
+    front: Sub-agents' tool histories are filling the coordinator's context. What changes fix it?
+    back: "Call the specialists through AgentTool (own session, only the answer returns), give them include_contents=\"none\" so they don't read the whole conversation, and pass findings through session state with output_key."
 quiz:
   - id: argument-check-placement
     objective: use-callbacks
@@ -308,6 +316,34 @@ exchange: one more model call to read the specialist's answer and relay it. A
 sub-agent saves that, but the parent gives up the conversation until control
 comes back.
 
+### Keep each agent's context clean
+
+The other half of the choice is **what each agent sees**. A sub-agent shares the
+session, so its tool calls and results land in the same history the parent
+reads; a busy specialist can flood the coordinator's context. Three settings
+keep the contexts apart:
+
+- **AgentTool** runs the wrapped agent in its own session: it gets only the
+  request and a copy of state, and only its final answer comes back.
+- **`include_contents="none"`** on an `LlmAgent` sends it no prior history,
+  only its instruction and the current turn's input.
+- **`output_key`** saves an agent's final response into session state under
+  that key, so the next agent reads one clean value instead of the whole
+  transcript.
+
+```python
+researcher = LlmAgent(
+    name="researcher",
+    model="gemini-flash-latest",
+    instruction="Find the three most relevant sources for {topic} and summarise each in two lines.",
+    tools=[search_docs],
+    include_contents="none",      # reads no earlier turns
+    output_key="research_notes",  # its answer lands in state["research_notes"]
+)
+```
+
+<Callout type="tip">**Exam tip.** Learn the pairing. The specialist must hold a multi-turn conversation and share state with the rest of the system: a **sub-agent**. The parent needs a result and must keep control, or a specialist's tool traffic is flooding the parent's context: an **AgentTool**, plus `include_contents="none"` and `output_key` so only the finding travels, through state. A specialist that loses context between turns because it was wrapped as a tool should be a sub-agent instead.</Callout>
+
 <Quiz
   id="who-answers-next"
   objective="compose-agents"
@@ -362,6 +398,7 @@ behaves well, but only the callback guarantees it.
 ## Sources
 
 - Google, Agent Development Kit documentation, "Simple agents with LlmAgent", github.com/google/adk-docs/blob/main/docs/agents/llm-agents.md (name, description, model, instruction, tools).
+- Google, Agent Development Kit documentation, [LLM agents](https://adk.dev/agents/llm-agents/) (retrieved 2026-12-08: `include_contents` `'default'` sends relevant history, `'none'` sends no prior contents; `output_key` saves the final response to session state under that key).
 - Google, Agent Development Kit documentation, "Function tools", github.com/google/adk-docs/blob/main/docs/tools-custom/function-tools.md (schema from name, docstring, parameters and type hints; Agent-as-a-Tool and its key difference from sub-agents).
 - Google, Agent Development Kit documentation, "Custom tools", github.com/google/adk-docs/blob/main/docs/tools-custom/index.md (defining effective tool functions; the status key).
 - Google, Agent Development Kit documentation, "Custom agents", section "LLM delegation and agent transfer", github.com/google/adk-docs/blob/main/docs/agents/custom-agents.md (transfer_to_agent; distinct descriptions).

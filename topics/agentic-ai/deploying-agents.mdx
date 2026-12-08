@@ -331,6 +331,8 @@ staging, evaluate again, then promote, then monitor.**
   explanation="A local run uses your own credentials and network, so it cannot see that the deployed agent's identity lacks a permission. Running the dataset against the staging deployment exercises its real identity, sessions and network. A stricter local threshold tests the same thing more strictly, and scaling has nothing to do with permissions."
 />
 
+<Callout type="tip">**Exam tip.** The fastest path for an ADK agent that needs managed history and memory is **Agent Runtime with Agent Platform Sessions and Memory Bank**. Put stateful agents on Agent Runtime and stateless, bursty non-agent services on **Cloud Run**; reach for GKE when you need control of the cluster.</Callout>
+
 ## Recap
 
 - Agent Runtime, Cloud Run and GKE are substitutes. Pick the one with the least

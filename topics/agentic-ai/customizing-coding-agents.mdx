@@ -54,6 +54,14 @@ flashcards:
     objective: share-customizations
     front: When do you use a plugin, and when Skill Registry?
     back: "A plugin puts a coding agent's customisations (skills, hooks, subagents and MCP servers, and in Antigravity rules) into one versioned package that developers install. Skill Registry, in Preview on Agent Platform, stores versioned skills in a Google Cloud project for the agents you build to search and load, for example through ADK's SkillToolset."
+  - id: pretooluse-overwrite
+    objective: enforce-vs-guide
+    front: Besides allow and deny, what else can an Antigravity PreToolUse hook do to a tool call?
+    back: "Return overwrite: replacement arguments merged into the call's arguments before it runs. So a hook can sanitise a call, such as removing a secret, instead of only blocking it. The tool result then carries a notice naming the changed keys."
+  - id: parallel-subagent-worktrees
+    objective: pick-mechanism
+    front: Several subagents edit code at the same time and overwrite each other's files. What fixes it?
+    back: "Give each one its own Git worktree: Antigravity's branch workspace mode creates an isolated worktree per subagent, cleans it up afterwards, and leaves the parent able to review and merge. Its own context also keeps its noisy output out of the parent's conversation."
 quiz:
   - id: lint-every-edit
     objective: enforce-vs-guide
@@ -252,7 +260,12 @@ standard output, and that read never happens (a shell command such as
 tools without asking for approval. Antigravity's hooks live in
 `.agents/hooks.json`, with a different file layout but the same idea: a
 `PreToolUse` hook gets the call as JSON and can return `deny`, which "hard
-blocks execution immediately", or decisions such as `ask` or `allow`. By
+blocks execution immediately", or decisions such as `ask` or `allow`.
+An Antigravity `PreToolUse` hook can also return `overwrite`: replacement
+arguments that are merged into the tool call before it runs, so the hook can
+**change** a call (strip a secret from a command, point a write at a safe path)
+instead of only allowing or denying it. The agent sees a notice naming the
+changed keys in the tool's result. By
 default a hook that crashes or times out does not block: Claude Code lets the
 call go ahead unless the hook is set to block on failure, and Antigravity
 reports the error and carries on. Write a policy hook so that it denies
@@ -278,6 +291,8 @@ On a tool call, Decide hooks run first and Inspect hooks after the tool has
 run, so a check cannot pass on data that changes before the tool runs, and the
 log records what actually ran. The Antigravity app's `hooks.json` uses its own
 event names, such as `PreToolUse`.
+
+<Callout type="tip">**Exam tip.** Sort hook questions by two facts. *When* does it run: before the tool (`PreToolUse`, or a Decide or Transform hook in the SDK) can stop or change the call; after it (`PostToolUse`, or an Inspect hook) can only react. *What* may it do: allow or deny (Decide, `PreToolUse` decisions), rewrite the data and fail closed if it can't (Transform, or `overwrite` in `PreToolUse`), or only read (Inspect). A requirement to change a call's content before it runs, and to stop it if that fails, needs a before-the-tool hook that may change data. A requirement that must hold every time, when a rule or skill only sometimes gets followed, needs a hook, never a stronger rule.</Callout>
 
 <Flashcard id="sdk-hook-types" objective="pick-mechanism" front="In the Antigravity SDK, what can Inspect, Decide and Transform hooks each do?" back="Inspect: read-only and non-blocking, for logging and monitoring. Decide: gating that returns allow or deny (an allow may sanitise tool arguments), for policy checks. Transform: modifies the data and returns it, and fails closed if it fails, for sanitising data or recovering from errors." />
 
@@ -317,6 +332,25 @@ tool name can make the subagent hang.
 The tool list is where a subagent's guarantee comes from. This reviewer has only
 read and search tools, so it cannot edit a file even if a file it reads tells it
 to. The last line of the body is guidance; the tool list is enforcement.
+
+### Parallel subagents: one worktree each
+
+A parent agent can run several subagents at the same time, for example one per
+service in a refactor. If they all edit the same working folder, they overwrite
+each other's files. Antigravity lets you choose each subagent's workspace:
+
+| Workspace mode | What the subagent edits | Use it when |
+|---|---|---|
+| `inherit` | The parent's own workspace | One subagent at a time, or read-only work |
+| `branch` | Its own Git worktree, a separate checkout on its own branch, removed automatically afterwards | Several subagents edit code in parallel |
+| `share` | Shared directory storage | Subagents exchange files, not edit the same code |
+
+The parent keeps access to every subagent's worktree, so it can review and merge
+the branches. Isolation of context solves the other half: long build or test
+output stays in the subagent that produced it, and only the result reaches the
+parent, so the parent's context doesn't fill with logs (context rot).
+
+<Callout type="tip">**Exam tip.** Two symptoms, two fixes. Parallel subagents overwriting each other's files: give each its own Git worktree (`branch` mode in Antigravity). The main conversation filling up with verbose logs: push that work into a subagent's own context and return only a summary. Hooks, batch caps and log storage don't fix either one.</Callout>
 
 ## One requirement, five ways
 
@@ -376,7 +410,11 @@ Registry natively.
   hook can block a tool call; a `PostToolUse` hook runs after it and cannot undo
   it. Keep the same checks in CI.
 - A subagent works in its own context and returns a result; its tool list is
-  what enforces its limits.
+  what enforces its limits. Parallel subagents that edit code each get their
+  own Git worktree (`branch` mode).
+- An Antigravity `PreToolUse` hook can deny a call or rewrite its arguments
+  with `overwrite`; in the SDK, Decide hooks gate, Transform hooks change data
+  and fail closed, Inspect hooks only observe.
 - A plugin ships a coding agent's skills, hooks, subagents and MCP servers (and,
   in Antigravity, rules) as one versioned package. Skill Registry, in Preview,
   stores versioned skills on Agent Platform for the agents you build.
@@ -387,6 +425,8 @@ Registry natively.
 - Antigravity documentation, "Rules", antigravity.google/docs/rules (AGENTS.md and GEMINI.md always on; .agents/rules/*.md with trigger always_on, model_decision, glob or manual; 24,000 bytes per file; 20,000-token budget shared by global and always-on rules; manual rules are mentioned in the app, not the CLI).
 - Antigravity documentation, "Hooks", antigravity.google/docs/hooks (.agents/hooks.json and ~/.gemini/config/hooks.json; events SessionStart, PreToolUse, PostToolUse, PreInvocation, PostInvocation, Stop; JSON on stdin and stdout; PreToolUse decisions allow, auto_approve, deny "hard blocks execution immediately", ask, force_ask, deny_unless_prior_grant; PostToolUse fires after a tool completes and returns an empty object). Antigravity changelog v2.12.0: a failing hook no longer ends the session.
 - Antigravity documentation, "Subagents", antigravity.google/docs/subagents (.agents/agents/ with one Markdown file per subagent; frontmatter name, description, tools, model (inherit, flash or pro), commandExecutionPolicy, mcpServers, skills; tools is a list of Antigravity tool names, for example read_file, edit_file, write_file and run_command, and a known issue warns that an unmapped or misspelled tool name may cause the subagent process to hang, rechecked 2026-12-02; a subagent does not inherit the parent's conversation history).
+- Antigravity documentation, [Hooks](https://antigravity.google/docs/hooks) (retrieved 2026-12-08: `PreToolUse` output `overwrite`, "Replacement arguments merged (shallow top-level merge) into `toolCall.args` before execution", with a notice naming the changed keys prepended to the tool result; workspace `.agents/hooks.json`, global `~/.gemini/config/hooks.json`).
+- Antigravity documentation, [Custom subagents](https://antigravity.google/docs/subagents) (retrieved 2026-12-08: workspace `inherit`, `branch` (an isolated Git worktree, cleaned up automatically) or `share`; a parent can invoke several subagents concurrently and keeps access to their worktrees).
 - Antigravity documentation, "Plugins", antigravity.google/docs/plugins (bundle skills, MCP servers, agents, rules and hooks into a single versioned unit; plugin.json; agy plugin install; agy plugin import from Gemini CLI extensions and Claude Code plugins).
 - Claude Code documentation, "How Claude remembers your project", code.claude.com/docs/en/memory (CLAUDE.md and rules are "context, not enforced configuration"; .claude/rules/ with paths frontmatter; use a PreToolUse hook to block an action).
 - Claude Code documentation, "Automate workflows with hooks" and "Hooks reference", code.claude.com/docs/en/hooks-guide and code.claude.com/docs/en/hooks (deterministic control; PostToolUse with an Edit|Write matcher in .claude/settings.json; exit code 2 blocks PreToolUse and shows stderr to Claude for PostToolUse; a PreToolUse deny holds in every permission mode; for command patterns, the hooks reference recommends the permission system for a hard allow or deny).

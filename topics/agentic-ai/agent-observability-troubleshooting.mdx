@@ -429,6 +429,8 @@ just found.
   explanation="An online monitor scores live traffic with reference-free metrics, so slipping quality on new questions shows up as a falling score, and feeding reviewed failures back keeps the evalset current. Scaling and uptime checks see availability, not quality, and a stricter CI threshold only tests the cases you already have."
 />
 
+<Callout type="tip">**Exam tip.** "Which step is slow?" is answered by **traces**, not by aggregated logs or dashboards: instrument with OpenTelemetry, export to **Cloud Trace**, filter for slow traces, and read the **span waterfall** to find the tool or model call that takes the time. When downstream services propagate the trace context, their spans appear in the same waterfall, so one trace shows a slow dependency another team owns.</Callout>
+
 ## Recap
 
 - Trace every model and tool call. A trace shows where the time went and what

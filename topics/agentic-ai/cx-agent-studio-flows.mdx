@@ -340,6 +340,8 @@ from that report. Google recommends a run count of 3 or more for useful
 suggestions. The feature is in Preview and, at the time of writing, supports
 agent applications with a single agent.
 
+<Callout type="tip">**Exam tip.** Let the model classify intent in an instruction-based steering agent, and hand anything that must never be skipped (identity checks such as a PIN or OTP, payments) to a **deterministic flow**, passing results on as session parameters. Branch on collected data with a **condition route** on the page that checks form parameters. When an agent picks the wrong tools, drifts in format or invents answers, fix the **instructions first**: XML-structured steps, rules that limit answers to retrieved sources, chain-of-thought and few-shot examples, before changing model or infrastructure. To diagnose ungrounded answers, run evaluation with **Find issues with AI** and read its loss report.</Callout>
+
 ## Sources
 
 - Google Cloud, "Professional Agentic Architect exam guide", services.google.com/fh/files/misc/professional_agentic_architect_exam_guide_english.pdf (objective 1.1; retrieved 2026-11-17).
