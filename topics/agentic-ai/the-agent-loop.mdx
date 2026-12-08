@@ -246,6 +246,8 @@ When an agent hits its cap, look at why it was not converging: usually a vague
 tool, a tool that returns errors the model cannot act on, or an instruction that
 never says when the task is done.
 
+<Callout type="tip">**Exam tip.** Unreliable tool calls (wrong tool, invalid arguments) start with the tool's schema: in ADK, a **function tool** with precise **type hints** and a **docstring** that says what the tool does and what each parameter means. ADK builds the declaration the model sees from them.</Callout>
+
 ## Sources
 
 - Google, Gemini API documentation, "Function calling", ai.google.dev/gemini-api/docs/function-calling (declarations; the model does not execute the function, your application does; multiple turns; parallel and compositional calls).

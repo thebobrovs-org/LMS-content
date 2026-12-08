@@ -32,6 +32,10 @@ videos:
     why: "Next '26 session on Agent Identity as a first-class, SPIFFE-based principal with its own governance."
     note: "47 minutes with no chapters, and Principal Access Boundary isn't covered."
 flashcards:
+  - id: narrow-roles
+    objective: least-privilege
+    front: Which narrow roles let an agent read one secret, search a data store, and chat with a data agent?
+    back: "roles/secretmanager.secretAccessor on the secret; roles/discoveryengine.viewer (it includes discoveryengine.servingConfigs.search) on the data store; roles/geminidataanalytics.dataAgentUser on the data agent, plus read access to the data it queries. Grant each to the agent's own principal on the resource, never a project-wide editor or admin role."
   - id: roles-vs-boundary
     objective: pab
     front: What is the difference between an IAM role grant and a Principal Access Boundary?
@@ -255,6 +259,27 @@ role. Work out access from the tools:
 A permission error is a cheap, visible failure that you fix by adding one
 narrow grant. Broad access fails silently, on the day someone exploits it.
 
+### The roles that keep coming up
+
+Least privilege is easier when you know the narrow role by name. These recur in
+agent designs:
+
+| The agent needs to | Grant | On |
+|---|---|---|
+| Read one secret's value (an API key, a database password) | `roles/secretmanager.secretAccessor` (access the payload only) | That secret, the lowest level it can be granted at |
+| Search an Agent Search or Gemini Enterprise data store | `roles/discoveryengine.viewer` (read access; includes `discoveryengine.servingConfigs.search`) | The data store, or the narrowest resource that takes a policy |
+| Chat with a Conversational Analytics data agent | `roles/geminidataanalytics.dataAgentUser` (chat with the agents shared with it) | The data agent, plus read access to the data it queries |
+| Call Gemini or another Agent Platform model | `roles/aiplatform.user` | The project that serves the model |
+
+Read a `403 Permission Denied` error for the missing permission it names, find
+the narrowest role that contains it, and grant that role on the resource in the
+error, not an editor or admin role on the whole project. Across projects the
+rule is the same: grant the agent's own principal the role on the specific
+resource in the other project; no impersonation or token-creator role is
+needed.
+
+<Callout type="tip">**Exam tip.** In least-privilege questions, eliminate by two words. *Editor, admin, owner, user at project level*: too broad. *Accessor, viewer, user on one resource*: the right shape. Viewer roles for data agents (`dataAgentViewer`) list agents but can't chat with them, and Secret Manager Viewer reads metadata but not the secret's value, so "view" isn't always enough.</Callout>
+
 ## Step 3: cap the reach with a boundary
 
 Grants drift. Another team adds a role for a new feature; someone grants a
@@ -377,6 +402,10 @@ eligibility, not a network firewall.
   later still cannot reach past the boundary.
 
 ## Sources
+
+- Google Cloud, Secret Manager, [Access control with IAM](https://docs.cloud.google.com/secret-manager/docs/access-control) (retrieved 2026-12-08: Secret Manager Secret Accessor `roles/secretmanager.secretAccessor` "Allows accessing the payload of secrets", lowest-level resource a secret; Secret Manager Viewer views metadata only).
+- Google Cloud, [Access control with IAM](https://docs.cloud.google.com/generative-ai-app-builder/docs/access-control) for Agent Search (retrieved 2026-12-08: Discovery Engine Viewer `roles/discoveryengine.viewer` grants read access to discovery engine resources and includes `discoveryengine.servingConfigs.search`; data stores and engines carry their own IAM policies).
+- Google Cloud, [Conversational Analytics API access control with IAM](https://docs.cloud.google.com/gemini/docs/conversational-analytics-api/access-control) (retrieved 2026-12-08: Data Agent User `roles/geminidataanalytics.dataAgentUser` grants permission to chat with the agents the principal has access to; Data Agent Viewer can list and view but not chat; access to the underlying data is checked separately, with the user's credentials).
 
 - Google Cloud, [Agent Identity overview](https://docs.cloud.google.com/iam/docs/agent-identity-overview) (retrieved 2026-11-17, rechecked 2026-11-19 for the principal format, trust domains, "Each X.509 certificate is valid for 24 hours", the three credential types, and the identity and permission lifecycle: a replacement agent "receives a new resource ID and therefore a new principal identifier", and deleting an agent leaves its bindings as inactive grants; a cryptographic identity per agent based on the SPIFFE standard; X.509 certificates auto-provisioned and managed on the agent; access tokens bound to the agent's certificates to prevent token theft; "not shared by multiple workloads by default, can't be impersonated, and don't allow developers to generate long-lived service account keys"; audit logs record the agent and the delegating user; permissions granted directly to the agent's identifier; supported by Agent Runtime, Gemini Enterprise, Cloud Run and GKE).
 - Google Cloud, [Authenticate to Google Cloud using an agent's own identity](https://docs.cloud.google.com/iam/docs/auth-agent-own-identity) (retrieved 2026-11-19: client libraries use Agent Identity automatically, with Application Default Credentials fetching the token from the metadata server; principal sets for all agents in a project or organization; a default Context-Aware Access policy enforces DPoP and requires mTLS for Agent Gateway, so "only the intended, trusted runtime environment ... can use the certificate-bound tokens").

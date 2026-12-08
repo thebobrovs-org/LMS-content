@@ -51,6 +51,18 @@ flashcards:
     objective: run-on-gcp
     front: What does Claude Code need to run through Agent Platform in your Google Cloud project?
     back: "The Agent Platform API (aiplatform.googleapis.com) enabled, access to the Claude models in Model Garden, Google credentials with the roles/aiplatform.user role, and Claude Code pointed at the project: CLAUDE_CODE_USE_VERTEX=1, CLOUD_ML_REGION and ANTHROPIC_VERTEX_PROJECT_ID, or the login wizard."
+  - id: skill-locations
+    objective: author-skill
+    front: Where does Antigravity look for skills, for one workspace and for every workspace?
+    back: "One workspace: .agents/skills/<skill>/ in the workspace. Every workspace: ~/.gemini/config/skills/<skill>/, shared by the app and the CLI. The CLI also reads ~/.gemini/antigravity-cli/skills/ and ~/.gemini/skills/. A skill outside these folders is never listed, so it is never used."
+  - id: claude-mcp-scopes
+    objective: configure-mcp
+    front: Where does Claude Code store an MCP server for the team, for just you in one project, and for all your projects?
+    back: "For the team: .mcp.json at the project root, committed to version control (project scope). For just you in this project: ~/.claude.json under the project's path (local scope, the default). For all your projects: ~/.claude.json (user scope). A stdio server is a command and its args under mcpServers."
+  - id: skill-not-approval
+    objective: author-skill
+    front: Does putting a deployment procedure in a skill make the agent ask before it deploys?
+    back: "No. A skill only guides the agent. Approval comes from the permission mode, and an auto-approve flag such as -y removes it for every command. Keep approval on for risky skills, and enforce hard limits with a PreToolUse hook."
 quiz:
   - id: mcp-or-skill-query
     objective: configure-mcp
@@ -290,7 +302,37 @@ A skill is a folder with a `SKILL.md` file. Its frontmatter (a short YAML
 header between `---` lines, as in the example below) holds a `name` and a
 `description`; its body holds the instructions. Antigravity reads
 workspace skills from `.agents/skills/`, and Claude Code from `.claude/skills/`;
-both follow the same `SKILL.md` format.
+both follow the same `SKILL.md` format. Only `description` is required in
+Antigravity; `name` defaults to the folder name.
+
+### Where the agent looks for skills and MCP servers
+
+A skill or server in the wrong folder is simply never loaded: the agent never
+sees its description, so it never uses it. Learn the locations, because
+"workspace or every project?" decides the folder.
+
+| Agent | Scope | Skills | MCP servers |
+|---|---|---|---|
+| Antigravity (app and CLI) | One workspace | `.agents/skills/<skill>/` | `.agents/mcp_config.json` |
+| Antigravity (app and CLI) | Every workspace | `~/.gemini/config/skills/<skill>/` | `~/.gemini/config/mcp_config.json` |
+| Antigravity CLI only | Every workspace | also `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/` | |
+| Claude Code | One project, shared with the team | `.claude/skills/` | `.mcp.json` at the project root |
+| Claude Code | One project, just you (the default) or all your projects | `~/.claude/skills/` for all projects | `~/.claude.json` (local and user scope) |
+
+An MCP server that runs on your machine over standard input and output
+(stdio) is declared with a `command` and its `args` under `mcpServers`, in any
+of these files.
+
+<Callout type="tip">**Exam tip.** Expect the scope to be the deciding detail. "For this repository, shared with the team" means the workspace or project file (`.agents/skills/`, `.mcp.json`); "for every project" or "globally" means the folder under your home directory (`~/.gemini/...` for Antigravity, `~/.claude.json` for Claude Code). A skill that is never picked up is almost always in the wrong folder or has no clear `description`.</Callout>
+
+### A skill is not a safety control
+
+A skill tells the agent how to do a task; it does not make the agent ask before
+it acts. Whether a risky command waits for a person is set by the agent's
+permission mode, and auto-approve flags such as `-y` (or a "turbo" or
+auto-approve setting) remove that wait for every command. For a skill that
+deploys or deletes, keep human approval on and don't run the agent with an
+auto-approve flag; enforce hard limits with hooks (next lesson).
 
 ```text
 bigquery-cost-review/
@@ -393,10 +435,12 @@ opts in, Claude models.
 - Antigravity documentation, "Get started", antigravity.google/docs/getting-started (surfaces: the Antigravity App, a desktop application; the Antigravity CLI, agy, a terminal client; the SDK; the Antigravity IDE and editor extensions).
 - Antigravity documentation, "SDK overview", antigravity.google/docs/sdk/overview (a Python SDK for building autonomous agents powered by Antigravity and Gemini; pip install google-antigravity).
 - Antigravity documentation, "Skills", antigravity.google/docs/skills (a skill is a folder with SKILL.md; description is what the agent sees when deciding whether to apply it; on every turn the agent sees names and descriptions and reads the full SKILL.md when relevant; workspace .agents/skills/).
+- Antigravity documentation, [Agent skills](https://antigravity.google/docs/skills) (retrieved 2026-12-08: workspace `<workspace-root>/.agents/skills/`; global `~/.gemini/config/skills/` shared by the app and the CLI; the CLI also loads `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/`, which the app doesn't read; `description` required, `name` defaults to the folder name).
+- Claude Code documentation, [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) (retrieved 2026-12-08: installation scopes local (default, `~/.claude.json` under the project's path), project (`.mcp.json` at the project root, shared via version control) and user (`~/.claude.json`, all projects)).
 - Antigravity documentation, "Enterprise", antigravity.google/docs/enterprise (business account and Continue with Google Cloud; telemetry and model interactions logged to the licence's Google Cloud project; Google Cloud Terms of Service; VPC Service Controls; Claude Sonnet 5.5 and Opus 5.5 with administrator opt-in).
 - Claude Code documentation, "Connect Claude Code to tools via MCP", code.claude.com/docs/en/mcp (project scope in .mcp.json with an approval prompt; headersHelper runs a command at each connection and uses its JSON output as request headers, and an Authorization header from it replaces OAuth for that server).
 - Claude Code documentation, "Configure permissions", code.claude.com/docs/en/permissions (mcp__server__tool rules; a denied tool is removed from Claude's context).
-- Claude Code documentation, "Extend Claude with skills", code.claude.com/docs/en/skills (SKILL.md with name and description; descriptions in context, full content loads when invoked; supporting files loaded when needed, scripts executed, not loaded; .claude/skills/; Agent Skills open standard).
+- Claude Code documentation, "Extend Claude with skills", code.claude.com/docs/en/skills (SKILL.md with name and description; descriptions in context, full content loads when invoked; supporting files loaded when needed, scripts executed, not loaded; .claude/skills/; Agent Skills open standard; retrieved 2026-12-08: personal skills in `~/.claude/skills/<skill-name>/SKILL.md` load in all your projects).
 - Claude Code documentation, "Claude Code on Google Cloud's Agent Platform", code.claude.com/docs/en/google-vertex-ai (enable aiplatform.googleapis.com; request Claude model access in Model Garden; roles/aiplatform.user; CLAUDE_CODE_USE_VERTEX, CLOUD_ML_REGION, ANTHROPIC_VERTEX_PROJECT_ID; pin model versions).
 - Google Cloud, "Configure MCP in an AI application", docs.cloud.google.com/mcp/configure-mcp-ai-application (roles/mcp.toolUser; authentication with ADC, an OAuth client or an OAuth 2.0 bearer token; examples use gcloud auth application-default print-access-token with an x-goog-user-project header).
 - Google Cloud, "Use the BigQuery MCP server", docs.cloud.google.com/bigquery/docs/use-bigquery-mcp (endpoint bigquery.googleapis.com/mcp; tools; execute_sql is the only tool that is not read-only; BigQuery roles).

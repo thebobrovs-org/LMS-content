@@ -465,6 +465,8 @@ A dataset decays like code does. A few habits keep it trustworthy:
   and worse at everything else. Keep adding fresh cases from real traffic, and
   watch online scores as well as offline ones.
 
+<Callout type="tip">**Exam tip.** When live backends make CI evaluations flaky, the fix is to **simulate or replay tool responses** (recorded responses, mocked tools) so every run gets the same inputs, then score trajectories; production monitoring runs alongside, never instead of the CI gate.</Callout>
+
 ## Recap
 
 - A golden dataset is a fixed set of cases you run on every version, so changes

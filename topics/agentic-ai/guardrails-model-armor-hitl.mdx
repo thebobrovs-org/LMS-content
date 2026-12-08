@@ -353,6 +353,8 @@ user in that user's context, with the minimum privileges necessary.
   explanation="Confirmation belongs on irreversible, high-impact actions such as deleting an account. Screening with Model Armor addresses injected instructions, and Sensitive Data Protection addresses card numbers in replies."
 />
 
+<Callout type="tip">**Exam tip.** Four controls, four jobs. **Model Armor** screens prompts and responses (prompt injection, jailbreaks, harmful content), ideally in both directions and at **Agent Gateway** so no agent code changes. **Sensitive Data Protection**, linked to Model Armor, finds and de-identifies PII. **Floor settings** set an organisation-wide minimum. **Human in the loop** (ADK tool confirmation, `require_confirmation` with a threshold function) pauses risky or mutating tool calls; the approval comes back from a trusted client as a structured response tied to the call's id, never parsed out of chat text, and the session must persist while the call waits. Instructions in the prompt are never a guardrail.</Callout>
+
 ## Recap
 
 - Guardrails are layers: screen input and output with Model Armor, protect

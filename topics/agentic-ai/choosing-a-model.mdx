@@ -39,6 +39,14 @@ videos:
       - at: "2:37"
         label: "Container serving"
 flashcards:
+  - id: batch-inference-fit
+    objective: match-requirement
+    front: When does batch inference fit, and what does it buy?
+    back: "When no one waits for each answer, such as classifying or summarising a large backlog. A batch job reads requests from Cloud Storage or BigQuery, runs asynchronously with a 24-hour turnaround target, and costs 50% less than real-time inference. Pair it with the smallest model that is accurate enough."
+  - id: managed-compliance-controls
+    objective: match-requirement
+    front: Which controls let managed Gemini meet strict compliance without self-hosting?
+    back: "Customer-managed encryption keys (CMEK), data residency at rest and VPC Service Controls (for generally available models, not Preview ones), plus private access through Private Service Connect instead of the public internet. Self-deploy an open model in your own VPC only when the model must run on infrastructure you operate."
   - id: three-axes
     objective: model-axes
     front: "What are the three separate decisions in choosing a model?"
@@ -208,6 +216,29 @@ Two rows deserve a closer look:
   steady and high enough to keep it busy, so compare the real numbers before
   moving off a managed model.
 
+Two more requirements often decide the serving option, and both have a
+managed answer before you reach for self-deployment:
+
+- **No one waits for the answer.** Classifying, tagging or summarising a large
+  backlog (millions of reviews or posts, a document archive) does not need a
+  live endpoint. **Batch inference** takes a whole file of requests from Cloud
+  Storage or BigQuery, runs them asynchronously with a 24-hour turnaround
+  target, and costs 50% less than real-time calls. Pair it with the smallest
+  model that holds accuracy on the task, tuned on your labels if needed, rather
+  than a large model behind an always-on endpoint.
+- **Strict compliance (regulated data, sovereignty).** Managed Gemini on Agent
+  Platform supports **customer-managed encryption keys (CMEK)**, data residency
+  at rest and **VPC Service Controls** for generally available models, and you
+  can reach it privately through **Private Service Connect** instead of the
+  public internet. That often satisfies "no public endpoints, our keys, our
+  perimeter" without hosting anything. When the rule is stronger, that the
+  model must run on infrastructure you operate (an air-gapped VPC, for
+  example), self-deploy an open model such as Gemma on GKE, served with a
+  server such as vLLM, inside a private network. Preview models don't carry
+  these controls, so check the security-controls table for the exact model.
+
+<Callout type="tip">**Exam tip.** Read the requirement words. *Not real time, very high volume, lowest cost*: a small (often tuned) model with **batch inference**. *Steady, high, regulated volume* versus *bursty, advanced work*: self-deploy an open model for the first, call the managed API for the second, and route between them. *Regulated data, no public endpoints, own keys*: managed Gemini with **CMEK + Private Service Connect (+ VPC Service Controls)**, or an open model in your own private VPC. API keys, client-side obfuscation and public webhooks never meet a compliance requirement.</Callout>
+
 So the default is simple: **start with a managed model, and move to a
 self-deployed one only for a stated need**, such as a need to run it on
 infrastructure you operate, holding its weights or a measured cost saving.
@@ -240,6 +271,10 @@ carefully as the rest of the agent.
 <Callout type="note">There is no official Google rule for when to pick a small model over a large one. Treat it as engineering judgement: state the requirement, choose, and confirm with an evaluation on your own tasks.</Callout>
 
 ## Sources
+
+- Google Cloud, [Batch inference with Gemini](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/batch-prediction-gemini) (retrieved 2026-12-08: asynchronous, high-throughput inference for requests that don't need an immediate response; a 50% discount compared to real-time inference; input from BigQuery or Cloud Storage; 24 hours turnaround time; suited to classification and sentiment analysis at scale; not supported for tuned Gemini 3 and later models).
+- Google Cloud, [Security controls for models in the Gemini platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls) (retrieved 2026-12-08: data residency at rest, CMEK, VPC Service Controls and Access Transparency listed per model and feature; security controls are not supported for preview models).
+- Google Cloud, [Use Private Service Connect to access Agent Platform from on-premises](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vertex-psc-gen-ai) (private access to generative AI on Agent Platform through a Private Service Connect endpoint).
 
 - Google Cloud, Professional Agentic Architect exam guide, services.google.com/fh/files/misc/professional_agentic_architect_exam_guide_english.pdf (section 3.1, the bullet on selecting and configuring the language model; LLM vs SLM, self-hosted vs SaaS, open-source vs proprietary, weighed on cost, security and architecture).
 - Google Cloud, Agent Platform documentation, "Choose a serving option for open models", docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/choose-serving-option (open models served as MaaS or self-deployed).

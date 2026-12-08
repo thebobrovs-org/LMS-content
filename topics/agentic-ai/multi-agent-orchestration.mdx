@@ -375,6 +375,8 @@ the loop has already spent its budget.
 
 <Callout type="note">ADK's workflow APIs changed in 2.0: graph workflows replaced the template agents in Python, and some details, such as using a Workflow as an LlmAgent's sub-agent, are still settling. The patterns in this lesson hold whichever API you use.</Callout>
 
+<Callout type="tip">**Exam tip.** Draft, critique, refine until approved: an ADK **LoopAgent** around the critic and refiner, with **max_iterations** as the cap and an exit signal (`exit_loop` or escalate) the critic calls on approval.</Callout>
+
 ## Sources
 
 - Google, Agent Development Kit documentation, "Workflow agents", github.com/google/adk-docs/blob/main/docs/agents/workflow-agents/index.md (template workflows deprecated in favour of graph-based and dynamic workflows; deterministic execution without consulting a model).

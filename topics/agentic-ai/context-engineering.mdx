@@ -43,6 +43,10 @@ videos:
       - at: "21:20"
         label: "Memory Bank demo"
 flashcards:
+  - id: tool-retrieval
+    objective: reduce-context
+    front: An agent needs a catalogue of dozens of tools, but declaring all of them makes it slow and error-prone. How do you keep them all available?
+    back: "Retrieve tools per request: index the tool descriptions, search the index with the user's message, and bind only the top few matches before the model reasons. In ADK, a custom toolset's get_tools (or a context-aware tool_filter) returns the tools for the current context."
   - id: context-components
     objective: context-budget
     front: What goes into an agent's context on each model call?
@@ -240,6 +244,20 @@ With the other server filtered the same way, the agent sees 8 tools instead of
 40, and the declarations drop to about 2,000 tokens. A model with a larger
 context window does not help here: it fits all 40 declarations, and all 40
 choices are still in front of the model.
+
+**Retrieve tools per turn.** When the agent genuinely needs a large catalogue of
+tools and no fixed split fits, keep all of them available but bind
+only the few that matter for each request. Index the tool names and
+descriptions (embeddings in a vector index work well), search that index with
+the user's message, and give the model the top few matches before the
+reasoning loop starts. In ADK, a custom toolset does this: a toolset's
+`get_tools` receives the current context and returns the tools to expose,
+and a `tool_filter` can be a function of that context instead of a fixed list.
+ADK lists a toolset's tools once per invocation, so the choice is made per
+request. The cost is a retrieval step that must be evaluated like any other:
+if the right tool isn't retrieved, the model can't call it.
+
+<Callout type="tip">**Exam tip.** Too many tool declarations show up as wrong tool choices, wrong schemas, high latency and token cost. The fix is always to put **fewer declarations in front of the model**: filter the toolset, split tools across sub-agents, or retrieve the relevant few per request from an index. A bigger context window, a higher temperature or merging schemas into one long description makes it worse, not better.</Callout>
 
 ### History: compact it
 
@@ -545,6 +563,7 @@ and why does session state fix one of its causes but not the other?
 - Google, Agent Development Kit documentation, "Compress agent context for performance", github.com/google/adk-docs/blob/main/docs/context/compaction.md (EventsCompactionConfig on the App; token-based compaction with token_threshold and event_retention_size; sliding window with compaction_interval and overlap_size; pass the App to the Runner).
 - Google, Agent Development Kit documentation, "Context caching with Gemini", github.com/google/adk-docs/blob/main/docs/context/caching.md (ContextCacheConfig on the App with min_tokens, ttl_seconds and cache_intervals; experimental).
 - Google, Agent Development Kit documentation, "MCP tools", github.com/google/adk-docs/blob/main/docs/tools-custom/mcp-tools/index.md (tool_filter on McpToolset; always supply tool_filter to expose only necessary actions).
+- Google, adk-python 2.16.0, [src/google/adk/tools/base_toolset.py](https://github.com/google/adk-python/blob/main/src/google/adk/tools/base_toolset.py) (read 2026-12-08: `get_tools(readonly_context)` returns the tools based on the provided context; `tool_filter` accepts a `ToolPredicate` that decides per tool from the current context, or a list of names; tools are listed once per invocation and reused).
 - Google, Agent Development Kit documentation, "Memory", github.com/google/adk-docs/blob/main/docs/sessions/memory.md (preload_memory and load_memory; load_memory retrieves memory when the agent decides it would help).
 - Google, Agent Development Kit, adk-python source, src/google/adk/tools/preload_memory_tool.py (process_llm_request runs on each model request, searching memory with the turn's user message) and src/google/adk/flows/llm_flows/prompt/_instructions_utils.py (a missing state key raises an error unless the placeholder ends in ?).
 - Google, Agent Development Kit documentation, "Why evaluate agents", github.com/google/adk-docs/blob/main/docs/evaluate/index.md (evalset structure; tool_trajectory_avg_score default 1.0 and response_match_score default 0.8; the adk eval command).

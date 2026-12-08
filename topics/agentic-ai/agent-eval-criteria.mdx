@@ -737,6 +737,8 @@ while the judged checks run where their cost and variance are worth it.
   explanation="Only a pre-deployment gate stops a failing candidate: the evalset runs with thresholds for the tool-execution criteria, and a miss fails the pipeline before deploy. Online monitors and trace reviews see the candidate only after users do, and a safety metric does not check tool execution."
 />
 
+<Callout type="tip">**Exam tip: match the metric to the failure.** Wrong tool or wrong order, with known good paths: **trajectory metrics** (exact, in-order or any-order match) against reference trajectories. Many valid tool paths and no reference: a reference-free **tool-use quality** rubric. Many valid answers: **rubric-based** response quality, not `response_match_score` against one reference. Plausible answers that skip retrieval: **groundedness** (response against context) next to trajectory metrics, to separate retrieval failures from generation failures. Retrieval quality itself: **precision and recall of the retrieved documents** against ground truth, never BLEU, ROUGE or cosine similarity to a reference answer. Gate every change in CI/CD with the Gen AI evaluation service over a golden dataset, and log runs to Experiments to compare them.</Callout>
+
 ## Recap
 
 - By default, a call matches only with the same name and arguments. EXACT allows nothing
