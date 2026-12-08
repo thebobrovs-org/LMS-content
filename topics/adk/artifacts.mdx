@@ -54,7 +54,7 @@ quiz:
     answer: 1
     explanation: "A plain artifact name belongs to one session, so a new session cannot see it. A user: prefix on the filename scopes the artifact to the app and user, across all their sessions, the same idea as user: state. Both tools must use the prefixed name: load_artifact(\"specs.pdf\") looks only in the session's namespace, even when user:specs.pdf exists. The version is not the problem, and state is the wrong place for file bytes."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## Files don't belong in state
@@ -285,7 +285,7 @@ service; the tools don't change.
 |---|---|---|
 | Notebook, tests | `InMemoryArtifactService()` | Lost on restart. |
 | `adk web` and `adk run` on your machine | per-agent files under `helpdesk/.adk/artifacts` (the CLI default) | Choose another with `--artifact_service_uri`: `memory://`, `file:///path` or `gs://bucket`. |
-| One machine you run | `FileArtifactService(root_dir="./artifacts")` | Files on local disk. |
+| One machine you run | `FileArtifactService(root_dir="./artifacts")`, from `google.adk.artifacts` | Files on local disk. |
 | Google Cloud | `GcsArtifactService(bucket_name="your-bucket")` | Each version is one Cloud Storage object; needs a bucket, credentials with access to it and `pip install "google-adk[gcp]"`. |
 
 ```python

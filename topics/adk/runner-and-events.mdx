@@ -79,7 +79,7 @@ quiz:
     answer: 1
     explanation: "A state change is only guaranteed once the event that carries it has been yielded and processed by the Runner. Code later in the same invocation could read the uncommitted value (a dirty read), but if the invocation fails first, the change never reaches the session service. Nothing replays a failed turn's state on the next message."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## One question, one turn, many events
@@ -129,7 +129,29 @@ session = await session_service.create_session(app_name="helpdesk_app", user_id=
 ```
 
 The session service is async, like the rest of ADK's runtime. In a notebook you
-can `await` at the top level; in a script, wrap the code in `asyncio.run`.
+can `await` at the top level, as this lesson's snippets do. A `.py` file can't:
+put the steps inside one `async def` and run it with `asyncio.run`, like this:
+
+```python title="run_helpdesk.py"
+import asyncio
+from dotenv import load_dotenv
+load_dotenv("helpdesk/.env")
+
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.genai import types
+from helpdesk.agent import root_agent
+
+async def main():
+    session_service = InMemorySessionService()
+    runner = Runner(app_name="helpdesk_app", agent=root_agent, session_service=session_service)
+    session = await session_service.create_session(app_name="helpdesk_app", user_id="u_1")
+    message = types.Content(role="user", parts=[types.Part(text="What's the status of T-1042?")])
+    async for event in runner.run_async(user_id="u_1", session_id=session.id, new_message=message):
+        ...  # the loop from the next step goes here
+
+asyncio.run(main())
+```
 
 </Step>
 <Step id="send-a-message" title="Send one message and print every event" objective="read-events">
@@ -256,7 +278,8 @@ value is guaranteed.
 
 **One question, one event stream** shows that hand-off for the same helpdesk
 turn, one event at a time. It starts with streaming on
-(`RunConfig(streaming_mode=StreamingMode.SSE)`), so the model's reply also
+(`RunConfig(streaming_mode=StreamingMode.SSE)`, both imported from
+`google.adk.agents.run_config` and passed to `run_async` as `run_config=`), so the model's reply also
 arrives as partial chunks. Answer its question first, then press **Next event**
 and watch three things: where `last_ticket` sits right after the tool runs, what
 the Runner does with each partial chunk, and which row in your code's list is
@@ -320,8 +343,40 @@ final? That is the row a chat front end shows as the answer.
 
 <Callout type="note">ADK 2.0 runs every agent as a node of its workflow runtime, so each event also carries a `node_info` field (for the helpdesk, a path like `helpdesk@1`). It becomes useful in chapter 6, when one turn runs several nodes.</Callout>
 
+## Live: voice and video in both directions
+
+Everything in this lesson is one request and one stream of events back, even
+with SSE streaming on. ADK also runs agents live: a two-way connection where the
+user speaks, listens and interrupts while the agent answers, with audio, video
+or text in and speech or text out, on the Gemini Live API. The agent, its tools
+and the session service are the same; the Runner method and the input are not:
+
+```python
+from google.adk.agents.live_request_queue import LiveRequestQueue
+from google.adk.agents.run_config import RunConfig, StreamingMode
+from google.genai import types
+
+queue = LiveRequestQueue()
+run_config = RunConfig(streaming_mode=StreamingMode.BIDI, response_modalities=["AUDIO"])
+
+# The user's side: text with send_content, audio or video chunks with send_realtime.
+queue.send_content(types.Content(role="user", parts=[types.Part(text="Is T-1042 still open?")]))
+
+async for event in runner.run_live(user_id="u_1", session_id=session.id,
+                                   live_request_queue=queue, run_config=run_config):
+    ...  # audio chunks, transcriptions, tool calls: the same Event type
+```
+
+`run_live` is marked experimental in ADK 2.16.0, it needs a model that supports
+the Live API, and a real client streams microphone audio from a browser over a
+WebSocket. `adk web` can talk to a live agent too. This path doesn't build a
+voice agent; the ADK documentation's [Live and voice agents](https://adk.dev/live/)
+section walks through one, from the quickstart to sessions, interruptions and
+deployment.
+
 ## Sources
 
+- Google, Agent Development Kit documentation, [Live and voice agents](https://adk.dev/live/) (retrieved 2026-12-08: two-way live agents on the Gemini Live API, `run_live()`, the Python streaming quickstart with `adk web`); `Runner.run_live` and `LiveRequestQueue` read in the google-adk 2.16.0 source, where `run_live` is marked experimental.
 - Google, Agent Development Kit documentation, [Runtime event loop](https://adk.dev/runtime/event-loop/) (retrieved 2026-12-06: the Runner's role, yield, pause and resume, state commitment timing, dirty reads, partial events skip action processing).
 - Google, Agent Development Kit documentation, [Events](https://adk.dev/events/) (retrieved 2026-12-06: event structure, `actions.state_delta`, the rules for `is_final_response()`).
 - Google, Agent Development Kit documentation, [ADK 2.0](https://adk.dev/2.0/) (retrieved 2026-12-06: the workflow runtime; events gain `node_info` and `output`).

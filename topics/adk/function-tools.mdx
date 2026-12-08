@@ -73,7 +73,7 @@ quiz:
     answer: 2
     explanation: "In ADK 2 the agent is a workflow node, and the retry policy reruns the node in full. Each failed attempt yields the function call and an error event; the next attempt calls the model again, which requests the tool again. The third attempt's tool call succeeds and the model answers, so four model calls in all. That is why the retry list should name only transient errors, and why a tool that changes data must be safe to call twice."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## The model only sees the declaration
@@ -293,7 +293,9 @@ it the agent uses Gemini as in chapter 2.
 
 Run it from Python with a small helper that prints each event, as in
 [How ADK runs an agent](/topics/adk/runner-and-events/). In a notebook you can
-`await` at the top level; in a script, wrap the calls in `asyncio.run`.
+`await` at the top level; in a script, put the calls in an `async def main()`
+and end with `asyncio.run(main())`, like that lesson's `run_helpdesk.py`. The
+same holds for every bare `await` snippet in this path.
 
 ```python
 from dotenv import load_dotenv

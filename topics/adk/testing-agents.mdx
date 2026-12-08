@@ -99,7 +99,7 @@ quiz:
     answer: 1
     explanation: "The test calls the real model, so it depends on a key, costs money and varies between runs. Cloning the agent with a stubbed model keeps its tools and callbacks and makes the run deterministic and free. A key would make it an eval, skipping it hides the wiring it checks, and recording is how you make a baseline, not a test."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## Most of an agent is code
@@ -129,6 +129,65 @@ simpler form than your own project so that the tests stay short.
 returns a ticket's status and records it as `user:last_ticket`, two tickets
 (T-1042 open, T-1043 closed), and a `reset_password(username)` without the
 `ticket_id` argument that [Callbacks](/topics/adk/callbacks/) added.
+
+Here is that file, the same one the chapter's first lesson debugged, so you can
+follow along outside the notebook:
+
+```python title="helpdesk/tools.py"
+from google.adk.tools.tool_context import ToolContext
+
+TICKETS = {
+    "T-1042": {"status": "open", "summary": "VPN drops every hour", "reporter": "u_1"},
+    "T-1043": {"status": "closed", "summary": "Printer driver reinstalled", "reporter": "u_2"},
+}
+
+def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
+    """Returns the status and summary of one helpdesk ticket.
+
+    Args:
+        ticket_id: The ticket id, for example "T-1042".
+    """
+    ticket_id = ticket_id.strip().upper()
+    if ticket_id not in TICKETS:
+        return {"status": "not_found", "error_message": f"No ticket {ticket_id}."}
+    tool_context.state["user:last_ticket"] = ticket_id
+    t = TICKETS[ticket_id]
+    return {"status": "success", "ticket_id": ticket_id,
+            "ticket_status": t["status"], "summary": t["summary"]}
+
+def reset_password(username: str) -> dict:
+    """Resets an employee's password and sends a one-time link to their phone.
+
+    Args:
+        username: The employee's username, for example "dana".
+    """
+    return {"status": "success", "message": f"Reset link sent to {username}'s phone."}
+```
+
+The agent wires the two tools to the guard below. `HELPDESK_MODEL` picks another
+model; the notebook's copy also switches to its scripted model when
+`HELPDESK_OFFLINE=1`. The tests in this lesson swap the model themselves:
+
+```python title="helpdesk/agent.py"
+import os
+from google.adk.agents import Agent
+from .tools import lookup_ticket, reset_password
+from .guards import block_reset_without_ticket
+
+root_agent = Agent(
+    name="helpdesk",
+    model=os.environ.get("HELPDESK_MODEL", "gemini-flash-latest"),
+    description="Answers employees' IT questions, looks up tickets and resets passwords.",
+    instruction="""You are the IT helpdesk for Acme's employees.
+When the user gives a ticket id (like T-1042), call lookup_ticket before answering.
+Reset a password only when the user asks and gives their username.
+Keep answers under 80 words.""",
+    tools=[lookup_ticket, reset_password],
+    before_tool_callback=block_reset_without_ticket,
+)
+```
+
+with `from . import agent` in `helpdesk/__init__.py`.
 
 The guard is a simpler version of that lesson's `require_open_ticket`. Instead
 of checking a `ticket_id` argument and its reporter, it refuses a reset unless

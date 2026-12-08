@@ -73,7 +73,7 @@ quiz:
     answer: 1
     explanation: "The decision comes from a different person in a different system, much later, so the agent should start the request, tell the user it is pending, and pick up the result whenever it arrives as a FunctionResponse, for example from the HR system's webhook: that is a long-running tool. A chat confirmation asks whoever is in the conversation, the user, which is not the manager. A callback that polls holds the run open for a day and loses everything on a restart."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## Some actions need a person
@@ -332,7 +332,10 @@ the original `reset_password` call's id one that works?
 
 Simulate a restart: build the Runner and the session service in a function, ask
 for a reset, throw both away, build them again, and approve. With
-`SqliteSessionService` the sessions live in a file:
+`SqliteSessionService` the sessions live in a file. It ships with ADK (on
+`aiosqlite`, no extra install) and is the service `sqlite://` session URIs get;
+chapter 4's `DatabaseSessionService` is the SQLAlchemy service from the `db`
+extra, for SQLite or a server database. Either one survives the restart:
 
 ```python
 from google.adk.sessions.sqlite_session_service import SqliteSessionService

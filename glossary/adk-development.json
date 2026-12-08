@@ -280,7 +280,7 @@
     "definition": "ADK's tool_call_count_v1, inference_call_count_v1, token_usage_v1 and invocation_duration_v1: reported for every eval run, always with status INFORMATIONAL, never passing or failing a case. Compare them across runs."
   },
   "adk deploy": {
-    "definition": "The ADK CLI command that packages an agent folder into a container and deploys it: `adk deploy agent_engine` to Agent Runtime, `cloud_run` to Cloud Run, `gke` to Google Kubernetes Engine, `docker` to a local container.",
+    "definition": "The ADK CLI command that packages an agent folder into a container and deploys it: adk deploy agent_engine to Agent Runtime, cloud_run to Cloud Run, gke to Google Kubernetes Engine, docker to a local container.",
     "href": "https://adk.dev/deploy/",
     "linkLabel": "ADK deployment docs"
   },
@@ -320,7 +320,7 @@
     "definition": "Input crafted to override an LLM application's instructions. In a direct injection the person using the application writes it; in an indirect one it arrives in content the application reads, such as a document or a tool result."
   },
   "model armor": {
-    "definition": "Google Cloud's service that screens prompts and responses, for example for prompt injection and jailbreaks, harmful content, malicious URLs and sensitive data, using templates of filters. ADK calls it through `ModelArmorPlugin`.",
+    "definition": "Google Cloud's service that screens prompts and responses, for example for prompt injection and jailbreaks, harmful content, malicious URLs and sensitive data, using templates of filters. ADK calls it through ModelArmorPlugin.",
     "href": "https://adk.dev/integrations/model-armor/",
     "linkLabel": "Model Armor plugin for ADK"
   },

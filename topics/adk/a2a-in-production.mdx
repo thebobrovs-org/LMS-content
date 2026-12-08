@@ -552,14 +552,17 @@ helpdesk's release pipeline, run with the evalset gate from
 This step needs a Google Cloud project with billing and the Cloud Run, Cloud
 Build, Artifact Registry and Agent Platform APIs enabled. It deploys
 procurement as a private Cloud Run service from a Dockerfile, in the shape the
-ADK Cloud Run guide gives for `gcloud run deploy`:
+ADK Cloud Run guide gives for `gcloud run deploy`. The guide starts from
+`python:3.13-slim`; this lesson uses `python:3.11-slim`, the base `adk deploy`
+generates, so every image in the path runs the same Python (any 3.11 or later
+works):
 
 ```text title="procurement/requirements.txt"
 google-adk[a2a,gcp]==2.16.0
 ```
 
 ```dockerfile title="procurement/Dockerfile"
-FROM python:3.13-slim
+FROM python:3.11-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

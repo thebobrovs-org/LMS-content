@@ -298,7 +298,7 @@
     "topic": "adk/deploying-adk-agents",
     "title": "Deploy to Agent Runtime",
     "url": "https://adk.dev/deploy/agent-runtime/",
-    "note": "The ADK reference for `adk deploy agent_engine`, the Agents CLI path, and testing a deployed agent over REST."
+    "note": "The ADK reference for adk deploy agent_engine, the Agents CLI path, and testing a deployed agent over REST."
   },
   {
     "type": "link",
@@ -340,7 +340,7 @@
     "topic": "adk/securing-adk-agents",
     "title": "Model Armor plugin for ADK",
     "url": "https://adk.dev/integrations/model-armor/",
-    "note": "Setup and configuration of `ModelArmorPlugin`: templates, blocked messages and what happens when screening fails."
+    "note": "Setup and configuration of ModelArmorPlugin: templates, blocked messages and what happens when screening fails."
   },
   {
     "type": "link",
@@ -425,5 +425,26 @@
     "title": "Agent Runtime: manage revisions and traffic",
     "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-revisions-and-traffic",
     "note": "Revisions and traffic splitting for Agent Runtime agents (Preview, v1beta1): versioned fields, manual splits, revision queries and garbage collection."
+  },
+  {
+    "type": "link",
+    "topic": "adk/local-dev-loop",
+    "title": "ADK: use the web interface",
+    "url": "https://adk.dev/runtime/web-interface/",
+    "note": "Starting adk web, managing sessions, inspecting state and events, and why the dev UI is for development only."
+  },
+  {
+    "type": "link",
+    "topic": "adk/local-dev-loop",
+    "title": "Python debugging in VS Code",
+    "url": "https://code.visualstudio.com/docs/python/debugging",
+    "note": "Launch configurations, attaching to a debugpy listener, breakpoints and the debug console."
+  },
+  {
+    "type": "link",
+    "topic": "adk/capstone-helpdesk-agent",
+    "title": "ADK: deploy your agent",
+    "url": "https://adk.dev/deploy/",
+    "note": "The deployment targets side by side: Agent Runtime, Cloud Run and GKE, and what each one manages for you."
   }
 ]
