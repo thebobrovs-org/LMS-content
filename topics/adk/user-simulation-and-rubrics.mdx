@@ -77,7 +77,7 @@ quiz:
     answer: 2
     explanation: "The rule is exact, so code can check it on the actual turns, the same way every run, with no judge. A rubric would work but adds a model's variance to a rule you can state precisely. A trajectory score needs expected turns, which a scenario doesn't have, so it is not evaluated; hallucination checks look at whether claims are grounded, not at tool order."
 status: published
-updated: "2026-12-06"
+updated: "2026-12-08"
 ---
 
 ## Real users go off-script
@@ -94,12 +94,48 @@ there is no expected turn to compare against, so these cases are judged
 differently: by <Term id="rubric">rubrics</Term>, by multi-turn criteria and by
 code that checks policy.
 
-<Figure
-  src="/media/adk-eval-criteria-sim.svg"
-  alt="A table of ADK criteria with columns for scripted and simulated cases. tool_trajectory_avg_score, response_match_score and final_response_match_v2 need a reference and work only with scripted cases; with a scenario they are not evaluated. hallucinations_v1, safety_v1, the rubric-based criteria, custom code metrics and the multi-turn criteria work with both. per_turn_user_simulator_quality_v1 needs a scenario. The efficiency metrics are reported for both and never pass or fail."
-  caption="Anything that compares against a reference needs a scripted case. Simulated cases are judged by rubrics, multi-turn criteria and code."
-  width={720}
-/>
+Which criteria can still judge a conversation that has no expected turns?
+The bench from [Evaluating agents with adk eval](/topics/adk/adk-eval/) opens
+here on a simulated user. Predict what the trajectory score does when the agent
+skips the ticket lookup, then turn on **Skip the ticket lookup** and see which
+criteria still catch it. Switch to the scripted case and back to compare.
+
+<Simulation id="eval-bench" props={{ case: "simulated" }} />
+
+Anything that compares against a reference (expected tool calls or a reference
+answer) needs a scripted case. Simulated cases are judged by rubrics,
+multi-turn criteria and code, and the efficiency counts are reported for both.
+A criterion with nothing to compare is skipped, not failed, which is why a
+simulated case needs criteria of its own.
+
+## Scripted or simulated: which criteria run, and which case to write
+
+| Criteria | Need | Scripted case | Simulated case |
+|---|---|---|---|
+| `tool_trajectory_avg_score`, `tool_parameter_match` | Expected tool calls | Judges | Not evaluated |
+| `response_match_score`, `final_response_match_v2`, `response_evaluation_score` | A reference answer | Judges | Not evaluated |
+| `rubric_based_final_response_quality_v1`, `rubric_based_tool_use_quality_v1` | Rubrics and a judge model | Judges | Judges |
+| `hallucinations_v1`, `safety_v1` | A judge model, or Vertex AI evaluation | Judges | Judges |
+| A custom metric | Your function | Judges | Judges |
+| `multi_turn_task_success_v1` and the other multi-turn criteria | Vertex AI evaluation, or rubrics and a judge | Judges | Judges |
+| `per_turn_user_simulator_quality_v1` | A scenario | Not evaluated | Judges |
+| `tool_call_count_v1` and the other efficiency metrics | Nothing | Reported | Reported |
+
+The rule behind the table: a simulated conversation is new every run, so there
+is nothing written down to compare it with.
+
+**Write a scripted case when** the right answer is known in advance: an exact
+tool path, a fixed reply, a regression you fixed and want to keep fixed. It is
+cheap and repeatable, which makes it the CI gate.
+
+**Write a simulated case when** the risk is in how users behave: they answer
+out of order, change their mind or give too little. You state the goal and the
+manner, and judge the result by rubrics, code and the multi-turn criteria. It
+costs model calls on every run and varies between runs, so run each case more
+than once and read the trend.
+
+Most suites need both: scripted cases for the paths you can spell out, and a
+few simulated users for the ones you can't.
 
 ## Simulate three users and judge them
 
@@ -419,6 +455,7 @@ plays the user and the rubric criteria run too.
 
 ## Sources
 
+- Google, Agent Development Kit, [adk-python source: `evaluation/`](https://github.com/google/adk-python/tree/main/src/google/adk/evaluation) (read at version 2.16.0 on 2026-12-08: the 19 prebuilt metrics in `PrebuiltMetrics` and their descriptions in `metric_info_providers.py`; which evaluators require expected invocations; a metric that raises reported as `NOT_EVALUATED` by `local_eval_service.py`; `response_match_score` as ROUGE-1 with stemming in `final_response_match_v1.py`).
 - Google, Agent Development Kit documentation, [User simulation](https://adk.dev/evaluate/user-sim/) (retrieved 2026-12-06: `ConversationScenario`, pre-built and custom personas, `violation_rubrics`, `adk eval_set add_eval_case`, `user_simulator_config`).
 - Google, Agent Development Kit documentation, [Evaluation criteria](https://adk.dev/evaluate/criteria/) (retrieved 2026-12-06: which criteria support user simulation, rubric-based and multi-turn criteria, `per_turn_user_simulator_quality_v1`, efficiency criteria as informational and always on).
 - Google, Agent Development Kit documentation, [Custom metrics](https://adk.dev/evaluate/custom_metrics/) (retrieved 2026-12-06: the function signature and `custom_metrics` config).

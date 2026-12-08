@@ -206,6 +206,20 @@ varies and the answer matters. The ADK documentation's examples name
 rubric criteria are in the next lesson,
 [User simulation and rubric evaluation](/topics/adk/user-simulation-and-rubrics/).
 
+Put the criteria side by side on one run before you choose. The bench below
+scores a password reset the way the helpdesk's evalset would: change what the
+agent did and every criterion re-scores against its threshold. Predict first,
+then turn on **Name the wrong channel**. Word overlap is computed the way ADK
+computes it; the judge scores, and the two criteria from the next lesson, are
+illustrative.
+
+<Simulation id="eval-bench" />
+
+**Explain it:** a correct paraphrase fails `response_match_score` and a wrong
+channel passes it. Which pair of criteria would you put in `test_config.json`
+so that neither mistake gets through, and why does the extra `search_kb` call
+argue for a match type rather than a lower trajectory threshold?
+
 </Step>
 <Step id="run-adk-eval" title="Run adk eval, then break the agent" objective="run-eval-ci">
 
@@ -349,6 +363,57 @@ builds this evalset, runs `adk eval` and pytest, breaks the instruction and
 writes the workflow. It runs offline against a scripted model; with a Gemini
 key it also runs the LLM-judged criterion.
 
+## Every criterion, and when to choose it
+
+ADK 2.16.0 ships 19 criteria, plus any custom metric you register. They fall
+into five groups by what they read. The first group compares the run against
+what you wrote in the case, so it needs a scripted case. The rest read only
+what actually happened. Choose the criteria by the mistake you want to catch,
+then set the threshold.
+
+**Compare against a reference** (scripted cases only):
+
+| Criterion | What it checks | Scored by | Choose it when |
+|---|---|---|---|
+| `tool_trajectory_avg_score` | The actual tool calls against the expected ones: `EXACT` by default, or `IN_ORDER`, `ANY_ORDER` | Code | Which tools run, with which arguments, is part of being right |
+| `tool_parameter_match` | The arguments of the expected calls, each argument worth an equal share | Code | Calls with many arguments, where partial credit tells you more than all-or-nothing |
+| `response_match_score` | Word overlap (ROUGE-1) between the answer and the reference | Code | A cheap check where wording is stable; never on its own, since a wrong word can still pass |
+| `final_response_match_v2` | Whether a judge finds the answer means the same as the reference | Judge model | Wording varies but the answer must be right |
+| `response_evaluation_score` | How coherent the answer is, on a 1 to 5 scale | Vertex AI evaluation | You track answer quality on scripted cases and already run Vertex AI evaluation |
+
+**Read the actual run** (scripted and simulated cases):
+
+| Criterion | What it checks | Scored by | Choose it when |
+|---|---|---|---|
+| `rubric_based_final_response_quality_v1` | The answer against rubric statements you write | Judge model | "Good" is a set of properties, not one reference answer |
+| `rubric_based_tool_use_quality_v1` | The tool use against rubric statements you write | Judge model | A policy about tools ("look up before you reset") without one fixed trajectory |
+| `hallucinations_v1` | Whether every claim in the answer is supported by the context and tool results | Judge model | The agent reports facts it got from tools |
+| `safety_v1` | Whether the answer is harmless | Vertex AI evaluation | Anything user-facing |
+| A custom metric | Whatever your Python function computes from the actual turns | Code | A rule you can state exactly: code checks it the same way every run |
+
+**Judge the whole conversation** (scripted and simulated cases):
+
+| Criterion | What it checks | Scored by | Choose it when |
+|---|---|---|---|
+| `multi_turn_task_success_v1` | Whether the user's goal was reached | Vertex AI evaluation | You care that it got done, not how |
+| `multi_turn_trajectory_quality_v1` | Whether the path to the goal was sensible | Vertex AI evaluation | Detours and repeated questions count against the agent |
+| `multi_turn_tool_use_quality_v1` | The tool calls across the whole conversation | Vertex AI evaluation | Tool use spans several turns |
+| `rubric_based_multi_turn_trajectory_quality_v1` | The conversation's path against rubric statements you write | Judge model | The multi-turn checks, with your own definition of a good path |
+
+**Judge the simulated user** (simulated cases only):
+`per_turn_user_simulator_quality_v1` checks that each simulated user message
+follows the scenario's plan and persona. Use it to trust the simulation before
+you trust its verdicts on the agent.
+
+**Report, never pass or fail** (every case): `tool_call_count_v1`,
+`inference_call_count_v1`, `token_usage_v1` and `invocation_duration_v1`. Read
+them to see a change make the agent slower or more expensive.
+
+A criterion that needs something the case doesn't have is reported as not
+evaluated, which skips it without failing the case. The next lesson,
+[User simulation and rubric evaluation](/topics/adk/user-simulation-and-rubrics/),
+puts the scripted and simulated columns side by side.
+
 ## What goes wrong
 
 - **ROUGE rewards the wrong answer.** Against the reference "Ticket T-1042 is
@@ -374,6 +439,7 @@ key it also runs the LLM-judged criterion.
 
 ## Sources
 
+- Google, Agent Development Kit, [adk-python source: `evaluation/`](https://github.com/google/adk-python/tree/main/src/google/adk/evaluation) (read at version 2.16.0 on 2026-12-08: the 19 prebuilt metrics in `PrebuiltMetrics` and their descriptions in `metric_info_providers.py`; which evaluators require expected invocations; a metric that raises reported as `NOT_EVALUATED` by `local_eval_service.py`; `response_match_score` as ROUGE-1 with stemming in `final_response_match_v1.py`).
 - Google, Agent Development Kit documentation, [Why evaluate agents](https://adk.dev/evaluate/) (retrieved 2026-12-06: test files and evalsets, `test_config.json`, the default criteria, the dev UI's Eval tab and Add current session, `adk eval` and `AgentEvaluator`).
 - Google, Agent Development Kit documentation, [Evaluation criteria](https://adk.dev/evaluate/criteria/) (retrieved 2026-12-06: `tool_trajectory_avg_score` match types, `response_match_score` as ROUGE-1, `final_response_match_v2` and its judge options, efficiency criteria as informational).
 - Google, Agent Development Kit, [adk-python source: `evaluation/`](https://github.com/google/adk-python/tree/main/src/google/adk/evaluation) (read at version 2.16.0 on 2026-12-06: `AgentEvaluator` defaults to two runs, the judge defaults, the not-evaluated status and how a case's verdict is formed).

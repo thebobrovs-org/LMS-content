@@ -113,6 +113,10 @@
     "enterprise-data-flow": [
       "agentic-ai/enterprise-data-gemini-enterprise"
     ],
+    "eval-bench": [
+      "adk/adk-eval",
+      "adk/user-simulation-and-rubrics"
+    ],
     "eval-case-explorer": [
       "adk/user-simulation-and-rubrics",
       "agentic-ai/agent-eval-datasets"

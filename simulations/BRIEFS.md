@@ -62,6 +62,7 @@ Update your row in your own PR. Statuses: `open` → `concept` → `building` �
 | ADK-F21 | What adk deploy builds (`adk-deploy-pipeline-flow`) | adk/deploying-adk-agents | review | claude | |
 | ADK-F22 | One turn as a span tree (`adk-span-tree-flow`) | adk/tracing-adk-agents | review | claude | |
 | ADK-F23 | An injection meets the controls (`injection-controls-flow`) | adk/securing-adk-agents | review | claude | |
+| ADK-S1 | The eval bench: change the run, watch the judges (`eval-bench`) | adk/adk-eval, adk/user-simulation-and-rubrics | preview | claude | |
 | ADK-F24 | The capstone's replacement flow (`capstone-replacement-flow`) | adk/capstone-helpdesk-agent | review | claude | |
 
 B02 to B04 have approved concepts (Claude's concept note, 17 Nov 2026). B05 to B14 come from

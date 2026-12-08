@@ -39,6 +39,7 @@ export const FIT = [
   "cx-instruction-vs-flow",
   "gateway-registry-flow",
   "eval-case-explorer",
+  "eval-bench",
   "guardrail-layers-flow",
   "hybrid-agent-flow",
   "model-requirement-picker",
