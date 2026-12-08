@@ -71,7 +71,7 @@ quiz:
     answer: 1
     explanation: "load_skill records the activation, the skill's name, under the agent's activated-skill key. The body travels as the tool's function response, so it lives in the history, not in state or the instruction. Reference files reach the model only through load_skill_resource, and nothing of it carries over to another session."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## Procedures that only some conversations need
@@ -238,7 +238,8 @@ use skills and these tools:
 - `list_skills`: the names and descriptions. Offered in the default mode,
   `SkillDiscoveryMode.LAZY`. With `discovery_mode=SkillDiscoveryMode.EAGER` it
   is dropped and the list goes into the instruction instead, which saves a
-  model call when the catalog is small and stable.
+  model call when the catalog is small and stable. Import it with
+  `from google.adk.tools.skill_toolset import SkillDiscoveryMode`.
 - `load_skill(skill_name)`: returns the body of `SKILL.md`.
 - `load_skill_resource(skill_name, file_path)`: returns a file from
   `references/`, `assets/` or `scripts/`.

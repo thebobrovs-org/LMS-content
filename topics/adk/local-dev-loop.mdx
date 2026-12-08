@@ -54,7 +54,7 @@ flashcards:
   - id: trajectory-blind-spot
     objective: lock-in-eval
     front: A before-tool callback starts blocking a tool call by mistake. Which eval metric notices, and which does not?
-    back: "The tool trajectory score does not: it compares the tool calls the model asked for, and the model still asks for the same call with the same arguments. The response match does, because the final answer changes (in the lesson's run it dropped to 0.14 on that turn). Keep a response or rubric metric on cases where a guard decides the outcome."
+    back: "The tool trajectory score does not: it compares the tool calls the model asked for, and the model still asks for the same call with the same arguments. The response match does, because the final answer changes (in the lesson's run it dropped to 0.13 on that turn). Keep a response or rubric metric on cases where a guard decides the outcome."
 quiz:
   - id: guard-or-tool
     objective: inspect-run
@@ -95,7 +95,7 @@ quiz:
       - "The case saved the buggy run, so it can never pass"
       - "The model asked for the same calls; the answer changed"
     answer: 3
-    explanation: "The trajectory score compares the tool calls the model asked for with the expected ones, and the model still asked for lookup_ticket(\"T-1042\") and reset_password(\"dana\"). The guard blocked the second call after that. The response match caught it: the expected answer was \"Reset link sent to dana.\" and the actual one was the refusal, so that turn scored 0.14 and the average fell to 0.57, under 0.70."
+    explanation: "The trajectory score compares the tool calls the model asked for with the expected ones, and the model still asked for lookup_ticket(\"T-1042\") and reset_password(\"dana\"). The guard blocked the second call after that. The response match caught it: the expected answer was \"Reset link sent to dana's phone.\" and the actual one was the refusal, so that turn scored 0.13 and the average fell to 0.56, under 0.70."
   - id: save-when
     objective: lock-in-eval
     question: "When do you click From Current Session to save the reset conversation as an eval case?"
@@ -115,10 +115,11 @@ updated: "2026-12-08"
 Most of the time you spend building an agent is spent in one loop: something
 goes wrong in a conversation, you find out where, you fix the code, and you make
 sure it stays fixed. <Term>adk web</Term> covers the whole loop on your laptop.
-You have used parts of it already: the events in
-[How ADK runs an agent](/topics/adk/runner-and-events/), the Eval tab in
-[Evaluating agents with adk eval](/topics/adk/adk-eval/). This lesson runs the loop end
-to end on one real bug, with a debugger in the middle:
+You met its events view in
+[How ADK runs an agent](/topics/adk/runner-and-events/). This lesson runs the
+whole loop on one real bug, with a debugger in the middle, and ends where the
+rest of the chapter picks up: unit tests, then evals.
+
 
 1. **Reproduce** the bug in the chat.
 2. **Inspect** the events, the state and the trace until one step looks wrong.
@@ -141,32 +142,43 @@ ADK with its eval extra, as in the earlier chapters:
 pip install "google-adk[eval]==2.16.0"
 ```
 
-The tools are the two you know, cut down:
+The tools are the chapter's `helpdesk/tools.py`, the same file
+[Testing agents without a model](/topics/adk/testing-agents/) tests later in the
+chapter:
 
 ```python title="helpdesk/tools.py"
 from google.adk.tools.tool_context import ToolContext
 
 TICKETS = {
-    "T-1042": {"status": "open", "summary": "VPN drops every hour", "reporter": "dana"},
-    "T-1043": {"status": "closed", "summary": "Printer offline", "reporter": "lee"},
+    "T-1042": {"status": "open", "summary": "VPN drops every hour", "reporter": "u_1"},
+    "T-1043": {"status": "closed", "summary": "Printer driver reinstalled", "reporter": "u_2"},
 }
 
 def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
-    """Looks up a helpdesk ticket by its id, such as T-1042, and returns its status and summary."""
-    ticket = TICKETS.get(ticket_id.strip().upper())
-    if ticket is None:
-        return {"status": "error", "error_message": f"No ticket {ticket_id}."}
-    tool_context.state["user:last_ticket"] = ticket_id.strip().upper()
-    return {"status": "success", "ticket": ticket}
+    """Returns the status and summary of one helpdesk ticket.
+
+    Args:
+        ticket_id: The ticket id, for example "T-1042".
+    """
+    ticket_id = ticket_id.strip().upper()
+    if ticket_id not in TICKETS:
+        return {"status": "not_found", "error_message": f"No ticket {ticket_id}."}
+    tool_context.state["user:last_ticket"] = ticket_id
+    t = TICKETS[ticket_id]
+    return {"status": "success", "ticket_id": ticket_id,
+            "ticket_status": t["status"], "summary": t["summary"]}
 
 def reset_password(username: str) -> dict:
-    """Sends a password reset link to the user. Look up their open ticket first."""
-    return {"status": "success", "message": f"Reset link sent to {username}."}
+    """Resets an employee's password and sends a one-time link to their phone.
+
+    Args:
+        username: The employee's username, for example "dana".
+    """
+    return {"status": "success", "message": f"Reset link sent to {username}'s phone."}
 ```
 
-The guard is the before-tool callback from
-[Testing agents without a model](/topics/adk/testing-agents/), with one key
-typed wrong. That is the bug you are about to find, so don't fix it yet:
+The guard is the chapter's before-tool callback, the one the next lesson
+unit-tests, with one key typed wrong. That is the bug you are about to find, so don't fix it yet:
 
 ```python title="helpdesk/guards.py"
 from typing import Any
@@ -252,7 +264,7 @@ Dana's ticket is open and the agent has just looked it up:
 
 <Figure
   src="/media/adk-web-debug-events.png"
-  alt="The adk web dev UI after the two messages. On the right, the Events list numbers each step: #1 the user's question, #2 the call lookup_ticket(T-1042), #3 its result with a State: user:last_ticket chip, #4 the answer that the ticket is open, #5 the reset request, #6 the call reset_password(dana), #7 its result, #8 the answer 'Open a ticket before I can reset a password.' On the left, the State tab shows user:last_ticket: T-1042."
+  alt="The adk web dev UI after the two messages. On the right, the Events list numbers each step: #1 the user's question, #2 the call lookup_ticket(T-1042), #3 its result with a State: user:last_ticket chip, #4 the answer that ticket T-1042 is open, #5 the reset request, #6 the call reset_password(dana), #7 its result, #8 the answer 'Open a ticket before I can reset a password.' On the left, the State tab shows user:last_ticket: T-1042."
   caption="The bug, reproduced. The model did call reset_password (#6), the state holds the ticket, and the answer is still a refusal."
   width={720}
 />
@@ -359,7 +371,7 @@ Change the line in `guards.py` and save:
 With `--reload_agents` the terminal logs
 `Change detected in agents directory: .../helpdesk/guards.py`, and the next run
 imports the new code. Click **New Session** and send both messages: the answer
-is now `Reset link sent to dana.` (in the model's own words).
+is now `Reset link sent to dana's phone.` (in the model's own words).
 
 If nothing changes, your editor may save by writing a new file and renaming it
 over the old one, which the watcher does not count as a modification. Restart
@@ -398,7 +410,7 @@ keep the default metrics and click **Run**. The case fails:
 
 <Figure
   src="/media/adk-web-eval-fail.png"
-  alt="The eval result for reset_after_lookup: 0 PASS, 1 FAIL. Metric tiles show Tool Trajectory 1.00 against a threshold of 1.00 and Response Match 0.57 against 0.70. The first turn's events are marked PASS. The reset turn's events are marked FAIL, and the last event shows the actual response 'Open a ticket before I can reset a password.' next to the expected response 'Reset link sent to dana.' with a match score of 0.14 against a threshold of 0.7."
+  alt="The eval result for reset_after_lookup: 0 PASS, 1 FAIL. Metric tiles show Tool Trajectory 1.00 against a threshold of 1.00 and Response Match 0.56 against 0.70. The first turn's events are marked PASS. The reset turn's events are marked FAIL, and the last event shows the actual response 'Open a ticket before I can reset a password.' next to the expected response 'Reset link sent to dana's phone.' with a match score of 0.125 against a threshold of 0.7."
   caption="Trajectory passes and the case still fails: the model asked for the same calls, and only the answer changed."
   width={720}
 />
@@ -406,9 +418,9 @@ keep the default metrics and click **Run**. The case fails:
 Read the two tiles. **Tool Trajectory** is 1.00 because it compares the tool
 calls the model asked for, and the model still asked for
 `reset_password("dana")`. The guard blocked that call afterwards, which the
-trajectory cannot see. **Response Match** caught it: the reset turn scored 0.14
-against the expected `Reset link sent to dana.`, and the average of the two
-turns, 0.57, fell under 0.70. On cases where a guard decides the outcome, keep
+trajectory cannot see. **Response Match** caught it: the reset turn scored 0.13
+against the expected `Reset link sent to dana's phone.`, and the average of the
+two turns, 0.56, fell under 0.70. On cases where a guard decides the outcome, keep
 a response or rubric metric, not only the trajectory.
 
 The same file runs from the command line, which is what CI runs

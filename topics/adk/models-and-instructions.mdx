@@ -78,7 +78,7 @@ quiz:
     answer: 0
     explanation: "ADK translates requests, tools and responses for each model class, so tools, sessions, callbacks and the Runner stay the same. You install the extension (google-adk[extensions]), set ANTHROPIC_API_KEY and pass AnthropicLlm(model=...) as the model. Keeping the model in configuration makes this a one-line change, which chapter 7's evaluations rely on."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## Most of an agent's behaviour is a few fields
@@ -166,7 +166,7 @@ Sessions that `adk web` and `adk run` create start with empty state, so after
 this change the helpdesk fails there until something sets `user_name`; use
 `{user_name?}` while you develop, or seed the state from your app as above.
 Without the `?`, a missing key stops the turn before the model is called, with
-``KeyError: Context variable not found: `language` in agent 'helpdesk'.``. That is the behaviour you
+``KeyError: Context variable not found: `user_name` in agent 'helpdesk'.``. That is the behaviour you
 want for a value the agent cannot work without, and the wrong one for an
 optional preference. (`{artifact.name}` inserts the text of an artifact the same
 way; chapter 4 covers artifacts.)

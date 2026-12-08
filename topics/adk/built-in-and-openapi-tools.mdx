@@ -84,7 +84,7 @@ quiz:
     answer: 1
     explanation: "A grounded response carries grounding_metadata: the pages used (grounding_chunks, each with a title and uri), which sentences they support, and a search_entry_point whose rendered_content is the Search suggestions widget. Showing the sources lets the user check the answer, and Google's terms require you to display the Search suggestions when you receive them. The raw results are not returned to you."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## Tools you don't have to write
@@ -259,11 +259,106 @@ execution. Like search, it needs a Gemini model, and ADK raises a `ValueError`
 for any other.
 
 </Step>
+<Step id="private-search" title="Search your own documents with Agent Search" objective="add-builtin-tools">
+
+Google Search grounds answers in the public web. A helpdesk mostly needs your
+company's own documents: the VPN guide, the laptop policy. On Google Cloud the
+usual way is a data store in Agent Search (formerly Vertex AI Search), which
+indexes them, and `VertexAiSearchTool`, which grounds Gemini in that data store
+the way `google_search` grounds it in the web:
+
+```python
+import os
+from google.adk.agents import Agent
+from google.adk.tools import VertexAiSearchTool
+
+KB_DATA_STORE = (f"projects/{os.environ['GOOGLE_CLOUD_PROJECT']}/locations/global"
+                 "/collections/default_collection/dataStores/it-policies")
+
+policy_agent = Agent(
+    name="policy_search",
+    model="gemini-flash-latest",
+    description="Answers questions from Acme's IT policies and how-to guides.",
+    instruction="Answer only from the search results, and say so when they don't cover the question.",
+    tools=[VertexAiSearchTool(data_store_id=KB_DATA_STORE)],
+)
+```
+
+Three things differ from `google_search`:
+
+- **It runs on Google Cloud.** The tool searches a data store in your project,
+  so the agent needs the Google Cloud backend (`GOOGLE_GENAI_USE_ENTERPRISE=1`,
+  a project and Application Default Credentials), not a Gemini API key.
+  Create the data store and import the documents in the console or with the
+  Discovery Engine API first. The chapter notebook doesn't run this step, since
+  it needs both.
+- **The same combination limit applies,** and the same two workarounds: its own
+  agent behind an `AgentTool`, or `VertexAiSearchTool(data_store_id=...,
+  bypass_multi_tools_limit=True)`. With the flag, ADK swaps in
+  `DiscoveryEngineSearchTool`, a function tool named `discovery_engine_search`
+  that calls the Discovery Engine search API itself with your credentials, so it
+  sits next to `lookup_ticket` in one request.
+- **Results can depend on who asks.** The `filter` argument narrows the search,
+  and the ADK docs show subclassing the tool to build that filter from session
+  state, so that each employee only finds documents they may see.
+
+ADK also ships `VertexAiRagRetrieval`
+(`google.adk.tools.retrieval.vertex_ai_rag_retrieval`), for documents you have
+put in a RAG Engine corpus instead: give it a `name`, a `description`,
+`rag_corpora=["projects/.../locations/.../ragCorpora/..."]` and optionally
+`similarity_top_k`. On Gemini it is a built-in retrieval tool too; on other
+models ADK calls the corpus itself and returns the matching passages.
+
+</Step>
 <Step id="openapi-toolset" title="Generate tools from an OpenAPI spec" objective="import-openapi">
 
 The IT team's device inventory service publishes an OpenAPI spec. The chapter
-notebook runs a stand-in for it on port 8001. Save the spec as
-`helpdesk/device_api.yaml`:
+notebook runs a stand-in for it on port 8001. On your own machine, save the same
+stand-in as `services/device_api.py` and start it in a second terminal:
+
+```python title="services/device_api.py"
+"""Stand-in for the IT device inventory service. Requires an X-API-Key header when DEVICE_API_KEY is set."""
+import os, sys, uvicorn
+from fastapi import FastAPI, Header, HTTPException
+
+app = FastAPI()
+DEVICES = {"LT-0042": {"id": "LT-0042", "model": "ThinkPad X1 Carbon", "owner": "u_7", "purchased": "2023-03-14"},
+           "LT-0077": {"id": "LT-0077", "model": "MacBook Air M2", "owner": "u_9", "purchased": "2024-09-02"}}
+WARRANTY_END = {"LT-0042": "2026-03-14", "LT-0077": "2027-09-02"}
+
+def check(key):
+    expected = os.environ.get("DEVICE_API_KEY")
+    if expected and key != expected:
+        raise HTTPException(401, "Missing or wrong API key")
+
+@app.get("/devices")
+def list_devices(owner: str | None = None, x_api_key: str | None = Header(None)):
+    check(x_api_key); return [d for d in DEVICES.values() if owner in (None, d["owner"])]
+
+@app.get("/devices/{device_id}")
+def get_device(device_id: str, x_api_key: str | None = Header(None)):
+    check(x_api_key)
+    if device_id not in DEVICES: raise HTTPException(404, f"No device {device_id}")
+    return DEVICES[device_id]
+
+@app.get("/devices/{device_id}/warranty")
+def get_warranty(device_id: str, x_api_key: str | None = Header(None)):
+    check(x_api_key)
+    if device_id not in DEVICES: raise HTTPException(404, f"No device {device_id}")
+    return {"device_id": device_id, "warranty_ends": WARRANTY_END[device_id]}
+
+@app.post("/devices/{device_id}/wipe")
+def wipe_device(device_id: str, x_api_key: str | None = Header(None)):
+    check(x_api_key); return {"device_id": device_id, "wiped": True}
+
+uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+```
+
+```bash
+python services/device_api.py 8001     # FastAPI and uvicorn come with google-adk
+```
+
+Save the spec as `helpdesk/device_api.yaml`:
 
 ```yaml title="helpdesk/device_api.yaml"
 openapi: 3.0.3
@@ -467,4 +562,6 @@ add a Gemini API key.
 - Google, Agent Development Kit documentation, [Gemini API Code Execution tool for ADK](https://adk.dev/integrations/code-execution/) (retrieved 2026-12-06: `BuiltInCodeExecutor`, Gemini 2 and later, used by itself in an agent).
 - Google, Agent Development Kit documentation, [OpenAPI tools](https://adk.dev/tools-custom/openapi-tools/) (retrieved 2026-12-06: one `RestApiTool` per operation, tool names from the `operationId` in snake_case, auth applied to every generated tool).
 - Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/google_search_tool.py`, `tools/agent_tool.py`, `agents/llm_agent.py`, `tools/openapi_tool/openapi_spec_parser/openapi_toolset.py`, `utils/model_name_utils.py` (read 2026-12-06: `tool_filter` by tool name or predicate, the `ValueError` for non-Gemini models, the `google_search_agent` substitution only when the flag is set, the 400 error Gemini models before 3 return for the mix, `allow_private_network_access` defaulting to off, `propagate_grounding_metadata` off by default on `AgentTool`).
+- Google, Agent Development Kit documentation, [Agent Search tool for ADK](https://adk.dev/integrations/agent-search/) (retrieved 2026-12-08: `VertexAiSearchTool` with a data store id, the single-tool limitation, and a subclass that builds a per-user filter from state).
+- Google, [adk-python](https://github.com/google/adk-python), source as installed from google-adk 2.16.0, `tools/vertex_ai_search_tool.py`, `tools/discovery_engine_search_tool.py` and `tools/retrieval/vertex_ai_rag_retrieval.py` (read 2026-12-08: the arguments of both tools, the swap to `DiscoveryEngineSearchTool` with `bypass_multi_tools_limit=True`, checked by building an agent with it, and the RAG tool's built-in path on Gemini and API path elsewhere).
 - Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-06: the version this lesson's code was run against with a recording stand-in model: the request tools for each arrangement, the generated tool names, the `Blocked host` error, the grounding metadata reaching the parent only with the bypass flag).

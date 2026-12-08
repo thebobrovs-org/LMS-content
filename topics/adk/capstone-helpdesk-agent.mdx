@@ -106,7 +106,7 @@ quiz:
     answer: 0
     explanation: "adk deploy agent_engine forwards every .env value except the project and service account as the deployed agent's environment, so a key there ships as configuration. The resource name is harmless; at startup the agent reads the key with its own identity, which holds secretAccessor on that one secret. OpenAPIToolset takes whatever credential you build, wherever it comes from."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## One feature that draws on every chapter
@@ -634,6 +634,31 @@ passes against the deployed agent, pause and resume included; the trace and
 both alert policies exist; after the teardown the agent no longer appears on
 the console's Agent Runtime page. Keep the CI run link, the smoke test output and
 a screenshot of the trace for the design note.
+
+**No billing account?** If you can't use a Google Cloud project with billing (a
+corporate sandbox, a student account), do the same release locally in Docker. It
+proves the packaging, the gate and the smoke test, and it leaves two parts of the
+release open, which you list as risks in the design note: the agent's own
+identity (the container calls Gemini with your API key) and Cloud Trace.
+
+1. **Gate, then deploy.** In one script, run the unit tests and the evalset,
+   and deploy only if both pass:
+   `pytest -q && adk eval helpdesk $EVALSET && adk deploy docker helpdesk --service_name helpdesk`,
+   with `EVALSET` set to your evalset file.
+   `adk deploy docker` builds an image of the API server with your agent, starts
+   it on port 8000 and passes it `helpdesk/.env`.
+2. **Smoke-test it.** Run the same smoke test against `http://localhost:8000`
+   through the API server's `/run` endpoint, as in
+   [ADK project anatomy](/topics/adk/adk-project-anatomy/): the `LT-0042`
+   request pauses, the approval resumes it in a later request, and exactly one
+   ticket is filed.
+3. **Observe it.** Read the same run's trace locally, in `adk web`'s Traces
+   view, and name the span for each step.
+4. **Tear it down.** `docker rm -f` the container (`docker ps` lists it).
+
+The local route meets the rubric's "Released and operated" row except for the
+identity, Cloud Trace and the alerts. Do the cloud route when you have a
+project.
 
 </Step>
 <Step id="design-note" title="Write the design note" objective="defend-choices">

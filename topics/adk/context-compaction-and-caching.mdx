@@ -86,7 +86,7 @@ quiz:
     answer: 0
     explanation: "A cache matches only an identical prefix. With the time in the system instruction, the fingerprint of the prefix changes on every call, so ADK never finds a match to cache. With static_instruction set, ADK sends the fixed text as the system instruction and moves the templated instruction into the request contents, after the cacheable part. A longer TTL or more reuses per cache cannot help a prefix that never repeats: no cache is ever created to live longer."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## Two levers for two different problems
@@ -210,8 +210,8 @@ ways (each pair must be set together):
   window applies.
 
 The summary is written by an LLM: by default the agent's own model through
-`LlmEventSummarizer`; pass `summarizer=LlmEventSummarizer(llm=...)` to use a
-cheaper one. Run the same 30 turns with each trigger:
+`LlmEventSummarizer` (`from google.adk.apps.llm_event_summarizer import LlmEventSummarizer`);
+pass `summarizer=LlmEventSummarizer(llm=...)` to use a cheaper one. Run the same 30 turns with each trigger:
 
 ```python
 sliding, s_sliding = await long_session(EventsCompactionConfig(compaction_interval=5, overlap_size=1))
@@ -279,7 +279,7 @@ fuller summaries, following ADK's default prompt (keep the user's request, key
 decisions, information obtained, open questions, the language and the tool names
 used), but any summary is lossy. Keep facts that must survive exactly in state.
 
-`ContextFilterPlugin(num_invocations_to_keep=N)`, a prebuilt plugin (chapter 5),
+`ContextFilterPlugin(num_invocations_to_keep=N)` (`from google.adk.plugins import ContextFilterPlugin`), a prebuilt plugin (chapter 5),
 is the blunt alternative: it drops all but the last N invocations from each request
 and writes no summary.
 

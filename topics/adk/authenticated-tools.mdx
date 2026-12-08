@@ -92,7 +92,7 @@ quiz:
     answer: 1
     explanation: "Without a credential service ADK keeps the exchanged token only in temp: state, which no session service saves, so each new session asks again. Pass one with Runner(credential_service=...); a persistent session service changes nothing here. ADK already adds access_type=offline to the authorization URL it builds, as step 3's authUri shows. adk web and the API server create an in-memory credential service for you; your own Runner has none unless you pass one. In production use a persistent, encrypted store, and keep refresh tokens in a secret manager."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## Whose permission is the agent using?
@@ -199,7 +199,46 @@ calendar has. The tool must act as the user. The chapter notebook runs a small
 test OAuth provider on port 8002 that issues codes and tokens and serves a
 calendar endpoint that requires a token. It approves everyone at once, which is
 the step a real user does on a consent screen, so it is a stand-in, never a
-provider.
+provider. To follow along on your own machine, save it as
+`services/oauth_provider.py` and start it in a second terminal, next to the
+device API from the previous lesson:
+
+```python title="services/oauth_provider.py"
+"""A test OAuth 2.0 provider with a calendar API. Approves every request: never use it for real."""
+import secrets, sys, urllib.parse, uvicorn
+from fastapi import FastAPI, Form, Header, HTTPException
+from fastapi.responses import RedirectResponse
+
+app = FastAPI()
+CODES, TOKENS = {}, {}
+
+@app.get("/authorize")
+def authorize(client_id: str, redirect_uri: str, state: str = "", scope: str = "", response_type: str = "code"):
+    code = secrets.token_urlsafe(8)
+    CODES[code] = {"client_id": client_id, "scope": scope, "user": "u_7@acme.example"}
+    return RedirectResponse(f"{redirect_uri}?{urllib.parse.urlencode({'code': code, 'state': state})}", status_code=302)
+
+@app.post("/token")
+def token(grant_type: str = Form(...), code: str = Form(None)):
+    if code not in CODES:
+        raise HTTPException(400, "invalid_grant")
+    tok = secrets.token_urlsafe(12)
+    TOKENS[tok] = CODES.pop(code)
+    return {"access_token": tok, "token_type": "Bearer", "expires_in": 3600, "scope": TOKENS[tok]["scope"]}
+
+@app.get("/calendar/free")
+def free(authorization: str = Header(None)):
+    tok = (authorization or "").removeprefix("Bearer ")
+    if tok not in TOKENS:
+        raise HTTPException(401, "invalid token")
+    return {"calendar_of": TOKENS[tok]["user"], "free": ["2026-12-08T10:00", "2026-12-08T14:30"]}
+
+uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+```
+
+```bash
+python services/oauth_provider.py 8002
+```
 
 Write the tool with `AuthenticatedFunctionTool`, which the ADK docs mark
 experimental. Its `AuthConfig` holds the scheme (an OAuth 2.0
