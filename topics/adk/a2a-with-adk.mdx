@@ -54,9 +54,9 @@ quiz:
       - "Fetch the card from http://localhost:8001, the origin the card advertises"
       - "Add the remote agent to the coordinator's tools instead of its sub_agents"
     answer: 1
-    explanation: "ADK refuses a card whose RPC URL is on a different origin from where the card was fetched, so a card cannot redirect your messages to some other server. localhost and 127.0.0.1 are different origins even on one machine. Fetch the card from the advertised origin, or have the server advertise the host and port clients really use. In production that is the service's public https URL: pass protocol=\"https\" (and port 443) to to_a2a, because RemoteA2aAgent accepts a plain http RPC URL only on a loopback host. Disabling TLS verification changes neither origin."
+    explanation: "ADK refuses a card whose RPC URL is on a different origin from where the card was fetched, so a card cannot redirect your messages to some other server. localhost and 127.0.0.1 are different origins even on one machine. Fetch the card from the advertised origin, or have the server advertise the host and port clients really use. In production that is the service's public https URL, in the card file's url (or protocol=\"https\" and port 443 when to_a2a builds the card), because RemoteA2aAgent accepts a plain http RPC URL only on a loopback host. Disabling TLS verification changes neither origin."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## When the specialist belongs to someone else
@@ -212,8 +212,107 @@ and one per tool (from the docstring), and the endpoint. This shape is A2A
 protocol 1.0, from the `a2a-sdk` 1.x that `google-adk[a2a]==2.16.0` installs;
 older examples on the web show a `url` field and a `protocolVersion` of 0.2.x
 or 0.3.0. ADK
-works with both SDK lines. To control exactly what you publish, pass your own
-`AgentCard` (or a JSON file) as `agent_card=`.
+works with both SDK lines.
+
+The generated card is a fair start and a poor contract: version `0.0.1`
+forever, a skill named `model`, a docstring with its `Args:` block as the
+description, and a URL that changes if someone moves a parameter. The next step
+replaces it with a card you write.
+
+</Step>
+<Step id="write-card" title="Write the card yourself" objective="expose-a2a">
+
+Write the card as a file next to the agent. Every field below is one the
+A2A 1.0 specification marks as required, except `provider` and a skill's
+`examples`:
+
+| Field | What to put in it | Here |
+|---|---|---|
+| `name` | The agent's name, as callers will see it | `hardware_orders` |
+| `description` | One or two sentences on what it does and for whom; a calling model reads this to decide whether to delegate | Orders standard hardware ... for Acme employees |
+| `version` | The card's own version, which you bump when the contract changes (chapter 8 sets the rules) | `1.0.0` |
+| `supportedInterfaces` | Where to send messages: `url`, `protocolBinding` (`JSONRPC` here) and `protocolVersion` (`1.0`) | `http://localhost:8001` for now |
+| `provider` | Optional: the team that runs it, and a URL for it | Acme IT procurement |
+| `capabilities` | What the server supports beyond plain request and reply, such as `streaming` | `{"streaming": true}` |
+| `defaultInputModes`, `defaultOutputModes` | Media types the agent accepts and returns | `["text/plain"]` |
+| `skills` | What the agent can do. Each has an `id`, a `name`, a `description` and `tags`, and optionally `examples` of requests | two skills, below |
+
+```json title="procurement/agent-card.json"
+{
+  "name": "hardware_orders",
+  "description": "Orders standard hardware (docks, monitors, keyboards, mice) for Acme employees from the approved catalogue.",
+  "version": "1.0.0",
+  "supportedInterfaces": [
+    {
+      "url": "http://localhost:8001",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "organization": "Acme IT procurement",
+    "url": "https://intranet.example.com/procurement"
+  },
+  "capabilities": {
+    "streaming": true
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "hardware_orders",
+      "name": "Hardware ordering assistant",
+      "description": "Answers questions about the approved hardware catalogue and places orders from it.",
+      "tags": ["hardware", "procurement"]
+    },
+    {
+      "id": "hardware_orders-order_hardware",
+      "name": "Order hardware",
+      "description": "Places an order for one catalogue item and returns the order id and the delivery estimate in days.",
+      "tags": ["hardware", "orders"],
+      "examples": ["Order a USB-C dock for Dana", "We need two 27-inch monitors for the new hire"]
+    }
+  ]
+}
+```
+
+Compared with the generated card, the names, descriptions, tags and examples
+are written for the people and models that read them, the version means
+something, and a `provider` says who to ask. The skill `id`s are the ones ADK
+generates (the agent's name, and the agent's name plus the tool's): keep them,
+because callers and the contract test in chapter 8 key on them, and change the
+human-facing fields around them.
+
+Now hand the file to `to_a2a` instead of letting it build one. Add
+`import pathlib` to the imports of `procurement/agent.py`, and replace the
+`a2a_app = ...` line with:
+
+```python title="procurement/agent.py (the last lines)"
+CARD = pathlib.Path(__file__).parent / "agent-card.json"
+a2a_app = to_a2a(root_agent, agent_card=str(CARD))
+```
+
+`agent_card` takes an `AgentCard` or the path of a JSON file. ADK publishes the
+card as it is, so `host`, `port` and `protocol` no longer matter: the URL is
+whatever the file says. Restart uvicorn and fetch the card again; it is your
+file, with version `1.0.0`. The coordinator in the next step works with it
+unchanged.
+
+**The URL is the one field that depends on where the agent runs.** On your
+laptop it is `http://localhost:8001`. Deployed, it must be the address callers
+really use, with `https`. On Cloud Run that is the service URL, which you can
+read after the first deploy:
+
+```bash
+gcloud run services describe procurement --region=$REGION --format='value(status.url)'
+```
+
+and the card's `url` becomes that value, such as
+`https://procurement-123456789012.us-central1.run.app`. Rather than editing the
+file for each environment, chapter 8 keeps `localhost` in the file and sets the
+URL from a `PUBLIC_URL` environment variable when the server starts.
+
+<Callout type="note">**Serving A2A with the ADK CLI instead.** `adk api_server --a2a` serves, next to the usual API, every agent folder that contains an `agent.json` card, at `/a2a/<folder>` (the card at `/a2a/procurement/.well-known/agent-card.json`), so the card's URL must end in `/a2a/procurement`. `adk generate_agent_card --create-file` writes a generated `agent.json` into each agent folder as a starting point, with `--host`, `--port` and `--protocol` for its URL. `adk deploy cloud_run --a2a` deploys the same server to Cloud Run in one command. There, deploy once, write the service URL plus `/a2a/procurement` into `agent.json`, and deploy again; chapter 8 deploys the `to_a2a` app from a Dockerfile instead, which keeps the URL out of the file.</Callout>
 
 </Step>
 <Step id="remote-sub-agent" title="Call it from the coordinator" objective="consume-a2a">
@@ -357,12 +456,14 @@ from the coordinator.
   fetched from".** The card says `http://localhost:8001` and you fetched it from
   `http://127.0.0.1:8001`. ADK logs "Failed to resolve remote A2A agent" and the
   remote agent's event carries the error. Fetch the card from the advertised
-  origin, or build the card with the host and port clients use.
+  origin, or put the host and port clients use in the card's `url` (or in
+  `to_a2a`'s `host` and `port` if it builds the card).
 - **"Agent card RPC URL must use https, or http on a loopback host".** The card
-  was built with `to_a2a`'s default `protocol="http"` and a real host name. Build
-  it with `protocol="https"` and the public port.
-- **The card points at the wrong port.** `to_a2a(port=...)` must match uvicorn's
-  `--port`; otherwise the card advertises an endpoint nobody listens on.
+  advertises `http` with a real host name. Write the `https` service URL into the
+  card file, or pass `protocol="https"` and the public port if `to_a2a` builds it.
+- **The card points at the wrong port.** The card's URL (from your file, or from
+  `to_a2a(port=...)`) must match uvicorn's `--port`; otherwise the card
+  advertises an endpoint nobody listens on.
 - **Expecting shared state.** The remote agent can't read `user:` keys,
   artifacts or memory from your session. Send what it needs.
 - **Types change on the way.** Integers come back as floats, and objects become

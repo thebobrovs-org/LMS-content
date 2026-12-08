@@ -81,7 +81,7 @@ quiz:
     answer: 2
     explanation: "session_input holds the app name, the user id and the state the session starts with, so the case begins exactly where you need it. Text in the message is just something the model may or may not use, test_config.json holds criteria, and intermediate_data holds the tool calls you expect, not what the session already knows."
 status: published
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 ## From unit tests to evals
@@ -114,7 +114,7 @@ builds both for the helpdesk with ADK's own tools.
 
 The quickest way to start an <Term>evalset</Term> is from conversations you
 already had. In `adk web`, chat with the helpdesk, open the **Eval** tab, create
-an eval set (or pick one) and click **Add current session**. The dev UI saves
+an eval set (or pick one), open it and click **From Current Session** (ADK 2.16.0's label; older versions say **Add current session**). The dev UI saves
 the session as an eval case in `helpdesk/<eval set id>.evalset.json`, with the
 tool calls and answers it actually produced as the expected ones. You can open a
 saved case to edit or delete agent messages, and run cases from the same tab

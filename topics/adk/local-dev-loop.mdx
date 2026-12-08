@@ -1,0 +1,462 @@
+---
+title: Debugging and evaluating locally with adk web
+summary: Reproduce a helpdesk bug in adk web, find it in the events, the state and a debugger, fix it while the server picks up your code, and save the conversation as an eval case that fails if the bug comes back.
+tags: [adk, agents, debugging, evaluation, dev-ui]
+difficulty: intermediate
+estimatedMinutes: 45
+level: 300
+prerequisites: [adk/runner-and-events, adk/callbacks]
+relatedTo: [adk/testing-agents, adk/adk-eval, adk/tracing-adk-agents]
+objectives:
+  - id: inspect-run
+    statement: "Locate a misbehaving step in adk web from its events, the session state and the trace view."
+  - id: debug-code
+    statement: "Stop the agent's own code in a debugger and pick up a fix without restarting the server."
+  - id: lock-in-eval
+    statement: "Save a fixed conversation as an eval case and run it in the dev UI and with adk eval."
+flashcards:
+  - id: where-to-look
+    objective: inspect-run
+    front: An agent gives a wrong answer in adk web. Which three views do you check, and what does each tell you?
+    back: "Events: every step of the turn in order (model calls, tool calls and their results, state changes); click one and open Raw JSON for its exact content. State: the session's state right now, including user: keys. Traces: each invocation's spans with their durations, which shows where the time went and which model and tool calls ran."
+  - id: reload-agents
+    objective: debug-code
+    front: You edit a tool while adk web is running. When does the next message use the new code?
+    back: "Only if you started it with --reload_agents. It watches the agents folder and drops the cached agent when a .py or .yaml file is modified, so the next run imports your edit. Without it the server keeps the agent it loaded first, even though --reload is on by default (that option is about the server, not your agent). An editor that saves by replacing the file may not trigger it: restart then."
+  - id: debugger-attach
+    objective: debug-code
+    front: How do you stop at a breakpoint in a tool or callback while chatting in adk web?
+    back: "Run the server under a debugger: python -m debugpy --listen 5678 -m google.adk.cli web, or a VS Code launch configuration with module google.adk.cli and args web. The server runs your agent in its own process, so a breakpoint in your callback stops the request that reaches it, and you can read its arguments and tool_context.state."
+  - id: trajectory-blind-spot
+    objective: lock-in-eval
+    front: A before-tool callback starts blocking a tool call by mistake. Which eval metric notices, and which does not?
+    back: "The tool trajectory score does not: it compares the tool calls the model asked for, and the model still asks for the same call with the same arguments. The response match does, because the final answer changes (in the lesson's run it dropped to 0.14 on that turn). Keep a response or rubric metric on cases where a guard decides the outcome."
+quiz:
+  - id: guard-or-tool
+    objective: inspect-run
+    question: "In adk web the helpdesk looks up T-1042, then refuses to reset Dana's password with \"Open a ticket before I can reset a password.\" The State tab shows user:last_ticket: \"T-1042\". Where do you look next?"
+    choices:
+      - "The model's instruction, because it chose not to reset"
+      - "lookup_ticket, because it did not record the ticket"
+      - "The before-tool callback that writes that refusal"
+      - "The session service, because it lost the state"
+    answer: 2
+    explanation: "The refusal text is the guard's own message, and the event list shows the model did call reset_password. The state holds the ticket, so lookup_ticket recorded it and the session kept it. What is left is the code between the model's call and the tool: the before-tool callback, which here reads last_ticket instead of user:last_ticket."
+  - id: edit-not-picked-up
+    objective: debug-code
+    question: "You fix the guard and save the file. adk web is still running, started with plain adk web, and a new session still refuses the reset. What explains it?"
+    choices:
+      - "The server kept the agent it loaded; use --reload_agents"
+      - "The fix is wrong; the server always runs the file on disk"
+      - "Sessions cache the agent; only a new browser tab loads the new code"
+      - "--reload is off by default, so turn it on with --reload"
+    answer: 0
+    explanation: "adk web loads each agent once and keeps it. --reload_agents watches the folder and drops the cached agent when a .py or .yaml file changes. --reload is already on by default and does not reload agent code, and neither a new session nor a new tab loads the agent again."
+  - id: new-session-passes
+    objective: inspect-run
+    question: "After the fix you click New Session and type only \"Please reset dana's password\", with no lookup. The reset goes through. Why?"
+    choices:
+      - "The fix removed the check, so any reset is allowed now"
+      - "user: state is shared by every session of one user"
+      - "New Session keeps the previous session's events"
+      - "The model looked up the ticket without showing the call"
+    answer: 1
+    explanation: "Keys with the user: prefix are shared by all of a user's sessions in the app, and the dev UI talks as the same user every time, so user:last_ticket is still T-1042 from the earlier session. The guard is behaving as written. Whether a ticket from another conversation should allow a reset is a design question; the callbacks lesson's guard checks a ticket_id argument instead."
+  - id: trajectory-passes
+    objective: lock-in-eval
+    question: "You put the bug back and run the saved case. Tool Trajectory shows 1.00 against a threshold of 1.00, and the case still fails. Which statement is right?"
+    choices:
+      - "The trajectory metric is broken for callbacks; report it"
+      - "Trajectory compares tool results, and the results matched"
+      - "The case saved the buggy run, so it can never pass"
+      - "The model asked for the same calls; the answer changed"
+    answer: 3
+    explanation: "The trajectory score compares the tool calls the model asked for with the expected ones, and the model still asked for lookup_ticket(\"T-1042\") and reset_password(\"dana\"). The guard blocked the second call after that. The response match caught it: the expected answer was \"Reset link sent to dana.\" and the actual one was the refusal, so that turn scored 0.14 and the average fell to 0.57, under 0.70."
+  - id: save-when
+    objective: lock-in-eval
+    question: "When do you click From Current Session to save the reset conversation as an eval case?"
+    choices:
+      - "Right after you see the bug, so the case records it"
+      - "After the fix, from a session that behaves correctly"
+      - "Before you start, from an empty session"
+      - "Any time; the Eval tab rewrites expected answers on each run"
+    answer: 1
+    explanation: "A case saved from the dev UI takes the tool calls and answers of that session as the expected ones. Saved from the buggy run, it would expect the refusal and pass while the bug is present. Save it from the fixed session, read the expected answers, and the case then fails if the bug comes back."
+status: published
+updated: "2026-12-08"
+---
+
+## One loop, every day
+
+Most of the time you spend building an agent is spent in one loop: something
+goes wrong in a conversation, you find out where, you fix the code, and you make
+sure it stays fixed. <Term>adk web</Term> covers the whole loop on your laptop.
+You have used parts of it already: the events in
+[How ADK runs an agent](/topics/adk/runner-and-events/), the Eval tab in
+[Evaluating agents with adk eval](/topics/adk/adk-eval/). This lesson runs the loop end
+to end on one real bug, with a debugger in the middle:
+
+1. **Reproduce** the bug in the chat.
+2. **Inspect** the events, the state and the trace until one step looks wrong.
+3. **Pause** in that step's code and read its variables.
+4. **Fix** it, with the server picking up the change.
+5. **Lock it in** as an eval case that fails if the bug ever comes back.
+
+Everything here runs on your machine against the Gemini API. The screenshots
+are from ADK 2.16.0's dev UI; other versions move buttons around.
+
+## Set up the helpdesk with a bug in it
+
+<Steps>
+<Step id="files" title="Write the three files" objective="inspect-run">
+
+Make a folder for the project with a `helpdesk/` package inside, and install
+ADK with its eval extra, as in the earlier chapters:
+
+```bash
+pip install "google-adk[eval]==2.16.0"
+```
+
+The tools are the two you know, cut down:
+
+```python title="helpdesk/tools.py"
+from google.adk.tools.tool_context import ToolContext
+
+TICKETS = {
+    "T-1042": {"status": "open", "summary": "VPN drops every hour", "reporter": "dana"},
+    "T-1043": {"status": "closed", "summary": "Printer offline", "reporter": "lee"},
+}
+
+def lookup_ticket(ticket_id: str, tool_context: ToolContext) -> dict:
+    """Looks up a helpdesk ticket by its id, such as T-1042, and returns its status and summary."""
+    ticket = TICKETS.get(ticket_id.strip().upper())
+    if ticket is None:
+        return {"status": "error", "error_message": f"No ticket {ticket_id}."}
+    tool_context.state["user:last_ticket"] = ticket_id.strip().upper()
+    return {"status": "success", "ticket": ticket}
+
+def reset_password(username: str) -> dict:
+    """Sends a password reset link to the user. Look up their open ticket first."""
+    return {"status": "success", "message": f"Reset link sent to {username}."}
+```
+
+The guard is the before-tool callback from
+[Testing agents without a model](/topics/adk/testing-agents/), with one key
+typed wrong. That is the bug you are about to find, so don't fix it yet:
+
+```python title="helpdesk/guards.py"
+from typing import Any
+from google.adk.tools.base_tool import BaseTool
+from google.adk.tools.tool_context import ToolContext
+from .tools import TICKETS
+
+def block_reset_without_ticket(tool: BaseTool, args: dict[str, Any], tool_context: ToolContext) -> dict | None:
+    """Before-tool callback: no password reset without an open ticket."""
+    if tool.name != "reset_password":
+        return None
+    ticket_id = tool_context.state.get("last_ticket")
+    if ticket_id and TICKETS.get(ticket_id, {}).get("status") == "open":
+        return None
+    return {"status": "error", "error_message": "Open a ticket before I can reset a password."}
+```
+
+```python title="helpdesk/agent.py"
+from google.adk.agents import Agent
+from .tools import lookup_ticket, reset_password
+from .guards import block_reset_without_ticket
+
+root_agent = Agent(
+    name="helpdesk",
+    model="gemini-flash-latest",
+    instruction=(
+        "You are an IT helpdesk agent. Look up a ticket before you discuss it. "
+        "Reset a password only for the reporter of an open ticket you looked up."
+    ),
+    tools=[lookup_ticket, reset_password],
+    before_tool_callback=block_reset_without_ticket,
+)
+```
+
+Add `helpdesk/__init__.py` with `from . import agent`, and `helpdesk/.env` with
+your `GOOGLE_API_KEY`, as in
+[ADK project anatomy](/topics/adk/adk-project-anatomy/).
+
+</Step>
+<Step id="start" title="Start adk web for development" objective="debug-code">
+
+From the project folder (the one that contains `helpdesk/`):
+
+```bash
+adk web --reload_agents
+```
+
+Open `http://127.0.0.1:8000` and pick `helpdesk`. `--reload_agents` makes the
+server notice when you change a `.py` or `.yaml` file in the agents folder, so
+the fix later needs no restart. The other options you will reach for while debugging:
+
+| Option | What it does |
+|---|---|
+| `--reload_agents` | Watches the agents folder; the next run after an edit imports your new code |
+| `-v`, or `--log_level debug` | Logs at debug level in the terminal, including ADK's own messages |
+| `--port 8010` | Another port, when 8000 is taken |
+| `--session_service_uri`, `--artifact_service_uri` | Other storage than the default per-agent files under `helpdesk/.adk/` |
+| `--max_llm_calls 20` | Stops a run that loops through the model more than 20 times |
+| `--extra_plugins` | Loads a plugin for this run only, such as the logging plugin from [Plugins and the App](/topics/adk/plugins-and-apps/) |
+| `--otel_to_cloud` | Also sends the traces to Cloud Trace ([Tracing ADK agents](/topics/adk/tracing-adk-agents/)) |
+
+`--reload` is on by default. It is about the web server, not your agent: on
+2.16.0 an edit to `guards.py` is picked up only with `--reload_agents`, or
+after a restart.
+
+</Step>
+</Steps>
+
+## Find the bug
+
+<Steps>
+<Step id="reproduce" title="Reproduce it" objective="inspect-run">
+
+Send two messages:
+
+```text
+What's the status of T-1042?
+Please reset dana's password
+```
+
+The first answer is right: T-1042 is open. The second is a refusal, though
+Dana's ticket is open and the agent has just looked it up:
+
+<Figure
+  src="/media/adk-web-debug-events.png"
+  alt="The adk web dev UI after the two messages. On the right, the Events list numbers each step: #1 the user's question, #2 the call lookup_ticket(T-1042), #3 its result with a State: user:last_ticket chip, #4 the answer that the ticket is open, #5 the reset request, #6 the call reset_password(dana), #7 its result, #8 the answer 'Open a ticket before I can reset a password.' On the left, the State tab shows user:last_ticket: T-1042."
+  caption="The bug, reproduced. The model did call reset_password (#6), the state holds the ticket, and the answer is still a refusal."
+  width={720}
+/>
+
+</Step>
+<Step id="events" title="Read the events and the state" objective="inspect-run">
+
+Read the turn from the top. Each numbered row is one event; click it, and the
+**Info** tab on the left shows that event. Its icons switch between **Info**, the agent
+**Graph**, the model **Request** and **Response** (for a model event), **Usage
+Metadata**, **State Changes** and **Raw JSON**.
+
+- **#2 and #3:** the model asked for `lookup_ticket("T-1042")`, and the result
+  event carries a state change, `user:last_ticket`. The **State** tab confirms
+  `user:last_ticket: "T-1042"` is in the session.
+- **#6:** the model asked for `reset_password("dana")`. So the model did its
+  part: the refusal did not come from the instruction.
+- **#7:** click it and open **Raw JSON**. The function response is
+  `{"status": "error", "error_message": "Open a ticket before I can reset a password."}`.
+
+`reset_password` never returns that message. The guard does. So the step that
+went wrong is the callback between the model's call and the tool, and the state
+it needs is there. Something in the callback is not reading it.
+
+</Step>
+<Step id="traces" title="Check the trace view" objective="inspect-run">
+
+Switch the right side from **Events** to **Traces**. Each invocation is a tree
+of spans with durations: `invoke_workflow helpdesk`, the agent, each
+`generate_content` call to the model and each tool. Here it confirms the shape
+of the turn (two model calls around one tool call per invocation) and that
+nothing was slow. When an agent is slow or calls the model more often than you
+expect, this is the view that shows it. On a deployed agent the same spans go
+to Cloud Trace, as [Tracing ADK agents](/topics/adk/tracing-adk-agents/) shows.
+
+</Step>
+</Steps>
+
+## Stop in the code
+
+<Steps>
+<Step id="debugger" title="Run the server under a debugger" objective="debug-code">
+
+You could add a `print`, but a debugger lets you look at everything at the
+point where it goes wrong. `adk web` serves your agent in its own process, so
+running that process under <Term id="debugpy">debugpy</Term>, the Python
+debugger VS Code uses, makes your breakpoints work. In VS Code, add a launch
+configuration:
+
+```json title=".vscode/launch.json"
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "adk web",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "google.adk.cli",
+      "args": ["web"],
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}
+```
+
+Stop the `adk web` you started earlier first, then start this configuration with F5.
+Another editor that speaks the Debug Adapter Protocol can attach instead: start
+the server with debugpy listening, then attach to port 5678.
+
+```bash
+pip install debugpy
+python -m debugpy --listen 5678 -m google.adk.cli web
+```
+
+Either way, `python -m google.adk.cli` is the same `adk` command, run by the
+Python you choose.
+
+</Step>
+<Step id="breakpoint" title="Pause in the guard" objective="debug-code">
+
+Set a breakpoint on the `if ticket_id and ...` line of `guards.py`. In the dev
+UI, click **New Session** and send the two messages again. The second request
+stops at your breakpoint, and the browser waits. Read the variables:
+
+```text
+args                         {'username': 'dana'}
+tool_context.state.to_dict() {'user:last_ticket': 'T-1042'}
+ticket_id                    None
+```
+
+The state has the ticket under `user:last_ticket`; the guard asked for
+`last_ticket`, a different key, and got `None`. Continue, and the refusal goes
+back to the model as before.
+
+</Step>
+<Step id="fix" title="Fix it and send again" objective="debug-code">
+
+Change the line in `guards.py` and save:
+
+```python
+    ticket_id = tool_context.state.get("user:last_ticket")
+```
+
+With `--reload_agents` the terminal logs
+`Change detected in agents directory: .../helpdesk/guards.py`, and the next run
+imports the new code. Click **New Session** and send both messages: the answer
+is now `Reset link sent to dana.` (in the model's own words).
+
+If nothing changes, your editor may save by writing a new file and renaming it
+over the old one, which the watcher does not count as a modification. Restart
+the server then. The same goes for the debugger configuration above, which does
+not pass `--reload_agents`; add it to `args` if you want both.
+
+</Step>
+</Steps>
+
+## Make it stay fixed
+
+The fix holds until someone refactors the guard. A conversation that shows the
+bug is the best regression test you will get, and the dev UI saves it in two
+clicks.
+
+<Steps>
+<Step id="save-case" title="Save the fixed session as an eval case" objective="lock-in-eval">
+
+Stay in the session where the reset worked. Open the **Evals** tab, click
+**Create Evaluation Set**, and call it `reset_flow`. Open the set and click
+**From Current Session**, name the case `reset_after_lookup`, and click
+**Create**. The dev UI writes `helpdesk/reset_flow.evalset.json`, with this
+session's two user messages, the tool calls the model made and its answers as
+the expected ones.
+
+Save from the fixed session, not the buggy one: a case saved from the buggy run
+expects the refusal and passes while the bug is there. Then open the file and
+read the expected answers, as [Evaluating agents with adk eval](/topics/adk/adk-eval/)
+recommends: they are whatever the model said in that session.
+
+</Step>
+<Step id="run-case" title="Prove the case catches the bug" objective="lock-in-eval">
+
+Put the bug back (`"last_ticket"`), save, and in the set click **Run All**,
+keep the default metrics and click **Run**. The case fails:
+
+<Figure
+  src="/media/adk-web-eval-fail.png"
+  alt="The eval result for reset_after_lookup: 0 PASS, 1 FAIL. Metric tiles show Tool Trajectory 1.00 against a threshold of 1.00 and Response Match 0.57 against 0.70. The first turn's events are marked PASS. The reset turn's events are marked FAIL, and the last event shows the actual response 'Open a ticket before I can reset a password.' next to the expected response 'Reset link sent to dana.' with a match score of 0.14 against a threshold of 0.7."
+  caption="Trajectory passes and the case still fails: the model asked for the same calls, and only the answer changed."
+  width={720}
+/>
+
+Read the two tiles. **Tool Trajectory** is 1.00 because it compares the tool
+calls the model asked for, and the model still asked for
+`reset_password("dana")`. The guard blocked that call afterwards, which the
+trajectory cannot see. **Response Match** caught it: the reset turn scored 0.14
+against the expected `Reset link sent to dana.`, and the average of the two
+turns, 0.57, fell under 0.70. On cases where a guard decides the outcome, keep
+a response or rubric metric, not only the trajectory.
+
+The same file runs from the command line, which is what CI runs
+([CI/CD and releases for ADK agents](/topics/adk/ci-cd-and-releases/)):
+
+```bash
+adk eval helpdesk helpdesk/reset_flow.evalset.json
+```
+
+```text
+Eval Run Summary
+reset_flow:
+  Tests passed: 0
+  Tests failed: 1
+```
+
+Fix the guard again, and the same command reports one passed and none failed.
+Commit the `.evalset.json` with the fix. Both the dev UI and `adk eval` also
+write each run under `helpdesk/.adk/eval_history/`, next to the local session
+database: keep `helpdesk/.adk/` out of git.
+
+</Step>
+</Steps>
+
+## What goes wrong
+
+- **State from another session.** Keys with the `user:` prefix belong to the
+  user, not the session, and the dev UI talks as the same user every time. After
+  the fix, a **New Session** that asks only for the reset succeeds, because
+  `user:last_ticket` is still there from before. That is the guard working as
+  written; whether it should accept a ticket from another conversation is a
+  design question (the guard in [Callbacks](/topics/adk/callbacks/) checks a
+  `ticket_id` argument instead). Delete the session database under
+  `helpdesk/.adk/` for a clean start.
+- **The server runs old code.** Without `--reload_agents`, or with an editor
+  that replaces files on save, the server keeps the agent it loaded first.
+  Restart it.
+- **The request seems to hang.** A breakpoint is holding it. Continue in the
+  debugger, and the browser gets its answer.
+- **The case fails on wording, not behaviour.** A real model words its answers
+  differently from run to run, and the response match is a word-overlap score.
+  Trim the expected answer to what you require, lower the threshold for that
+  case, or use the rubric metrics from
+  [User simulation and rubric evaluation](/topics/adk/user-simulation-and-rubrics/).
+- **The first `adk` command waits for input.** It asks once whether to enable
+  telemetry. Answer it, or run `adk telemetry disable` first.
+- **Port 8000 is taken.** Pass `--port`, or stop whatever else uses it.
+
+<Quiz
+  question="Your teammate deployed adk web on a shared VM so the support team can try the agent and report bugs. What is the problem?"
+  choices={["adk web cannot reach Gemini from a VM, only from a laptop", "adk web is for development; for the team, deploy the agent behind an API", "adk web only works with --reload_agents, which is unsafe on a VM", "Nothing, as long as the VM's port is behind a firewall"]}
+  answer={1}
+  explanation="The ADK documentation says the dev UI is not meant for production deployments: it exposes every event and the state, lets anyone edit state and run evals, and stores sessions in local files. For a team, deploy the agent behind an API as in the deploying lesson, and keep adk web on your own machine."
+/>
+
+## Recap
+
+- `adk web --reload_agents` is the local loop: chat, read the events, state and
+  traces, change code, and the next run uses it.
+- Find the step that went wrong from the events (what the model asked for, what
+  came back) and the state (what the session holds), then read that step's code.
+- Run the server under debugpy, from VS Code or with
+  `python -m debugpy --listen 5678 -m google.adk.cli web`, to stop in your own
+  tools and callbacks.
+- Save the fixed conversation with **From Current Session** and run it with
+  **Run All** or `adk eval`. A guard that blocks a call is invisible to the
+  trajectory score, so keep a response metric on those cases.
+
+## Sources
+
+- Google, Agent Development Kit documentation, [Use the Web Interface](https://adk.dev/runtime/web-interface/) (retrieved 2026-12-08: starting `adk web`, session management, state inspection, event history, and the warning that it is for development only).
+- Google, Agent Development Kit documentation, [Why evaluate agents](https://adk.dev/evaluate/) (retrieved 2026-12-08: evalsets, saving sessions from the web UI, `adk eval`, the default tool trajectory and response match criteria).
+- Google, Agent Development Kit, [adk-python source: `cli/cli_tools_click.py` and `cli/utils/agent_change_handler.py`](https://github.com/google/adk-python/tree/main/src/google/adk/cli) (read at version 2.16.0 on 2026-12-08: `--reload` defaults to on and configures the web server; `--reload_agents` defaults to off and drops the cached agent when a `.py` or `.yaml` file in the agents folder is modified).
+- Python Package Index, [google-adk 2.16.0](https://pypi.org/project/google-adk/2.16.0/) (retrieved 2026-12-08: the version every step was run against, with a scripted stand-in for Gemini: the dev UI's tabs and buttons, the bug and the state, a debugpy breakpoint in the guard, the reload log line, and the eval scores quoted above).
+- Microsoft, [debugpy](https://github.com/microsoft/debugpy) (retrieved 2026-12-08: `python -m debugpy --listen 5678 -m <module>`), and Visual Studio Code documentation, [Python debugging in VS Code](https://code.visualstudio.com/docs/python/debugging) (retrieved 2026-12-08: launch configurations with `module` and `args`).

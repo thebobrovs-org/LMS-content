@@ -131,6 +131,7 @@ Added on 2026-12-07 at the PO's request: "we are missing what ADK is and what it
 
 | ID | Topic (`id`) | One-line goal | Overlap | Visual / lab |
 |---|---|---|---|---|
+| 6.0 | `local-dev-loop` | Reproduce a bug in adk web, find it in the events, state and a debugger, fix it with live agent reload, and save the conversation as an eval case. | adk-eval (Eval tab) | screenshots ★ |
 | 6.1 | `testing-agents` | Unit-test tools and callbacks without a model, and catch regressions with recorded conformance baselines. | — | figure ★ |
 | 6.2 | `adk-eval` | Write test files and evalsets, pick trajectory and response criteria with thresholds, and run `adk eval` in CI. | agent-eval-datasets, agent-eval-criteria | reuse sim `trajectory-match-explorer` ★ |
 | 6.3 | `user-simulation-and-rubrics` | Evaluate multi-turn behaviour with a simulated user and rubric criteria, and read the efficiency metrics. | agent-eval-criteria | reuse sim `eval-case-explorer` ★ |
