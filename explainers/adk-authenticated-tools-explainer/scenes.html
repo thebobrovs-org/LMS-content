@@ -1,0 +1,110 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 3 · Lesson 4</div>
+  <h1 data-in="s0+0.3">Authenticated<br><span>tools</span></h1>
+  <div class="sub" data-in="s0+0.8">Whose permission is the agent using? · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">auth_scheme</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">auth_credential</div>
+    <div data-in="s0+1.6" style="border-color:var(--gold);color:var(--gold)">adk_request_credential</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">credential_service</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:30px">
+    <div class="card" data-in="s1.b0+1" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Auth scheme</b> · how the service expects to be called</div>
+    <div class="card" data-in="s1.b0+4" style="font-size:28px;border-color:var(--blue)"><b style="color:var(--blue)">Credential</b> · what you supply for it</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Choose an API key, a service account or user OAuth</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Configure a tool's scheme and credential</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Resume the run after the user consents</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Who is <span class="k">acting</span>?</h2>
+  <table>
+    <thead><tr data-in="s2"><th>Credential</th><th>Who acts</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr data-in="s2.b1"><td style="color:var(--blue)">API key</td><td>The application</td><td>Data that's the same for every user</td></tr>
+      <tr data-in="s2.b1+5"><td style="color:var(--violet)">Service account</td><td>The agent's cloud identity</td><td>Google Cloud APIs behind IAM</td></tr>
+      <tr data-in="s2.b1+10"><td style="color:var(--teal)">User OAuth</td><td>The signed-in user</td><td>What belongs to the user: mail, calendar, files</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">An <span class="k">API key</span> for the OpenAPI tools</h2>
+  <div class="card bad mono" data-in="s3+4" style="font-size:24px"><span class="err">API call failed for tool get_warranty: Status 401 - {"detail":"Missing or wrong API key"}</span></div>
+  <div class="card code" data-code="runnable" data-in="s3.b1" style="margin-top:20px;font-size:24px;line-height:1.55">device_scheme, device_credential = <span class="hl">token_to_scheme_credential(</span>
+    <span class="c-s">"apikey"</span>, <span class="c-s">"header"</span>, <span class="c-s">"X-API-Key"</span>, os.environ[<span class="c-s">"DEVICE_API_KEY"</span>])
+<span class="ln" data-in="s3.b1+5">device_tools = OpenAPIToolset(
+    spec_str=(HERE / <span class="c-s">"device_api.yaml"</span>).read_text(),
+    spec_str_type=<span class="c-s">"yaml"</span>,
+    tool_filter=[<span class="c-s">"get_device"</span>, <span class="c-s">"get_warranty"</span>],
+    <span class="hl">auth_scheme=device_scheme,</span>
+    <span class="hl">auth_credential=device_credential,</span>
+    allow_private_network_access=True,
+)</span></div>
+  <div class="card warn" data-in="s3.b1+10" style="margin-top:20px">The key comes from <span class="mono">.env</span> locally and a <b>secret store</b> deployed, never the prompt.</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">A tool that acts <span class="k">as the user</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s4.b1" style="font-size:24px;line-height:1.55">calendar_auth = AuthConfig(
+    auth_scheme=OAuth2(flows=OAuthFlows(authorizationCode=OAuthFlowAuthorizationCode(
+        authorizationUrl=f<span class="c-s">"{OAUTH_BASE}/authorize"</span>, tokenUrl=f<span class="c-s">"{OAUTH_BASE}/token"</span>, …))),
+    raw_auth_credential=AuthCredential(auth_type=AuthCredentialTypes.OAUTH2, oauth2=OAuth2Auth(…)))
+
+<span class="ln" data-in="s4.b2">async def find_free_slots(<span class="hl">credential: AuthCredential</span>) -> dict: …
+
+find_free_slots_tool = <span class="hl">AuthenticatedFunctionTool</span>(func=find_free_slots, auth_config=calendar_auth, …)</span></div>
+  <div class="card" data-in="s4.b2+6" style="margin-top:22px;font-size:28px;border-color:var(--teal)">The model sees <span class="mono" style="color:var(--teal)">find_free_slots()</span>: no parameters.</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">The run <span class="k">pauses</span></h2>
+  <div class="row" style="gap:18px">
+    <div class="card mono" data-in="s5+3" style="font-size:24px">find_free_slots {}</div><span class="arrow" data-in="s5+5">→</span>
+    <div class="card mono" data-in="s5+6" style="font-size:24px;border-color:var(--gold);color:var(--gold)">adk_request_credential</div>
+  </div>
+  <div class="card mono" data-in="s5.b1" style="margin-top:22px;font-size:24px">RESULT {'status': 'pending', 'message': 'Waiting for the user to allow calendar access.'}</div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s5.b1+5" style="font-size:26px;border-color:var(--teal)"><span class="mono" style="color:var(--teal)">auth_uri</span> built, fresh <span class="mono">state</span></div>
+    <div class="card" data-in="s5.b1+9" style="font-size:26px;border-color:var(--teal)">client secret: <b style="color:var(--teal)">not in the event</b></div>
+  </div>
+  <div class="card" data-in="s5.b2" style="margin-top:22px;font-size:28px;border-color:var(--gold)">Same employee, new session tomorrow: <b style="color:var(--gold)">consent again?</b></div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Consent, then <span class="k">resume</span></h2>
+  <div class="row" style="gap:14px;font-size:26px">
+    <span class="chip" data-in="s6+1">auth_uri + redirect_uri</span><span class="arrow" data-in="s6+3">→</span><span class="chip" data-in="s6+4">consent</span><span class="arrow" data-in="s6+5">→</span><span class="chip" data-in="s6+6" style="border-color:var(--teal)">code, state</span>
+  </div>
+  <div class="card code" data-code="runnable" data-in="s6.b1" style="margin-top:22px;font-size:24px;line-height:1.55">reply = types.Content(role=<span class="c-s">"user"</span>, parts=[types.Part(function_response=types.FunctionResponse(
+    <span class="hl">id=auth_request.id</span>, name=<span class="c-s">"adk_request_credential"</span>, response=auth_config.model_dump()))])</div>
+  <div class="card mono" data-in="s6.b1+8" style="margin-top:20px;font-size:24px;border-color:var(--teal)">RESULT {'status': 'success', 'calendar_of': 'u_7@acme.example', 'free': [...]}</div>
+  <div class="card" data-in="s6.b2" style="margin-top:20px;font-size:28px;border-color:var(--violet)">Tomorrow: the token is in the <b style="color:var(--violet)">credential service</b>, so no second consent.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong</h2>
+  <div class="q" data-in="s7"><b style="background:var(--red)">1</b><div class="t">The tool keeps answering "pending"</div><div class="d">a plain message, not the function response</div></div>
+  <div class="q" data-in="s7.b1"><b style="background:var(--red)">2</b><div class="t">The token exchange fails</div><div class="d">redirect_uri doesn't match exactly</div></div>
+  <div class="card" data-in="s7.b1+6" style="font-size:28px;border-color:var(--teal)">Same <span class="mono">redirect_uri</span>: sent with the user, set on resume, registered with the provider.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:30px;border-color:var(--teal)">Pick the credential by <b style="color:var(--teal)">who is acting</b>: the app, the agent, the user.</div>
+  <div class="card" data-in="s8.b1" style="margin-top:20px;font-size:30px">Scheme and credential in the tool's <span class="mono">auth_config</span>, never in the prompt.</div>
+  <div class="card" data-in="s8.b2" style="margin-top:20px;font-size:30px">User OAuth pauses: resume with the <b style="color:var(--gold)">function response</b>, keep tokens in a credential service.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>Step through pause, consent and resume: <b>the simulation</b>, in this lesson</div></div>
+  <div class="card cta" data-in="s9.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 4</b> of the chapter 3 Colab notebook</div></div>
+  <div class="card cta" data-in="s9.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/skills-for-adk-agents">Skills for ADK agents</span></div>
+</section>

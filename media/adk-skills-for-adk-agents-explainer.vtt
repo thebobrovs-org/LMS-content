@@ -1,0 +1,148 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:01.718
+Skills for ADK agents.
+
+00:00:01.718 --> 00:00:07.109
+In about five minutes, you'll move a long runbook out of the helpdesk's instruction into a
+
+00:00:07.109 --> 00:00:11.781
+skill it loads only when a conversation needs it, and measure what that saves,
+
+00:00:11.781 --> 00:00:12.859
+and what it costs.
+
+00:00:13.359 --> 00:00:16.701
+A skill is a folder with a procedure and its resources.
+
+00:00:16.701 --> 00:00:21.563
+The agent sees a short summary first, and the full content only when it uses it.
+
+00:00:21.563 --> 00:00:23.386
+That's progressive disclosure.
+
+00:00:23.685 --> 00:00:28.238
+By the end, you'll package a procedure as a skill an ADK agent can load,
+
+00:00:28.238 --> 00:00:32.602
+and choose between a skill, a tool, a sub-agent, and the instruction.
+
+00:00:33.103 --> 00:00:38.061
+The network team hands over a VPN runbook: ten sections, written for people.
+
+00:00:38.061 --> 00:00:42.106
+It's exactly what the helpdesk should follow for VPN problems,
+
+00:00:42.106 --> 00:00:44.324
+and irrelevant to everything else.
+
+00:00:44.624 --> 00:00:48.947
+Paste it into the instruction, and ask about the printer.
+
+00:00:48.947 --> 00:00:54.332
+The request is 3,849 characters, and 3,773 of them are the instruction,
+
+00:00:54.332 --> 00:00:58.427
+almost all of it a runbook this question never needed.
+
+00:00:58.927 --> 00:01:03.836
+So package it. A skill is a folder named after the skill, holding a SKILL.md.
+
+00:01:03.836 --> 00:01:08.298
+Its frontmatter has a name, the same as the folder, and a description.
+
+00:01:08.298 --> 00:01:09.956
+The body is the procedure.
+
+00:01:10.256 --> 00:01:14.999
+The description is the only part the model sees before it decides to load the skill.
+
+00:01:14.999 --> 00:01:18.725
+So write it as a trigger: when to load it, not just what's inside.
+
+00:01:19.025 --> 00:01:23.713
+Detail that changes often, like the known issues, moves to a references folder,
+
+00:01:23.713 --> 00:01:26.086
+loaded only on the branch that needs it.
+
+00:01:26.587 --> 00:01:31.430
+load_skill_from_dir validates the folder, and a SkillToolset hands it to the agent.
+
+00:01:31.729 --> 00:01:36.428
+The toolset adds a short instruction and three tools: list_skills for the catalog,
+
+00:01:36.428 --> 00:01:41.414
+load_skill for the body, and load_skill_resource for one file from the skill's folders.
+
+00:01:41.915 --> 00:01:47.366
+Measure again. The printer question drops from 3,849 characters to 2,903.
+
+00:01:47.366 --> 00:01:52.294
+The runbook is gone, and the toolset's fixed cost takes its place,
+
+00:01:52.294 --> 00:01:55.206
+paid once however many skills it holds.
+
+00:01:55.505 --> 00:02:02.180
+Now a VPN question. The model loads the skill, then the known issues file.
+
+00:02:02.180 --> 00:02:07.772
+The second call carries 7,114 characters, and the third 7,632.
+
+00:02:08.072 --> 00:02:12.549
+Before you look: on the next turn, where is the runbook? Still in the history.
+
+00:02:12.549 --> 00:02:16.968
+It arrived as a tool result, and a loaded skill stays active for the session.
+
+00:02:17.468 --> 00:02:22.854
+So where does a requirement go? A rule every conversation needs goes in the instruction.
+
+00:02:22.854 --> 00:02:26.343
+A long procedure only some conversations need is a skill.
+
+00:02:26.643 --> 00:02:30.761
+Doing something, reading a system or changing data, is a tool.
+
+00:02:30.761 --> 00:02:35.542
+And a task that needs its own model, tools, or isolation is a sub-agent.
+
+00:02:35.542 --> 00:02:38.398
+A skill shares the agent's model and tools.
+
+00:02:38.897 --> 00:02:43.906
+What goes wrong: the skill fails to load, because the folder name and the name differ,
+
+00:02:43.906 --> 00:02:46.236
+or the name has capitals or underscores.
+
+00:02:46.536 --> 00:02:50.652
+And the agent never loads it, because the description says what the skill is,
+
+00:02:50.652 --> 00:02:51.667
+not when to use it.
+
+00:02:51.667 --> 00:02:56.157
+Write a trigger, and name the skill in the instruction for the cases you're sure of.
+
+00:02:56.657 --> 00:03:00.689
+To recap. A skill costs a description until a conversation needs it.
+
+00:03:00.989 --> 00:03:03.225
+Once loaded, it stays in the history,
+
+00:03:03.225 --> 00:03:06.429
+so keep bodies short and push detail into references.
+
+00:03:06.729 --> 00:03:11.678
+Rules stay in the instruction, actions in tools, and separate jobs in sub-agents.
+
+00:03:12.179 --> 00:03:16.790
+Now try it. Follow a loaded skill to the next turn in this lesson's simulation,
+
+00:03:16.790 --> 00:03:19.475
+then run Part 5 of the chapter three notebook.
+
+00:03:19.775 --> 00:03:24.810
+Then check yourself with the lesson's quiz. Next chapter: state, memory and artifacts.

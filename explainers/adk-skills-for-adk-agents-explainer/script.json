@@ -1,0 +1,119 @@
+{
+  "topic": "adk/skills-for-adk-agents",
+  "header": {
+    "path": "ADK development",
+    "text": "Chapter 3, Lesson 5 · Skills for ADK agents"
+  },
+  "versions": {
+    "google-adk": "2.16.0"
+  },
+  "say": {
+    "SKILL.md": "skill dot M-D",
+    "3,849": "three thousand eight hundred forty-nine",
+    "3,773": "three thousand seven hundred seventy-three",
+    "2,903": "two thousand nine hundred three",
+    "7,114": "seven thousand one hundred fourteen",
+    "7,632": "seven thousand six hundred thirty-two",
+    "1,024": "ten twenty-four"
+  },
+  "scenes": [
+    {
+      "id": "s0",
+      "role": "open",
+      "beats": [
+        "Skills for ADK agents. In about five minutes, you'll move a long runbook out of the helpdesk's instruction into a skill it loads only when a conversation needs it, and measure what that saves, and what it costs."
+      ]
+    },
+    {
+      "id": "s1",
+      "role": "objectives",
+      "objectives": [
+        "package-skill",
+        "choose-skill"
+      ],
+      "beats": [
+        "A skill is a folder with a procedure and its resources. The agent sees a short summary first, and the full content only when it uses it. That's progressive disclosure.",
+        "By the end, you'll package a procedure as a skill an ADK agent can load, and choose between a skill, a tool, a sub-agent, and the instruction."
+      ]
+    },
+    {
+      "id": "s2",
+      "role": "concept",
+      "concept": 1,
+      "beats": [
+        "The network team hands over a VPN runbook: ten sections, written for people. It's exactly what the helpdesk should follow for VPN problems, and irrelevant to everything else.",
+        "Paste it into the instruction, and ask about the printer. The request is 3,849 characters, and 3,773 of them are the instruction, almost all of it a runbook this question never needed."
+      ]
+    },
+    {
+      "id": "s3",
+      "role": "concept",
+      "concept": 2,
+      "beats": [
+        "So package it. A skill is a folder named after the skill, holding a SKILL.md. Its frontmatter has a name, the same as the folder, and a description. The body is the procedure.",
+        "The description is the only part the model sees before it decides to load the skill. So write it as a trigger: when to load it, not just what's inside.",
+        "Detail that changes often, like the known issues, moves to a references folder, loaded only on the branch that needs it."
+      ]
+    },
+    {
+      "id": "s4",
+      "role": "concept",
+      "concept": 3,
+      "beats": [
+        "load_skill_from_dir validates the folder, and a SkillToolset hands it to the agent.",
+        "The toolset adds a short instruction and three tools: list_skills for the catalog, load_skill for the body, and load_skill_resource for one file from the skill's folders."
+      ]
+    },
+    {
+      "id": "s5",
+      "role": "concept",
+      "concept": 4,
+      "beats": [
+        "Measure again. The printer question drops from 3,849 characters to 2,903. The runbook is gone, and the toolset's fixed cost takes its place, paid once however many skills it holds.",
+        "Now a VPN question. The model loads the skill, then the known issues file. The second call carries 7,114 characters, and the third 7,632.",
+        "Before you look: on the next turn, where is the runbook? Still in the history. It arrived as a tool result, and a loaded skill stays active for the session."
+      ]
+    },
+    {
+      "id": "s6",
+      "role": "concept",
+      "concept": 5,
+      "beats": [
+        "So where does a requirement go? A rule every conversation needs goes in the instruction. A long procedure only some conversations need is a skill.",
+        "Doing something, reading a system or changing data, is a tool. And a task that needs its own model, tools, or isolation is a sub-agent. A skill shares the agent's model and tools."
+      ]
+    },
+    {
+      "id": "s7",
+      "role": "pitfall",
+      "beats": [
+        "What goes wrong: the skill fails to load, because the folder name and the name differ, or the name has capitals or underscores.",
+        "And the agent never loads it, because the description says what the skill is, not when to use it. Write a trigger, and name the skill in the instruction for the cases you're sure of."
+      ]
+    },
+    {
+      "id": "s8",
+      "role": "recap",
+      "beats": [
+        "To recap. A skill costs a description until a conversation needs it.",
+        "Once loaded, it stays in the history, so keep bodies short and push detail into references.",
+        "Rules stay in the instruction, actions in tools, and separate jobs in sub-agents."
+      ]
+    },
+    {
+      "id": "s9",
+      "role": "practice",
+      "practice": {
+        "notebook": true,
+        "sims": [
+          "skill-loading-flow"
+        ],
+        "quiz": true
+      },
+      "beats": [
+        "Now try it. Follow a loaded skill to the next turn in this lesson's simulation, then run Part 5 of the chapter three notebook.",
+        "Then check yourself with the lesson's quiz. Next chapter: state, memory and artifacts."
+      ]
+    }
+  ]
+}

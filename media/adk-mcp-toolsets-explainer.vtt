@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:01.632
+MCP toolsets in ADK.
+
+00:00:01.632 --> 00:00:07.177
+In about five minutes, you'll connect the helpdesk to another team's knowledge base server
+
+00:00:07.177 --> 00:00:11.797
+without writing a line of tool code, give it only the tools it should have,
+
+00:00:11.797 --> 00:00:14.693
+and serve the helpdesk itself to other clients.
+
+00:00:15.193 --> 00:00:19.881
+An MCP server offers tools to any client that speaks the protocol.
+
+00:00:19.881 --> 00:00:24.569
+An McpToolset is ADK's client: one toolset connects to one server,
+
+00:00:24.569 --> 00:00:28.334
+asks which tools it has, and hands them to the agent.
+
+00:00:28.635 --> 00:00:35.257
+By the end, you'll connect an agent to an MCP server over stdio and over streamable HTTP,
+
+00:00:35.257 --> 00:00:40.539
+restrict the tools it exposes, and serve the helpdesk as an MCP server.
+
+00:00:41.039 --> 00:00:45.992
+The knowledge base server has four tools: search_kb, read_article, update_article,
+
+00:00:45.992 --> 00:00:51.428
+and delete_article. It's written for every client, so the editors' tools are in there too.
+
+00:00:51.728 --> 00:00:56.559
+With the stdio transport, the toolset starts the server as a child process,
+
+00:00:56.559 --> 00:00:59.586
+and talks to it over standard input and output.
+
+00:00:59.586 --> 00:01:05.125
+get_tools opens the session and lists what the server offers. close stops the process.
+
+00:01:05.625 --> 00:01:07.699
+Two settings matter in practice.
+
+00:01:07.699 --> 00:01:13.531
+The timeout, five seconds by default, bounds how long ADK waits for the server to connect.
+
+00:01:13.531 --> 00:01:15.993
+A server with slow imports needs more.
+
+00:01:16.293 --> 00:01:17.648
+And the environment.
+
+00:01:17.648 --> 00:01:22.933
+A stdio server inherits only a short list of variables, such as home and path,
+
+00:01:22.933 --> 00:01:28.624
+plus what you pass in env. An API key in your shell stays behind unless you pass it.
+
+00:01:29.124 --> 00:01:32.890
+The helpdesk reads articles. It must never edit or delete them.
+
+00:01:32.890 --> 00:01:35.460
+So name the tools it gets with tool_filter.
+
+00:01:35.760 --> 00:01:39.970
+The other two are never declared to the model, so no confused model,
+
+00:01:39.970 --> 00:01:45.047
+and no injected text in a ticket, can call them. An instruction is only a request.
+
+00:01:45.047 --> 00:01:46.533
+A filter is a guarantee.
+
+00:01:47.033 --> 00:01:50.577
+A stdio server has to run where the agent runs.
+
+00:01:50.577 --> 00:01:56.231
+A server other teams share runs as a service, reached over streamable HTTP.
+
+00:01:56.231 --> 00:01:59.172
+Start the same file with the HTTP flag.
+
+00:01:59.472 --> 00:02:03.740
+Before you look: once the toolset points at a URL, what else changes?
+
+00:02:03.740 --> 00:02:05.658
+Only the connection parameters.
+
+00:02:05.658 --> 00:02:11.163
+The filter stays, and every call still goes from ADK to the server, never from the model.
+
+00:02:11.463 --> 00:02:18.748
+So the helpdesk picks by environment: HTTP wherever KB_MCP_URL is set, stdio on a laptop.
+
+00:02:18.748 --> 00:02:23.495
+Build the toolset at module level: deployments require it.
+
+00:02:23.995 --> 00:02:26.157
+MCP works the other way too.
+
+00:02:26.157 --> 00:02:32.104
+to_mcp_server wraps the helpdesk in an MCP server, so an IDE, a coding agent,
+
+00:02:32.104 --> 00:02:35.579
+or another team's agent can ask it questions.
+
+00:02:35.879 --> 00:02:40.763
+It offers exactly one tool, named after the agent, with one string parameter,
+
+00:02:40.763 --> 00:02:43.110
+described by the agent's description.
+
+00:02:43.110 --> 00:02:46.726
+That one line is now the whole interface a stranger sees.
+
+00:02:46.726 --> 00:02:50.151
+Calling it runs a whole helpdesk turn, tools included.
+
+00:02:50.651 --> 00:02:54.739
+What goes wrong: the agent quietly stops using the knowledge base.
+
+00:02:54.739 --> 00:02:57.589
+A toolset that fails to connect doesn't raise.
+
+00:02:57.589 --> 00:03:02.854
+ADK logs an error, and the model is offered no tools from it. Alert on that log line.
+
+00:03:03.153 --> 00:03:07.579
+And a server that works in your terminal fails under the toolset with a missing key.
+
+00:03:07.579 --> 00:03:11.110
+Pass what it needs in env, and raise the timeout for a slow server.
+
+00:03:11.611 --> 00:03:17.533
+To recap. One McpToolset, one server: stdio starts it beside the agent,
+
+00:03:17.533 --> 00:03:20.870
+streamable HTTP reaches it as a service.
+
+00:03:21.169 --> 00:03:24.262
+tool_filter decides what the model can call, in your code.
+
+00:03:24.563 --> 00:03:29.406
+And to_mcp_server serves an agent as one tool, described by its description.
+
+00:03:29.905 --> 00:03:30.560
+Now try it.
+
+00:03:30.560 --> 00:03:35.443
+Follow one toolset through both choices and a failure in this lesson's simulation,
+
+00:03:35.443 --> 00:03:38.182
+then run Part 3 of the chapter three notebook.
+
+00:03:38.483 --> 00:03:42.494
+Then check yourself with the lesson's quiz. Next: authenticated tools.

@@ -1,0 +1,116 @@
+{
+  "topic": "adk/mcp-toolsets",
+  "header": {
+    "path": "ADK development",
+    "text": "Chapter 3, Lesson 3 · MCP toolsets in ADK"
+  },
+  "versions": {
+    "google-adk": "2.16.0",
+    "mcp": "2.3.0"
+  },
+  "scenes": [
+    {
+      "id": "s0",
+      "role": "open",
+      "beats": [
+        "MCP toolsets in ADK. In about five minutes, you'll connect the helpdesk to another team's knowledge base server without writing a line of tool code, give it only the tools it should have, and serve the helpdesk itself to other clients."
+      ]
+    },
+    {
+      "id": "s1",
+      "role": "objectives",
+      "objectives": [
+        "connect-mcp",
+        "filter-mcp-tools",
+        "serve-mcp"
+      ],
+      "beats": [
+        "An MCP server offers tools to any client that speaks the protocol. An McpToolset is ADK's client: one toolset connects to one server, asks which tools it has, and hands them to the agent.",
+        "By the end, you'll connect an agent to an MCP server over stdio and over streamable HTTP, restrict the tools it exposes, and serve the helpdesk as an MCP server."
+      ]
+    },
+    {
+      "id": "s2",
+      "role": "concept",
+      "concept": 1,
+      "beats": [
+        "The knowledge base server has four tools: search_kb, read_article, update_article, and delete_article. It's written for every client, so the editors' tools are in there too.",
+        "With the stdio transport, the toolset starts the server as a child process, and talks to it over standard input and output. get_tools opens the session and lists what the server offers. close stops the process."
+      ]
+    },
+    {
+      "id": "s3",
+      "role": "concept",
+      "concept": 2,
+      "beats": [
+        "Two settings matter in practice. The timeout, five seconds by default, bounds how long ADK waits for the server to connect. A server with slow imports needs more.",
+        "And the environment. A stdio server inherits only a short list of variables, such as home and path, plus what you pass in env. An API key in your shell stays behind unless you pass it."
+      ]
+    },
+    {
+      "id": "s4",
+      "role": "concept",
+      "concept": 3,
+      "beats": [
+        "The helpdesk reads articles. It must never edit or delete them. So name the tools it gets with tool_filter.",
+        "The other two are never declared to the model, so no confused model, and no injected text in a ticket, can call them. An instruction is only a request. A filter is a guarantee."
+      ]
+    },
+    {
+      "id": "s5",
+      "role": "concept",
+      "concept": 4,
+      "beats": [
+        "A stdio server has to run where the agent runs. A server other teams share runs as a service, reached over streamable HTTP. Start the same file with the HTTP flag.",
+        "Before you look: once the toolset points at a URL, what else changes? Only the connection parameters. The filter stays, and every call still goes from ADK to the server, never from the model.",
+        "So the helpdesk picks by environment: HTTP wherever KB_MCP_URL is set, stdio on a laptop. Build the toolset at module level: deployments require it."
+      ]
+    },
+    {
+      "id": "s6",
+      "role": "concept",
+      "concept": 5,
+      "beats": [
+        "MCP works the other way too. to_mcp_server wraps the helpdesk in an MCP server, so an IDE, a coding agent, or another team's agent can ask it questions.",
+        "It offers exactly one tool, named after the agent, with one string parameter, described by the agent's description. That one line is now the whole interface a stranger sees. Calling it runs a whole helpdesk turn, tools included."
+      ]
+    },
+    {
+      "id": "s7",
+      "role": "pitfall",
+      "beats": [
+        "What goes wrong: the agent quietly stops using the knowledge base. A toolset that fails to connect doesn't raise. ADK logs an error, and the model is offered no tools from it. Alert on that log line.",
+        "And a server that works in your terminal fails under the toolset with a missing key. Pass what it needs in env, and raise the timeout for a slow server."
+      ]
+    },
+    {
+      "id": "s8",
+      "role": "recap",
+      "beats": [
+        "To recap. One McpToolset, one server: stdio starts it beside the agent, streamable HTTP reaches it as a service.",
+        "tool_filter decides what the model can call, in your code.",
+        "And to_mcp_server serves an agent as one tool, described by its description."
+      ]
+    },
+    {
+      "id": "s9",
+      "role": "practice",
+      "practice": {
+        "notebook": true,
+        "sims": [
+          "mcp-toolset-connect-flow"
+        ],
+        "quiz": true
+      },
+      "beats": [
+        "Now try it. Follow one toolset through both choices and a failure in this lesson's simulation, then run Part 3 of the chapter three notebook.",
+        "Then check yourself with the lesson's quiz. Next: authenticated tools."
+      ]
+    }
+  ],
+  "say": {
+    "stdio": "standard I-O",
+    "search_kb": "search K-B",
+    "KB_MCP_URL": "K-B M-C-P U-R-L"
+  }
+}
