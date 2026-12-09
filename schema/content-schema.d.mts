@@ -56,13 +56,16 @@ export const VideoSchema: z.ZodObject<{
 /**
  * A topic's narrated video explainer (`explainer`): an MP4 in media/ that the app plays in a native player near the
  * top of the lesson, with WebVTT captions (required: the narration must be readable without sound) and an optional
- * poster frame. The validator checks that every file exists in media/.
+ * poster frame. The validator checks that every file exists in media/. Once the video is published on YouTube,
+ * `youtubeId` names it, and the app plays it from there (privacy-enhanced embed) instead of media/; the captions
+ * stay required, as the lesson's transcript.
  */
 export const ExplainerSchema: z.ZodObject<{
     src: z.ZodString;
     captions: z.ZodString;
     poster: z.ZodOptional<z.ZodString>;
     duration: z.ZodString;
+    youtubeId: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 /**
  * A learning objective's id (LMS-content#83): lowercase, digits and hyphens, unique within
@@ -148,6 +151,7 @@ export const TopicFrontmatterSchema: z.ZodObject<{
         captions: z.ZodString;
         poster: z.ZodOptional<z.ZodString>;
         duration: z.ZodString;
+        youtubeId: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     flashcards: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodOptional<z.ZodString>;

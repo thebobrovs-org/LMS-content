@@ -133,6 +133,15 @@ explainer:
 
 Put it in the lesson before `flashcards:`, then run `npm run gate`.
 
+## Publishing on YouTube
+
+The PO uploads the published files (the mp4, the `.srt` made from the `.vtt`, the
+poster as the thumbnail; see the upload guide that came with the package). Then add
+`youtubeId: <the 11-character id>` to the lesson's `explainer` block: the app plays
+the YouTube video (privacy-enhanced, loaded only on play) and keeps the transcript
+and the synthetic-voice note from the captions. Keep `src` and the rest: the gate
+still checks the files, and they are the source for the next re-upload.
+
 ## When the lesson changes
 
 The build records a hash of the lesson's code blocks. When the code changes, the
