@@ -1,0 +1,54 @@
+{
+  "topic": "adk/agent-framework-landscape",
+  "header": { "path": "ADK development", "text": "Chapter 1, Lesson 2 · The agent framework landscape" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "AG2": "A-G-two", "LangGraph": "Lang Graph", "LangChain": "Lang Chain", "PydanticAI": "Pydantic A-I", "AutoGen": "Auto Gen" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "The agent framework landscape: ADK and the alternatives. In about five minutes, you'll have a fair map of the other agent frameworks, and a way to answer the question: why ADK, and not something else?"
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["identify-frameworks", "separate-framework-runtime", "choose-framework"], "beats": [
+      "Because the course used it is not an answer. And the most common mistake in framework debates is arguing about a runtime or a model instead.",
+      "By the end, you'll say what each major framework is built around, separate the framework from the model and the runtime, and choose a framework for a scenario, including when ADK isn't the right one."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Start with the same agent in three frameworks: the helpdesk's ticket lookup, in ADK, LangChain, and the OpenAI Agents SDK. The tool is one plain Python function, shared by all three.",
+      "Each one builds a tool declaration from that signature and docstring, and runs the same loop: call the model, run the tool it asks for, call the model again.",
+      "The differences are in what surrounds the loop. LangChain returns a graph you can extend. The OpenAI agent is run by its SDK's Runner. And the ADK agent is a node in ADK's workflow runtime, with sessions, the dev UI, eval, and deploy around it."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Here's what each framework puts first, as of December 2026.",
+      "LangGraph: a graph of steps over shared state, with durable checkpoints. CrewAI: crews of agents with roles and tasks. The OpenAI Agents SDK: a light loop of agents and handoffs, provider-agnostic. The Claude Agent SDK: Claude Code as a library, Claude models only.",
+      "Microsoft Agent Framework, the successor to Semantic Kernel and AutoGen. LlamaIndex, close to document retrieval. Pydantic AI, a typed loop. Strands, from AWS. Mastra, for TypeScript. And ADK: a graph workflow runtime, with sessions, evaluation, and deployment in one kit.",
+      "LangGraph and ADK 2.0 are the closest relatives. And AutoGen is archived, so treat its tutorials as history."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "The framework is not the runtime. Google's Agent Runtime gives ADK full integration, and also runs LangChain, LangGraph, LlamaIndex, and any container that follows its contract. Amazon Bedrock AgentCore runs ADK too.",
+      "So we're on AWS doesn't rule out ADK, and we're on Google Cloud doesn't rule out LangGraph.",
+      "What does a later switch cost? Plain tool functions and MCP servers move almost untouched. Orchestration code gets rewritten. And stored sessions, memory, and managed services have to be migrated."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Four questions narrow the field. One: will people who don't write code maintain it? Then a low-code builder, such as Workflow Builder, CX Agent Studio, or n8n.",
+      "Two: is it an agent that works on files and a shell, built on Claude? Then the Claude Agent SDK. Three: is the team committed to another stack? AWS points to Strands, Microsoft and .NET to Agent Framework, LangChain shops to LangGraph.",
+      "Four: otherwise, ADK is a strong default: on Google Cloud or Gemini, with A2A, with Go, Java, or Kotlin beside Python, or when you want workflows, eval, and deploy in one kit."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Then settle the last two with a one-day spike.",
+      "Write five evaluation cases first. Build the same small agent in both frameworks, with the same tool function, and judge both on your cases, and on what a demo hides: testing without a model, what a trace shows, and what deploying takes."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: choosing by popularity. Star counts change weekly, and say little about fit.",
+      "Confusing a runtime requirement with a framework one. We need managed memory on Google Cloud is a runtime and services requirement, and several frameworks meet it.",
+      "And rewriting tools for each framework. Keep them as plain, documented functions, or behind an MCP server, and a switch costs you the orchestration only."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Frameworks share the same core loop, and differ in what they put first.",
+      "The framework is a separate choice from the model and the runtime, and tools carry across.",
+      "Choose by your constraints, then confirm with a spike."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "quiz": true }, "beats": [
+      "Now try it. Write down your own project's constraints, walk the four questions, and plan the spike, as the lesson's steps lay out. Then check yourself with the lesson's quiz.",
+      "Next chapter: first agent and how ADK runs it."
+    ]}
+  ]
+}

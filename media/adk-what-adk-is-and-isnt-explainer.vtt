@@ -1,169 +1,187 @@
 WEBVTT
 
-00:00:00.600 --> 00:00:06.637
-What ADK is, and what it is not. Chapter one, lesson one of the ADK development path.
+00:00:00.400 --> 00:00:02.296
+What ADK is, and what it is not.
 
-00:00:07.537 --> 00:00:11.078
-Before you write a line of agent code, it helps to know what you're holding.
+00:00:02.296 --> 00:00:07.570
+In about five minutes, you'll know exactly what Google's Agent Development Kit gives you,
 
-00:00:11.429 --> 00:00:15.312
-Developers arrive at ADK with one of a few wrong pictures of it.
+00:00:07.570 --> 00:00:11.600
+where it sits in an agent system, and what you still have to choose.
 
-00:00:15.661 --> 00:00:16.984
-A wrapper for Gemini.
+00:00:12.100 --> 00:00:16.906
+Developers arrive at ADK with a wrong picture of it: a wrapper for Gemini,
 
-00:00:17.334 --> 00:00:18.465
-A hosting service.
+00:00:16.906 --> 00:00:19.698
+a hosting service, a drag-and-drop builder,
 
-00:00:18.815 --> 00:00:20.202
-A drag-and-drop builder.
+00:00:19.698 --> 00:00:25.348
+or something that needs a Google Cloud project. Each one leads to a bad decision later.
 
-00:00:20.551 --> 00:00:23.303
-Or something that needs a Google Cloud project.
+00:00:25.648 --> 00:00:30.836
+By the end, you'll describe what ADK provides, place it in the right layer of the stack,
 
-00:00:23.653 --> 00:00:33.082
-Each one leads to a bad decision later, like rejecting ADK for a project that must use Claude. This lesson replaces all four with the accurate picture.
+00:00:30.836 --> 00:00:35.376
+name what it is not and what fills each gap, and translate an older tutorial.
 
-00:00:33.983 --> 00:00:41.770
-Start with the agent itself. An agent is a model that decides its next action, calls tools, and loops until the task is done.
+00:00:35.876 --> 00:00:39.814
+An agent is a model that decides its next action, calls tools,
 
-00:00:42.119 --> 00:00:44.082
-Writing that loop yourself isn't hard.
+00:00:39.814 --> 00:00:43.626
+and loops until the task is done. Writing that loop is easy.
 
-00:00:44.432 --> 00:00:53.883
-Writing it with retries, state that survives restarts, several cooperating agents, a human approval step, evaluation, and tracing, is where the work goes.
+00:00:43.626 --> 00:00:49.152
+Writing it with retries, lasting state, cooperating agents, human approval, evaluation,
 
-00:00:54.233 --> 00:00:57.689
-An agent framework is the library that does that part for you.
+00:00:49.152 --> 00:00:52.900
+and tracing is the work. An agent framework does that part.
 
-00:00:58.589 --> 00:01:10.045
-Google's Agent Development Kit is one of them. Its own readme calls it an open-source, code-first Python framework for building, evaluating, and deploying sophisticated AI agents.
+00:00:53.200 --> 00:00:59.877
+ADK is one: an open-source, code-first framework, in Python, TypeScript, Go, Java,
 
-00:01:10.395 --> 00:01:17.691
-The project ships in five languages: Python, TypeScript, Go, Java, and Kotlin, each in its own repository.
+00:00:59.877 --> 00:01:03.215
+and Kotlin, under the Apache 2.0 licence.
 
-00:01:18.041 --> 00:01:24.292
-It's published under the Apache 2.0 licence, so you can use, change, and ship it in commercial products.
+00:01:03.215 --> 00:01:08.752
+Python gets most features first, and this path uses ADK Python 2.16.
 
-00:01:24.641 --> 00:01:30.721
-Python gets most features first, and this path uses ADK Python, version 2.16.
+00:01:09.252 --> 00:01:13.177
+Here's what you get when you install it, each with its own chapter in this path.
 
-00:01:31.621 --> 00:01:36.080
-Here's what you get when you install it. Each item gets its own chapter in this path.
+00:01:13.477 --> 00:01:18.852
+Agents and tools. The Runner, which turns one message into a stream of events.
 
-00:01:36.430 --> 00:01:46.307
-Agents and tools: an LLM agent with an instruction, Python functions as tools, built-in tools, and OpenAPI and MCP toolsets.
+00:01:18.852 --> 00:01:23.124
+Sessions, state, memory, and artifacts. Callbacks and plugins.
 
-00:01:46.657 --> 00:01:51.436
-A runtime loop: the Runner, which turns one user message into a stream of events.
-
-00:01:51.786 --> 00:01:54.239
-Sessions, state, memory, and artifacts.
-
-00:01:54.589 --> 00:01:59.346
-Callbacks and plugins, for deterministic checks around every model and tool call.
-
-00:01:59.697 --> 00:02:04.838
+00:01:23.124 --> 00:01:27.879
 Multi-agent composition and graph workflows, the headline of ADK 2.0.
 
-00:02:05.188 --> 00:02:09.903
-Developer tooling, from a local dev UI to evaluation and deployment commands.
+00:01:27.879 --> 00:01:31.945
+Developer tooling, from adk web to adk eval and adk deploy.
 
-00:02:10.253 --> 00:02:16.312
+00:01:31.945 --> 00:01:37.733
 And two open protocols: MCP for tools, and A2A for calling agents across frameworks.
 
-00:02:17.211 --> 00:02:22.715
-Now, where does it sit? An agent system has four layers, and ADK occupies one of them.
+00:01:38.233 --> 00:01:42.372
+An agent system has four layers, and ADK occupies one of them.
 
-00:02:23.065 --> 00:02:25.262
-At the bottom, the model does the reasoning.
+00:01:42.672 --> 00:01:47.574
+The model reasons. The framework, ADK, runs the loop inside your process.
 
-00:02:25.613 --> 00:02:33.528
-The framework is the library that runs the loop, the tools, state, and orchestration. That's ADK, running inside your process.
+00:01:47.574 --> 00:01:52.543
+The runtime is where that process lives: your laptop, then Cloud Run, GKE,
 
-00:02:33.877 --> 00:02:41.280
-The runtime is where that process lives: your laptop during development, then Cloud Run, GKE, or Agent Runtime.
+00:01:52.543 --> 00:01:58.385
+or Agent Runtime. And managed services, such as Sessions and Memory Bank, are optional,
 
-00:02:41.630 --> 00:02:50.035
-And managed services, such as Sessions, Memory Bank, and evaluation, are optional. They plug into ADK through its service interfaces.
+00:01:58.385 --> 00:02:01.339
+plugged in through ADK's service interfaces.
 
-00:02:50.385 --> 00:02:56.273
-Each layer is a separate choice. Choosing ADK decides your framework, and leaves the rest open.
+00:02:01.639 --> 00:02:05.186
+Test it. Company policy says the helpdesk must call Claude.
 
-00:02:57.173 --> 00:03:02.592
-Here's the test. Company policy says the helpdesk agent must call Claude. What do you change?
+00:02:05.186 --> 00:02:09.575
+What do you change: the framework, the cloud, the tools, or one argument?
 
-00:03:02.942 --> 00:03:06.825
-Not the framework, not the cloud, and not the tools. Just one argument.
+00:02:09.875 --> 00:02:14.068
+One argument. The model is a constructor argument, not a dependency.
 
-00:03:07.175 --> 00:03:23.154
-The model is a constructor argument, not a dependency. ADK's Claude classes reach Claude through the Anthropic API, and LiteLLM and other connectors reach OpenAI, Mistral, and local models. Tools, sessions, and callbacks stay the same.
+00:02:14.068 --> 00:02:18.754
+The one real constraint: a few built-in tools, like Google Search grounding,
 
-00:03:23.503 --> 00:03:30.799
-The one real constraint: a few built-in tools, like Google Search grounding and built-in code execution, need a Gemini model.
+00:02:18.754 --> 00:02:19.987
+need a Gemini model.
 
-00:03:31.699 --> 00:03:35.198
-The opposite mistake is assuming ADK will keep your sessions.
+00:02:20.487 --> 00:02:23.602
+So here's what ADK is not, and what fills each gap.
 
-00:03:35.548 --> 00:03:44.081
-The Runner keeps them in whatever session service you give it. Deploy to Cloud Run with none configured, and sessions live in the instance's own memory.
+00:02:23.901 --> 00:02:27.500
+Not a model: it calls models and contains none.
 
-00:03:44.431 --> 00:03:52.772
-When the instance is recycled, every conversation is gone. Persistence is a runtime and managed-service decision, not a framework one.
+00:02:27.500 --> 00:02:30.946
+Not tied to Gemini: the model is a parameter.
 
-00:03:53.673 --> 00:03:59.326
-The command line tells the same story. Ask adk deploy for help, and you get four targets.
+00:02:30.946 --> 00:02:36.076
+Not a hosted runtime: adk web and adk api_server are local servers,
 
-00:03:59.676 --> 00:04:03.175
-Agent engine, Cloud Run, and GKE are Google Cloud.
+00:02:36.076 --> 00:02:39.752
+and adk deploy also builds a plain Docker image.
 
-00:04:03.525 --> 00:04:08.240
-Docker builds an ordinary container image, which any container platform can run.
+00:02:40.052 --> 00:02:45.136
+Not tied to Google Cloud: the early chapters run on a free Gemini API key.
 
-00:04:08.589 --> 00:04:17.421
-Note agent engine: the command still uses Agent Runtime's former name. Google Cloud is the best-integrated destination, not the only one.
+00:02:45.136 --> 00:02:49.808
+Not a low-code builder: that's Workflow Builder and CX Agent Studio.
 
-00:04:18.321 --> 00:04:21.969
-So here are six things ADK is not, and what fills each gap.
+00:02:49.808 --> 00:02:55.167
+And not a managed evaluation service: adk eval runs evaluation sets you write;
 
-00:04:22.319 --> 00:04:25.519
-It's not a model. It calls models, and contains none.
+00:02:55.167 --> 00:02:58.121
+scoring live traffic is a platform service.
 
-00:04:25.869 --> 00:04:28.792
-It's not tied to Gemini. The model is a parameter.
+00:02:58.621 --> 00:03:03.144
+ADK moves fast, so translate older tutorials before you copy them.
 
-00:04:29.142 --> 00:04:35.094
-It's not a hosted runtime. adk web and adk api_server are local servers.
+00:03:03.444 --> 00:03:07.767
+ADK Python 2.0 became generally available on 19 May 2026.
 
-00:04:35.444 --> 00:04:40.756
-It's not tied to Google Cloud. The early chapters run on a free Gemini API key.
+00:03:07.767 --> 00:03:14.137
+SequentialAgent, ParallelAgent, and LoopAgent still run, with a deprecation warning,
 
-00:04:41.106 --> 00:04:47.741
-It's not a low-code builder. Teams that configure rather than code have Workflow Builder and CX Agent Studio.
+00:03:14.137 --> 00:03:17.929
+and this path builds the same thing with Workflow.
 
-00:04:48.091 --> 00:04:58.352
-And it's not a managed evaluation service. adk eval runs evaluation sets you write, locally or in CI. Scoring live traffic is a platform service.
+00:03:18.229 --> 00:03:24.576
+Agent Engine is now Agent Runtime, though the command is still adk deploy agent_engine.
 
-00:04:59.252 --> 00:05:04.223
-Last, ADK moves fast, so translate older tutorials before you copy them.
+00:03:24.576 --> 00:03:27.713
+Vertex AI for agents is now Agent Platform,
 
-00:05:04.573 --> 00:05:17.757
-ADK Python 2.0 became generally available on 19 May 2026. Sequential, parallel, and loop agents still run, with a deprecation warning. This path builds the same thing with Workflow.
+00:03:27.713 --> 00:03:33.696
+and GOOGLE_GENAI_USE_VERTEXAI is now GOOGLE_GENAI_USE_ENTERPRISE. Both still work.
 
-00:05:18.107 --> 00:05:21.136
-Agent Engine is the former name of Agent Runtime.
+00:03:34.196 --> 00:03:37.183
+What goes wrong: assuming ADK will keep your sessions.
 
-00:05:21.486 --> 00:05:29.998
-Vertex AI for agents is now Agent Platform, and the Vertex AI environment variable has an Enterprise name. Both still work.
+00:03:37.483 --> 00:03:41.069
+The Runner keeps them in whatever session service you give it.
 
-00:05:30.348 --> 00:05:32.716
-And the docs now live at adk.dev.
+00:03:41.069 --> 00:03:45.755
+Deploy to Cloud Run with none configured, and they live in the instance's memory.
 
-00:05:33.616 --> 00:05:39.632
-To recap. ADK is an open-source, code-first framework. It's the framework layer, and nothing more.
+00:03:45.755 --> 00:03:49.110
+When the instance is recycled, every conversation is gone.
 
-00:05:39.982 --> 00:05:44.526
-The model, the runtime, and managed services are separate choices you still make.
+00:03:49.409 --> 00:03:54.515
+Persistence is a runtime and managed-service decision, made in the deployment chapter,
 
-00:05:44.876 --> 00:05:50.081
-Next, you'll compare ADK with the other agent frameworks, so you know when it's the right tool.
+00:03:54.515 --> 00:03:55.702
+not a framework one.
+
+00:03:56.203 --> 00:04:01.750
+To recap. ADK is an open-source, code-first agent framework, in five languages.
+
+00:04:02.049 --> 00:04:04.456
+It's the framework layer, and nothing more.
+
+00:04:04.456 --> 00:04:08.150
+The model, the runtime, and managed services are separate choices.
+
+00:04:08.451 --> 00:04:11.352
+And check a tutorial's date before you copy its structure.
+
+00:04:11.852 --> 00:04:12.505
+Now try it.
+
+00:04:12.505 --> 00:04:17.310
+Follow one helpdesk question through the four layers in this lesson's simulation,
+
+00:04:17.310 --> 00:04:19.980
+and decide what the switch to Claude changes.
+
+00:04:20.280 --> 00:04:22.988
+Then check yourself with the lesson's quiz.
+
+00:04:22.988 --> 00:04:26.893
+Next: the agent framework landscape, ADK and the alternatives.

@@ -1,142 +1,199 @@
 WEBVTT
 
-00:00:00.600 --> 00:00:08.216
-The agent framework landscape: ADK and the alternatives. Chapter one, lesson two of the ADK development path.
+00:00:00.400 --> 00:00:03.857
+The agent framework landscape: ADK and the alternatives.
 
-00:00:09.116 --> 00:00:17.180
-Sooner or later, someone asks why your team picked ADK, and not LangGraph, CrewAI, or the OpenAI Agents SDK.
+00:00:03.857 --> 00:00:08.549
+In about five minutes, you'll have a fair map of the other agent frameworks,
 
-00:00:17.530 --> 00:00:25.039
-Because the course used it, is not an answer. This lesson gives you a fair map of the alternatives, as of December 2026.
+00:00:08.549 --> 00:00:12.624
+and a way to answer the question: why ADK, and not something else?
 
-00:00:25.389 --> 00:00:39.597
-Keep the last lesson's split in mind: model, framework, runtime, and managed services. This lesson is about the framework layer only. The most common mistake in framework debates is arguing about a runtime or a model instead.
+00:00:13.124 --> 00:00:15.743
+Because the course used it is not an answer.
 
-00:00:40.497 --> 00:00:49.094
-Start with the same agent in three frameworks: the helpdesk's ticket lookup, in ADK, LangChain, and the OpenAI Agents SDK.
+00:00:15.743 --> 00:00:20.861
+And the most common mistake in framework debates is arguing about a runtime or a model
 
-00:00:49.445 --> 00:00:53.712
-The tool is one plain Python function with a docstring, shared by all three.
+00:00:20.861 --> 00:00:21.337
+instead.
 
-00:00:54.061 --> 00:01:03.256
-Each framework builds a tool declaration from that signature and docstring, and runs the same loop: call the model, run the tool it asks for, call the model again.
+00:00:21.637 --> 00:00:25.354
+By the end, you'll say what each major framework is built around,
 
-00:01:03.606 --> 00:01:22.550
-The differences are in what surrounds the loop. LangChain's create agent returns a LangGraph graph you can extend. The OpenAI agent is run by the SDK's Runner. And the ADK agent is a node in ADK's workflow runtime, with sessions, the dev UI, eval, and deploy around it.
+00:00:25.354 --> 00:00:28.441
+separate the framework from the model and the runtime,
 
-00:01:23.450 --> 00:01:26.053
-Here's the field, and what each framework puts first.
+00:00:28.441 --> 00:00:32.901
+and choose a framework for a scenario, including when ADK isn't the right one.
 
-00:01:26.403 --> 00:01:35.406
-LangGraph: a low-level graph of steps over shared state, with checkpoints for durable execution. LangChain's agent harness is built on top of it.
+00:00:33.401 --> 00:00:39.324
+Start with the same agent in three frameworks: the helpdesk's ticket lookup, in ADK,
 
-00:01:35.755 --> 00:01:42.326
-CrewAI: crews of agents with a role, a goal, and a backstory, working through tasks, plus event-driven Flows.
+00:00:39.324 --> 00:00:41.934
+LangChain, and the OpenAI Agents SDK.
 
-00:01:42.676 --> 00:01:50.655
-The OpenAI Agents SDK: a lightweight loop of agents, handoffs, guardrails, and tracing. It's provider-agnostic.
+00:00:41.934 --> 00:00:46.094
+The tool is one plain Python function, shared by all three.
 
-00:01:51.005 --> 00:02:00.285
-The Claude Agent SDK: Claude Code as a library, with its built-in file, shell, and web tools, permissions, and hooks. It runs Claude models only.
+00:00:46.395 --> 00:00:50.358
+Each one builds a tool declaration from that signature and docstring,
 
-00:02:00.635 --> 00:02:09.446
-Microsoft Agent Framework: agents and graph workflows, the successor to Semantic Kernel and AutoGen, at version 1.0 since April.
+00:00:50.358 --> 00:00:55.355
+and runs the same loop: call the model, run the tool it asks for, call the model again.
 
-00:02:09.795 --> 00:02:15.619
-LlamaIndex: agents and event-driven workflows, close to its document parsing and retrieval.
+00:00:55.655 --> 00:01:02.044
+The differences are in what surrounds the loop. LangChain returns a graph you can extend.
 
-00:02:15.969 --> 00:02:21.942
-Pydantic AI: a typed agent loop, with dependency injection and validated structured output.
+00:01:02.044 --> 00:01:05.203
+The OpenAI agent is run by its SDK's Runner.
 
-00:02:22.293 --> 00:02:28.245
-Strands Agents, from AWS: a model-driven loop, where the model plans and the code stays small.
+00:01:05.203 --> 00:01:11.448
+And the ADK agent is a node in ADK's workflow runtime, with sessions, the dev UI, eval,
 
-00:02:28.595 --> 00:02:33.160
-Mastra: a TypeScript stack of agents, graph workflows, memory, and evals.
+00:01:11.448 --> 00:01:12.956
+and deploy around it.
 
-00:02:33.510 --> 00:02:41.937
-And ADK: agents and tools as nodes of a graph workflow runtime, with sessions, memory, evaluation, and deployment in one kit.
+00:01:13.456 --> 00:01:17.680
+Here's what each framework puts first, as of December 2026.
 
-00:02:42.837 --> 00:02:44.650
-A few things the table can't carry.
+00:01:17.980 --> 00:01:23.004
+LangGraph: a graph of steps over shared state, with durable checkpoints.
 
-00:02:45.000 --> 00:03:02.280
-LangGraph and ADK 2.0 are the closest relatives. Both model a multi-step agent as a graph with explicit state. LangGraph has had durable checkpoints for longer. ADK bundles more around the graph: evaluation, a dev UI, deploy, and A2A.
+00:01:23.004 --> 00:01:26.145
+CrewAI: crews of agents with roles and tasks.
 
-00:03:02.630 --> 00:03:15.814
-The two model-vendor SDKs lean opposite ways. OpenAI's says it supports over a hundred other models. Claude's runs Claude only, and in exchange gives you the same harness Anthropic ships in Claude Code.
+00:01:26.145 --> 00:01:31.588
+The OpenAI Agents SDK: a light loop of agents and handoffs, provider-agnostic.
 
-00:03:16.164 --> 00:03:23.951
-AutoGen is archived. Microsoft points to Agent Framework as its successor, so treat AutoGen tutorials as history.
+00:01:31.588 --> 00:01:36.263
+The Claude Agent SDK: Claude Code as a library, Claude models only.
 
-00:03:24.301 --> 00:03:35.458
-And evaluation is not unique to ADK. Pydantic AI and Strands ship evals too. What ADK offers is evaluation, a dev UI, and deployment in one kit.
+00:01:36.563 --> 00:01:41.616
+Microsoft Agent Framework, the successor to Semantic Kernel and AutoGen.
 
-00:03:36.358 --> 00:03:38.598
-Not every agent needs a framework at all.
+00:01:41.616 --> 00:01:47.652
+LlamaIndex, close to document retrieval. Pydantic AI, a typed loop. Strands, from AWS.
 
-00:03:38.948 --> 00:03:49.977
-Low-code builders let people configure agents instead of programming them: Workflow Builder in Gemini Enterprise, CX Agent Studio for customer-facing agents, or n8n.
+00:01:47.652 --> 00:01:49.267
+Mastra, for TypeScript.
 
-00:03:50.327 --> 00:04:01.378
-They're the right answer when the people who own the process maintain the agent. Code takes over when you need logic, evaluation in CI, or deployment control the builder can't give.
+00:01:49.267 --> 00:01:55.443
+And ADK: a graph workflow runtime, with sessions, evaluation, and deployment in one kit.
 
-00:04:02.278 --> 00:04:08.379
-Next: the framework is not the runtime. The big hosted runtimes are deliberately framework-neutral.
+00:01:55.743 --> 00:01:59.351
+LangGraph and ADK 2.0 are the closest relatives.
 
-00:04:08.729 --> 00:04:19.502
-Google's Agent Runtime gives ADK full integration, and also runs LangChain, LangGraph, LlamaIndex, CrewAI, or any container that follows its contract.
+00:01:59.351 --> 00:02:03.786
+And AutoGen is archived, so treat its tutorials as history.
 
-00:04:19.853 --> 00:04:24.205
-Amazon Bedrock AgentCore works with any framework, ADK included.
+00:02:04.285 --> 00:02:06.704
+The framework is not the runtime.
 
-00:04:24.555 --> 00:04:30.827
-So, we're on AWS, doesn't rule out ADK. And, we're on Google Cloud, doesn't rule out LangGraph.
+00:02:06.704 --> 00:02:13.009
+Google's Agent Runtime gives ADK full integration, and also runs LangChain, LangGraph,
 
-00:04:31.727 --> 00:04:35.439
-What does tie you down? If you switch frameworks later, here's what it costs.
+00:02:13.009 --> 00:02:17.115
+LlamaIndex, and any container that follows its contract.
 
-00:04:35.789 --> 00:04:41.698
-Plain tool functions and MCP servers move almost untouched, and so do A2A agents.
+00:02:17.115 --> 00:02:19.901
+Amazon Bedrock AgentCore runs ADK too.
 
-00:04:42.048 --> 00:04:50.261
-Orchestration code gets rewritten: an ADK workflow, a LangGraph state graph, and CrewAI flows are different APIs.
+00:02:20.201 --> 00:02:22.630
+So we're on AWS doesn't rule out ADK,
 
-00:04:50.611 --> 00:05:01.726
-And stored sessions, memory, and any managed services you wired in have to be migrated. Keep tools as plain, documented functions, and a later switch costs you the orchestration only.
+00:02:22.630 --> 00:02:26.110
+and we're on Google Cloud doesn't rule out LangGraph.
 
-00:05:02.626 --> 00:05:04.461
-Four questions narrow the field.
+00:02:26.411 --> 00:02:32.121
+What does a later switch cost? Plain tool functions and MCP servers move almost untouched.
 
-00:05:04.811 --> 00:05:09.526
-One. Will people who don't write code build and maintain it? Then use a low-code builder.
+00:02:32.121 --> 00:02:34.279
+Orchestration code gets rewritten.
 
-00:05:09.875 --> 00:05:15.976
-Two. Is it an agent that works on files and a shell, built on Claude? Then the Claude Agent SDK.
+00:02:34.279 --> 00:02:38.720
+And stored sessions, memory, and managed services have to be migrated.
 
-00:05:16.327 --> 00:05:29.554
-Three. Is the team committed to another stack? AWS points to Strands, Microsoft and .NET to Agent Framework, LangChain shops to LangGraph, and a TypeScript web app to Mastra, or ADK for TypeScript.
+00:02:39.220 --> 00:02:44.622
+Four questions narrow the field. One: will people who don't write code maintain it?
 
-00:05:29.903 --> 00:05:45.690
-Four. Otherwise, ADK is a strong default: on Google Cloud or Gemini, with A2A, with Go, Java, or Kotlin beside Python, or when you want workflows, eval, and deploy in one kit. Compare it with LangGraph and Pydantic AI.
+00:02:44.622 --> 00:02:49.503
+Then a low-code builder, such as Workflow Builder, CX Agent Studio, or n8n.
 
-00:05:46.590 --> 00:05:48.446
-Then settle it with a one-day spike.
+00:02:49.803 --> 00:02:54.568
+Two: is it an agent that works on files and a shell, built on Claude?
 
-00:05:48.796 --> 00:05:56.220
-Write five evaluation cases first. Then build the same small agent in your top two frameworks, with the same tool function.
+00:02:54.568 --> 00:02:59.609
+Then the Claude Agent SDK. Three: is the team committed to another stack?
 
-00:05:56.570 --> 00:06:03.973
-Judge both on your cases, and on what a demo hides: how you test without a model, what a trace shows, and what deploying it takes.
+00:02:59.609 --> 00:03:03.821
+AWS points to Strands, Microsoft and .NET to Agent Framework,
 
-00:06:04.323 --> 00:06:09.294
-And don't choose by popularity. Star counts change weekly, and say little about fit.
+00:03:03.821 --> 00:03:05.824
+LangChain shops to LangGraph.
 
-00:06:10.193 --> 00:06:14.438
+00:03:06.124 --> 00:03:12.471
+Four: otherwise, ADK is a strong default: on Google Cloud or Gemini, with A2A, with Go,
+
+00:03:12.471 --> 00:03:18.817
+Java, or Kotlin beside Python, or when you want workflows, eval, and deploy in one kit.
+
+00:03:19.317 --> 00:03:21.664
+Then settle the last two with a one-day spike.
+
+00:03:21.964 --> 00:03:24.078
+Write five evaluation cases first.
+
+00:03:24.078 --> 00:03:28.741
+Build the same small agent in both frameworks, with the same tool function,
+
+00:03:28.741 --> 00:03:33.715
+and judge both on your cases, and on what a demo hides: testing without a model,
+
+00:03:33.715 --> 00:03:36.513
+what a trace shows, and what deploying takes.
+
+00:03:37.013 --> 00:03:39.434
+What goes wrong: choosing by popularity.
+
+00:03:39.434 --> 00:03:42.581
+Star counts change weekly, and say little about fit.
+
+00:03:42.881 --> 00:03:46.147
+Confusing a runtime requirement with a framework one.
+
+00:03:46.147 --> 00:03:50.891
+We need managed memory on Google Cloud is a runtime and services requirement,
+
+00:03:50.891 --> 00:03:52.801
+and several frameworks meet it.
+
+00:03:53.101 --> 00:03:55.680
+And rewriting tools for each framework.
+
+00:03:55.680 --> 00:04:00.044
+Keep them as plain, documented functions, or behind an MCP server,
+
+00:04:00.044 --> 00:04:03.085
+and a switch costs you the orchestration only.
+
+00:04:03.585 --> 00:04:07.830
 To recap. Frameworks share the same core loop, and differ in what they put first.
 
-00:06:14.789 --> 00:06:21.061
-The framework is a separate choice from the model and the runtime, and tools and MCP servers carry across.
+00:04:08.131 --> 00:04:12.931
+The framework is a separate choice from the model and the runtime, and tools carry across.
 
-00:06:21.411 --> 00:06:28.024
-Choose by your constraints, then confirm with a spike. In the next chapter, you build your first ADK agent.
+00:04:13.231 --> 00:04:16.111
+Choose by your constraints, then confirm with a spike.
+
+00:04:16.611 --> 00:04:17.241
+Now try it.
+
+00:04:17.241 --> 00:04:22.227
+Write down your own project's constraints, walk the four questions, and plan the spike,
+
+00:04:22.227 --> 00:04:26.467
+as the lesson's steps lay out. Then check yourself with the lesson's quiz.
+
+00:04:26.767 --> 00:04:30.074
+Next chapter: first agent and how ADK runs it.
