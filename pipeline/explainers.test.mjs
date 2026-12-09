@@ -12,6 +12,8 @@ test("splitBeat keeps cues within 90 characters and loses no words", () => {
   assert.ok(cues.every((c) => c.length <= 90), cues.join("|"));
   assert.equal(cues.join(" "), beat);
   assert.deepEqual(splitBeat("Short one."), ["Short one."]);
+  const dotted = "agent.py defines root_agent. __init__.py imports the agent module, and .env holds the credentials for the model backend you picked.";
+  assert.equal(splitBeat(dotted).join(" "), dotted);
 });
 
 test("buildVtt writes cues parseVtt reads back, in order, covering each beat", () => {

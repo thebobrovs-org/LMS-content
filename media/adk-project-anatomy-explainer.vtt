@@ -30,14 +30,20 @@ it exposes a variable named root_agent.
 00:00:37.952 --> 00:00:41.850
 Everything the command line does starts from that object.
 
-00:00:42.149 --> 00:00:49.552
-py defines root_agent. py imports the agent module.
+00:00:42.149 --> 00:00:47.157
+agent.py defines root_agent. __init__.py imports the agent module.
 
-00:00:49.552 --> 00:00:55.504
-adk folder of local sessions, out of git.
+00:00:47.157 --> 00:00:51.710
+.env holds the model credentials, and .gitignore keeps them,
 
-00:00:56.004 --> 00:01:04.559
-yaml file.
+00:00:51.710 --> 00:00:55.504
+and the .adk folder of local sessions, out of git.
+
+00:00:56.004 --> 00:01:02.458
+ADK looks for root_agent in three places, in order: the package itself, then agent.py,
+
+00:01:02.458 --> 00:01:04.559
+then a root_agent.yaml file.
 
 00:01:04.859 --> 00:01:06.485
 Loading only reads files.
@@ -54,20 +60,26 @@ So read an error by when it appears. No root_agent found is a loading problem.
 00:01:19.842 --> 00:01:23.143
 No API key was provided is a credentials problem.
 
-00:01:23.643 --> 00:01:36.784
-To build it, install a pinned ADK in a virtual environment. 11 or later.
+00:01:23.643 --> 00:01:27.974
+To build it, install a pinned ADK in a virtual environment.
 
-00:01:37.084 --> 00:01:39.889
+00:01:27.974 --> 00:01:34.361
+ADK ships a minor release about every two weeks, and this path is checked against 2.16,
+
+00:01:34.361 --> 00:01:36.784
+which needs Python 3.11 or later.
+
+00:01:37.084 --> 00:01:39.598
 Then adk create writes the package.
 
-00:01:39.889 --> 00:01:46.061
+00:01:39.598 --> 00:01:45.127
 Pass the model and a free API key from Google AI Studio, to skip its prompts.
 
-00:01:46.061 --> 00:01:51.591
-env: fine on your laptop, never in a repository or a container image.
+00:01:45.127 --> 00:01:51.591
+The key now sits in .env: fine on your laptop, never in a repository or a container image.
 
 00:01:52.091 --> 00:01:56.720
-env uses the Gemini API, with an API key.
+The generated .env uses the Gemini API, with an API key.
 
 00:01:57.020 --> 00:02:00.421
 To send the same calls through your Google Cloud project,
@@ -129,11 +141,11 @@ You can also declare the same agent in YAML, with Agent Config.
 00:03:16.063 --> 00:03:19.487
 The tool is still Python, referenced by its import path.
 
-00:03:19.787 --> 00:03:27.272
-16, and tools, callbacks, and models that need constructor arguments stay in Python.
+00:03:19.787 --> 00:03:23.828
+Agent Config is experimental in 2.16, and tools, callbacks,
 
-00:03:27.272 --> 00:03:29.856
-So this path stays in Python.
+00:03:23.828 --> 00:03:29.856
+and models that need constructor arguments stay in Python. So this path stays in Python.
 
 00:03:30.356 --> 00:03:32.148
 Three things go wrong most often.
@@ -150,17 +162,17 @@ The command line finds nothing: run adk web from the folder that contains helpde
 00:03:46.197 --> 00:03:47.425
 not from inside it.
 
-00:03:47.725 --> 00:03:50.704
-env is missing or misspelled,
+00:03:47.725 --> 00:03:53.442
+And no API key was provided, at the first model call: .env is missing or misspelled,
 
-00:03:50.704 --> 00:03:58.818
+00:03:53.442 --> 00:03:58.818
 or GOOGLE_GENAI_USE_ENTERPRISE points at a backend you have no credentials for.
 
 00:03:59.319 --> 00:04:04.503
 To recap. An ADK project is a Python package that exposes root_agent.
 
 00:04:04.803 --> 00:04:08.131
-env picks the model backend, and loading never checks it.
+.env picks the model backend, and loading never checks it.
 
 00:04:08.431 --> 00:04:13.380
 Run it in the terminal, in the dev UI, or over HTTP, and keep it in Python.

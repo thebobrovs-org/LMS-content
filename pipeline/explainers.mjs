@@ -69,7 +69,7 @@ export function elementsWith(html, attrRe) {
 /** A beat split into caption cues of at most BAR.cueChars characters, on sentence, then clause, then word breaks. */
 export function splitBeat(text, max = BAR.cueChars) {
   const words = (s) => s.split(/\s+/).filter(Boolean);
-  const pieces = text.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [text];
+  const pieces = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
   const cues = [];
   for (const p of pieces) {
     if (p.length <= max) { cues.push(p); continue; }
