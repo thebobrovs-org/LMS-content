@@ -22,7 +22,7 @@ explainer:
   src: /media/adk-models-and-instructions-explainer.mp4
   captions: /media/adk-models-and-instructions-explainer.vtt
   poster: /media/adk-models-and-instructions-explainer.jpg
-  duration: "5:13"
+  duration: "5:15"
 flashcards:
   - id: instruction-vs-description
     objective: write-instruction
@@ -72,7 +72,7 @@ quiz:
       - "It keeps the tools and adds a set_model_response tool the model must call with its final answer"
       - "It drops output_schema silently and returns free text whenever a tool is used"
     answer: 1
-    explanation: "Current ADK Python allows tools and output_schema together; the schema applies only to the final response. When the model and backend accept both in one request (Gemini on Google Cloud, or a LiteLlm provider that supports response schemas), ADK sends them directly. Otherwise, including the Gemini API with an API key, ADK adds a set_model_response tool and instructs the model to give its final answer through it, which the docs warn may be less reliable. Older ADK versions disabled tools when output_schema was set, which is why many tutorials still say they can't be combined."
+    explanation: "Current ADK Python allows tools and output_schema together; the schema applies only to the final response. When the model and backend accept both in one request (Gemini Enterprise Agent Platform, formerly Vertex AI, or a LiteLlm provider that supports response schemas), ADK sends them directly. Otherwise, including the Gemini API with an API key, ADK adds a set_model_response tool and instructs the model to give its final answer through it, which the docs warn may be less reliable. Older ADK versions disabled tools when output_schema was set, which is why many tutorials still say they can't be combined."
   - id: swap-what
     objective: swap-model
     question: "You want to compare the helpdesk on Gemini and on Claude through the Anthropic API. What has to change in the agent?"
@@ -307,7 +307,7 @@ response. How it does that depends on the model.
 
 | Model and backend | What ADK sends |
 |---|---|
-| Gemini on Google Cloud (`GOOGLE_GENAI_USE_ENTERPRISE=1`), and `LiteLlm` providers that support response schemas (OpenAI, for example) | Tools and the response schema in one request |
+| Gemini Enterprise Agent Platform, formerly Vertex AI (`GOOGLE_GENAI_USE_ENTERPRISE=1`), and `LiteLlm` providers that support response schemas (OpenAI, for example) | Tools and the response schema in one request |
 | The Gemini API with an API key, Claude, and other models | The tools plus a `set_model_response` tool, with an instruction to give the final answer through it |
 
 The second path works, but the ADK docs warn it may be less reliable, and it is

@@ -32,7 +32,7 @@
     ]},
     { "id": "s6", "role": "concept", "concept": 3, "beats": [
       "Old tutorials say an agent with output_schema can't use tools. Current ADK Python allows both. The schema applies only to the final answer, and how ADK sends it depends on the model.",
-      "Gemini on Google Cloud, and LiteLlm providers that support response schemas, such as OpenAI, get the tools and the schema in one request.",
+      "Gemini Enterprise Agent Platform, formerly Vertex AI, and LiteLlm providers that support response schemas, such as OpenAI, get the tools and the schema in one request.",
       "The Gemini API with an API key, Claude, and other models get the tools plus a set_model_response tool for the final answer. That's the path a free Gemini key takes, and the docs warn it may be less reliable.",
       "If it matters, test it on your model, or split the work: one agent uses the tools, and a second one formats the answer."
     ]},

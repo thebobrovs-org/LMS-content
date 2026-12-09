@@ -1,22 +1,22 @@
 {
   "topic": "adk/models-and-instructions",
-  "duration": 312.5,
+  "duration": 314.8,
   "files": {
     "mp4": {
-      "sha256": "634890c7ce8ad913b8329616236c20845a58ee5546b39c0e1728f3cad47ffafa",
-      "bytes": 10202821
+      "sha256": "51e9431ddfdb5c8577c06cfc5f43a3624fe1b8fa7c35485d2f9af41c404afca1",
+      "bytes": 10314731
     },
     "vtt": {
-      "sha256": "944c4bc47295e2dcb337ca3c98211d5ab2e40c92ff6d4c7dc1e07234d909ce66",
-      "bytes": 7533
+      "sha256": "f26e587bacde48c7267634ad926bce142eb0964614193aa067470aba27680a0f",
+      "bytes": 7594
     },
     "poster": {
-      "sha256": "412e713b13c6c2a4107b4f303db64893a42ac6d10c5d55573be64a4b2ab8c8f6",
-      "bytes": 56348
+      "sha256": "f920806ec00373d8fd33b7e20db58d675b5930567dda129f01aa22526c2d5e8a",
+      "bytes": 56366
     }
   },
   "loudness": {
-    "integrated": -16.15,
+    "integrated": -16.16,
     "truePeak": -1.74
   },
   "layout": {
