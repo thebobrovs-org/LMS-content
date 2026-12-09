@@ -1,0 +1,101 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 1 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Choosing a model<br><span>and how to serve it</span></h1>
+  <div class="sub" data-in="s0+0.8">Three separate decisions, each driven by a different requirement</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Size · large or small</div>
+    <div data-in="s0+1.5" style="border-color:var(--violet);color:var(--violet)">Openness · open or proprietary</div>
+    <div data-in="s0+1.8" style="border-color:var(--blue);color:var(--blue)">Serving · managed or yours</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:34px">
+    <span class="chip" data-in="s1.b0+1">cost</span><span class="chip" data-in="s1.b0+2">latency</span><span class="chip" data-in="s1.b0+3">where data is processed</span><span class="chip" data-in="s1.b0+4.5">how far you can customise</span>
+    <span class="chip" data-in="s1.b0+7" style="border-color:var(--gold)">hard to change later</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Separate the three axes of model choice</div></div>
+  <div class="q" data-in="s1.b1+3.5"><b>2</b><div class="t">Choose a model and serving option for a scenario</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Explain when to route between a large and a small model</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Decision 1: <span class="k">size</span></h2>
+  <div class="grid2" style="margin-bottom:28px">
+    <div class="card" data-in="s2.b1" style="font-size:30px;line-height:1.4"><b style="color:var(--teal)">Large model</b><div class="small" style="margin-top:10px">reasons better over long, multi-step problems</div></div>
+    <div class="card" data-in="s2.b1+4" style="font-size:30px;line-height:1.4"><b style="color:var(--teal)">Small language model (SLM)</b><div class="small" style="margin-top:10px">faster, cheaper per request, a narrower range of tasks</div></div>
+  </div>
+  <div class="row" data-in="s2.b1+11" style="gap:16px"><span class="chip" style="border-color:var(--teal)">Gemini Pro</span><span class="arrow">→</span><span class="chip" style="border-color:var(--teal)">Flash</span><span class="arrow">→</span><span class="chip" style="border-color:var(--teal)">Flash-Lite</span><span class="small" style="margin-left:14px">same family, same API</span></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Decision 2: <span class="k">openness</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s3" style="font-size:30px;line-height:1.4"><b style="color:var(--violet)">Proprietary</b><div style="margin-top:10px">Gemini · partner models like Claude</div><div class="small" style="margin-top:10px">used through the provider's service; you never hold the weights</div></div>
+    <div class="card" data-in="s3.b1" style="font-size:30px;line-height:1.4"><b style="color:var(--violet)">Open weights</b><div style="margin-top:10px">Gemma</div><div class="small" style="margin-top:10px">fine-tune, inspect, run on hardware you choose</div></div>
+  </div>
+  <div class="card warn" data-in="s3.b1+8" style="margin-top:26px">Tuning doesn't force open weights: Gemini has managed tuning, but you never hold the result.</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Decision 3: <span class="k">serving</span></h2>
+  <div class="grid2" style="margin-bottom:26px">
+    <div class="card" data-in="s4" style="font-size:30px;line-height:1.4"><b style="color:var(--blue)">Model as a service (MaaS)</b><div class="small" style="margin-top:10px">a managed endpoint, pay as you go, nothing to operate</div></div>
+    <div class="card" data-in="s4.b1" style="font-size:30px;line-height:1.4"><b style="color:var(--blue)">Self-deployed</b><div class="small" style="margin-top:10px">weights on an endpoint or cluster you control (GKE); pay while it's provisioned</div></div>
+  </div>
+  <div class="card warn" data-in="s4.b2">Gemma: managed endpoint → own GKE cluster. <b>Which decision changed?</b></div>
+  <div class="card" data-in="s4.b3" style="margin-top:20px;font-size:30px;border-color:var(--teal)"><b style="color:var(--teal)">Serving only.</b> Open doesn't mean self-hosted: Model Garden serves Gemma managed too.</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">From <span class="k">requirement</span> to choice</h2>
+  <table>
+    <thead><tr data-in="s5"><th>Requirement</th><th>Managed answer first</th></tr></thead>
+    <tbody>
+      <tr data-in="s5.b1"><td style="width:520px">Processed in the EU</td><td>An EU regional endpoint, never global; check the model's commitment</td></tr>
+      <tr data-in="s5.b2"><td>Huge backlog, no one waiting</td><td>Batch inference, 50% less; the smallest accurate model</td></tr>
+      <tr data-in="s5.b3"><td>Regulated, no public endpoints, own keys</td><td>Managed Gemini + CMEK + Private Service Connect + VPC Service Controls</td></tr>
+      <tr data-in="s5.b3+11"><td style="color:var(--gold)">Must run on infra you operate</td><td>Gemma on GKE, in your own private network</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6"><span class="k">Routing</span> inside one agent</h2>
+  <div style="display:flex;gap:18px;align-items:center;margin-bottom:28px">
+    <div class="card" data-in="s6.b1+4" style="flex:1;font-size:30px;border-color:var(--teal)"><b style="color:var(--teal)">Router</b><div class="small" style="margin-top:8px">small model</div></div>
+    <div class="arrow" data-in="s6.b1+4">→</div>
+    <div style="flex:2;display:flex;flex-direction:column;gap:14px">
+      <div class="card" data-in="s6" style="font-size:28px">Simple: classify, extract fields, confirm <span class="small">· small, fast model</span></div>
+      <div class="card" data-in="s6.b0+8" style="font-size:28px">Hard: multi-step diagnosis, trade-offs <span class="small">· large model</span></div>
+    </div>
+  </div>
+  <div class="card warn" data-in="s6.b2">Its cost: two models to evaluate, and a wrong route. Route when simple steps are frequent; <b>evaluate the router</b>.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong: <span class="k">self-hosting to save money</span></h2>
+  <div style="display:flex;gap:18px;align-items:center">
+    <div class="card" data-in="s7.b1" style="flex:1;font-size:28px">Self-deployed endpoint: <b>billed every hour</b> it runs</div>
+    <div class="arrow" data-in="s7.b1+4">→</div>
+    <div class="card" data-in="s7.b1+4" style="flex:1;font-size:28px">Wins only on <b>steady, high</b> traffic</div>
+    <div class="arrow" data-in="s7.b1+8">→</div>
+    <div class="card bad" data-in="s7.b1+8" style="flex:1;font-size:28px">Bursty traffic: <b class="err">paying for idle hardware</b></div>
+  </div>
+  <div class="card" data-in="s7.b2" style="margin-top:30px;font-size:30px;border-color:var(--teal)">Start managed. Self-deploy only for <b style="color:var(--teal)">a stated need</b>: infrastructure you operate, holding the weights, a measured saving.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Size, openness and serving: three decisions, three different requirements.</div>
+  <div class="card" data-in="s8.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Start managed; self-deploy only for a stated need.</div>
+  <div class="card" data-in="s8.b2" style="font-size:36px;line-height:1.45">Route easy steps to a small model, and evaluate the router.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>Tick a scenario's requirements and watch each pull its axis: <b>the requirement picker</b></div></div>
+  <div class="card cta" data-in="s9.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/low-code-or-code">Low-code or code: designing hybrid agents</span></div>
+</section>

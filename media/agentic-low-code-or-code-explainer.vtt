@@ -1,0 +1,205 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.847
+Low-code or code: designing hybrid agents.
+
+00:00:02.847 --> 00:00:07.041
+In under five minutes, you'll decide when an agent should stay low-code,
+
+00:00:07.041 --> 00:00:10.128
+when it should move to code, and how to join the two.
+
+00:00:10.628 --> 00:00:15.942
+Production agent systems often mix both: a low-code experience people use every day,
+
+00:00:15.942 --> 00:00:19.928
+in front of code-built agents and tools that do the hard parts.
+
+00:00:19.928 --> 00:00:23.471
+Scenario questions test the judgement behind that split.
+
+00:00:23.771 --> 00:00:27.966
+By the end, you'll choose low-code, code, or a hybrid and defend it,
+
+00:00:27.966 --> 00:00:32.778
+design a low-code front end that calls code, name the signals to move to code,
+
+00:00:32.778 --> 00:00:37.467
+and plan where evaluation, identity, and governance live before a migration.
+
+00:00:37.967 --> 00:00:41.639
+Low-code here means Gemini Enterprise's Workflow Builder,
+
+00:00:41.639 --> 00:00:45.890
+for chat agents and workflows built visually, and CX Agent Studio,
+
+00:00:45.890 --> 00:00:51.236
+for customer-facing conversational agents, with flows for fixed conversation paths.
+
+00:00:51.536 --> 00:00:58.000
+Code means the Agent Development Kit, ADK, deployed to Agent Runtime, Cloud Run, or GKE.
+
+00:00:58.300 --> 00:01:02.499
+Start low-code when the platform covers the need: its steps, connectors,
+
+00:01:02.499 --> 00:01:06.524
+and tools do the job, the people who own the process can maintain it,
+
+00:01:06.524 --> 00:01:11.015
+and you get Gemini Enterprise's sharing and governance without building them.
+
+00:01:11.515 --> 00:01:15.824
+Move to code when you need control the platform can't give. There are five signals.
+
+00:01:16.124 --> 00:01:20.840
+Logic the steps can't express. Orchestration beyond the platform's limits:
+
+00:01:20.840 --> 00:01:26.385
+Workflow Builder runs a chat agent's sub-agents one at a time, and only one level deep.
+
+00:01:26.685 --> 00:01:29.927
+Evaluation that must run in CI on every change:
+
+00:01:29.927 --> 00:01:33.927
+Workflow Builder is tested by running simulations by hand.
+
+00:01:33.927 --> 00:01:39.720
+Control of deployment or networking. And an integration no connector or tool covers.
+
+00:01:40.020 --> 00:01:42.644
+A wish for better instructions is not one of them.
+
+00:01:43.144 --> 00:01:43.642
+Try two.
+
+00:01:43.642 --> 00:01:48.929
+An IT helpdesk answers from the knowledge base and files ServiceNow tickets through a
+
+00:01:48.929 --> 00:01:53.968
+connector. And three specialist agents check an insurance claim at the same time,
+
+00:01:53.968 --> 00:01:58.696
+and every release must pass evaluation sets in CI. Which one stays low-code?
+
+00:01:58.996 --> 00:02:04.217
+The helpdesk: the platform covers every part, and the IT team can maintain it.
+
+00:02:04.217 --> 00:02:05.690
+Claims triage is code,
+
+00:02:05.690 --> 00:02:11.647
+because parallel specialists and CI-gated evaluation are both beyond the low-code limits.
+
+00:02:11.947 --> 00:02:13.978
+And sales quotes are a hybrid.
+
+00:02:13.978 --> 00:02:18.309
+Sales staff live in Gemini Enterprise, but pricing is a complex,
+
+00:02:18.309 --> 00:02:21.355
+tested calculation the finance engineers own.
+
+00:02:21.855 --> 00:02:26.312
+A hybrid keeps the experience low-code and puts the hard logic in code.
+
+00:02:26.312 --> 00:02:28.447
+Google documents three main joins.
+
+00:02:28.747 --> 00:02:34.013
+A low-code agent calls code-built tools: Workflow Builder's MCP steps,
+
+00:02:34.013 --> 00:02:39.730
+or CX Agent Studio's OpenAPI and MCP tools, with your logic behind a server,
+
+00:02:39.730 --> 00:02:41.611
+on Cloud Run for example.
+
+00:02:41.911 --> 00:02:45.166
+A low-code agent calls a code-built agent:
+
+00:02:45.166 --> 00:02:50.900
+Workflow Builder's existing-agent step runs a registered ADK or A2A agent,
+
+00:02:50.900 --> 00:02:54.775
+and CX Agent Studio delegates through an A2A tool.
+
+00:02:55.075 --> 00:02:58.834
+And a code-built agent appears in Gemini Enterprise:
+
+00:02:58.834 --> 00:03:02.666
+deploy an ADK agent to Agent Runtime and register it,
+
+00:03:02.666 --> 00:03:07.726
+or register an A2A agent by its agent card, which is still in preview.
+
+00:03:08.225 --> 00:03:12.044
+Migrations rarely break the prompt. They break what was wrapped around it.
+
+00:03:12.344 --> 00:03:18.120
+Evaluation: test cases written for a low-code agent don't run against an ADK agent.
+
+00:03:18.120 --> 00:03:20.347
+Rebuild them as evaluation sets,
+
+00:03:20.347 --> 00:03:25.080
+and score the old and new agents on the same cases until the switch.
+
+00:03:25.380 --> 00:03:29.982
+Identity: a low-code agent acts inside the platform's sign-in and sharing.
+
+00:03:29.982 --> 00:03:33.714
+A code-built agent needs its own: whose permissions it uses,
+
+00:03:33.714 --> 00:03:36.388
+and an OAuth setup if it acts for the user.
+
+00:03:36.888 --> 00:03:40.536
+What goes wrong: assuming the console's governance settings still apply.
+
+00:03:40.836 --> 00:03:46.442
+Google documents that Model Armor settings in the Gemini Enterprise console don't
+
+00:03:46.442 --> 00:03:49.972
+automatically protect registered ADK or A2A agents.
+
+00:03:49.972 --> 00:03:53.017
+Those configure screening in their own code.
+
+00:03:53.317 --> 00:03:59.336
+And traffic to an A2A agent registered directly by its agent card bypasses Agent Gateway.
+
+00:03:59.336 --> 00:04:04.071
+So decide at the start where identity, evaluation, and screening live,
+
+00:04:04.071 --> 00:04:06.032
+for every part of the system.
+
+00:04:06.532 --> 00:04:09.850
+To recap. Start low-code when the platform covers the need,
+
+00:04:09.850 --> 00:04:13.167
+and move a part to code when one of the five signals bites.
+
+00:04:13.467 --> 00:04:16.517
+Hybrids are normal: the experience stays low-code,
+
+00:04:16.517 --> 00:04:20.422
+and the hard logic sits in code-built tools and agents it calls.
+
+00:04:20.721 --> 00:04:25.747
+Before a migration, decide where evaluation, identity, and governance will live,
+
+00:04:25.747 --> 00:04:28.700
+and score old and new agents on the same cases.
+
+00:04:29.200 --> 00:04:29.869
+Now try it.
+
+00:04:29.869 --> 00:04:34.980
+Step through the sales-quote design in this lesson's simulation, one path at a time,
+
+00:04:34.980 --> 00:04:37.840
+and decide first what happens on the last path.
+
+00:04:38.140 --> 00:04:42.321
+Then check yourself with the lesson's quiz. Next chapter: Low-code agents.

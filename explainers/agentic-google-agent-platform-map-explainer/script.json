@@ -1,0 +1,56 @@
+{
+  "topic": "agentic-ai/google-agent-platform-map",
+  "header": { "path": "Agentic Architect", "text": "Chapter 1, Lesson 2 · The Google Cloud agent platform map" },
+  "versions": {},
+  "say": { "RAG": "rag" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "The Google Cloud agent platform map. In under five minutes, you'll place each Google Cloud agent product on one map by what it does, and translate the names that changed in 2025 and 2026."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["place-product", "former-names"], "beats": [
+      "Google renamed most of its agent products in 2025 and 2026. Docs, console screens, and old practice questions now use different names for the same thing, and a scenario question is only answerable if you know what each product is for.",
+      "By the end, you'll place each product on the map by what it does, and match current names to their former ones."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Most of the map lives in Gemini Enterprise Agent Platform, Agent Platform for short, which Google describes as the evolution of Vertex AI. Despite the shared name, Gemini Enterprise is a separate product: the app where employees find and use agents.",
+      "Read the map top to bottom, from the people who use agents down to where agents run. Low-code on top. Code, models, and knowledge in the middle. The runtime and evaluation at the bottom. And governance isn't a layer: it wraps all of them."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "At the top, the experience layer. Gemini Enterprise is where employees discover, create, and run agents. Its Workflow Builder builds agent workflows visually, without code. CX Agent Studio builds customer-facing conversational agents, the evolution of Dialogflow CX.",
+      "Below it, build, in code. ADK is Google's open-source, code-first agent framework. Agents CLI gives a coding agent Google's packaged instructions and scripts for building with ADK. Antigravity is Google's agent-first development environment for steering coding agents."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Gemini models do the reasoning, and Model Garden offers Google, partner, and open models.",
+      "For knowledge, Agent Search is managed search over your documents, and RAG Engine builds your own retrieval pipeline. Agent Retrieval and the original Vector Search store and search embeddings. And MCP servers expose Google Cloud services and your own systems as tools."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 3, "beats": [
+      "To run agents, Agent Runtime is the managed runtime, with Sessions and Memory Bank keeping their state. Cloud Run runs an agent as a serverless container, and GKE gives full control of a Kubernetes cluster.",
+      "To evaluate, the Gen AI evaluation service scores answers and tool-call paths against a test set, and Cloud Logging and Cloud Trace show what an agent did in production."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 4, "beats": [
+      "Now predict. Agent Gateway is where policy on agent traffic is enforced and observed. Which layer does it belong to?",
+      "None of them. It sits in the governance band around every layer, because an agent needs governing however it was built and wherever it runs.",
+      "Agent Identity gives each agent its own identity. Agent Registry catalogues agents, MCP servers, and tools. Model Armor screens prompts and responses for attacks and data leaks, and Sensitive Data Protection finds and masks sensitive data.",
+      "MCP and A2A are protocols, not products, so they connect the boxes rather than sitting in one."
+    ]},
+    { "id": "s7", "role": "concept", "concept": 5, "beats": [
+      "When a source uses an old name, translate it before you reason about it.",
+      "Vertex AI for agents is now Gemini Enterprise Agent Platform. Vertex AI Agent Engine is now Agent Runtime, and Vertex AI Search is now Agent Search.",
+      "Agent Designer became Workflow Builder, generally available in September 2026. And Vector Search 2.0 is now Agent Retrieval."
+    ]},
+    { "id": "s8", "role": "pitfall", "beats": [
+      "What goes wrong: trusting the name on the screen.",
+      "Renames don't reach every surface at once. When Vertex AI Search became Agent Search, the console still showed the old name, and the APIs kept their Discovery Engine endpoints.",
+      "So expect old names in code, URLs, and screenshots, and trust the product's current documentation and the exam guide over an older blog post."
+    ]},
+    { "id": "s9", "role": "recap", "beats": [
+      "To recap. Low-code tools sit on top, for people who configure agents rather than code them.",
+      "ADK, the models, and the runtime sit underneath, for developers, and identity, the gateway, and the registry wrap everything.",
+      "Translate an old name before you reason about it, and trust the current docs when a screen disagrees."
+    ]},
+    { "id": "s10", "role": "practice", "practice": { "sims": ["platform-map-explorer"], "quiz": true }, "beats": [
+      "Now try it. Click any box on this lesson's map for what it does, its former name, and the lesson that covers it, then answer the three placement questions to complete the map.",
+      "Then check yourself with the lesson's quiz. Next: choosing a model and how to serve it."
+    ]}
+  ]
+}

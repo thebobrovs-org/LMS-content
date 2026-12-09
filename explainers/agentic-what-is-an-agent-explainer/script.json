@@ -1,0 +1,58 @@
+{
+  "topic": "agentic-ai/what-is-an-agent",
+  "header": { "path": "Agentic Architect", "text": "Chapter 1, Lesson 1 · What makes something an agent" },
+  "versions": {},
+  "say": { "A1234": "A one two three four" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "What makes something an agent. In under five minutes, you'll be able to tell an agent from a chatbot or a fixed workflow, and decide how much autonomy a task really needs."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["define-agent", "agent-vs-workflow", "autonomy-cost"], "beats": [
+      "Teams call almost any feature that uses a large language model an agent. That label matters: an agent needs checks on the path it took, permissions for its actions, and guards against errors that compound over many turns.",
+      "By the end, you'll name the parts of an agent, classify a use case as a chatbot, a workflow, or an agent, and explain what autonomy costs."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "The tool-using agents this path studies have four core parts.",
+      "A model that reasons about what to do. Instructions that set the goal, the persona, and the limits. Tools that let it read data or act. And a loop: the model picks the next tool call, sees the result, and decides again, until it can answer or a stop condition ends the loop.",
+      "Around these four, state, the conversation so far and longer-term memory, lets each turn build on the last. In ADK, only the model and instructions are required, but without tools an agent can only produce text."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 1, "beats": [
+      "One detail matters for everything that follows: the model never runs a tool itself.",
+      "It only proposes the call, a tool name and its arguments. Your code, the agent runtime, or the provider's tool service executes it, and feeds the result back to the model."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 2, "beats": [
+      "The defining question is who controls the path: who decides what happens next.",
+      "A chatbot answers each message, and the user decides every next step. A workflow runs steps the designer laid out in advance. A step can call a model, and a model may even pick between branches the designer wired, but it never invents the path.",
+      "An agent lets the model direct its own steps at run time, choosing again and again in a loop, each choice informed by the last result."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 2, "beats": [
+      "Try one. Every invoice is extracted with Gemini, checked against the purchase order in code, then routed to a person for approval. Chatbot, workflow, or agent?",
+      "A workflow. The designer fixed every step, and no model chooses what happens next. Calling an LLM doesn't make a system an agent.",
+      "Now an IT helper whose problems are new every time. It may read logs, look up the device, search runbooks, or open a ticket, in a different order each case. Only an agent fits, because no one can lay that path out in advance."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 3, "beats": [
+      "Each step to the right on this determinism spectrum hands the system more control. That buys flexibility, and it costs four things.",
+      "Predictability: the same input can take a different path on a different day. Testing effort: you must check the path the agent took, not just its final answer.",
+      "Latency and cost: more model turns mean more time and more tokens. And risk: an agent that can act can act wrongly, and errors can compound over many turns."
+    ]},
+    { "id": "s7", "role": "concept", "concept": 4, "beats": [
+      "So the rule is simple: use the least autonomy that solves the task.",
+      "Start with a single model call or a workflow. Give the model control of the next step only where the path really cannot be known in advance.",
+      "Real systems mix them: a workflow with one agentic step, or an agent whose risky actions pass through a fixed approval step."
+    ]},
+    { "id": "s8", "role": "pitfall", "beats": [
+      "What goes wrong: putting a limit in the prompt and calling it a guardrail.",
+      "Say an agent may issue refunds, but never more than 100 dollars without a manager. Written only in the system prompt, that rule is guidance the model can get wrong, or be manipulated into ignoring.",
+      "Enforce it outside the model: the refund tool rejects amounts over 100 dollars unless a manager approved. An eval measures behaviour in testing, but it doesn't block anything at run time."
+    ]},
+    { "id": "s9", "role": "recap", "beats": [
+      "To recap. An agent is a model, instructions, tools, and a loop, with state around them, and your runtime runs every tool call.",
+      "Who controls the path tells a chatbot, a workflow, and an agent apart.",
+      "Autonomy costs predictability, testing, latency, and risk. So use the least that solves the task, and enforce limits in tools, not prompts."
+    ]},
+    { "id": "s10", "role": "practice", "practice": { "sims": ["workflow-vs-agent-stepper", "autonomy-cost-radar"], "quiz": true }, "beats": [
+      "Now try it. In this lesson's simulations, send order A1234 through a workflow and an agent side by side, then compare what each step to the right buys and costs.",
+      "Then check yourself with the lesson's quiz. Next: the Google Cloud agent platform map."
+    ]}
+  ]
+}
