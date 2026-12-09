@@ -87,7 +87,9 @@ const mediaFile = (exts) =>
 /**
  * A topic's narrated video explainer (`explainer`): an MP4 in media/ that the app plays in a native player near the
  * top of the lesson, with WebVTT captions (required: the narration must be readable without sound) and an optional
- * poster frame. The validator checks that every file exists in media/.
+ * poster frame. The validator checks that every file exists in media/. Once the video is published on YouTube,
+ * `youtubeId` names it, and the app plays it from there (privacy-enhanced embed) instead of media/; the captions
+ * stay required, as the lesson's transcript.
  */
 export const ExplainerSchema = z
   .object({
@@ -96,6 +98,8 @@ export const ExplainerSchema = z
     poster: mediaFile(["jpg", "png", "webp"]).optional(),
     /** The video's length. */
     duration: TimestampSchema,
+    /** The same video on YouTube: its 11-character video id (youtu.be/<id>). */
+    youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/, "a YouTube video id: 11 letters, digits, - or _").optional(),
   })
   .strict();
 

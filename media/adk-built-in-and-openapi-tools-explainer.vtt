@@ -1,0 +1,199 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.595
+Built-in and OpenAPI tools. In about five minutes,
+
+00:00:03.595 --> 00:00:08.515
+you'll give the helpdesk Google Search and an existing HTTP service as tools,
+
+00:00:08.515 --> 00:00:13.371
+without writing the tools yourself, and work around the limits each one has.
+
+00:00:13.871 --> 00:00:20.146
+A built-in tool is run by the model itself: Gemini searches Google, or runs Python.
+
+00:00:20.146 --> 00:00:25.967
+An OpenAPI toolset reads an API's spec, and generates one tool per operation.
+
+00:00:26.267 --> 00:00:29.927
+By the end, you'll add built-in tools and show their sources,
+
+00:00:29.927 --> 00:00:35.206
+generate and filter tools from an OpenAPI spec, and work around the built-in tool limit.
+
+00:00:35.705 --> 00:00:40.663
+Employees ask whether a public service is down, which no model knows from training.
+
+00:00:40.663 --> 00:00:43.172
+So give an agent of its own google_search.
+
+00:00:43.472 --> 00:00:45.492
+google_search isn't a function.
+
+00:00:45.492 --> 00:00:49.726
+ADK adds a google_search entry next to the function declarations,
+
+00:00:49.726 --> 00:00:53.766
+and Gemini decides when to search, and runs the search itself.
+
+00:00:53.766 --> 00:00:59.173
+That's why it only works with Gemini: for any other model, ADK raises a ValueError.
+
+00:00:59.473 --> 00:01:03.613
+A grounded answer's event carries grounding_metadata: the pages used,
+
+00:01:03.613 --> 00:01:07.512
+which sentence each supports, and a widget of Search suggestions.
+
+00:01:07.512 --> 00:01:11.592
+Show the sources, and when the response includes Search suggestions,
+
+00:01:11.592 --> 00:01:14.172
+Google's terms require you to display them.
+
+00:01:14.672 --> 00:01:19.653
+Now give the helpdesk search directly, next to lookup_ticket and create_ticket.
+
+00:01:19.653 --> 00:01:24.571
+ADK sends one request with a built-in tool and function declarations together.
+
+00:01:24.871 --> 00:01:30.016
+Gemini models before version 3 reject that with 400 INVALID_ARGUMENT.
+
+00:01:30.016 --> 00:01:33.222
+Gemini 3 and later accept it, as a preview.
+
+00:01:33.222 --> 00:01:38.515
+And an alias like gemini-flash-latest carries no version ADK can check.
+
+00:01:38.515 --> 00:01:39.932
+So design for both.
+
+00:01:40.232 --> 00:01:45.352
+Before the fix: if search sits behind an AgentTool, where do you think its sources end up?
+
+00:01:45.852 --> 00:01:50.716
+Workaround one: search on its own agent, called as a tool with an AgentTool.
+
+00:01:50.716 --> 00:01:55.964
+A plain AgentTool returns only the inner agent's text, so the sources stay behind,
+
+00:01:55.964 --> 00:01:58.844
+unless you pass propagate_grounding_metadata.
+
+00:01:59.144 --> 00:02:03.992
+Workaround two: a GoogleSearchTool with bypass_multi_tools_limit set to True.
+
+00:02:03.992 --> 00:02:08.966
+ADK does the wrapping, and copies the sources onto the helpdesk's final answer.
+
+00:02:08.966 --> 00:02:13.373
+Either way, the built-in tool stays out of the helpdesk's own request.
+
+00:02:13.873 --> 00:02:16.329
+The other built-ins work the same way.
+
+00:02:16.329 --> 00:02:21.822
+BuiltInCodeExecutor lets Gemini write and run Python, for exact arithmetic and dates.
+
+00:02:21.822 --> 00:02:27.187
+It's the agent's code_executor, not a tool, with the same limit and no bypass flag,
+
+00:02:27.187 --> 00:02:29.190
+so it goes behind an AgentTool.
+
+00:02:29.491 --> 00:02:31.927
+And for the company's own documents,
+
+00:02:31.927 --> 00:02:36.258
+VertexAiSearchTool grounds Gemini in an Agent Search data store.
+
+00:02:36.258 --> 00:02:42.078
+It needs the Google Cloud backend, not an API key, and takes the same two workarounds.
+
+00:02:42.577 --> 00:02:49.416
+Now an existing HTTP service. The IT team's device inventory publishes an OpenAPI spec.
+
+00:02:49.416 --> 00:02:56.176
+Load it into an OpenAPIToolset, and it generates four tools: list_devices, get_device,
+
+00:02:56.176 --> 00:02:58.534
+get_warranty, and wipe_device.
+
+00:02:58.835 --> 00:03:03.524
+Each operationId becomes a snake_case tool name, its summary the description,
+
+00:03:03.524 --> 00:03:07.421
+and its parameters the schema. So the spec is now the docstring:
+
+00:03:07.421 --> 00:03:11.806
+a missing summary gives you exactly the vague tool from the last lesson.
+
+00:03:12.305 --> 00:03:17.146
+The helpdesk reads devices. It must never wipe one. So filter by tool name.
+
+00:03:17.146 --> 00:03:21.729
+A filtered operation is never declared to the model, so no instruction,
+
+00:03:21.729 --> 00:03:24.892
+and no injected text, can make the agent call it.
+
+00:03:25.192 --> 00:03:32.244
+Ask whether laptop LT-0042 is under warranty, and every call fails with Blocked host,
+
+00:03:32.244 --> 00:03:39.710
+127.0.0.1. By default, generated tools refuse loopback, private, and link-local addresses,
+
+00:03:39.710 --> 00:03:42.365
+cloud metadata servers included.
+
+00:03:42.665 --> 00:03:45.656
+The dev service runs on your machine on purpose,
+
+00:03:45.656 --> 00:03:48.398
+so set allow_private_network_access to True,
+
+00:03:48.398 --> 00:03:52.884
+only for services you mean the agent to reach. Now get_warranty answers.
+
+00:03:53.384 --> 00:03:58.281
+What goes wrong: 400 INVALID_ARGUMENT on the first call after you add search.
+
+00:03:58.281 --> 00:04:01.906
+That's a built-in tool and function tools in one request,
+
+00:04:01.906 --> 00:04:06.803
+on a model that doesn't accept the mix. Use the bypass flag, or an AgentTool.
+
+00:04:07.103 --> 00:04:10.955
+And no sources in the answer: the search ran inside an AgentTool,
+
+00:04:10.955 --> 00:04:14.570
+whose grounding metadata doesn't reach the parent by default.
+
+00:04:15.069 --> 00:04:18.832
+To recap. Built-in tools run inside Gemini: show their sources,
+
+00:04:18.832 --> 00:04:21.042
+and keep them out of a mixed request.
+
+00:04:21.343 --> 00:04:25.938
+An OpenAPI spec becomes tools: its summaries are the descriptions,
+
+00:04:25.938 --> 00:04:27.679
+so filter the operations.
+
+00:04:27.979 --> 00:04:30.298
+Logic you own stays a function tool.
+
+00:04:30.298 --> 00:04:34.422
+And a system that already runs an MCP server is the next lesson.
+
+00:04:34.921 --> 00:04:39.423
+Now try it. Step through the three search arrangements in this lesson's simulation,
+
+00:04:39.423 --> 00:04:41.918
+then run Part 2 of the chapter three notebook.
+
+00:04:42.219 --> 00:04:47.147
+Then check yourself with the lesson's quiz. Next: MCP toolsets in ADK.

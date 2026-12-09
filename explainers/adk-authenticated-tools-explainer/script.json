@@ -1,0 +1,51 @@
+{
+  "topic": "adk/authenticated-tools",
+  "header": { "path": "ADK development", "text": "Chapter 3, Lesson 4 · Authenticated tools" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "OAuth": "Oh-Auth", "auth_uri": "auth U-R-I", "redirect_uri": "redirect U-R-I", "adk_request_credential": "A-D-K request credential", "X-API-Key": "X A-P-I key" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Authenticated tools. In about five minutes, you'll give the helpdesk's tools the right credential, keep every secret out of the prompt, and handle the moment the run stops to ask the user for permission."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["pick-credential-type", "configure-tool-auth", "handle-consent-pause"], "beats": [
+      "Every tool's authentication has two parts. The auth scheme says how the service expects to be called. The credential is what you supply for it.",
+      "By the end, you'll choose an API key, a service account, or user OAuth for a tool, configure its scheme and credential in ADK, and resume a run after the user consents."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Every authenticated tool answers one question: who is acting?",
+      "An API key is the application acting, for data that's the same for every user. A service account is the agent's own cloud identity, for Google Cloud APIs behind IAM. And user OAuth is the signed-in user, within their consent, for anything that belongs to them, like their calendar."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The device inventory now wants an X-API-Key header. Without it, get_warranty gets a 401, and hands the error to the model.",
+      "ADK's helper builds the scheme and the credential. Pass both to the toolset, and every tool it generates sends the key. The key comes from the environment, locally from a .env file kept out of version control, and deployed, from a secret store."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Booking a laptop swap needs the employee's free times, which only their own calendar has. So the tool must act as the user.",
+      "An AuthenticatedFunctionTool takes an AuthConfig: an OAuth scheme with the authorization and token URLs, and your app's client id and secret.",
+      "The function receives the credential from ADK. Like tool_context, it never appears in the declaration: the model sees a tool with no parameters."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Ask for an appointment. The model calls find_free_slots, ADK finds no token for this user, and instead of running the function, it emits a credential request: a long-running call named adk_request_credential.",
+      "The tool answers pending, and the run ends there. ADK has already built the authorization URL, with a fresh state. The client secret isn't in the event.",
+      "Before the next step: when the same employee comes back tomorrow, in a new session, do they have to consent again?"
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Your client sends the user to the auth_uri, with its registered redirect_uri. The provider redirects back with a code. Check that state matches.",
+      "Then answer ADK's call: a function response with the request's id, carrying the callback URL. ADK exchanges the code for a token, reruns find_free_slots, and the model answers with free times. It never saw the code, the token, or the secret.",
+      "And tomorrow? The token belongs to the Runner's credential service, not the session, so a new session needs no consent. Without one, every session asks again."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: the tool keeps answering pending. The client sent a plain message after consent, not the function response with the request's id.",
+      "And the token exchange fails when the redirect_uri doesn't exactly match the one you sent the user with, and registered with the provider."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Pick the credential by who is acting: the app, the agent, or the user.",
+      "Schemes and credentials go in the tool's auth config, from the environment or a secret store, never in the prompt.",
+      "User OAuth pauses the run. Resume it with a function response, and keep tokens in a credential service."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "notebook": true, "sims": ["credential-resume-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through pause, consent, and resume in this lesson's simulation, then run Part 4 of the chapter three notebook.",
+      "Then check yourself with the lesson's quiz. Next: skills for ADK agents."
+    ]}
+  ]
+}

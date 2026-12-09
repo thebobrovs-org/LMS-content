@@ -1,0 +1,112 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 3 · Lesson 3</div>
+  <h1 data-in="s0+0.3">MCP toolsets<br><span>in ADK</span></h1>
+  <div class="sub" data-in="s0+0.8">Tools another team already serves · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">McpToolset</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">stdio</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">streamable HTTP</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">to_mcp_server</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:30px">
+    <div class="card" data-in="s1.b0" style="font-size:28px;border-color:var(--violet)"><b style="color:var(--violet)">MCP server</b> · tools for any client</div>
+    <div class="card" data-in="s1.b0+4" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">McpToolset</b> · ADK's client, one per server</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Connect over stdio and streamable HTTP</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Restrict the tools the agent sees</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Serve the helpdesk as an MCP server</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Connect over <span class="k">stdio</span></h2>
+  <div class="row mono" style="margin-bottom:22px">
+    <span class="chip" data-in="s2+2" style="border-color:var(--teal)">search_kb</span><span class="chip" data-in="s2+2.5" style="border-color:var(--teal)">read_article</span><span class="chip" data-in="s2+3" style="border-color:var(--red)">update_article</span><span class="chip" data-in="s2+3.5" style="border-color:var(--red)">delete_article</span>
+  </div>
+  <div class="card code" data-code="runnable" data-in="s2.b1" style="font-size:24px;line-height:1.55">kb_params = StdioConnectionParams(server_params=StdioServerParameters(
+    command=sys.executable, args=[<span class="c-s">"helpdesk/kb_server.py"</span>]))
+<span class="ln" data-in="s2.b1+5">everything = McpToolset(connection_params=kb_params)
+print(<span class="c-s">"server offers:"</span>, [t.name for t in <span class="hl">await everything.get_tools()</span>])
+<span class="hl">await everything.close()</span></span></div>
+  <div class="card mono" data-in="s2.b1+9" style="margin-top:20px;font-size:24px;border-color:var(--teal)">server offers: ['delete_article', 'read_article', 'search_kb', 'update_article']</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Two settings that <span class="k">bite</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s3" style="font-size:28px;border-color:var(--gold)"><span class="mono" style="color:var(--gold)">timeout</span><div style="margin-top:10px">5 s by default, to connect</div><div class="small" style="margin-top:8px">slow imports → raise it</div></div>
+    <div class="card" data-in="s3.b1" style="font-size:28px;border-color:var(--blue)"><span class="mono" style="color:var(--blue)">env</span><div style="margin-top:10px">the server inherits almost nothing</div><div class="small" style="margin-top:8px">pass API keys explicitly</div></div>
+  </div>
+  <div class="card mono" data-in="s3.b1+4" style="margin-top:26px;font-size:26px">HOME · LOGNAME · PATH · SHELL · TERM · USER <span style="color:var(--teal)">+ env={…}</span></div>
+  <div class="card warn" data-in="s3.b1+8" style="margin-top:22px">KB_TOKEN in your shell does <b>not</b> reach the server.</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Give the agent <span class="k">only what it needs</span></h2>
+  <div class="card code" data-code="runnable" data-in="s4" style="font-size:24px;line-height:1.55">kb_tools = McpToolset(connection_params=kb_params, <span class="hl">tool_filter=["search_kb", "read_article"]</span>)</div>
+  <div class="card mono" data-in="s4+5" style="margin-top:20px;font-size:24px;border-color:var(--teal)">agent sees:    ['read_article', 'search_kb']</div>
+  <div class="row mono" style="margin-top:22px">
+    <span class="chip err" data-in="s4.b1" style="border-color:var(--red)">update_article: never declared</span><span class="chip err" data-in="s4.b1" style="border-color:var(--red)">delete_article: never declared</span>
+  </div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s4.b1+6" style="font-size:28px;border-color:var(--gold)">An instruction<div style="color:var(--gold);margin-top:8px">is a request</div></div>
+    <div class="card" data-in="s4.b1+8" style="font-size:28px;border-color:var(--teal)">A filter<div style="color:var(--teal);margin-top:8px">is a guarantee</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">The same server over <span class="k">streamable HTTP</span></h2>
+  <div class="card term" data-code="runnable" data-in="s5+5" style="font-size:24px">$ python helpdesk/kb_server.py --http 8003</div>
+  <div class="card" data-in="s5.b1" style="margin-top:20px;font-size:28px;border-color:var(--gold)">Pointed at a URL, <b style="color:var(--gold)">what else changes?</b></div>
+  <div class="card code" data-code="runnable" data-in="s5.b1+5" style="margin-top:20px;font-size:24px;line-height:1.55">if os.environ.get(<span class="c-s">"KB_MCP_URL"</span>):
+    kb_connection = <span class="hl">StreamableHTTPConnectionParams(url=os.environ["KB_MCP_URL"])</span>
+else:
+    kb_connection = StdioConnectionParams(server_params=StdioServerParameters(
+        command=sys.executable, args=[str(HERE / <span class="c-s">"kb_server.py"</span>)]))
+kb_tools = McpToolset(connection_params=kb_connection, tool_filter=[<span class="c-s">"search_kb"</span>, <span class="c-s">"read_article"</span>])</div>
+  <div class="card warn" data-in="s5.b2+5" style="margin-top:20px">Build it at <b>module level</b>: deployments require it.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Serve the helpdesk <span class="k">over MCP</span></h2>
+  <div class="card code" data-code="runnable" data-in="s6" style="font-size:26px;line-height:1.55">from google.adk.tools.mcp_tool import to_mcp_server
+from helpdesk.agent import root_agent
+server = <span class="hl">to_mcp_server(root_agent)</span></div>
+  <div class="grid3" style="margin-top:24px">
+    <div class="card" data-in="s6.b1" style="font-size:26px"><span class="mono" style="color:var(--teal)">helpdesk</span><div class="small">one tool, the agent's name</div></div>
+    <div class="card" data-in="s6.b1+3" style="font-size:26px"><span class="mono" style="color:var(--blue)">request: str</span><div class="small">one parameter</div></div>
+    <div class="card" data-in="s6.b1+5" style="font-size:26px"><span class="mono" style="color:var(--gold)">description</span><div class="small">the whole interface</div></div>
+  </div>
+  <div class="card" data-in="s6.b1+10" style="margin-top:22px;font-size:28px;border-color:var(--teal)">A call runs a whole helpdesk turn, tools included.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong</h2>
+  <div class="q" data-in="s7"><b style="background:var(--red)">1</b><div class="t">The knowledge base quietly disappears</div><div class="d">no exception, the agent still answers</div></div>
+  <div class="card bad mono" data-in="s7+6" style="font-size:24px;margin-bottom:18px"><span class="err">Agent helpdesk will run without the tools from toolset McpToolset, which failed to load: …</span></div>
+  <div class="q" data-in="s7.b1"><b style="background:var(--red)">2</b><div class="t">Works in a terminal, not under the toolset</div><div class="d">pass env, raise timeout</div></div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <table>
+    <thead><tr data-in="s8"><th>You need</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr data-in="s8.b0"><td style="color:var(--blue)">A server beside the agent</td><td><span class="mono">StdioConnectionParams</span> · pass env</td></tr>
+      <tr data-in="s8.b0+4"><td style="color:var(--violet)">A shared service</td><td><span class="mono">StreamableHTTPConnectionParams</span></td></tr>
+      <tr data-in="s8.b1"><td style="color:var(--teal)">Only some of its tools</td><td><span class="mono">tool_filter</span></td></tr>
+      <tr data-in="s8.b2"><td style="color:var(--gold)">Your agent as a tool</td><td><span class="mono">to_mcp_server</span> · write the description</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>Follow one toolset through both choices and a failure: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s9.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 3</b> of the chapter 3 Colab notebook</div></div>
+  <div class="card cta" data-in="s9.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/authenticated-tools">Authenticated tools</span></div>
+</section>

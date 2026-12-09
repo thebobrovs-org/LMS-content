@@ -1,0 +1,65 @@
+{
+  "topic": "adk/models-and-instructions",
+  "header": { "path": "ADK development", "text": "Chapter 2, Lesson 3 · Models and instructions" },
+  "versions": { "google-adk": "2.16.0" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Models and instructions. In about five minutes, you'll set the fields that decide how the helpdesk agent behaves, and run it on a different model without touching anything else."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["write-instruction", "template-instruction", "structured-output", "tune-generation", "swap-model"], "beats": [
+      "Right now the helpdesk doesn't know who it's talking to, its answers drift in tone, and nothing downstream can read them.",
+      "By the end, you'll write an instruction and a description for their two different readers, fill the instruction from state, get a validated structured answer, tune the model's settings, and swap the model."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "The instruction is the system prompt for this agent's model. ADK rebuilds the request from it before every model call.",
+      "Most of it is ordinary prompt writing. The part worth copying is the tool rule: say when and why to call each tool, not just that it exists. Here, call lookup_ticket whenever the user gives a ticket id, and never guess a ticket's status."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 1, "beats": [
+      "The description is written for a different reader.",
+      "In chapter six, a coordinator agent hands each request to one of several specialists. Its model reads their names and descriptions, and picks one. So the description says, in one line, what this agent handles.",
+      "ADK also appends it to this agent's own system instruction, as one identity line. Rules about how to answer still belong in the instruction, where they're framed as rules."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 2, "beats": [
+      "An instruction is also a template. A name in curly braces inserts the session state value with that name, before each model call.",
+      "Add a question mark, and a missing key becomes an empty string. This session's state has a user name, but no language, so the language placeholder renders empty, and the agent replies in English.",
+      "Without the question mark, a missing key stops the turn before the model is called. That's right for a value the agent can't work without, and wrong for an optional preference."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 3, "beats": [
+      "Next, structured output. The helpdesk will soon route tickets by category, so add a small triage agent whose answer code can read.",
+      "output_schema takes a Pydantic model. ADK asks the model for JSON in that shape, and validates the reply. output_key saves the result in state.",
+      "Send it: I'm locked out of my laptop and have a client call in ten minutes. Which category and urgency do you expect?",
+      "The session's state holds a dictionary: category access, urgency high, and a one-line summary. The Literal types and field descriptions did the work a paragraph of formatting rules used to do."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 3, "beats": [
+      "Old tutorials say an agent with output_schema can't use tools. Current ADK Python allows both. The schema applies only to the final answer, and how ADK sends it depends on the model.",
+      "Gemini Enterprise Agent Platform, formerly Vertex AI, and LiteLlm providers that support response schemas, such as OpenAI, get the tools and the schema in one request.",
+      "The Gemini API with an API key, Claude, and other models get the tools plus a set_model_response tool for the final answer. That's the path a free Gemini key takes, and the docs warn it may be less reliable.",
+      "If it matters, test it on your model, or split the work: one agent uses the tools, and a second one formats the answer."
+    ]},
+    { "id": "s7", "role": "concept", "concept": 4, "beats": [
+      "generate_content_config passes model settings through to the call: temperature, output length, and safety settings. A low temperature suits a classifier.",
+      "Output length counts a thinking model's reasoning tokens too, so leave room, or a structured answer can come back cut off.",
+      "Tools, the system instruction, and the response schema can't go here. Setting them fails validation, because they come from the tools, instruction, and output_schema fields."
+    ]},
+    { "id": "s8", "role": "concept", "concept": 5, "beats": [
+      "Last, the model itself. Keep it in configuration, read from an environment variable, and pass it to the agent.",
+      "Gemini models are plain strings. Other providers are model objects, and they need the extensions extra, which adds the Anthropic SDK and LiteLLM. This part is optional: it needs an Anthropic API key, or Ollama on your own machine.",
+      "Clone the agent with a new model, and give a Runner the clone. Pick a current Claude model id from Anthropic's model list, and keep it in configuration too.",
+      "Tools, sessions, and callbacks stay the same, because ADK translates each request for the model class."
+    ]},
+    { "id": "s9", "role": "pitfall", "beats": [
+      "What goes wrong first: you add the user name placeholder, open adk web, and the first message fails.",
+      "Sessions that adk web and adk run create start with empty state. So the turn stops with a key error, before any model call.",
+      "While you develop, write the placeholder with a question mark, or seed the state from your app."
+    ]},
+    { "id": "s10", "role": "recap", "beats": [
+      "To recap. The instruction is this model's rules. The description tells other agents what this one handles.",
+      "Templates fill from state, output_schema validates the final answer, and generate_content_config sets the knobs.",
+      "And the model is one argument you keep in configuration."
+    ]},
+    { "id": "s11", "role": "practice", "practice": { "notebook": true, "sims": ["model-request-flow"], "quiz": true }, "beats": [
+      "Now try it. Predict what the model sees in this lesson's simulation, then run Part 3 of the chapter two notebook. It runs on a free Gemini key, or offline with its stand-in model.",
+      "Then check yourself with the lesson's quiz. Next chapter: tools the model can use well."
+    ]}
+  ]
+}

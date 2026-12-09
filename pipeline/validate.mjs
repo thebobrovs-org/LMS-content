@@ -24,6 +24,7 @@ import { spawnSync } from "node:child_process";
 import { compile } from "@mdx-js/mdx";
 import { itemHash, stepHash } from "./ids.mjs";
 import { parseFrontmatter } from "./frontmatter.mjs";
+import { explainerProblems } from "./explainers.mjs";
 import { effectiveGlossary, pathsByTopic as indexPathsByTopic, termKeys } from "./glossary.mjs";
 import { loadRecords, recordProblems } from "./knowledge.mjs";
 import { lessonRules } from "../schema/lesson-mdx.mjs";
@@ -363,6 +364,7 @@ export function objectiveProblems(data, bodyRefs) {
 
 // What each topic offers a knowledge record to touch (LMS-content#105): its objectives, and its items' and steps' current and former identities (ADR 0004).
 const touchable = new Map();
+const explainerTitles = new Map(topics.map((t) => [t.id, t.data.title]));
 for (const t of topics) {
   const { id, file, data, content, bodyLine, tree } = t;
   // A published topic may link only to published topics; a staged one to either.
@@ -386,6 +388,14 @@ for (const t of topics) {
   }
   const body = await checkBody(id, file, content, bodyLine);
   checkReadAlongAudio(id, file, body.readAlongs);
+  if (data.explainer) {
+    const ex = explainerProblems({
+      root: ROOT, id, data, content, sims: body.sims, titles: explainerTitles,
+      paths: parsedPaths.map((p) => ({ id: p.pid, levels: p.data.levels ?? [] })),
+    });
+    for (const e of ex.errors) errors.push(`${id}: ${e}`);
+    for (const w of ex.warnings) warnings.push(`${id}: ${w}`);
+  }
   touchable.set(id, { ...touchableIn(data, body.identities, tree), sims: new Set(body.sims) });
   const objectives = objectiveProblems(data, body.objectives);
   for (const e of objectives.errors) errors.push(`${id}: ${e}`);

@@ -1,115 +1,175 @@
 WEBVTT
 
-00:00:00.600 --> 00:00:06.275
-How adk runs an agent. Chapter two, lesson two of the ADK development path.
+00:00:00.400 --> 00:00:01.815
+How ADK runs an agent.
 
-00:00:07.175 --> 00:00:15.196
-In the last lesson, adk run, adk web, and the API server all ran your agent. None of them runs it directly.
+00:00:01.815 --> 00:00:06.637
+In about five minutes, you'll drive the helpdesk from your own Python code,
 
-00:00:15.546 --> 00:00:21.050
-Each one creates a Runner, and asks it to handle the message. Your own Python code does the same.
+00:00:06.637 --> 00:00:09.723
+and read every event a single question produces.
 
-00:00:21.400 --> 00:00:27.672
-And the Runner is where every later chapter plugs in: state, callbacks, evaluation, tracing, and resume.
+00:00:10.223 --> 00:00:15.452
+adk run, adk web, and the API server all ran your agent in the last lesson.
 
-00:00:28.572 --> 00:00:30.023
+00:00:15.452 --> 00:00:19.216
+None of them runs it directly: each one asks a Runner.
+
+00:00:19.216 --> 00:00:21.935
+Every later chapter plugs in there too.
+
+00:00:22.235 --> 00:00:26.157
+By the end, you'll run the agent with a Runner and a session service,
+
+00:00:26.157 --> 00:00:29.170
+pick out each event in a turn and the final response,
+
+00:00:29.170 --> 00:00:32.240
+and explain why a change of state travels on an event.
+
+00:00:32.740 --> 00:00:34.685
 Three words to keep straight.
 
-00:00:30.373 --> 00:00:35.600
-A session is one conversation: its history and its state, stored by a session service.
+00:00:34.685 --> 00:00:40.318
+A session is one conversation: its history and its state, kept by a session service.
 
-00:00:35.949 --> 00:00:40.664
-An invocation is everything ADK does in response to one user message.
+00:00:40.318 --> 00:00:44.208
+An invocation is everything ADK does for one user message.
 
-00:00:41.014 --> 00:00:47.926
-And an event is one record in the session's history: model output, a tool call, a tool result, or a change of state.
+00:00:44.208 --> 00:00:46.756
+An event is one record in the history.
 
-00:00:48.826 --> 00:00:55.397
-To drive the helpdesk from Python, a Runner needs three things: the agent, an app name, and somewhere to keep sessions.
+00:00:47.056 --> 00:00:51.161
+A Runner needs the agent, an app name, and somewhere to keep sessions.
 
-00:00:55.747 --> 00:01:05.112
-The in-memory session service keeps them in the process. That's enough for now, but every session is lost when the process stops. Chapter four makes them persistent.
+00:00:51.161 --> 00:00:53.976
+The in-memory session service is enough for now,
 
-00:01:05.462 --> 00:01:14.017
-Only the command line reads .env for you, so your script loads it first. And the session service is async, like the rest of ADK's runtime.
+00:00:53.976 --> 00:00:58.960
+but every session is lost when the process stops. Chapter four makes them persistent.
 
-00:01:14.917 --> 00:01:20.357
-Then send one message. run_async takes the user's message, and yields events as they happen.
+00:00:59.260 --> 00:01:03.756
+Only the command line reads .env for you, so your script loads it first.
 
-00:01:20.707 --> 00:01:27.598
-Messages and their parts use the Content and Part types of the Google Gen AI SDK, which ADK builds on.
+00:01:03.756 --> 00:01:07.815
+And the session service is async, like the rest of ADK's runtime.
 
-00:01:27.947 --> 00:01:36.054
-For each event, print the author, any function call, function response, or text, the event's state delta, and whether it's the final response.
+00:01:08.315 --> 00:01:13.923
+Then send one message. run_async takes the user's message as a Content with a text Part,
 
-00:01:36.954 --> 00:01:45.018
-For a question that needs one tool call, the Runner yields three events, all from the helpdesk agent, and all with the same invocation_id.
+00:01:13.923 --> 00:01:18.320
+the types of the Google Gen AI SDK, and yields events as they happen.
 
-00:01:45.368 --> 00:01:51.683
-First, the function call. The model asked to call lookup_ticket, and ADK yields that before running the tool.
+00:01:18.620 --> 00:01:23.580
+For each event, print any function call, function response, or text, its state delta,
 
-00:01:52.033 --> 00:01:56.300
-Second, the function response: the result ADK will send back to the model.
+00:01:23.580 --> 00:01:25.681
+and whether it's the final response.
 
-00:01:56.649 --> 00:02:05.289
-Third, the final text: the model's answer. It's the only event where is_final_response() is true. That's how a front end knows what to show as the answer.
+00:01:26.181 --> 00:01:31.109
+Before you run it: for a question that needs one tool call, how many events do you expect?
 
-00:02:05.639 --> 00:02:09.244
+00:01:31.409 --> 00:01:35.144
+Three, all from the helpdesk, with the same invocation id.
+
+00:01:35.144 --> 00:01:39.008
+First, the function call: the model asked for lookup_ticket,
+
+00:01:39.008 --> 00:01:41.841
+and ADK yields that before it runs the tool.
+
+00:01:42.141 --> 00:01:46.532
+Second, the function response: the result ADK sends back to the model.
+
+00:01:46.532 --> 00:01:51.048
+Third, the final text, the only event where is_final_response() is true.
+
+00:01:51.048 --> 00:01:53.682
+That's how a front end knows what to show.
+
+00:01:53.983 --> 00:01:57.588
 The wording varies from run to run. The shape of the stream does not.
 
-00:02:10.145 --> 00:02:16.481
-Now make a tool change state. Give lookup_ticket a tool_context, and remember which ticket the user asked about.
+00:01:58.088 --> 00:01:59.946
+Now make the tool change state.
 
-00:02:16.831 --> 00:02:23.146
-ADK fills the tool_context itself, and hides it from the model, which still sees only the ticket id.
+00:01:59.946 --> 00:02:04.862
+Give lookup_ticket a tool context, and remember which ticket the user asked about.
 
-00:02:23.495 --> 00:02:31.239
-Run the question in a new session, and the function response event now carries a state delta: last_ticket = T-1042.
+00:02:04.862 --> 00:02:07.560
+ADK fills it in, and hides it from the model.
 
-00:02:31.589 --> 00:02:39.226
-Fetch the session afterwards: the value is in its state, and the history holds four events. The user's message, and the three you saw.
+00:02:07.860 --> 00:02:12.495
+In a new session, the function response event now carries a state delta,
 
-00:02:40.127 --> 00:02:42.154
-Why do state changes ride on events?
+00:02:12.495 --> 00:02:17.388
+last_ticket T-1042. Fetch the session afterwards: the value is in its state,
 
-00:02:42.503 --> 00:02:49.927
-A tool that writes state doesn't touch the database. The change is attached to the next event the agent yields, as its state delta.
+00:02:17.388 --> 00:02:22.281
+and the history holds four events, the user's message and the three you saw.
 
-00:02:50.277 --> 00:02:57.424
-The agent then pauses. The Runner hands the event to the session service, which appends it to the history, and applies the delta.
+00:02:22.781 --> 00:02:27.834
+Why does a change ride on an event? A tool that writes state doesn't touch the database.
 
-00:02:57.774 --> 00:03:02.745
-Only then does the agent resume, and from that point, the committed value is guaranteed.
+00:02:27.834 --> 00:02:31.165
+The change is attached to the next event the agent yields.
 
-00:03:03.645 --> 00:03:05.352
-That hand-off buys three things.
+00:02:31.465 --> 00:02:32.485
+The agent pauses.
 
-00:03:05.701 --> 00:03:12.058
-One write path. Your tools never know whether sessions live in memory, in a database, or in a managed service.
+00:02:32.485 --> 00:02:37.886
+The Runner hands the event to the session service, which appends it and applies the delta.
 
-00:03:12.409 --> 00:03:20.345
-A complete history. Every change of state is an event, so the dev UI, traces, and evaluations can show what changed, and when.
+00:02:37.886 --> 00:02:39.806
+Only then does the agent resume.
 
-00:03:20.695 --> 00:03:33.559
-And clean streaming. With streaming on, the model's reply arrives as many partial events. The Runner forwards them at once, but commits actions only from the final, non-partial event, so a delta is applied once.
+00:02:40.107 --> 00:02:43.532
+That buys one write path, whatever stores the sessions,
 
-00:03:33.909 --> 00:03:42.869
-One caution. Code later in the same invocation can read a value before its event is committed. Don't build critical logic on that dirty read.
+00:02:43.532 --> 00:02:47.019
+a complete history of every change, and clean streaming:
 
-00:03:43.769 --> 00:03:50.041
-Everything so far is one request, and one stream of events back. ADK can also run agents live.
+00:02:47.019 --> 00:02:51.689
+partial events reach the user at once, but only the final one is committed,
 
-00:03:50.391 --> 00:03:59.244
-With run_live, the user speaks, listens, and interrupts, over the Gemini Live API. The agent, its tools, and the session service stay the same.
+00:02:51.689 --> 00:02:53.184
+so a delta applies once.
 
-00:03:59.594 --> 00:04:06.570
-It's experimental in 2.16, and this path doesn't build a voice agent. The ADK docs walk through one.
+00:02:53.684 --> 00:02:58.853
+What goes wrong: the same agent that worked in adk run fails from your script,
 
-00:04:07.470 --> 00:04:10.798
+00:02:58.853 --> 00:03:02.431
+at the first model call, with no API key was provided.
+
+00:03:02.731 --> 00:03:06.699
+Your script never loaded .env. Load it before the first model call,
+
+00:03:06.699 --> 00:03:10.134
+and run the script from the folder that contains helpdesk.
+
+00:03:10.433 --> 00:03:11.457
+And one caution:
+
+00:03:11.457 --> 00:03:16.641
+code later in the same invocation can read a value before its event is committed.
+
+00:03:16.641 --> 00:03:22.273
+If the invocation fails first, that change is gone, so don't build critical logic on it.
+
+00:03:22.773 --> 00:03:26.101
 To recap. Every way of running an agent goes through a Runner.
 
-00:04:11.148 --> 00:04:17.484
-One message is one invocation, and it yields a stream of events. Exactly one is the final response.
+00:03:26.401 --> 00:03:32.097
+One message is one invocation, and a stream of events. Exactly one is the final response.
 
-00:04:17.834 --> 00:04:24.575
-State changes ride on events, and the session service commits them. Next, you choose the model, and write the instruction.
+00:03:32.397 --> 00:03:35.981
+State changes ride on events, and the session service commits them.
+
+00:03:36.481 --> 00:03:41.199
+Now try it. Step through one question's event stream in this lesson's simulation,
+
+00:03:41.199 --> 00:03:45.334
+with streaming on and off, then run Part 2 of the chapter two notebook.
+
+00:03:45.635 --> 00:03:49.859
+Then check yourself with the lesson's quiz. Next: models and instructions.

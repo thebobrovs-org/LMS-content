@@ -1,0 +1,169 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:01.512
+Authenticated tools.
+
+00:00:01.512 --> 00:00:05.791
+In about five minutes, you'll give the helpdesk's tools the right credential,
+
+00:00:05.791 --> 00:00:07.791
+keep every secret out of the prompt,
+
+00:00:07.791 --> 00:00:11.515
+and handle the moment the run stops to ask the user for permission.
+
+00:00:12.015 --> 00:00:14.468
+Every tool's authentication has two parts.
+
+00:00:14.468 --> 00:00:17.855
+The auth scheme says how the service expects to be called.
+
+00:00:17.855 --> 00:00:20.250
+The credential is what you supply for it.
+
+00:00:20.549 --> 00:00:26.007
+By the end, you'll choose an API key, a service account, or user OAuth for a tool,
+
+00:00:26.007 --> 00:00:31.664
+configure its scheme and credential in ADK, and resume a run after the user consents.
+
+00:00:32.164 --> 00:00:35.791
+Every authenticated tool answers one question: who is acting?
+
+00:00:36.091 --> 00:00:41.311
+An API key is the application acting, for data that's the same for every user.
+
+00:00:41.311 --> 00:00:47.065
+A service account is the agent's own cloud identity, for Google Cloud APIs behind IAM.
+
+00:00:47.065 --> 00:00:51.014
+And user OAuth is the signed-in user, within their consent,
+
+00:00:51.014 --> 00:00:54.694
+for anything that belongs to them, like their calendar.
+
+00:00:55.193 --> 00:00:58.736
+The device inventory now wants an X-API-Key header.
+
+00:00:58.736 --> 00:01:03.598
+Without it, get_warranty gets a 401, and hands the error to the model.
+
+00:01:03.899 --> 00:01:07.019
+ADK's helper builds the scheme and the credential.
+
+00:01:07.019 --> 00:01:11.263
+Pass both to the toolset, and every tool it generates sends the key.
+
+00:01:11.263 --> 00:01:16.817
+The key comes from the environment, locally from a .env file kept out of version control,
+
+00:01:16.817 --> 00:01:18.939
+and deployed, from a secret store.
+
+00:01:19.439 --> 00:01:24.855
+Booking a laptop swap needs the employee's free times, which only their own calendar has.
+
+00:01:24.855 --> 00:01:26.863
+So the tool must act as the user.
+
+00:01:27.163 --> 00:01:30.404
+An AuthenticatedFunctionTool takes an AuthConfig:
+
+00:01:30.404 --> 00:01:33.977
+an OAuth scheme with the authorization and token URLs,
+
+00:01:33.977 --> 00:01:36.358
+and your app's client id and secret.
+
+00:01:36.657 --> 00:01:39.656
+The function receives the credential from ADK.
+
+00:01:39.656 --> 00:01:43.243
+Like tool_context, it never appears in the declaration:
+
+00:01:43.243 --> 00:01:45.916
+the model sees a tool with no parameters.
+
+00:01:46.416 --> 00:01:52.363
+Ask for an appointment. The model calls find_free_slots, ADK finds no token for this user,
+
+00:01:52.363 --> 00:01:56.789
+and instead of running the function, it emits a credential request:
+
+00:01:56.789 --> 00:02:00.027
+a long-running call named adk_request_credential.
+
+00:02:00.327 --> 00:02:03.540
+The tool answers pending, and the run ends there.
+
+00:02:03.540 --> 00:02:07.736
+ADK has already built the authorization URL, with a fresh state.
+
+00:02:07.736 --> 00:02:10.162
+The client secret isn't in the event.
+
+00:02:10.461 --> 00:02:14.864
+Before the next step: when the same employee comes back tomorrow, in a new session,
+
+00:02:14.864 --> 00:02:16.456
+do they have to consent again?
+
+00:02:16.956 --> 00:02:21.987
+Your client sends the user to the auth_uri, with its registered redirect_uri.
+
+00:02:21.987 --> 00:02:26.300
+The provider redirects back with a code. Check that state matches.
+
+00:02:26.600 --> 00:02:31.083
+Then answer ADK's call: a function response with the request's id,
+
+00:02:31.083 --> 00:02:36.925
+carrying the callback URL. ADK exchanges the code for a token, reruns find_free_slots,
+
+00:02:36.925 --> 00:02:42.835
+and the model answers with free times. It never saw the code, the token, or the secret.
+
+00:02:43.135 --> 00:02:48.271
+And tomorrow? The token belongs to the Runner's credential service, not the session,
+
+00:02:48.271 --> 00:02:52.735
+so a new session needs no consent. Without one, every session asks again.
+
+00:02:53.235 --> 00:02:56.153
+What goes wrong: the tool keeps answering pending.
+
+00:02:56.153 --> 00:02:58.838
+The client sent a plain message after consent,
+
+00:02:58.838 --> 00:03:01.640
+not the function response with the request's id.
+
+00:03:01.940 --> 00:03:07.123
+And the token exchange fails when the redirect_uri doesn't exactly match the one you sent
+
+00:03:07.123 --> 00:03:09.919
+the user with, and registered with the provider.
+
+00:03:10.419 --> 00:03:15.240
+To recap. Pick the credential by who is acting: the app, the agent, or the user.
+
+00:03:15.540 --> 00:03:18.642
+Schemes and credentials go in the tool's auth config,
+
+00:03:18.642 --> 00:03:22.153
+from the environment or a secret store, never in the prompt.
+
+00:03:22.453 --> 00:03:24.024
+User OAuth pauses the run.
+
+00:03:24.024 --> 00:03:28.618
+Resume it with a function response, and keep tokens in a credential service.
+
+00:03:29.119 --> 00:03:33.833
+Now try it. Step through pause, consent, and resume in this lesson's simulation,
+
+00:03:33.833 --> 00:03:36.543
+then run Part 4 of the chapter three notebook.
+
+00:03:36.843 --> 00:03:41.515
+Then check yourself with the lesson's quiz. Next: skills for ADK agents.

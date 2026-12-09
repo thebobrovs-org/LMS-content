@@ -1,0 +1,125 @@
+{
+  "topic": "adk/function-tools",
+  "header": {
+    "path": "ADK development",
+    "text": "Chapter 3, Lesson 1 · Function tools the model uses well"
+  },
+  "versions": {
+    "google-adk": "2.16.0"
+  },
+  "say": {},
+  "scenes": [
+    {
+      "id": "s0",
+      "role": "open",
+      "beats": [
+        "Function tools the model uses well. In about five minutes, you'll write Python tools the model calls correctly, give them state and identity, and decide when a failing tool should raise."
+      ]
+    },
+    {
+      "id": "s1",
+      "role": "objectives",
+      "objectives": [
+        "design-tool-schema",
+        "use-tool-context",
+        "handle-tool-errors"
+      ],
+      "beats": [
+        "Most bugs like, the agent won't call my tool, or, it called it with nonsense, have one cause.",
+        "By the end, you'll write a tool whose declaration the model uses correctly, read state and the user's identity from the tool context, and choose between returning an error and raising, with retries."
+      ]
+    },
+    {
+      "id": "s2",
+      "role": "concept",
+      "concept": 1,
+      "beats": [
+        "The model never reads your code. On every call, ADK sends it a declaration built from the function: everything the model knows about when to call the tool, and what to pass.",
+        "Here's what ADK builds from create_ticket. The whole docstring becomes one description, so it's where each parameter's meaning lives. Literal types become enums.",
+        "Required means no default: summary and category are required, urgency isn't. And two things disappear: the ToolContext parameter, which ADK fills in itself, and, with the Gemini API, the return type."
+      ]
+    },
+    {
+      "id": "s3",
+      "role": "concept",
+      "concept": 1,
+      "beats": [
+        "Now the same lookup written without the model in mind: a function called get, taking an id. Its declaration has no description and no type.",
+        "So the model guesses. Given that declaration, what will it pass for the id?",
+        "Whatever the user said: 1042, or, the VPN one. Fix the declaration, not the instruction. A docstring that says what the tool does, when to call it, and the exact format of its argument travels with the tool to every agent."
+      ]
+    },
+    {
+      "id": "s4",
+      "role": "concept",
+      "concept": 2,
+      "beats": [
+        "Next, the result. The model reasons about whatever the tool returns, so make the outcome explicit.",
+        "Ask about T-1099, which doesn't exist, and lookup_ticket returns status not_found, with a sentence the model can pass on. An empty dictionary can easily read as, no problems found.",
+        "ADK also reports a missing required argument, or an unknown tool, back to the model as an error it can correct. It doesn't check argument types by default, so a well-typed signature is what keeps the values right."
+      ]
+    },
+    {
+      "id": "s5",
+      "role": "concept",
+      "concept": 3,
+      "beats": [
+        "The tool context gives a tool what the model must not supply.",
+        "tool_context.state is session state: a write becomes a state delta on the result event, and the user prefix keeps it across this user's sessions. tool_context.user_id is who's asking, set by your app when it calls run_async, after it authenticates the caller.",
+        "File a ticket, and the reporter is u_7, the id your code gave the Runner. A reporter parameter would let anyone file tickets in someone else's name, just by saying so."
+      ]
+    },
+    {
+      "id": "s6",
+      "role": "concept",
+      "concept": 4,
+      "beats": [
+        "A timeout is different from a missing ticket: the model can't fix it, and trying again may work. So the tool raises. Without a retry policy, ADK yields an error event, and the exception leaves run_async.",
+        "Add a RetryConfig with max_attempts of three, listing only TicketServiceUnavailable. How many model calls does that turn make, with two failures?",
+        "Four. In ADK 2, the agent is a workflow node, and a retry reruns the node: each attempt calls the model again, which requests the tool again."
+      ]
+    },
+    {
+      "id": "s7",
+      "role": "concept",
+      "concept": 4,
+      "beats": [
+        "So: return a result when the model can act on it, such as a missing ticket, no permission, or a bad value it can correct.",
+        "Raise when it can't: a timeout or a 503 goes in the retry list. A bug in your code just raises, because a retry won't fix it."
+      ]
+    },
+    {
+      "id": "s8",
+      "role": "pitfall",
+      "beats": [
+        "What goes wrong: a broad except that returns an empty result. ADK sees a successful call, so the retry policy never fires, and the model answers as if no ticket existed.",
+        "Retrying a tool that changes data. If create_ticket filed the ticket and then raised, the retry files a second one. Make it idempotent, or leave its errors out of the list.",
+        "And identity in a parameter. Read it from tool_context.user_id."
+      ]
+    },
+    {
+      "id": "s9",
+      "role": "recap",
+      "beats": [
+        "To recap. The model sees only the declaration: the name, the docstring, and the types.",
+        "Return explicit statuses, and take state and identity from the tool context.",
+        "Raise only what a retry can fix, and remember a retry reruns the model."
+      ]
+    },
+    {
+      "id": "s10",
+      "role": "practice",
+      "practice": {
+        "notebook": true,
+        "sims": [
+          "tool-call-retry-flow"
+        ],
+        "quiz": true
+      },
+      "beats": [
+        "Now try it. Step through one lookup's three outcomes in this lesson's simulation, then run Part 1 of the chapter three notebook.",
+        "Then check yourself with the lesson's quiz. Next: built-in and OpenAPI tools."
+      ]
+    }
+  ]
+}

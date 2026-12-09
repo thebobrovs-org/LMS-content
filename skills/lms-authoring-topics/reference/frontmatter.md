@@ -17,6 +17,7 @@ Frontmatter is YAML between `---` fences at the top of the `.mdx` file.
 | `prerequisites` | string[] | no | `[]` | Directed edges **into** this topic. Every id must exist (CI-checked). |
 | `relatedTo` | string[] | no | `[]` | Undirected edges. Every id must exist. A pair already linked by a prerequisite is **not** double-drawn. |
 | `videos` | Video[] | no | `[]` | See below. |
+| `explainer` | Explainer | no | — | The lesson's own narrated video: `src` (`/media/<name>.mp4`), `captions` (`.vtt`), `poster` (`.jpg`), `duration` (`"m:ss"`), and once it is on YouTube `youtubeId` (the app then plays it from there). Built, never written by hand: see [`lms-authoring-explainer-videos`](../../lms-authoring-explainer-videos/SKILL.md), whose gate checks need its source in `explainers/<name>/`. |
 | `flashcards` | Flashcard[] | no | `[]` | See below. |
 | `quiz` | QuizItem[] | no | `[]` | See below. |
 | `status` | enum | no | `published` | `draft` is excluded from production builds (hidden in prod, visible in dev). |

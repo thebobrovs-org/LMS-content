@@ -1,0 +1,54 @@
+{
+  "topic": "adk/built-in-and-openapi-tools",
+  "header": { "path": "ADK development", "text": "Chapter 3, Lesson 2 · Built-in and OpenAPI tools" },
+  "versions": { "google-adk": "2.16.0" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Built-in and OpenAPI tools. In about five minutes, you'll give the helpdesk Google Search and an existing HTTP service as tools, without writing the tools yourself, and work around the limits each one has."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["add-builtin-tools", "import-openapi", "work-around-limits"], "beats": [
+      "A built-in tool is run by the model itself: Gemini searches Google, or runs Python. An OpenAPI toolset reads an API's spec, and generates one tool per operation.",
+      "By the end, you'll add built-in tools and show their sources, generate and filter tools from an OpenAPI spec, and work around the built-in tool limit."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Employees ask whether a public service is down, which no model knows from training. So give an agent of its own google_search.",
+      "google_search isn't a function. ADK adds a google_search entry next to the function declarations, and Gemini decides when to search, and runs the search itself. That's why it only works with Gemini: for any other model, ADK raises a ValueError.",
+      "A grounded answer's event carries grounding_metadata: the pages used, which sentence each supports, and a widget of Search suggestions. Show the sources, and when the response includes Search suggestions, Google's terms require you to display them."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Now give the helpdesk search directly, next to lookup_ticket and create_ticket. ADK sends one request with a built-in tool and function declarations together.",
+      "Gemini models before version 3 reject that with 400 INVALID_ARGUMENT. Gemini 3 and later accept it, as a preview. And an alias like gemini-flash-latest carries no version ADK can check. So design for both.",
+      "Before the fix: if search sits behind an AgentTool, where do you think its sources end up?"
+    ]},
+    { "id": "s4", "role": "concept", "concept": 2, "beats": [
+      "Workaround one: search on its own agent, called as a tool with an AgentTool. A plain AgentTool returns only the inner agent's text, so the sources stay behind, unless you pass propagate_grounding_metadata.",
+      "Workaround two: a GoogleSearchTool with bypass_multi_tools_limit set to True. ADK does the wrapping, and copies the sources onto the helpdesk's final answer. Either way, the built-in tool stays out of the helpdesk's own request."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 3, "beats": [
+      "The other built-ins work the same way. BuiltInCodeExecutor lets Gemini write and run Python, for exact arithmetic and dates. It's the agent's code_executor, not a tool, with the same limit and no bypass flag, so it goes behind an AgentTool.",
+      "And for the company's own documents, VertexAiSearchTool grounds Gemini in an Agent Search data store. It needs the Google Cloud backend, not an API key, and takes the same two workarounds."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 4, "beats": [
+      "Now an existing HTTP service. The IT team's device inventory publishes an OpenAPI spec. Load it into an OpenAPIToolset, and it generates four tools: list_devices, get_device, get_warranty, and wipe_device.",
+      "Each operationId becomes a snake_case tool name, its summary the description, and its parameters the schema. So the spec is now the docstring: a missing summary gives you exactly the vague tool from the last lesson."
+    ]},
+    { "id": "s7", "role": "concept", "concept": 5, "beats": [
+      "The helpdesk reads devices. It must never wipe one. So filter by tool name. A filtered operation is never declared to the model, so no instruction, and no injected text, can make the agent call it.",
+      "Ask whether laptop LT-0042 is under warranty, and every call fails with Blocked host, 127.0.0.1. By default, generated tools refuse loopback, private, and link-local addresses, cloud metadata servers included.",
+      "The dev service runs on your machine on purpose, so set allow_private_network_access to True, only for services you mean the agent to reach. Now get_warranty answers."
+    ]},
+    { "id": "s8", "role": "pitfall", "beats": [
+      "What goes wrong: 400 INVALID_ARGUMENT on the first call after you add search. That's a built-in tool and function tools in one request, on a model that doesn't accept the mix. Use the bypass flag, or an AgentTool.",
+      "And no sources in the answer: the search ran inside an AgentTool, whose grounding metadata doesn't reach the parent by default."
+    ]},
+    { "id": "s9", "role": "recap", "beats": [
+      "To recap. Built-in tools run inside Gemini: show their sources, and keep them out of a mixed request.",
+      "An OpenAPI spec becomes tools: its summaries are the descriptions, so filter the operations.",
+      "Logic you own stays a function tool. And a system that already runs an MCP server is the next lesson."
+    ]},
+    { "id": "s10", "role": "practice", "practice": { "notebook": true, "sims": ["builtin-search-wrap-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through the three search arrangements in this lesson's simulation, then run Part 2 of the chapter three notebook.",
+      "Then check yourself with the lesson's quiz. Next: MCP toolsets in ADK."
+    ]}
+  ]
+}

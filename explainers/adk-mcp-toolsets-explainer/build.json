@@ -1,0 +1,50 @@
+{
+  "topic": "adk/mcp-toolsets",
+  "duration": 224.5,
+  "files": {
+    "mp4": {
+      "sha256": "e3b495923066e3f3554602f9ef495c0747c493b267066db9003bff7adce5942f",
+      "bytes": 7249786
+    },
+    "vtt": {
+      "sha256": "5caf33c4cd709f75edae3ff24d25e02d8089516884a262d7da5324dc1cffac51",
+      "bytes": 4956
+    },
+    "poster": {
+      "sha256": "1abbac61d8cc311e135306915544828374e7ccc4f3b072fbff760f10ae8cf26c",
+      "bytes": 45725
+    }
+  },
+  "loudness": {
+    "integrated": -16.14,
+    "truePeak": -1.7
+  },
+  "layout": {
+    "minTextPx": 25.2,
+    "minContrast": 6.39,
+    "problems": [],
+    "fit": {
+      "s1": 1.32,
+      "s2": 1.36,
+      "s3": 1.4,
+      "s4": 1.19,
+      "s5": 1.05,
+      "s6": 1.34,
+      "s7": 1.4,
+      "s8": 1.4,
+      "s9": 1.23
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "bbe0325883b51820",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "d3eecb27ff27"
+  }
+}

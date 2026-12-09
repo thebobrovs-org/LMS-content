@@ -1,0 +1,61 @@
+{
+  "topic": "adk/adk-project-anatomy",
+  "header": { "path": "ADK development", "text": "Chapter 2, Lesson 1 · ADK project anatomy" },
+  "versions": { "google-adk": "2.16.0" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "ADK project anatomy. In about five minutes, you'll go from an empty folder to a helpdesk agent you can chat with, in the terminal, in a browser, and over HTTP."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["scaffold-project", "choose-credentials", "run-three-ways", "code-or-config"], "beats": [
+      "Across this path you build one agent, an IT helpdesk, and each chapter adds one capability to the same code. This lesson is the empty folder.",
+      "By the end, you'll scaffold the project and name what ADK loads, pick the model backend, run the agent three ways, and know when an agent can be YAML instead of Python."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "An ADK project is an ordinary Python package, with one rule: it exposes a variable named root_agent. Everything the command line does starts from that object.",
+      "agent.py defines root_agent. __init__.py imports the agent module. .env holds the model credentials, and .gitignore keeps them, and the .adk folder of local sessions, out of git."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 1, "beats": [
+      "ADK looks for root_agent in three places, in order: the package itself, then agent.py, then a root_agent.yaml file.",
+      "Loading only reads files. Nothing on that path checks a credential, so a misspelled API key survives loading, and surfaces at the first model call.",
+      "So read an error by when it appears. No root_agent found is a loading problem. No API key was provided is a credentials problem."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 2, "beats": [
+      "To build it, install a pinned ADK in a virtual environment. ADK ships a minor release about every two weeks, and this path is checked against 2.16, which needs Python 3.11 or later.",
+      "Then adk create writes the package. Pass the model and a free API key from Google AI Studio, to skip its prompts. The key now sits in .env: fine on your laptop, never in a repository or a container image."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 2, "beats": [
+      "The generated .env uses the Gemini API, with an API key.",
+      "To send the same calls through your Google Cloud project, sign in once with application default credentials, set GOOGLE_GENAI_USE_ENTERPRISE to one, and name your project and location.",
+      "The agent code doesn't change: one variable picks the backend. Older tutorials call it GOOGLE_GENAI_USE_VERTEXAI, and both names work."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 3, "beats": [
+      "Now replace the generated agent with a helpdesk that has one stub tool.",
+      "lookup_ticket is a plain Python function with a docstring. Put it in tools, and it becomes a tool the model can call.",
+      "root_agent is an Agent with a name, a model, a description, an instruction, and that tool. Agent is ADK's short name for LlmAgent, the agent whose next step a model decides."
+    ]},
+    { "id": "s7", "role": "concept", "concept": 4, "beats": [
+      "There are three ways to run it, all from the folder that contains the package.",
+      "adk run chats in the terminal: the quickest check that the agent loads and the credentials work. adk web opens the dev UI, with each event of the turn and the session state. It's for development only.",
+      "adk api_server lets another program drive the agent over HTTP: create a session, then post messages to the run endpoint, which returns the turn's events. Under the hood, all three use a Runner."
+    ]},
+    { "id": "s8", "role": "concept", "concept": 5, "beats": [
+      "You can also declare the same agent in YAML, with Agent Config. The tool is still Python, referenced by its import path.",
+      "Agent Config is experimental in 2.16, and tools, callbacks, and models that need constructor arguments stay in Python. So this path stays in Python."
+    ]},
+    { "id": "s9", "role": "pitfall", "beats": [
+      "Three things go wrong most often.",
+      "No root_agent found: the package has no variable with that exact name. An agent called helpdesk_agent is invisible to the command line.",
+      "The command line finds nothing: run adk web from the folder that contains helpdesk, not from inside it.",
+      "And no API key was provided, at the first model call: .env is missing or misspelled, or GOOGLE_GENAI_USE_ENTERPRISE points at a backend you have no credentials for."
+    ]},
+    { "id": "s10", "role": "recap", "beats": [
+      "To recap. An ADK project is a Python package that exposes root_agent.",
+      ".env picks the model backend, and loading never checks it.",
+      "Run it in the terminal, in the dev UI, or over HTTP, and keep it in Python."
+    ]},
+    { "id": "s11", "role": "practice", "practice": { "notebook": true, "sims": ["adk-cli-load-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through how the command line loads an agent in this lesson's simulation, then run Part 1 of the chapter two notebook, on a free Gemini key or offline.",
+      "Then check yourself with the lesson's quiz. Next: how ADK runs an agent."
+    ]}
+  ]
+}

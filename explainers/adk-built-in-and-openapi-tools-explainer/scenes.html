@@ -1,0 +1,137 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 3 · Lesson 2</div>
+  <h1 data-in="s0+0.3">Built-in and<br><span>OpenAPI tools</span></h1>
+  <div class="sub" data-in="s0+0.8">Tools you don't have to write · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">google_search</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">BuiltInCodeExecutor</div>
+    <div data-in="s0+1.6" style="border-color:var(--gold);color:var(--gold)">AgentTool</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">OpenAPIToolset</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:30px">
+    <div class="card" data-in="s1.b0" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Built-in tool</b> · run by the model itself</div>
+    <div class="card" data-in="s1.b0+5" style="font-size:28px;border-color:var(--violet)"><b style="color:var(--violet)">OpenAPI toolset</b> · a spec → one tool per operation</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Add built-in tools, and show their sources</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Generate and filter tools from an OpenAPI spec</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Work around the built-in tool limit</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Ground an answer with <span class="k">Google Search</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s2" style="font-size:24px;line-height:1.5">status_agent = Agent(
+    name=<span class="c-s">"status_search"</span>,
+    model=<span class="c-s">"gemini-flash-latest"</span>,
+    description=<span class="c-s">"Searches the web for outages of public services …"</span>,
+    instruction=<span class="c-s">"Search for current outages … name your sources."</span>,
+<span class="hl">    tools=[google_search],</span>
+)</div>
+  <div class="card bad mono" data-in="s2.b1+8" style="margin-top:20px;font-size:24px"><span class="err">ValueError: Google search tool is not supported for model …</span></div>
+  <div class="grid3" style="margin-top:20px">
+    <div class="card" data-in="s2.b2+2" style="font-size:26px"><span class="mono" style="color:var(--teal)">grounding_chunks</span><div class="small">the pages used</div></div>
+    <div class="card" data-in="s2.b2+4" style="font-size:26px"><span class="mono" style="color:var(--blue)">grounding_supports</span><div class="small">sentence → page</div></div>
+    <div class="card" data-in="s2.b2+6" style="font-size:26px"><span class="mono" style="color:var(--gold)">search_entry_point</span><div class="small">display it</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">The <span class="k">built-in tool limit</span></h2>
+  <div class="card code" data-code="runnable" data-in="s3" style="font-size:26px">mixed = Agent(name=<span class="c-s">"helpdesk"</span>, model=<span class="c-s">"gemini-flash-latest"</span>,
+              tools=[lookup_ticket, create_ticket, <span class="hl">google_search</span>])</div>
+  <div class="grid2" style="margin-top:24px">
+    <div class="card bad" data-in="s3.b1" style="font-size:28px">Gemini before 3<div class="mono err" style="margin-top:10px;font-size:26px">400 INVALID_ARGUMENT</div></div>
+    <div class="card" data-in="s3.b1+5" style="font-size:28px;border-color:var(--teal)">Gemini 3 and later<div style="color:var(--teal);margin-top:10px">accepted, in preview</div></div>
+  </div>
+  <div class="card warn" data-in="s3.b1+9" style="margin-top:22px">An alias carries no version ADK can check: <b>design for both</b>.</div>
+  <div class="card" data-in="s3.b2" style="margin-top:22px;font-size:30px;border-color:var(--gold)">Search behind an AgentTool: <b style="color:var(--gold)">where do its sources end up?</b></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Two <span class="k">workarounds</span></h2>
+  <div class="card code" data-code="runnable" data-in="s4" style="font-size:24px;line-height:1.55">helpdesk_v1 = Agent(name=<span class="c-s">"helpdesk"</span>, model=<span class="c-s">"gemini-flash-latest"</span>,
+                    tools=[lookup_ticket, create_ticket, <span class="hl">AgentTool(agent=status_agent)</span>])<span class="ln" data-in="s4.b1">
+helpdesk_v2 = Agent(name=<span class="c-s">"helpdesk"</span>, model=<span class="c-s">"gemini-flash-latest"</span>,
+                    tools=[lookup_ticket, create_ticket, <span class="hl">GoogleSearchTool(bypass_multi_tools_limit=True)</span>])</span></div>
+  <div class="grid2" style="margin-top:24px">
+    <div class="card" data-in="s4+5" style="font-size:26px;border-color:var(--gold)"><b style="color:var(--gold)">Plain AgentTool</b><div style="margin-top:8px">returns only text: <b>sources stay behind</b></div><div class="mono small" style="margin-top:6px">unless propagate_grounding_metadata=True</div></div>
+    <div class="card" data-in="s4.b1+5" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">Bypass flag</b><div style="margin-top:8px">sources copied onto the helpdesk's final answer</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">The other <span class="k">built-ins</span></h2>
+  <div class="card code" data-code="runnable" data-in="s5" style="font-size:24px;line-height:1.5">calc_agent = Agent(
+    name=<span class="c-s">"calculator"</span>,
+    model=<span class="c-s">"gemini-flash-latest"</span>,
+    description=<span class="c-s">"Runs Python to calculate dates and numbers exactly."</span>,
+    instruction=<span class="c-s">"Write and run Python to answer. Show the result."</span>,
+<span class="hl">    code_executor=BuiltInCodeExecutor(),</span>
+)</div>
+  <div class="row" style="margin-top:20px"><span class="chip" data-in="s5+9">code_executor, not tools</span><span class="chip" data-in="s5+11" style="border-color:var(--red)">same limit, no bypass flag</span><span class="chip mono" data-in="s5+13" style="border-color:var(--gold)">AgentTool(agent=calc_agent)</span></div>
+  <div class="card" data-in="s5.b1" style="margin-top:22px;font-size:28px"><span class="mono" style="color:var(--teal)">VertexAiSearchTool(data_store_id=…)</span> · your own documents · <b>Google Cloud backend</b>, same workarounds</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Generate tools from <span class="k">an OpenAPI spec</span></h2>
+  <div class="grid2">
+    <div class="card code" data-code="excerpt" data-in="s6" style="font-size:24px;line-height:1.5">/devices/{deviceId}/warranty:
+  get:
+    <span style="color:var(--teal)">operationId: getWarranty</span>
+    <span style="color:var(--gold)">summary: Returns the date a
+      device's warranty ends.</span>
+    parameters:
+      - name: <span style="color:var(--violet)">deviceId</span></div>
+    <div>
+      <div class="card code" data-code="excerpt" data-in="s6+6" style="font-size:24px;line-height:1.5">[<span class="c-s">'list_devices'</span>, <span class="c-s">'get_device'</span>,
+ <span class="c-s">'get_warranty'</span>, <span class="c-s">'wipe_device'</span>]</div>
+      <div class="card mono" data-in="s6.b1" style="font-size:24px;line-height:1.7;margin-top:20px"><span style="color:var(--teal)">getWarranty</span> → get_warranty
+<span style="color:var(--gold)">summary</span> → description
+<span style="color:var(--violet)">deviceId</span> → device_id</div>
+    </div>
+  </div>
+  <div class="card warn" data-in="s6.b1+6" style="margin-top:24px">The spec is now the docstring.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Expose only <span class="k">what the agent needs</span></h2>
+  <div class="card code" data-code="runnable" data-in="s7" style="font-size:24px;line-height:1.55">device_tools = OpenAPIToolset(spec_str=spec, spec_str_type=<span class="c-s">"yaml"</span>,
+                              <span class="hl">tool_filter=["get_device", "get_warranty"],</span>
+<span class="ln" data-in="s7.b2">                              <span class="hl">allow_private_network_access=True)</span></span></div>
+  <div class="row mono" style="margin-top:20px">
+    <span class="chip" data-in="s7+4" style="border-color:var(--teal)">get_device</span><span class="chip" data-in="s7+4" style="border-color:var(--teal)">get_warranty</span><span class="chip err" data-in="s7+5" style="border-color:var(--red)">wipe_device: never declared</span>
+  </div>
+  <div class="card bad mono" data-in="s7.b1" style="margin-top:22px;font-size:24px"><span class="err">Tool get_warranty execution failed. … Blocked host: 127.0.0.1</span></div>
+  <div class="card mono" data-in="s7.b2+7" style="margin-top:18px;font-size:24px;border-color:var(--teal)">{'device_id': 'LT-0042', 'warranty_ends': '2026-03-14'}</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">What goes wrong</h2>
+  <div class="q" data-in="s8"><b style="background:var(--red)">1</b><div class="t mono err">400 INVALID_ARGUMENT</div><div class="d">a built-in and function tools in one request</div></div>
+  <div class="card" data-in="s8+8" style="font-size:28px;margin-bottom:18px;border-color:var(--teal)">Fix: <span class="mono">bypass_multi_tools_limit=True</span>, or an AgentTool</div>
+  <div class="q" data-in="s8.b1"><b style="background:var(--red)">2</b><div class="t">No sources in the answer</div><div class="d">the search ran inside a plain AgentTool</div></div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Recap</h2>
+  <table>
+    <thead><tr data-in="s9"><th>You need</th><th>Use · watch for</th></tr></thead>
+    <tbody>
+      <tr data-in="s9.b0"><td style="color:var(--blue)">Fresh web facts, exact calculation</td><td>A built-in tool · Gemini only, the mix limit, show sources</td></tr>
+      <tr data-in="s9.b1"><td style="color:var(--violet)">An HTTP API with a spec</td><td><span class="mono">OpenAPIToolset</span> · filter the operations</td></tr>
+      <tr data-in="s9.b2"><td style="color:var(--teal)">Logic you own</td><td>A function tool</td></tr>
+      <tr data-in="s9.b2+3"><td style="color:var(--gold)">A system with an MCP server</td><td><span class="mono">McpToolset</span> · next</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s10">
+  <h2 data-in="s10">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s10.b0+1"><span class="ic">◇</span><div>Step through the three search arrangements: <b>the simulation</b>, in this lesson</div></div>
+  <div class="card cta" data-in="s10.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 2</b> of the chapter 3 Colab notebook</div></div>
+  <div class="card cta" data-in="s10.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s10.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/mcp-toolsets">MCP toolsets in ADK</span></div>
+</section>

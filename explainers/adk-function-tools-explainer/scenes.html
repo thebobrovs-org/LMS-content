@@ -1,0 +1,137 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 3 · Lesson 1</div>
+  <h1 data-in="s0+0.3">Function tools<br><span>the model uses well</span></h1>
+  <div class="sub" data-in="s0+0.8">Declarations, results, context and retries · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">declaration</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">status results</div>
+    <div data-in="s0+1.6" style="border-color:var(--gold);color:var(--gold)">tool_context</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">RetryConfig</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:34px">
+    <span class="chip" data-in="s1.b0+1.5" style="border-color:var(--red)">“the agent won't call my tool”</span>
+    <span class="chip" data-in="s1.b0+3" style="border-color:var(--red)">“it called it with nonsense”</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Write a tool whose declaration the model uses correctly</div></div>
+  <div class="q" data-in="s1.b1+4.5"><b>2</b><div class="t">Read state and the user's identity from the tool context</div></div>
+  <div class="q" data-in="s1.b1+8"><b>3</b><div class="t">Return an error or raise, and configure retries</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">What ADK builds from <span class="k mono">create_ticket</span></h2>
+  <div class="grid2">
+    <div class="card code" data-code="runnable" data-in="s2.b1" style="font-size:24px;line-height:1.5"><span class="c-k">def</span> <span class="c-f">create_ticket</span>(
+    summary: str,
+    category: Literal[<span class="c-s">"access"</span>, <span class="c-s">"hardware"</span>, <span class="c-s">"software"</span>, <span class="c-s">"network"</span>],
+    <span data-dim="s2.b2+7">tool_context: ToolContext,</span>
+    urgency: Literal[<span class="c-s">"low"</span>, <span class="c-s">"normal"</span>, <span class="c-s">"high"</span>] = <span class="c-s">"normal"</span>,
+) -> <span data-dim="s2.b2+11">dict</span>:
+    <span class="c-s">"""Files a new helpdesk ticket for the current user.</span></div>
+    <div class="card code" data-code="excerpt" data-in="s2.b1+2" style="font-size:24px;line-height:1.5;border-color:var(--teal)">{
+ <span class="c-s">"name"</span>: <span class="c-s">"create_ticket"</span>,
+ <span class="c-s">"description"</span>: <span class="c-s">"Files a new … ticket…"</span>,
+ <span class="c-s">"properties"</span>: {
+  <span class="c-s">"summary"</span>: {<span class="c-s">"type"</span>: <span class="c-s">"string"</span>},
+  <span class="c-s">"category"</span>: {<span style="color:var(--gold)">"enum"</span>: […]},
+  <span class="c-s">"urgency"</span>: {<span style="color:var(--gold)">"enum"</span>: […],
+              <span style="color:var(--teal)">"default"</span>: <span class="c-s">"normal"</span>}},
+ <span class="hl" data-in="s2.b2"><span style="color:var(--teal)">"required"</span>: [<span class="c-s">"summary"</span>, <span class="c-s">"category"</span>]</span>
+}</div>
+  </div>
+  <div class="card warn" data-in="s2.b2+6" style="margin-top:24px">Gone: <span class="mono">tool_context</span> (ADK fills it in) and, with the Gemini API, the return type.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">A vague tool, <span class="k">and a fixed one</span></h2>
+  <div class="grid2">
+    <div class="card code" data-code="runnable" data-in="s3" style="font-size:28px;border-color:var(--red)"><span class="c-k">def</span> <span class="c-f">get</span>(id):
+    <span class="c-k">return</span> TICKETS.get(id)</div>
+    <div class="card code" data-code="excerpt" data-in="s3+4" style="font-size:24px;border-color:var(--red)">{<span class="c-s">'name'</span>: <span class="c-s">'get'</span>, <span class="c-s">'properties'</span>:
+  {<span class="c-s">'id'</span>: {<span class="c-s">'title'</span>: <span class="c-s">'Id'</span>}}}</div>
+  </div>
+  <div class="row" style="margin-top:20px"><span class="small" data-in="s3.b1">The model passes:</span><span class="chip mono" data-in="s3.b2" style="border-color:var(--red)">"1042"</span><span class="chip" data-in="s3.b2+1" style="border-color:var(--red)">“the VPN one”</span></div>
+  <div class="card code" data-code="runnable" data-in="s3.b2+3" style="font-size:24px;line-height:1.5;margin-top:20px;border-color:var(--teal)"><span class="c-k">def</span> <span class="c-f">lookup_ticket</span>(ticket_id: str, tool_context: ToolContext) -> dict:
+    <span class="c-s">"""<span class="hl" data-in="s3.b2+6">Looks up one helpdesk ticket and returns its status and summary.</span>
+
+    <span class="hl" data-in="s3.b2+8">Call this whenever the user mentions a ticket id. Never guess a ticket's status.</span>
+
+    Args:
+        <span class="hl" data-in="s3.b2+10">ticket_id: The ticket id: "T-" followed by digits, for example "T-1042".</span>
+    """</span></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Return results the model can <span class="k">reason about</span></h2>
+  <div class="card" data-in="s4.b1" style="font-size:30px">“What's the status of T-1099?”</div>
+  <div class="card code" data-code="excerpt" data-in="s4.b1+3" style="font-size:26px;margin-top:20px;border-color:var(--teal)">{<span class="c-s">"status"</span>: <span style="color:var(--teal)">"not_found"</span>,
+ <span class="c-s">"error_message"</span>: <span class="c-s">"There is no ticket T-1099. Ask the user to check the id."</span>}</div>
+  <div class="row" style="margin-top:20px"><span class="chip mono" data-in="s4.b1+7" style="border-color:var(--red)">{}</span><span class="small err" data-in="s4.b1+8">→ “no problems found”?</span></div>
+  <div class="card" data-in="s4.b2" style="margin-top:24px;font-size:28px">Missing argument or unknown tool → <span class="mono">{"error": …}</span> back to the model. <b style="color:var(--gold)">Types aren't checked by default.</b></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">The tool context: <span class="k">what the model must not supply</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s5.b1" style="font-size:28px;border-color:var(--gold)"><span class="mono" style="color:var(--gold)">tool_context.state</span><div class="small" style="margin-top:10px">a write → a <span class="mono">state_delta</span> on the result event; <span class="mono">user:</span> keeps it across sessions</div></div>
+    <div class="card" data-in="s5.b1+9" style="font-size:28px;border-color:var(--teal)"><span class="mono" style="color:var(--teal)">tool_context.user_id</span><div class="small" style="margin-top:10px">set by your app in <span class="mono">run_async(user_id=…)</span>, after it authenticates the caller</div></div>
+  </div>
+  <div class="card term" data-code="excerpt" data-in="s5.b2" style="margin-top:24px;font-size:24px">helpdesk  CALL   create_ticket {'summary': "My laptop won't charge", 'category': 'hardware'}
+helpdesk  RESULT {'status': 'success', 'ticket_id': 'T-1044', 'ticket_status': 'open'}
+          state_delta={'user:last_ticket': 'T-1044'}
+<span style="color:var(--teal)">reporter: u_7</span></div>
+  <div class="card bad" data-in="s5.b2+6" style="margin-top:20px;font-size:28px">A <span class="mono">reporter</span> parameter would let anyone file tickets in someone else's name.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Raise a transient error, <span class="k">let ADK retry</span></h2>
+  <div class="card term" data-code="excerpt" data-in="s6+5" style="font-size:24px">helpdesk  CALL   lookup_ticket {'ticket_id': 'T-1042'}
+helpdesk  <span class="err">ERROR  TicketServiceUnavailable: The ticket service timed out.</span>
+The run raised TicketServiceUnavailable - The ticket service timed out.</div>
+  <div class="card code" data-code="excerpt" data-in="s6.b1" style="font-size:24px;margin-top:20px">retry_config=RetryConfig(max_attempts=3, exceptions=[TicketServiceUnavailable])</div>
+  <div class="row" style="margin-top:22px">
+    <span class="card" data-in="s6.b2" style="font-size:26px;padding:16px 22px">model → tool <b class="err">✗</b></span>
+    <span class="card" data-in="s6.b2+1" style="font-size:26px;padding:16px 22px">model → tool <b class="err">✗</b></span>
+    <span class="card" data-in="s6.b2+2" style="font-size:26px;padding:16px 22px">model → tool <b style="color:var(--teal)">✓</b></span>
+    <span class="card" data-in="s6.b2+3" style="font-size:26px;padding:16px 22px">model answers</span>
+  </div>
+  <div class="card warn" data-in="s6.b2+4" style="margin-top:22px">A retry reruns the <b>agent node</b>: <b style="color:var(--gold)">four model calls</b> in one turn.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Return <span class="k">or raise</span></h2>
+  <table>
+    <thead><tr data-in="s7"><th>Situation</th><th>Do this</th></tr></thead>
+    <tbody>
+      <tr data-in="s7+3"><td style="color:var(--teal)">No such ticket, no permission</td><td>Return <span class="mono">status</span> and <span class="mono">error_message</span></td></tr>
+      <tr data-in="s7+6"><td style="color:var(--teal)">The model passed a bad value</td><td>Return what a good value looks like</td></tr>
+      <tr data-in="s7.b1"><td style="color:var(--gold)">Timeout, 503</td><td>Raise it, and list it in <span class="mono">RetryConfig(exceptions=…)</span></td></tr>
+      <tr data-in="s7.b1+4"><td style="color:var(--red)">A bug in your code</td><td>Let it raise</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">What goes wrong</h2>
+  <div class="q" data-in="s8"><b style="background:var(--red)">1</b><div class="t">A broad <span class="mono">except</span> that returns <span class="mono">{}</span></div><div class="d">ADK sees success: no retry</div></div>
+  <div class="q" data-in="s8.b1"><b style="background:var(--red)">2</b><div class="t">Retrying a tool that changes data</div><div class="d">a second ticket: make it idempotent</div></div>
+  <div class="q" data-in="s8.b2"><b style="background:var(--red)">3</b><div class="t">Identity in a parameter</div><div class="d mono">tool_context.user_id</div></div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Recap</h2>
+  <div class="card" data-in="s9.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">The model sees only the <b style="color:var(--teal)">declaration</b>: name, docstring, types.</div>
+  <div class="card" data-in="s9.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Explicit <span class="mono">status</span> results · state and identity from <span class="mono">tool_context</span></div>
+  <div class="card" data-in="s9.b2" style="font-size:36px;line-height:1.45">Raise only what a retry can fix: <b style="color:var(--gold)">a retry reruns the model</b>.</div>
+</section>
+
+<section class="scene" id="s10">
+  <h2 data-in="s10">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s10.b0+1"><span class="ic">◇</span><div>Step through one lookup's three outcomes: <b>the retry simulation</b>, in this lesson</div></div>
+  <div class="card cta" data-in="s10.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 1</b> of the chapter 3 Colab notebook</div></div>
+  <div class="card cta" data-in="s10.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s10.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/built-in-and-openapi-tools">Built-in and OpenAPI tools</span></div>
+</section>

@@ -1,0 +1,145 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 2 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Models and<br><span>instructions</span></h1>
+  <div class="sub" data-in="s0+0.8">Set the fields that decide how an agent behaves · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">instruction</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">description</div>
+    <div data-in="s0+1.6" style="border-color:var(--teal);color:var(--teal)">{templates}</div>
+    <div data-in="s0+1.8" style="border-color:var(--orange);color:var(--orange)">output_schema</div>
+    <div data-in="s0+2.0" style="border-color:var(--gold);color:var(--gold)">generate_content_config</div>
+    <div data-in="s0+2.2" style="border-color:var(--violet);color:var(--violet)">model</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:34px">
+    <span class="chip" data-in="s1.b0+1.5" style="border-color:var(--red)">doesn't know who it's talking to</span>
+    <span class="chip" data-in="s1.b0+3" style="border-color:var(--red)">answers drift in tone</span>
+    <span class="chip" data-in="s1.b0+4.4" style="border-color:var(--red)">nothing downstream can read them</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Write an <span style="color:var(--teal)">instruction</span> and a <span style="color:var(--blue)">description</span> for their readers</div></div>
+  <div class="q" data-in="s1.b1+4.5"><b>2</b><div class="t">Fill the instruction from state</div></div>
+  <div class="q" data-in="s1.b1+6.5"><b>3</b><div class="t">Get a validated structured answer</div></div>
+  <div class="q" data-in="s1.b1+8.5"><b>4</b><div class="t">Tune the model's settings</div></div>
+  <div class="q" data-in="s1.b1+10"><b>5</b><div class="t">Swap the model</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">The <span class="k">instruction</span>: this model's rules</h2>
+  <div class="card code" data-code="runnable" data-in="s2" style="font-size:29px">INSTRUCTION = <span class="c-s">"""You are the IT helpdesk for Acme's employees.
+
+- Answer questions about laptops, accounts, VPN and software.
+<span class="hl" data-in="s2.b1+4">- When the user gives a ticket id (like T-1042), call lookup_ticket before answering.</span>
+<span class="hl" data-in="s2.b1+9">- Never guess a ticket's status. If the lookup fails, say so and ask for the id again.</span>
+- Keep answers under 80 words. Use numbered steps for instructions.
+"""</span></div>
+  <div class="card warn" data-in="s2.b1+2" style="margin-top:30px">Say <b>when and why</b> to call each tool, not just that it exists.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">The <span class="k">description</span>: for a different reader</h2>
+  <div style="display:flex;gap:30px;align-items:center">
+    <div class="card" data-in="s3.b1" style="width:400px;font-size:32px;border-color:var(--blue)"><b style="color:var(--blue)">Coordinator</b><div class="small" style="margin-top:8px">reads names and descriptions, picks one (chapter 6)</div></div>
+    <div class="arrow" data-in="s3.b1+2">→</div>
+    <div style="display:flex;flex-direction:column;gap:16px;flex:1">
+      <div class="card" data-in="s3.b1+2" style="font-size:28px;border-color:var(--teal)"><b class="mono">helpdesk</b> · Answers employees' IT questions (laptops, accounts, VPN, software) and looks up helpdesk tickets.</div>
+      <div class="card" data-in="s3.b1+2.6" style="font-size:28px;color:var(--muted)"><b class="mono">procurement</b> · Orders laptops and accessories.</div>
+    </div>
+  </div>
+  <div class="card" data-in="s3.b2" style="margin-top:30px;font-size:28px">Its own model sees one identity line:<div class="mono" style="margin-top:12px;font-size:26px;color:var(--teal)">The description about you is "Answers employees' IT questions …"</div></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">The instruction is a <span class="k">template</span></h2>
+  <div class="card code" data-code="runnable" data-in="s4" style="font-size:28px">You are helping <span style="color:var(--teal)">{user_name}</span>. Reply in <span style="color:var(--gold)">{language?}</span>, or in English if that is empty.</div>
+  <div class="card code" data-code="runnable" data-in="s4.b1" style="font-size:28px;margin-top:24px">session = <span class="c-f">await</span> session_service.create_session(
+    app_name=<span class="c-s">"helpdesk_app"</span>, user_id=<span class="c-s">"u_1"</span>, state={<span class="c-s">"user_name"</span>: <span class="c-s">"Dana"</span>},
+)</div>
+  <div class="grid2" style="margin-top:28px">
+    <div class="card" data-in="s4.b1+5" style="font-size:28px;border-color:var(--gold)"><span class="mono" style="color:var(--gold)">{language?}</span> · no <span class="mono">language</span> key → empty, so English</div>
+    <div class="card bad" data-in="s4.b2" style="font-size:28px"><span class="mono" style="color:var(--teal)">{key}</span> missing → the turn stops before the model is called</div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Structured output: <span class="k">a triage agent</span></h2>
+  <div class="card code" data-code="runnable" data-in="s5.b0+3" style="font-size:24px;line-height:1.5"><span class="c-k">from</span> typing <span class="c-k">import</span> Literal
+<span class="c-k">from</span> pydantic <span class="c-k">import</span> BaseModel, Field
+
+<span class="c-k">class</span> <span class="c-f">Triage</span>(BaseModel):
+    category: Literal[<span class="c-s">"access"</span>, <span class="c-s">"hardware"</span>, <span class="c-s">"software"</span>, <span class="c-s">"network"</span>]
+    urgency: Literal[<span class="c-s">"low"</span>, <span class="c-s">"normal"</span>, <span class="c-s">"high"</span>] = Field(description=<span class="c-s">"high only if the user cannot work at all"</span>)
+    summary: str = Field(description=<span class="c-s">"The problem in one sentence"</span>)
+
+triage_agent = Agent(
+    name=<span class="c-s">"triage"</span>,
+    model=<span class="c-s">"gemini-flash-latest"</span>,
+    instruction=<span class="c-s">"Classify the employee's IT problem."</span>,
+<span class="hl" data-in="s5.b1+1">    output_schema=Triage,</span>
+<span class="hl" data-in="s5.b1+6">    output_key="triage",</span>
+)</div>
+  <div class="card" data-in="s5.b2" data-out="s5.b3" style="margin-top:22px;font-size:28px">“I'm locked out of my laptop and have a client call in 10 minutes” <b style="color:var(--gold)">· category? urgency?</b></div>
+  <div class="card code" data-code="runnable" data-in="s5.b3" style="margin-top:-86px;font-size:24px;border-color:var(--teal)">{<span class="c-s">'triage'</span>: {<span class="c-s">'category'</span>: <span class="c-s">'access'</span>, <span class="c-s">'urgency'</span>: <span class="c-s">'high'</span>, <span class="c-s">'summary'</span>: <span class="c-s">'Locked out of laptop before a client call'</span>}}</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Structured output <span class="k">and tools</span></h2>
+  <div class="card" data-in="s6" style="font-size:30px;margin-bottom:10px">Old tutorials: <span style="color:var(--red)">“output_schema can't use tools”</span>. Current ADK Python allows both.</div>
+  <table>
+    <thead><tr data-in="s6.b1"><th>Model and backend</th><th>What ADK sends</th></tr></thead>
+    <tbody>
+      <tr data-in="s6.b1"><td style="color:var(--teal);width:820px">Gemini Enterprise Agent Platform <span class="small" style="font-weight:400">(formerly Vertex AI)</span> <span class="mono" style="font-weight:400">GOOGLE_GENAI_USE_ENTERPRISE=1</span>; LiteLlm with response schemas, such as OpenAI</td><td>Tools and the response schema in one request</td></tr>
+      <tr data-in="s6.b2"><td style="color:var(--gold)">Gemini API key <span class="mono" style="font-weight:400">GOOGLE_API_KEY</span>; Claude; other models</td><td>Tools plus <span class="mono">set_model_response</span> for the final answer <span style="color:var(--gold)">(may be less reliable)</span></td></tr>
+    </tbody>
+  </table>
+  <div class="card" data-in="s6.b3" style="margin-top:6px;font-size:30px;border-color:var(--teal)">Test it on your model, or split the work: one agent uses tools, a second formats with <span class="mono">output_schema</span>.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Model settings: <span class="k mono">generate_content_config</span></h2>
+  <div class="card code" data-code="runnable" data-in="s7" style="font-size:28px">generate_content_config=types.GenerateContentConfig(<span class="hl" data-in="s7+6">temperature=0.1</span>, <span class="hl" data-in="s7.b1">max_output_tokens=1024</span>),</div>
+  <div class="row" style="margin-top:28px">
+    <span class="chip" data-in="s7+1.5">temperature</span><span class="chip" data-in="s7+2.3">output length</span><span class="chip" data-in="s7+3.2">safety settings</span>
+  </div>
+  <div class="card warn" data-in="s7.b1" style="margin-top:28px">Output length counts a thinking model's reasoning tokens too: <b>leave room</b>.</div>
+  <div class="card bad" data-in="s7.b2" style="margin-top:24px;font-size:30px;line-height:1.4">Not here: tools, the system instruction, the response schema. They come from <span class="mono">tools</span>, <span class="mono">instruction</span> and <span class="mono">output_schema</span>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Swap the model: <span class="k">change one argument</span></h2>
+  <div class="card code" data-code="runnable" data-in="s8" style="font-size:28px">MODEL = os.getenv(<span class="c-s">"HELPDESK_MODEL"</span>, <span class="c-s">"gemini-flash-latest"</span>)
+root_agent = Agent(name=<span class="c-s">"helpdesk"</span>, model=<span style="color:var(--teal)">MODEL</span>, ...)</div>
+  <div class="card code" data-code="runnable" data-in="s8.b1+3" style="font-size:28px;margin-top:22px">pip install <span class="c-s">"google-adk[extensions]"</span>   <span class="c-c"># adds the Anthropic SDK and LiteLLM</span></div>
+  <div class="card code" data-code="excerpt" data-in="s8.b2" style="font-size:28px;margin-top:22px">claude = AnthropicLlm(model=os.environ[<span class="c-s">"CLAUDE_MODEL"</span>])   <span class="c-c"># a current Claude model id</span>
+claude_helpdesk = root_agent.clone(update={<span class="c-s">"model"</span>: claude})
+runner = Runner(app_name=<span class="c-s">"helpdesk_app"</span>, agent=claude_helpdesk, session_service=session_service)</div>
+  <div class="row" style="margin-top:26px">
+    <span class="chip" data-in="s8.b1+8" style="border-color:var(--gold)">optional: an Anthropic key, or Ollama locally</span>
+    <div class="check" data-in="s8.b3"><i>✓</i>tools</div><div class="check" data-in="s8.b3+0.5"><i>✓</i>sessions</div><div class="check" data-in="s8.b3+1"><i>✓</i>callbacks</div>
+  </div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">What goes wrong: <span class="k">adk web</span> and an empty state</h2>
+  <div class="card term" data-code="excerpt" data-in="s9.b0+3"><span class="p">$</span> adk web
+<span class="err">KeyError: Context variable not found: `user_name` in agent 'helpdesk'.</span></div>
+  <div class="card" data-in="s9.b1" style="margin-top:26px;font-size:30px">Sessions from <span class="mono">adk web</span> and <span class="mono">adk run</span> start with <b>empty state</b>, so the turn stops before any model call.</div>
+  <div class="card" data-in="s9.b2" style="margin-top:22px;font-size:30px;border-color:var(--teal)">While you develop: <span class="mono" style="color:var(--teal)">{user_name?}</span>, or seed the state from your app.</div>
+</section>
+
+<section class="scene" id="s10">
+  <h2 data-in="s10">Recap</h2>
+  <div class="card" data-in="s10.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)"><b style="color:var(--teal)">Instruction</b>: this model's rules. <b style="color:var(--blue)">Description</b>: what this agent handles, for other agents.</div>
+  <div class="card" data-in="s10.b1" style="font-size:34px;line-height:1.45;margin-bottom:24px">Templates fill from state · <span class="mono">output_schema</span> validates the answer · <span class="mono">generate_content_config</span> sets the knobs</div>
+  <div class="card" data-in="s10.b2" style="font-size:34px;line-height:1.45">The <b style="color:var(--violet)">model</b> is one argument you keep in configuration.</div>
+</section>
+
+<section class="scene" id="s11">
+  <h2 data-in="s11">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s11.b0+1"><span class="ic">◇</span><div>Predict what the model sees: <b>the model request simulation</b>, in this lesson</div></div>
+  <div class="card cta" data-in="s11.b0+4" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 3</b> of the chapter 2 Colab notebook</div></div>
+  <div class="card cta" data-in="s11.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s11.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next chapter</span><span class="card next" data-next-chapter="adk-development:3">Tools the model can use well</span></div>
+</section>

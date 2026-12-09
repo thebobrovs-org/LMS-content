@@ -1,94 +1,253 @@
 WEBVTT
 
-00:00:00.600 --> 00:00:05.848
-Models and instructions. Chapter two, lesson three of the ADK development path.
+00:00:00.400 --> 00:00:01.766
+Models and instructions.
 
-00:00:06.748 --> 00:00:15.495
-The helpdesk answers ticket questions, but it doesn't know who it's talking to, its answers drift in tone, and nothing downstream can read them reliably.
+00:00:01.766 --> 00:00:06.776
+In about five minutes, you'll set the fields that decide how the helpdesk agent behaves,
 
-00:00:15.845 --> 00:00:23.056
-Four fields decide most of an agent's behaviour: the instruction, the description, the model's settings, and the model itself.
+00:00:06.776 --> 00:00:10.363
+and run it on a different model without touching anything else.
 
-00:00:23.405 --> 00:00:29.336
-ADK rebuilds the model request from those fields before every model call. Let's tune each one.
+00:00:10.863 --> 00:00:15.393
+Right now the helpdesk doesn't know who it's talking to, its answers drift in tone,
 
-00:00:30.236 --> 00:00:33.543
+00:00:15.393 --> 00:00:17.412
+and nothing downstream can read them.
+
+00:00:17.712 --> 00:00:22.365
+By the end, you'll write an instruction and a description for their two different readers,
+
+00:00:22.365 --> 00:00:25.830
+fill the instruction from state, get a validated structured answer,
+
+00:00:25.830 --> 00:00:28.208
+tune the model's settings, and swap the model.
+
+00:00:28.708 --> 00:00:32.472
 The instruction is the system prompt for this agent's model.
 
-00:00:33.893 --> 00:00:44.773
-Say what the agent is for, what it must not do, how to answer, and when to use each tool. The ADK docs recommend explaining when and why to call a tool, not just listing it.
+00:00:32.472 --> 00:00:36.047
+ADK rebuilds the request from it before every model call.
 
-00:00:45.123 --> 00:00:53.251
-For the helpdesk: call lookup_ticket whenever the user gives a ticket id, never guess a ticket's status, and keep answers under eighty words.
+00:00:36.347 --> 00:00:38.672
+Most of it is ordinary prompt writing.
 
-00:00:54.151 --> 00:00:56.370
+00:00:38.672 --> 00:00:43.321
+The part worth copying is the tool rule: say when and why to call each tool,
+
+00:00:43.321 --> 00:00:48.582
+not just that it exists. Here, call lookup_ticket whenever the user gives a ticket id,
+
+00:00:48.582 --> 00:00:50.662
+and never guess a ticket's status.
+
+00:00:51.161 --> 00:00:53.380
 The description is written for a different reader.
 
-00:00:56.719 --> 00:01:09.690
-In chapter six, a coordinator agent hands each request to one of several specialists. Its model reads their names and descriptions, and picks one. So the description says, in one line, what this agent handles.
+00:00:53.680 --> 00:00:59.006
+In chapter six, a coordinator agent hands each request to one of several specialists.
 
-00:01:10.040 --> 00:01:20.237
-ADK also echoes it to this agent's own model, but only as an identity line. Rules about how to answer belong in the instruction, where they're framed as rules.
+00:00:59.006 --> 00:01:02.766
+Its model reads their names and descriptions, and picks one.
 
-00:01:21.137 --> 00:01:23.100
+00:01:02.766 --> 00:01:06.651
+So the description says, in one line, what this agent handles.
+
+00:01:06.951 --> 00:01:12.125
+ADK also appends it to this agent's own system instruction, as one identity line.
+
+00:01:12.125 --> 00:01:17.810
+Rules about how to answer still belong in the instruction, where they're framed as rules.
+
+00:01:18.309 --> 00:01:20.439
 An instruction is also a template.
 
-00:01:23.450 --> 00:01:32.410
-{key} inserts the session state value with that name, before each model call. Add a question mark, and a missing key becomes an empty string.
+00:01:20.439 --> 00:01:24.825
+A name in curly braces inserts the session state value with that name,
 
-00:01:32.760 --> 00:01:40.419
-Without the question mark, a missing key stops the turn before the model is called, with a key error. No model call, no tokens.
+00:01:24.825 --> 00:01:26.266
+before each model call.
 
-00:01:40.769 --> 00:01:47.873
-That's what you want for a value the agent can't work without, and the wrong choice for an optional preference, like the user's language.
+00:01:26.567 --> 00:01:30.300
+Add a question mark, and a missing key becomes an empty string.
 
-00:01:48.773 --> 00:01:56.560
-Next, structured output. The helpdesk will soon route tickets by category, so add a small triage agent whose answer code can read.
+00:01:30.300 --> 00:01:33.499
+This session's state has a user name, but no language,
 
-00:01:56.909 --> 00:02:06.722
-output_schema takes a Pydantic model. ADK asks the model for JSON in that shape, and validates the reply. output_key saves the result in state.
+00:01:33.499 --> 00:01:38.002
+so the language placeholder renders empty, and the agent replies in English.
 
-00:02:07.073 --> 00:02:17.164
-Send it, I'm locked out of my laptop and have a client call in ten minutes, and the session's state holds a dictionary: category access, urgency high, and a one-line summary.
+00:01:38.301 --> 00:01:42.911
+Without the question mark, a missing key stops the turn before the model is called.
 
-00:02:17.513 --> 00:02:25.193
-Literal types and field descriptions are part of the schema the model sees. They do the work a paragraph of formatting rules used to do.
+00:01:42.911 --> 00:01:45.910
+That's right for a value the agent can't work without,
 
-00:02:26.093 --> 00:02:33.325
-generate_content_config passes model settings through to the call: temperature, maximum output length, and safety settings.
+00:01:45.910 --> 00:01:47.965
+and wrong for an optional preference.
 
-00:02:33.675 --> 00:02:35.808
-A low temperature suits a classifier.
+00:01:48.465 --> 00:01:52.932
+Next, structured output. The helpdesk will soon route tickets by category,
 
-00:02:36.159 --> 00:02:46.591
-But tools, the system instruction, and the response schema can't go here. Setting them fails validation, because they come from the tools, instruction, and output_schema fields.
+00:01:52.932 --> 00:01:56.252
+so add a small triage agent whose answer code can read.
 
-00:02:47.491 --> 00:02:54.958
-Last, the model itself. Keep it in configuration, read from an environment variable, not hard-coded in five places.
+00:01:56.552 --> 00:01:59.127
+output_schema takes a Pydantic model.
 
-00:02:55.307 --> 00:03:10.006
-Gemini models are plain strings. Other providers are model objects: AnthropicLlm for Claude, with an Anthropic API key, or LiteLLM for many providers, including a model served by Ollama on your own machine.
+00:01:59.127 --> 00:02:03.790
+ADK asks the model for JSON in that shape, and validates the reply.
 
-00:03:10.356 --> 00:03:21.001
-Pass either object as the model, and nothing else changes. Tools, sessions, callbacks, and the Runner work the same, because ADK translates each request for the model class.
+00:02:03.790 --> 00:02:06.365
+output_key saves the result in state.
 
-00:03:21.901 --> 00:03:31.821
-One more thing older tutorials get wrong. In early ADK versions, an agent with an output_schema couldn't use tools. Current ADK Python allows both.
+00:02:06.665 --> 00:02:10.982
+Send it: I'm locked out of my laptop and have a client call in ten minutes.
 
-00:03:32.171 --> 00:03:37.952
-With Gemini on Google Cloud, ADK sends the tools and the response schema in one request.
+00:02:10.982 --> 00:02:13.342
+Which category and urgency do you expect?
 
-00:03:38.303 --> 00:03:50.762
-On the Gemini API with a key, on Claude, and on other models, it adds a set_model_response tool, and asks the model to give its final answer through it. The docs warn that path may be less reliable.
+00:02:13.643 --> 00:02:17.846
+The session's state holds a dictionary: category access, urgency high,
 
-00:03:51.111 --> 00:04:02.524
-If a structured answer after tool use matters, test it on your model, or split the work: one agent uses the tools, and a second one, with an output_schema and no tools, formats the result.
+00:02:17.846 --> 00:02:19.227
+and a one-line summary.
 
-00:04:03.425 --> 00:04:09.612
-To recap. The instruction is this model's rules. The description tells other agents what this one handles.
+00:02:19.227 --> 00:02:24.632
+The Literal types and field descriptions did the work a paragraph of formatting rules used
 
-00:04:09.961 --> 00:04:18.046
-Templates fill the instruction from state. Output schema gives you structured answers. Generate content config sets the model's knobs.
+00:02:24.632 --> 00:02:24.992
+to do.
 
-00:04:18.397 --> 00:04:24.712
-And the model is a parameter you keep in configuration. Next chapter: function tools the model uses well.
+00:02:25.492 --> 00:02:29.783
+Old tutorials say an agent with output_schema can't use tools.
+
+00:02:29.783 --> 00:02:31.929
+Current ADK Python allows both.
+
+00:02:31.929 --> 00:02:37.951
+The schema applies only to the final answer, and how ADK sends it depends on the model.
+
+00:02:38.251 --> 00:02:42.061
+Gemini Enterprise Agent Platform, formerly Vertex AI,
+
+00:02:42.061 --> 00:02:46.949
+and LiteLlm providers that support response schemas, such as OpenAI,
+
+00:02:46.949 --> 00:02:50.112
+get the tools and the schema in one request.
+
+00:02:50.412 --> 00:02:53.014
+The Gemini API with an API key, Claude,
+
+00:02:53.014 --> 00:02:58.550
+and other models get the tools plus a set_model_response tool for the final answer.
+
+00:02:58.550 --> 00:03:04.087
+That's the path a free Gemini key takes, and the docs warn it may be less reliable.
+
+00:03:04.387 --> 00:03:09.220
+If it matters, test it on your model, or split the work: one agent uses the tools,
+
+00:03:09.220 --> 00:03:11.342
+and a second one formats the answer.
+
+00:03:11.841 --> 00:03:16.609
+generate_content_config passes model settings through to the call: temperature,
+
+00:03:16.609 --> 00:03:21.014
+output length, and safety settings. A low temperature suits a classifier.
+
+00:03:21.315 --> 00:03:25.710
+Output length counts a thinking model's reasoning tokens too, so leave room,
+
+00:03:25.710 --> 00:03:28.312
+or a structured answer can come back cut off.
+
+00:03:28.612 --> 00:03:32.761
+Tools, the system instruction, and the response schema can't go here.
+
+00:03:32.761 --> 00:03:37.392
+Setting them fails validation, because they come from the tools, instruction,
+
+00:03:37.392 --> 00:03:38.895
+and output_schema fields.
+
+00:03:39.395 --> 00:03:40.840
+Last, the model itself.
+
+00:03:40.840 --> 00:03:46.243
+Keep it in configuration, read from an environment variable, and pass it to the agent.
+
+00:03:46.543 --> 00:03:48.823
+Gemini models are plain strings.
+
+00:03:48.823 --> 00:03:53.809
+Other providers are model objects, and they need the extensions extra,
+
+00:03:53.809 --> 00:03:56.730
+which adds the Anthropic SDK and LiteLLM.
+
+00:03:56.730 --> 00:04:02.714
+This part is optional: it needs an Anthropic API key, or Ollama on your own machine.
+
+00:04:03.013 --> 00:04:06.698
+Clone the agent with a new model, and give a Runner the clone.
+
+00:04:06.698 --> 00:04:10.204
+Pick a current Claude model id from Anthropic's model list,
+
+00:04:10.204 --> 00:04:12.165
+and keep it in configuration too.
+
+00:04:12.465 --> 00:04:15.307
+Tools, sessions, and callbacks stay the same,
+
+00:04:15.307 --> 00:04:18.844
+because ADK translates each request for the model class.
+
+00:04:19.344 --> 00:04:23.857
+What goes wrong first: you add the user name placeholder, open adk web,
+
+00:04:23.857 --> 00:04:25.637
+and the first message fails.
+
+00:04:25.937 --> 00:04:30.212
+Sessions that adk web and adk run create start with empty state.
+
+00:04:30.212 --> 00:04:34.086
+So the turn stops with a key error, before any model call.
+
+00:04:34.387 --> 00:04:37.440
+While you develop, write the placeholder with a question mark,
+
+00:04:37.440 --> 00:04:39.016
+or seed the state from your app.
+
+00:04:39.516 --> 00:04:42.344
+To recap. The instruction is this model's rules.
+
+00:04:42.344 --> 00:04:45.703
+The description tells other agents what this one handles.
+
+00:04:46.003 --> 00:04:50.093
+Templates fill from state, output_schema validates the final answer,
+
+00:04:50.093 --> 00:04:52.680
+and generate_content_config sets the knobs.
+
+00:04:52.980 --> 00:04:56.159
+And the model is one argument you keep in configuration.
+
+00:04:56.659 --> 00:05:00.880
+Now try it. Predict what the model sees in this lesson's simulation,
+
+00:05:00.880 --> 00:05:03.611
+then run Part 3 of the chapter two notebook.
+
+00:05:03.611 --> 00:05:07.646
+It runs on a free Gemini key, or offline with its stand-in model.
+
+00:05:07.945 --> 00:05:12.788
+Then check yourself with the lesson's quiz. Next chapter: tools the model can use well.

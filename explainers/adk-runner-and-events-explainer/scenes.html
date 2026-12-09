@@ -1,0 +1,117 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 2 · Lesson 2</div>
+  <h1 data-in="s0+0.3">How ADK runs<br><span>an agent</span></h1>
+  <div class="sub" data-in="s0+0.8">Drive an agent from Python and read its events · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--blue);color:var(--blue)">Runner</div>
+    <div data-in="s0+1.4" style="border-color:var(--violet);color:var(--violet)">function call</div>
+    <div data-in="s0+1.6" style="border-color:var(--teal);color:var(--teal)">function response</div>
+    <div data-in="s0+1.8" style="border-color:var(--green);color:var(--green)">final text</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:34px">
+    <span class="chip mono" data-in="s1.b0+0.5">adk run</span><span class="chip mono" data-in="s1.b0+1">adk web</span><span class="chip mono" data-in="s1.b0+1.6">adk api_server</span>
+    <span class="arrow" data-in="s1.b0+4">→</span><span class="chip" data-in="s1.b0+4" style="border-color:var(--blue);color:var(--blue)">a Runner</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Run the agent with a Runner and a session service</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Pick out each event in a turn, and the final response</div></div>
+  <div class="q" data-in="s1.b1+7.5"><b>3</b><div class="t">Explain why a change of state travels on an event</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">A session service <span class="k">and a Runner</span></h2>
+  <div class="grid3" style="margin-bottom:26px">
+    <div class="card" data-in="s2+2" style="font-size:28px"><b style="color:var(--teal)">Session</b><div class="small" style="margin-top:6px">one conversation: history and state</div></div>
+    <div class="card" data-in="s2+7" style="font-size:28px"><b style="color:var(--blue)">Invocation</b><div class="small" style="margin-top:6px">all ADK does for one message</div></div>
+    <div class="card" data-in="s2+10.5" style="font-size:28px"><b style="color:var(--violet)">Event</b><div class="small" style="margin-top:6px">one record in the history</div></div>
+  </div>
+  <div class="card code" data-code="runnable" data-in="s2.b1" style="font-size:25px;line-height:1.55"><span class="ln" data-in="s2.b2"><span class="c-k">from</span> dotenv <span class="c-k">import</span> load_dotenv
+load_dotenv(<span class="c-s">"helpdesk/.env"</span>)
+</span><span class="c-k">from</span> google.adk.runners <span class="c-k">import</span> Runner
+<span class="c-k">from</span> google.adk.sessions <span class="c-k">import</span> InMemorySessionService
+<span class="c-k">from</span> helpdesk.agent <span class="c-k">import</span> root_agent
+<span class="hl">session_service = InMemorySessionService()</span>
+runner = Runner(app_name=<span class="c-s">"helpdesk_app"</span>, agent=root_agent, session_service=session_service)
+<span class="ln" data-in="s2.b2+5">session = <span class="c-f">await</span> session_service.create_session(app_name=<span class="c-s">"helpdesk_app"</span>, user_id=<span class="c-s">"u_1"</span>)</span></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Send one message, <span class="k">print every event</span></h2>
+  <div class="card code" data-code="runnable" data-in="s3" style="font-size:24px;line-height:1.55">message = types.Content(role=<span class="c-s">"user"</span>, parts=[types.Part(text=<span class="c-s">"What's the status of T-1042?"</span>)])
+<span class="hl">async for event in runner.run_async(user_id="u_1", session_id=session.id, new_message=message):</span>
+<span class="ln" data-in="s3.b1">    <span class="c-k">for</span> part <span class="c-k">in</span> event.content.parts <span class="c-k">if</span> event.content <span class="c-k">else</span> []:
+        <span class="c-k">if</span> part.function_call:
+            print(event.author, <span class="c-s">"CALL"</span>, part.function_call.name, part.function_call.args)
+        <span class="c-k">if</span> part.function_response:
+            print(event.author, <span class="c-s">"RESULT"</span>, part.function_response.response)
+        <span class="c-k">if</span> part.text:
+            print(event.author, <span class="c-s">"TEXT"</span>, part.text)
+    print(<span class="c-s">"   state_delta:"</span>, event.actions.state_delta, <span class="c-s">"| final:"</span>, event.is_final_response())</span></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">One question, <span class="k">three events</span></h2>
+  <div class="card" data-in="s4" data-out="s4.b1" style="font-size:34px;border-color:var(--gold)">One tool call. <b style="color:var(--gold)">How many events?</b></div>
+  <div style="margin-top:-100px">
+  <div class="q" data-in="s4.b1+3"><b style="background:var(--violet)">1</b><div class="t"><span style="color:var(--violet);font-weight:700">Function call</span><div class="mono" style="font-size:24px;color:var(--muted)">helpdesk CALL lookup_ticket {'ticket_id': 'T-1042'}</div></div><div class="d mono">final: False</div></div>
+  <div class="q" data-in="s4.b2"><b style="background:var(--teal)">2</b><div class="t"><span style="color:var(--teal);font-weight:700">Function response</span><div class="mono" style="font-size:24px;color:var(--muted)">helpdesk RESULT {'status': 'success', …}</div></div><div class="d mono">final: False</div></div>
+  <div class="q" data-in="s4.b2+4" style="border-color:var(--green)"><b style="background:var(--green)">3</b><div class="t"><span style="color:var(--green);font-weight:700">Final text</span><div class="mono" style="font-size:24px;color:var(--muted)">helpdesk TEXT Ticket T-1042 is open: …</div></div><div class="d mono" style="color:var(--green)">final: True</div></div>
+  <div class="card" data-in="s4.b3" style="margin-top:8px;font-size:30px;border-color:var(--teal)">The wording varies. <b style="color:var(--teal)">The shape of the stream does not.</b></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Make a tool <span class="k">change state</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s5" style="font-size:26px;line-height:1.55"><span class="c-k">def</span> <span class="c-f">lookup_ticket</span>(ticket_id: str, <span class="hl">tool_context: ToolContext</span>) -> dict:
+    <span class="c-s">"""Returns the status and summary of one helpdesk ticket.</span> <span class="c-c">…</span>
+    tool_context.state[<span class="c-s">"last_ticket"</span>] = ticket_id
+    <span class="c-c">…</span></div>
+  <div class="card mono" data-in="s5.b1" style="font-size:26px;margin-top:24px;border-color:var(--gold)">RESULT event · state_delta: <span style="color:var(--gold)">{'last_ticket': 'T-1042'}</span></div>
+  <div class="card code" data-code="runnable" data-in="s5.b1+5" style="font-size:24px;margin-top:24px">print(session.state)        <span class="c-c"># {'last_ticket': 'T-1042'}</span>
+print(len(session.events))  <span class="c-c"># 4: the user's message and the three events above</span></div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Why state changes <span class="k">ride on events</span></h2>
+  <div style="display:flex;gap:16px;align-items:center">
+    <div class="card" data-in="s6+3" style="font-size:28px;flex:1">Tool writes <span class="mono">state</span><div class="small" style="margin-top:6px">attached to the next event</div></div>
+    <div class="arrow" data-in="s6.b1">→</div>
+    <div class="card" data-in="s6.b1" style="font-size:28px;flex:1;border-color:var(--gold)">Agent <b>pauses</b></div>
+    <div class="arrow" data-in="s6.b1+2">→</div>
+    <div class="card" data-in="s6.b1+2" style="font-size:28px;flex:1;border-color:var(--blue)">Session service appends, applies the delta</div>
+    <div class="arrow" data-in="s6.b1+5">→</div>
+    <div class="card" data-in="s6.b1+5" style="font-size:28px;flex:1;border-color:var(--teal)">Agent <b>resumes</b></div>
+  </div>
+  <div class="grid3" style="margin-top:34px">
+    <div class="card" data-in="s6.b2+1" style="font-size:28px"><b style="color:var(--teal)">One write path</b><div class="small" style="margin-top:6px">memory, database or managed: tools don't know</div></div>
+    <div class="card" data-in="s6.b2+3.5" style="font-size:28px"><b style="color:var(--blue)">A complete history</b><div class="small" style="margin-top:6px">every change is an event</div></div>
+    <div class="card" data-in="s6.b2+6" style="font-size:28px"><b style="color:var(--violet)">Clean streaming</b><div class="small" style="margin-top:6px">only the final event is committed</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong: <span class="k">your script</span> skips .env</h2>
+  <div class="card term" data-code="excerpt" data-in="s7+3"><span class="p">$</span> python run_helpdesk.py
+<span class="err">… No API key was provided …</span></div>
+  <div class="card code" data-code="runnable" data-in="s7.b1" style="margin-top:24px;font-size:28px;border-color:var(--teal)"><span class="c-k">from</span> dotenv <span class="c-k">import</span> load_dotenv
+load_dotenv(<span class="c-s">"helpdesk/.env"</span>)</div>
+  <div class="card warn" data-in="s7.b2" style="margin-top:24px">A value read before its event is committed is a <b>dirty read</b>: if the invocation fails first, it's gone.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--blue)">Every way of running an agent goes through a <b style="color:var(--blue)">Runner</b>.</div>
+  <div class="card" data-in="s8.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">One message, one invocation, a stream of events: <b style="color:var(--green)">one is final</b>.</div>
+  <div class="card" data-in="s8.b2" style="font-size:36px;line-height:1.45">State changes ride on events; the session service commits them.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>Step through one question's events: <b>the event stream simulation</b>, in this lesson</div></div>
+  <div class="card cta" data-in="s9.b0+6" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 2</b> of the chapter 2 Colab notebook</div></div>
+  <div class="card cta" data-in="s9.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/models-and-instructions">Models and instructions</span></div>
+</section>

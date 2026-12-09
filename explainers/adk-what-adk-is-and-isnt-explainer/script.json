@@ -1,0 +1,52 @@
+{
+  "topic": "adk/what-adk-is-and-isnt",
+  "header": { "path": "ADK development", "text": "Chapter 1, Lesson 1 · What ADK is, and what it is not" },
+  "versions": { "google-adk": "2.16.0" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "What ADK is, and what it is not. In about five minutes, you'll know exactly what Google's Agent Development Kit gives you, where it sits in an agent system, and what you still have to choose."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["define-adk", "place-in-stack", "name-non-goals", "read-old-tutorials"], "beats": [
+      "Developers arrive at ADK with a wrong picture of it: a wrapper for Gemini, a hosting service, a drag-and-drop builder, or something that needs a Google Cloud project. Each one leads to a bad decision later.",
+      "By the end, you'll describe what ADK provides, place it in the right layer of the stack, name what it is not and what fills each gap, and translate an older tutorial."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "An agent is a model that decides its next action, calls tools, and loops until the task is done. Writing that loop is easy. Writing it with retries, lasting state, cooperating agents, human approval, evaluation, and tracing is the work. An agent framework does that part.",
+      "ADK is one: an open-source, code-first framework, in Python, TypeScript, Go, Java, and Kotlin, under the Apache 2.0 licence. Python gets most features first, and this path uses ADK Python 2.16."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Here's what you get when you install it, each with its own chapter in this path.",
+      "Agents and tools. The Runner, which turns one message into a stream of events. Sessions, state, memory, and artifacts. Callbacks and plugins. Multi-agent composition and graph workflows, the headline of ADK 2.0. Developer tooling, from adk web to adk eval and adk deploy. And two open protocols: MCP for tools, and A2A for calling agents across frameworks."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "An agent system has four layers, and ADK occupies one of them.",
+      "The model reasons. The framework, ADK, runs the loop inside your process. The runtime is where that process lives: your laptop, then Cloud Run, GKE, or Agent Runtime. And managed services, such as Sessions and Memory Bank, are optional, plugged in through ADK's service interfaces.",
+      "Test it. Company policy says the helpdesk must call Claude. What do you change: the framework, the cloud, the tools, or one argument?",
+      "One argument. The model is a constructor argument, not a dependency. The one real constraint: a few built-in tools, like Google Search grounding, need a Gemini model."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "So here's what ADK is not, and what fills each gap.",
+      "Not a model: it calls models and contains none. Not tied to Gemini: the model is a parameter. Not a hosted runtime: adk web and adk api_server are local servers, and adk deploy also builds a plain Docker image.",
+      "Not tied to Google Cloud: the early chapters run on a free Gemini API key. Not a low-code builder: that's Workflow Builder and CX Agent Studio. And not a managed evaluation service: adk eval runs evaluation sets you write; scoring live traffic is a platform service."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "ADK moves fast, so translate older tutorials before you copy them.",
+      "ADK Python 2.0 became generally available on 19 May 2026. SequentialAgent, ParallelAgent, and LoopAgent still run, with a deprecation warning, and this path builds the same thing with Workflow.",
+      "Agent Engine is now Agent Runtime, though the command is still adk deploy agent_engine. Vertex AI for agents is now Agent Platform, and GOOGLE_GENAI_USE_VERTEXAI is now GOOGLE_GENAI_USE_ENTERPRISE. Both still work."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: assuming ADK will keep your sessions.",
+      "The Runner keeps them in whatever session service you give it. Deploy to Cloud Run with none configured, and they live in the instance's memory. When the instance is recycled, every conversation is gone.",
+      "Persistence is a runtime and managed-service decision, made in the deployment chapter, not a framework one."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. ADK is an open-source, code-first agent framework, in five languages.",
+      "It's the framework layer, and nothing more. The model, the runtime, and managed services are separate choices.",
+      "And check a tutorial's date before you copy its structure."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["adk-stack-layers-flow"], "quiz": true }, "beats": [
+      "Now try it. Follow one helpdesk question through the four layers in this lesson's simulation, and decide what the switch to Claude changes.",
+      "Then check yourself with the lesson's quiz. Next: the agent framework landscape, ADK and the alternatives."
+    ]}
+  ]
+}

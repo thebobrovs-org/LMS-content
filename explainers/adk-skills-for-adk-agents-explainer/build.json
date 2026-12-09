@@ -1,0 +1,50 @@
+{
+  "topic": "adk/skills-for-adk-agents",
+  "duration": 209.4,
+  "files": {
+    "mp4": {
+      "sha256": "d4ea5894d0c86c308da8cf48cde5dbe17b9943ad8a56826f20920ff9910b59b7",
+      "bytes": 6570442
+    },
+    "vtt": {
+      "sha256": "78592b7cb86ef32c24c56115fd9123fdf4fe4956f5cda507038ed5fafd3d1e88",
+      "bytes": 4730
+    },
+    "poster": {
+      "sha256": "349fc9dacd85d6774153e330d2bd930c84c21069491d3d7f7ae72bcd723e6787",
+      "bytes": 47328
+    }
+  },
+  "loudness": {
+    "integrated": -16.17,
+    "truePeak": -1.81
+  },
+  "layout": {
+    "minTextPx": 26.2,
+    "minContrast": 7.45,
+    "problems": [],
+    "fit": {
+      "s1": 1.4,
+      "s2": 1.28,
+      "s3": 1.26,
+      "s4": 1.35,
+      "s5": 1.09,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.4,
+      "s9": 1.23
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "5cfeb2fe84aa4a76",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "d3eecb27ff27"
+  }
+}

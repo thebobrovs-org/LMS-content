@@ -1,0 +1,52 @@
+{
+  "topic": "adk/runner-and-events",
+  "header": { "path": "ADK development", "text": "Chapter 2, Lesson 2 · How ADK runs an agent" },
+  "versions": { "google-adk": "2.16.0" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "How ADK runs an agent. In about five minutes, you'll drive the helpdesk from your own Python code, and read every event a single question produces."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["drive-runner", "read-events", "explain-state-delta"], "beats": [
+      "adk run, adk web, and the API server all ran your agent in the last lesson. None of them runs it directly: each one asks a Runner. Every later chapter plugs in there too.",
+      "By the end, you'll run the agent with a Runner and a session service, pick out each event in a turn and the final response, and explain why a change of state travels on an event."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Three words to keep straight. A session is one conversation: its history and its state, kept by a session service. An invocation is everything ADK does for one user message. An event is one record in the history.",
+      "A Runner needs the agent, an app name, and somewhere to keep sessions. The in-memory session service is enough for now, but every session is lost when the process stops. Chapter four makes them persistent.",
+      "Only the command line reads .env for you, so your script loads it first. And the session service is async, like the rest of ADK's runtime."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Then send one message. run_async takes the user's message as a Content with a text Part, the types of the Google Gen AI SDK, and yields events as they happen.",
+      "For each event, print any function call, function response, or text, its state delta, and whether it's the final response."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 2, "beats": [
+      "Before you run it: for a question that needs one tool call, how many events do you expect?",
+      "Three, all from the helpdesk, with the same invocation id. First, the function call: the model asked for lookup_ticket, and ADK yields that before it runs the tool.",
+      "Second, the function response: the result ADK sends back to the model. Third, the final text, the only event where is_final_response() is true. That's how a front end knows what to show.",
+      "The wording varies from run to run. The shape of the stream does not."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 3, "beats": [
+      "Now make the tool change state. Give lookup_ticket a tool context, and remember which ticket the user asked about. ADK fills it in, and hides it from the model.",
+      "In a new session, the function response event now carries a state delta, last_ticket T-1042. Fetch the session afterwards: the value is in its state, and the history holds four events, the user's message and the three you saw."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 4, "beats": [
+      "Why does a change ride on an event? A tool that writes state doesn't touch the database. The change is attached to the next event the agent yields.",
+      "The agent pauses. The Runner hands the event to the session service, which appends it and applies the delta. Only then does the agent resume.",
+      "That buys one write path, whatever stores the sessions, a complete history of every change, and clean streaming: partial events reach the user at once, but only the final one is committed, so a delta applies once."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: the same agent that worked in adk run fails from your script, at the first model call, with no API key was provided.",
+      "Your script never loaded .env. Load it before the first model call, and run the script from the folder that contains helpdesk.",
+      "And one caution: code later in the same invocation can read a value before its event is committed. If the invocation fails first, that change is gone, so don't build critical logic on it."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Every way of running an agent goes through a Runner.",
+      "One message is one invocation, and a stream of events. Exactly one is the final response.",
+      "State changes ride on events, and the session service commits them."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "notebook": true, "sims": ["adk-event-stream"], "quiz": true }, "beats": [
+      "Now try it. Step through one question's event stream in this lesson's simulation, with streaming on and off, then run Part 2 of the chapter two notebook.",
+      "Then check yourself with the lesson's quiz. Next: models and instructions."
+    ]}
+  ]
+}

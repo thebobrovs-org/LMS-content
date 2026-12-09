@@ -1,112 +1,187 @@
 WEBVTT
 
-00:00:00.600 --> 00:00:06.296
-ADK project anatomy. Chapter two, lesson one of the ADK development path.
+00:00:00.400 --> 00:00:03.316
+ADK project anatomy. In about five minutes,
 
-00:00:07.196 --> 00:00:10.588
-Across this path you build one agent: an IT helpdesk.
+00:00:03.316 --> 00:00:09.147
+you'll go from an empty folder to a helpdesk agent you can chat with, in the terminal,
 
-00:00:10.938 --> 00:00:22.266
-It answers from a knowledge base, looks up and files tickets, asks a person before it resets a password, splits work between specialists, and ends up evaluated and deployed on Google Cloud.
+00:00:09.147 --> 00:00:11.045
+in a browser, and over HTTP.
 
-00:00:22.616 --> 00:00:27.587
-Each chapter adds one capability to the same code. This lesson is the empty folder.
+00:00:11.545 --> 00:00:14.896
+Across this path you build one agent, an IT helpdesk,
 
-00:00:28.487 --> 00:00:39.154
-An ADK project is an ordinary Python package, with one rule: it exposes a variable named root_agent. Everything the command line does starts from that object.
+00:00:14.896 --> 00:00:20.398
+and each chapter adds one capability to the same code. This lesson is the empty folder.
 
-00:00:39.503 --> 00:00:41.871
-agent.py defines root_agent.
+00:00:20.699 --> 00:00:25.960
+By the end, you'll scaffold the project and name what ADK loads, pick the model backend,
 
-00:00:42.221 --> 00:00:48.216
-__init__.py holds one line, from . import agent, so the package exposes the agent module.
+00:00:25.960 --> 00:00:30.683
+run the agent three ways, and know when an agent can be YAML instead of Python.
 
-00:00:48.566 --> 00:00:55.734
-.env holds the model credentials. ADK loads it when it loads the agent, before it imports any of the package's code.
+00:00:31.183 --> 00:00:35.286
+An ADK project is an ordinary Python package, with one rule:
 
-00:00:56.084 --> 00:01:02.847
-And .gitignore keeps .env, and the .adk folder where the command line keeps local sessions, out of git.
+00:00:35.286 --> 00:00:37.952
+it exposes a variable named root_agent.
 
-00:01:03.747 --> 00:01:12.664
-ADK looks for root_agent in three places, in order: the helpdesk package itself, then agent.py, then a root_agent.yaml file.
+00:00:37.952 --> 00:00:41.850
+Everything the command line does starts from that object.
 
-00:01:13.014 --> 00:01:16.854
-Loading only reads files. Nothing in that path checks a credential.
+00:00:42.149 --> 00:00:47.157
+agent.py defines root_agent. __init__.py imports the agent module.
 
-00:01:17.204 --> 00:01:23.369
-So a misspelled API key survives loading, survives the Runner, and surfaces at the first model call.
+00:00:47.157 --> 00:00:51.710
+.env holds the model credentials, and .gitignore keeps them,
 
-00:01:23.719 --> 00:01:32.338
-Read an error by when it appears. No root_agent found, is a loading problem. No API key was provided, is a credentials problem.
+00:00:51.710 --> 00:00:55.504
+and the .adk folder of local sessions, out of git.
 
-00:01:33.238 --> 00:01:46.763
-To build it, create a virtual environment and install a pinned ADK. It ships a minor release about every two weeks, and this path is checked against version 2.16, which needs Python 3.11 or later.
+00:00:56.004 --> 00:01:02.458
+ADK looks for root_agent in three places, in order: the package itself, then agent.py,
 
-00:01:47.113 --> 00:01:55.198
-Then adk create writes the package for you. Pass the model and a free API key from Google AI Studio, to skip its prompts.
+00:01:02.458 --> 00:01:04.559
+then a root_agent.yaml file.
 
-00:01:55.549 --> 00:02:03.528
-It warns you that the key now sits in .env. That's fine on your laptop, and never fine in a repository or a container image.
+00:01:04.859 --> 00:01:06.485
+Loading only reads files.
 
-00:02:04.427 --> 00:02:07.776
-The generated .env uses the Gemini API.
+00:01:06.485 --> 00:01:11.882
+Nothing on that path checks a credential, so a misspelled API key survives loading,
 
-00:02:08.127 --> 00:02:19.220
-To send the same calls through your Google Cloud project instead, sign in once with application default credentials, set the enterprise variable to one, and name your project and location.
+00:01:11.882 --> 00:01:14.288
+and surfaces at the first model call.
 
-00:02:19.570 --> 00:02:27.335
-The agent code doesn't change. One variable picks the backend. Older tutorials call it use Vertex AI. Both names work.
+00:01:14.588 --> 00:01:19.842
+So read an error by when it appears. No root_agent found is a loading problem.
 
-00:02:28.235 --> 00:02:32.374
+00:01:19.842 --> 00:01:23.143
+No API key was provided is a credentials problem.
+
+00:01:23.643 --> 00:01:27.974
+To build it, install a pinned ADK in a virtual environment.
+
+00:01:27.974 --> 00:01:34.361
+ADK ships a minor release about every two weeks, and this path is checked against 2.16,
+
+00:01:34.361 --> 00:01:36.784
+which needs Python 3.11 or later.
+
+00:01:37.084 --> 00:01:39.598
+Then adk create writes the package.
+
+00:01:39.598 --> 00:01:45.127
+Pass the model and a free API key from Google AI Studio, to skip its prompts.
+
+00:01:45.127 --> 00:01:51.591
+The key now sits in .env: fine on your laptop, never in a repository or a container image.
+
+00:01:52.091 --> 00:01:56.720
+The generated .env uses the Gemini API, with an API key.
+
+00:01:57.020 --> 00:02:00.421
+To send the same calls through your Google Cloud project,
+
+00:02:00.421 --> 00:02:05.791
+sign in once with application default credentials, set GOOGLE_GENAI_USE_ENTERPRISE to one,
+
+00:02:05.791 --> 00:02:07.879
+and name your project and location.
+
+00:02:08.179 --> 00:02:12.157
+The agent code doesn't change: one variable picks the backend.
+
+00:02:12.157 --> 00:02:16.712
+Older tutorials call it GOOGLE_GENAI_USE_VERTEXAI, and both names work.
+
+00:02:17.212 --> 00:02:21.351
 Now replace the generated agent with a helpdesk that has one stub tool.
 
-00:02:32.724 --> 00:02:39.231
-lookup_ticket is a plain Python function with a docstring. Put it in tools, and it becomes a tool the model can call.
+00:02:21.651 --> 00:02:24.905
+lookup_ticket is a plain Python function with a docstring.
 
-00:02:39.581 --> 00:02:51.656
-root_agent is an Agent with a name, a model, a description, an instruction, and that tool. Agent is ADK's short name for LLM agent, the agent whose next step a model decides.
+00:02:24.905 --> 00:02:28.158
+Put it in tools, and it becomes a tool the model can call.
 
-00:02:52.555 --> 00:02:54.112
-There are three ways to run it.
+00:02:28.457 --> 00:02:34.596
+root_agent is an Agent with a name, a model, a description, an instruction, and that tool.
 
-00:02:54.463 --> 00:03:01.098
-adk run helpdesk chats in the terminal. It's the quickest check that the agent loads and the credentials work.
+00:02:34.596 --> 00:02:40.190
+Agent is ADK's short name for LlmAgent, the agent whose next step a model decides.
 
-00:03:01.447 --> 00:03:09.532
-adk web opens the dev UI in a browser, and shows each event of the turn, plus the session state. It's for development only.
+00:02:40.691 --> 00:02:44.574
+There are three ways to run it, all from the folder that contains the package.
 
-00:03:09.883 --> 00:03:21.040
-adk api_server lets another program drive the agent over HTTP: create a session, then post messages to the run endpoint, which returns the turn's events.
+00:02:44.873 --> 00:02:46.842
+adk run chats in the terminal:
 
-00:03:21.390 --> 00:03:28.665
-In your own Python code, you skip the command line and use a Runner, which is what all three do under the hood. That's the next lesson.
+00:02:46.842 --> 00:02:51.107
+the quickest check that the agent loads and the credentials work.
 
-00:03:29.565 --> 00:03:33.277
+00:02:51.107 --> 00:02:56.095
+adk web opens the dev UI, with each event of the turn and the session state.
+
+00:02:56.095 --> 00:02:57.801
+It's for development only.
+
+00:02:58.101 --> 00:03:03.802
+adk api_server lets another program drive the agent over HTTP: create a session,
+
+00:03:03.802 --> 00:03:08.933
+then post messages to the run endpoint, which returns the turn's events.
+
+00:03:08.933 --> 00:03:11.712
+Under the hood, all three use a Runner.
+
+00:03:12.212 --> 00:03:16.063
 You can also declare the same agent in YAML, with Agent Config.
 
-00:03:33.627 --> 00:03:39.472
-The tool is still Python, referenced by its import path. The YAML file only declares the agent.
+00:03:16.063 --> 00:03:19.487
+The tool is still Python, referenced by its import path.
 
-00:03:39.822 --> 00:03:50.254
-Agent Config is still experimental in 2.16, and tools, callbacks, and models that need constructor arguments stay in Python. So this path stays in Python.
+00:03:19.787 --> 00:03:23.828
+Agent Config is experimental in 2.16, and tools, callbacks,
 
-00:03:51.154 --> 00:03:52.946
+00:03:23.828 --> 00:03:29.856
+and models that need constructor arguments stay in Python. So this path stays in Python.
+
+00:03:30.356 --> 00:03:32.148
 Three things go wrong most often.
 
-00:03:53.296 --> 00:03:57.392
+00:03:32.448 --> 00:03:36.672
 No root_agent found: the package has no variable with that exact name.
 
-00:03:57.742 --> 00:04:04.334
-The command line finds nothing: run adk web from the folder that contains helpdesk, not from inside it.
+00:03:36.672 --> 00:03:40.533
+An agent called helpdesk_agent is invisible to the command line.
 
-00:04:04.684 --> 00:04:13.772
-And no API key was provided: .env is missing or misspelled, or the enterprise variable points at a backend you have no credentials for.
+00:03:40.833 --> 00:03:46.197
+The command line finds nothing: run adk web from the folder that contains helpdesk,
 
-00:04:14.672 --> 00:04:19.856
+00:03:46.197 --> 00:03:47.425
+not from inside it.
+
+00:03:47.725 --> 00:03:53.442
+And no API key was provided, at the first model call: .env is missing or misspelled,
+
+00:03:53.442 --> 00:03:58.818
+or GOOGLE_GENAI_USE_ENTERPRISE points at a backend you have no credentials for.
+
+00:03:59.319 --> 00:04:04.503
 To recap. An ADK project is a Python package that exposes root_agent.
 
-00:04:20.206 --> 00:04:23.534
+00:04:04.803 --> 00:04:08.131
 .env picks the model backend, and loading never checks it.
 
-00:04:23.884 --> 00:04:31.244
-Run it in the terminal, in the dev UI, or over HTTP. Next, you drive it yourself with the Runner, and read its events.
+00:04:08.431 --> 00:04:13.380
+Run it in the terminal, in the dev UI, or over HTTP, and keep it in Python.
+
+00:04:13.880 --> 00:04:19.450
+Now try it. Step through how the command line loads an agent in this lesson's simulation,
+
+00:04:19.450 --> 00:04:24.269
+then run Part 1 of the chapter two notebook, on a free Gemini key or offline.
+
+00:04:24.569 --> 00:04:29.028
+Then check yourself with the lesson's quiz. Next: how ADK runs an agent.
