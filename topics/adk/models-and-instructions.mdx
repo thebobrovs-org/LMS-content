@@ -22,7 +22,7 @@ explainer:
   src: /media/adk-models-and-instructions-explainer.mp4
   captions: /media/adk-models-and-instructions-explainer.vtt
   poster: /media/adk-models-and-instructions-explainer.jpg
-  duration: "4:27"
+  duration: "5:13"
 flashcards:
   - id: instruction-vs-description
     objective: write-instruction
@@ -232,11 +232,14 @@ from google.genai import types
 triage_agent = Agent(
     name="triage", model="gemini-flash-latest", instruction="Classify the employee's IT problem.",
     output_schema=Triage, output_key="triage",
-    generate_content_config=types.GenerateContentConfig(temperature=0.1, max_output_tokens=256),
+    generate_content_config=types.GenerateContentConfig(temperature=0.1, max_output_tokens=1024),
 )
 ```
 
-A low temperature suits a classifier. Tools, the system instruction and the
+A low temperature suits a classifier. Leave room in `max_output_tokens`: on a
+thinking model such as Gemini Flash it counts the reasoning tokens too, and a
+response that reaches the limit comes back cut off, which `output_schema` then
+rejects. Tools, the system instruction and the
 response schema are not set here: creating the agent fails with a validation
 error ("System instruction must be set via LlmAgent.instruction"), because they
 come from `tools`, `instruction` and `output_schema`.
@@ -316,6 +319,7 @@ tools formats the result.
 ## Sources
 
 - Google, Agent Development Kit documentation, [LLM agents](https://adk.dev/agents/llm-agents/) (retrieved 2026-12-06: instruction and description, `{var}`, `{var?}` and `{artifact.var}` templating, `generate_content_config` and the fields it refuses, `output_schema` with tools and `set_model_response`, `output_key` storing the parsed value).
+- Google, Gemini API documentation, [Gemini thinking](https://ai.google.dev/gemini-api/docs/thinking) (retrieved 2026-12-09: `max_output_tokens` includes thought tokens, and a model that reaches it while reasoning returns truncated or empty output).
 - Google, Agent Development Kit documentation, [LiteLLM models](https://adk.dev/agents/models/litellm/) (retrieved 2026-12-06: `LiteLlm` wraps the LiteLLM library; provider model strings and keys).
 - Google, Agent Development Kit documentation, [AI models for ADK agents](https://adk.dev/agents/models/) (retrieved 2026-12-06: model strings and the registry, model connectors such as `LiteLlm`).
 - Google, Agent Development Kit documentation, [Use Anthropic Claude models with ADK](https://adk.dev/agents/models/anthropic/) (retrieved 2026-12-06: `AnthropicLlm`, `google-adk[extensions]`, `ANTHROPIC_API_KEY`).

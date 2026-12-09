@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- The explainer page template. build.mjs fills in the video's header and its scenes.html.
+     Text is at least 24 px and at least 4.5:1 against its background (build.mjs checks both); the bottom 140 px stay
+     free for captions; scenes centre vertically, so a short slide doesn't leave the lower half empty. -->
+<style>
+:root{--bg:#0b1222;--panel:#152036;--panel2:#1b2840;--line:#2b3a55;--text:#e8eef8;--muted:#a3b1c6;
+--teal:#2dd4bf;--gold:#facc15;--orange:#fb923c;--violet:#b9a2fb;--blue:#7cb4fb;--red:#fb8a8a;--green:#4ade80}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,sans-serif}
+body{background:radial-gradient(1200px 700px at 80% -10%,#132544 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#0f2a2e 0%,transparent 55%),var(--bg)}
+.mono{font-family:"JetBrains Mono",monospace}
+#hdr{position:absolute;left:110px;top:48px;font-size:24px;color:var(--muted);letter-spacing:.02em;display:flex;gap:14px;align-items:center}
+#hdr b{color:var(--teal);font-weight:600}
+#prog{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--teal),var(--blue));width:0}
+.scene{position:absolute;inset:0;padding:120px 110px 150px;display:flex;flex-direction:column;justify-content:center}
+h2{font-size:60px;font-weight:700;letter-spacing:-.02em;margin-bottom:40px}
+h2 .k{color:var(--teal)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:30px 36px;position:relative}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:12px 24px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);font-size:28px;font-weight:500}
+.strike{position:absolute;left:4%;top:50%;height:5px;background:var(--red);border-radius:3px;width:0;transform:rotate(-4deg)}
+.glow{position:absolute;inset:-2px;border-radius:inherit;border:3px solid var(--teal);box-shadow:0 0 40px rgba(45,212,191,.35);opacity:0;pointer-events:none}
+.small{font-size:26px;color:var(--muted)}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.arrow{font-size:48px;color:var(--muted)}
+/* the cold open */
+.open{padding-left:170px}
+.open .eyebrow{font-size:30px;color:var(--teal);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:26px}
+.open h1{font-size:104px;line-height:1.02;font-weight:800;letter-spacing:-.035em;max-width:1150px}
+.open h1 span{color:var(--teal)}
+.open .sub{font-size:34px;color:var(--muted);margin-top:34px;max-width:1100px;line-height:1.35}
+.open .stack{position:absolute;right:170px;top:50%;transform:translateY(-50%);width:460px}
+.open .stack div{height:86px;border-radius:16px;margin-bottom:18px;border:3px solid;display:flex;align-items:center;padding-left:28px;font-size:28px;font-weight:600}
+/* objectives and recap rows */
+.q{display:flex;align-items:center;gap:30px;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:22px 32px;margin-bottom:18px;font-size:34px;line-height:1.3}
+.q b{flex:none;width:58px;height:58px;border-radius:50%;background:var(--blue);color:#0b1222;display:flex;align-items:center;justify-content:center;font-size:30px}
+.q .t{flex:1}.q .d{color:var(--muted);font-size:28px;text-align:right;line-height:1.35;max-width:760px}
+/* code: data-code="runnable" (runs with the lesson's code as shown) or data-code="excerpt" (labelled on screen) */
+.code{font-family:"JetBrains Mono",monospace;font-size:30px;line-height:1.6;padding:32px 40px;white-space:pre;position:relative}
+.code[data-code=excerpt]::after{content:"excerpt";position:absolute;top:-18px;right:24px;font:600 24px Inter,sans-serif;color:#0b1222;background:var(--muted);padding:2px 14px;border-radius:10px}
+.code .ln{position:relative;display:block}
+.hl{background:rgba(45,212,191,.14);border-radius:6px}
+.c-k{color:#93c5fd}.c-s{color:#fcd34d}.c-f{color:var(--teal)}.c-c{color:#9aabc3}
+.term{font-family:"JetBrains Mono",monospace;font-size:28px;line-height:1.7;padding:30px 40px;background:#0a0f1c;border-color:#24324a;white-space:pre}
+.term .p{color:var(--teal)}
+.err{color:var(--red)}
+.check{font-size:30px;display:flex;align-items:center;gap:16px}
+.check i{font-style:normal;width:44px;height:44px;border-radius:50%;background:rgba(74,222,128,.15);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800}
+.warn{border-color:var(--gold);background:#1d2133;font-size:30px;line-height:1.4}
+.bad{border-color:var(--red);background:#22192a}
+/* tables */
+table{border-collapse:separate;border-spacing:0 14px;width:100%}
+td,th{text-align:left;padding:18px 26px;font-size:28px;vertical-align:middle;line-height:1.3}
+th{font-size:24px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;padding-bottom:0}
+tbody tr td{background:var(--panel)}
+tbody tr td:first-child{border-radius:16px 0 0 16px;font-weight:700;width:560px}
+tbody tr td:last-child{border-radius:0 16px 16px 0}
+/* practice */
+.cta{display:flex;align-items:center;gap:24px;font-size:32px;padding:26px 34px}
+.cta .ic{flex:none;width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:34px;background:var(--panel2)}
+.next{font-size:38px;font-weight:700;border-color:var(--blue);color:var(--blue)}
+</style></head>
+<body>
+<div id="hdr"><b>{{HEADER_PATH}}</b><span>·</span>{{HEADER}}</div>
+{{SCENES}}
+<div id="prog"></div>
+<script>
+const TL = window.__TL;
+const scenes = {}; TL.scenes.forEach(s => scenes[s.id] = s);
+// A time reference: "s3" (the scene's start), "s3.b1" (its second beat), with an optional "+1.5" or "-0.5" in seconds.
+function ref(r){
+  const m = r.match(/^(s\d+)(?:\.b(\d+))?([+-][\d.]+)?$/); if(!m) throw new Error("bad time reference "+r);
+  const s = scenes[m[1]]; if(!s) throw new Error("no scene "+m[1]);
+  if (m[2]!==undefined && !s.beats[+m[2]]) throw new Error(r+": "+m[1]+" has "+s.beats.length+" beats");
+  const t = m[2]!==undefined ? s.beats[+m[2]].t : s.start + 0.3;
+  return t + (m[3] ? parseFloat(m[3]) : 0);
+}
+const ease = p => p<0?0:p>1?1:1-Math.pow(1-p,3);
+const els = [];
+document.querySelectorAll('[data-in],[data-out],[data-dim],[data-grow],[data-pop]').forEach(el => {
+  const o = {el};
+  for (const k of ['in','out','dim','grow','pop']) if (el.dataset[k]) o[k] = ref(el.dataset[k]);
+  o.scene = el.closest('.scene').id; els.push(o);
+});
+const secs = [...document.querySelectorAll('.scene')];
+window.setTime = function(t){
+  let sig = '';
+  for (const sec of secs){
+    const s = scenes[sec.id]; const fi = ease((t - s.start)/0.35), fo = 1 - ease((t - (s.end - 0.15))/0.3);
+    const last = sec.id === TL.scenes[TL.scenes.length-1].id;
+    const op = Math.min(fi, last ? 1 : fo);
+    sec.style.opacity = op; sec.style.visibility = op <= 0 ? 'hidden' : 'visible';
+    if (op>0) sig += sec.id + op.toFixed(3);
+  }
+  for (const o of els){
+    if (scenes[o.scene].start > t + 0.5 || scenes[o.scene].end < t - 0.7) continue;
+    let op = 1, ty = 0, sc = 1;
+    if (o.in !== undefined){ const p = ease((t-o.in)/0.5); op *= p; ty = (1-p)*24; }
+    if (o.pop !== undefined){ const p = ease((t-o.pop)/0.35); op *= p; sc = 0.6 + 0.4*p; }
+    if (o.out !== undefined){ op *= 1 - ease((t-o.out)/0.4); }
+    if (o.dim !== undefined){ op *= 1 - 0.55*ease((t-o.dim)/0.5); }
+    if (o.grow !== undefined){ const p = ease((t-o.grow)/0.45); o.el.style.width = (p*92)+'%'; sig += p.toFixed(3); }
+    o.el.style.opacity = op; o.el.style.transform = `translateY(${ty}px) scale(${sc})`;
+    sig += op.toFixed(3) + ty.toFixed(1);
+  }
+  document.getElementById('prog').style.width = (t/TL.total*100).toFixed(2)+'%';
+  sig += (t/TL.total*1920).toFixed(0);
+  return sig;
+};
+</script>
+</body></html>

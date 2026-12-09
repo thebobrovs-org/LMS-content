@@ -1,0 +1,28 @@
+{
+  "topic": "<path>/<topic slug>",
+  "header": { "path": "<Path title>", "text": "Chapter N, Lesson M · <Lesson title>" },
+  "versions": { "<library>": "<version the lesson is checked against>" },
+  "say": {},
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "<Lesson title>. In about five minutes, you'll <the outcome, in the learner's terms>."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["<every objective id in the lesson>"], "beats": [
+      "<The problem the lesson solves, in the running example.>",
+      "By the end, you'll <objective 1>, <objective 2>, and <objective 3>."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": ["<One idea. One or two sentences per beat.>", "<…>"] },
+    { "id": "s3", "role": "concept", "concept": 2, "beats": ["<…>", "<A prediction before a reveal: Which … do you expect?>", "<The reveal.>"] },
+    { "id": "s4", "role": "concept", "concept": 3, "beats": ["<…>"] },
+    { "id": "s5", "role": "pitfall", "beats": [
+      "What goes wrong first: <the situation>.",
+      "<Why: the real error, as the slide shows it.>",
+      "<The fix.>"
+    ]},
+    { "id": "s6", "role": "recap", "beats": ["To recap. <Line 1.>", "<Line 2.>", "<Line 3.>"] },
+    { "id": "s7", "role": "practice", "practice": { "notebook": true, "sims": ["<sim id the lesson embeds>"], "quiz": true }, "beats": [
+      "Now try it. <The simulation, then Part N of the chapter notebook.>",
+      "Then check yourself with the lesson's quiz. Next: <the next lesson's title, or Next chapter: the next level's title>."
+    ]}
+  ]
+}

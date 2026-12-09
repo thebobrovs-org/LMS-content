@@ -1,0 +1,34 @@
+<!-- One <section> per scene in script.json, same ids. See explainers/adk-models-and-instructions-explainer for a full example. -->
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0"><!-- Path · Chapter N · Lesson M --></div>
+  <h1 data-in="s0+0.3"><!-- Title, second line in <span> --></h1>
+  <div class="sub" data-in="s0+0.8"><!-- the outcome · Library version --></div>
+  <div class="stack mono"><!-- 3 to 6 <div>s naming what the video covers --></div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t"><!-- objective --></div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2"><!-- concept, key words in <span class="k"> --></h2>
+  <div class="card code" data-code="runnable" data-in="s2.b0+1"><!-- the lesson's code, line for line; <span class="hl" data-in="…"> on the line being spoken --></div>
+</section>
+
+<!-- … -->
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">What goes wrong: <span class="k"><!-- … --></span></h2>
+  <div class="card term" data-code="excerpt" data-in="s5.b0+2"><span class="p">$</span> <!-- command -->
+<span class="err"><!-- the real error text --></span></div>
+  <div class="card" data-in="s5.b2" style="border-color:var(--teal)"><!-- the fix --></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s7.b0+1"><span class="ic">◇</span><div><!-- the simulation --></div></div>
+  <div class="card cta" data-in="s7.b0+4" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part N</b> of the chapter's Colab notebook</div></div>
+  <div class="card cta" data-in="s7.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s7.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next</span><span class="card next" data-next-topic="<next topic id>"><!-- its exact title --></span></div>
+</section>
