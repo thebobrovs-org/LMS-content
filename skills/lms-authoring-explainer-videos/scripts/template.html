@@ -12,6 +12,9 @@ body{background:radial-gradient(1200px 700px at 80% -10%,#132544 0%,transparent 
 .mono{font-family:"JetBrains Mono",monospace}
 #hdr{position:absolute;left:110px;top:48px;font-size:24px;color:var(--muted);letter-spacing:.02em;display:flex;gap:14px;align-items:center}
 #hdr b{color:var(--teal);font-weight:600}
+/* The AI disclosure, on every frame: bottom right, clear of centred captions. */
+#ai{position:absolute;right:36px;bottom:26px;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 14px;border-radius:999px;background:rgba(20,30,52,.92);border:1.5px solid #3b4a6b;color:#d6deeb;font-size:24px;font-weight:600;letter-spacing:.01em}
+#ai svg{width:26px;height:26px}
 #prog{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--teal),var(--blue));width:0}
 .scene{position:absolute;inset:0;padding:120px 110px 150px;display:flex;flex-direction:column;justify-content:center}
 h2{font-size:60px;font-weight:700;letter-spacing:-.02em;margin-bottom:40px}
@@ -66,6 +69,7 @@ tbody tr td:last-child{border-radius:0 16px 16px 0}
 <body>
 <div id="hdr"><b>{{HEADER_PATH}}</b><span>·</span>{{HEADER}}</div>
 {{SCENES}}
+<div id="ai" data-ai-badge><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2dd4bf" d="M12 1.5l2.2 6.3 6.3 2.2-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-2.2z"/><path fill="#60a5fa" d="M19 14.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg>AI-generated</div>
 <div id="prog"></div>
 <script>
 const TL = window.__TL;
@@ -79,6 +83,31 @@ function ref(r){
   return t + (m[3] ? parseFloat(m[3]) : 0);
 }
 const ease = p => p<0?0:p>1?1:1-Math.pow(1-p,3);
+// Fit: scale each slide's content up to fill the frame (at most 1.4x, less if code would no longer fit), so a short slide
+// doesn't leave the lower third empty and code reads larger. Measured with every element in
+// place (reveals only change opacity), so the fullest state of the slide is what fits.
+const FIT_W = 1700, FIT_H = 810, FIT_MAX = 1.4;
+function fitScenes(){
+  document.querySelectorAll('.scene:not(.open)').forEach(sec => {
+    let box = sec.querySelector(':scope > .fit');
+    if (!box) { box = document.createElement('div'); box.className = 'fit'; while (sec.firstChild) box.appendChild(sec.firstChild); sec.appendChild(box); }
+    let z = 1;
+    for (let i = 0; i < 4; i++) {
+      box.style.zoom = z; box.style.width = (FIT_W / z) + 'px';
+      const r = box.getBoundingClientRect();
+      const next = Math.max(1, Math.min(FIT_MAX, z * FIT_H / r.height));
+      if (Math.abs(next - z) < 0.01) break;
+      z = next;
+    }
+    box.style.zoom = z; box.style.width = (FIT_W / z) + 'px';
+    // Back off while a line of code or a wide table no longer fits its box at this scale.
+    const wide = () => [...box.querySelectorAll('.code,.term,.card,table')].some(e => e.scrollWidth > e.clientWidth + 2) || box.scrollWidth > box.clientWidth + 2;
+    while (z > 1 && wide()) { z = Math.max(1, z - 0.05); box.style.zoom = z; box.style.width = (FIT_W / z) + 'px'; }
+    sec.dataset.fit = z.toFixed(2);
+    sec.dataset.fill = (box.getBoundingClientRect().height / FIT_H).toFixed(2);
+  });
+}
+fitScenes(); document.fonts.ready.then(fitScenes);
 const els = [];
 document.querySelectorAll('[data-in],[data-out],[data-dim],[data-grow],[data-pop]').forEach(el => {
   const o = {el};

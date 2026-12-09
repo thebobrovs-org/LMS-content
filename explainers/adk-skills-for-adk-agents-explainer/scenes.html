@@ -33,21 +33,13 @@
 
 <section class="scene" id="s3">
   <h2 data-in="s3">Package it as <span class="k">a skill</span></h2>
-  <div class="grid2" style="align-items:start">
-    <div class="card code" data-code="excerpt" data-in="s3" style="font-size:24px;line-height:1.5">helpdesk/skills/
-  vpn-troubleshooting/
-    SKILL.md
-<span class="ln" data-in="s3.b2">    references/
-      known-issues.md</span></div>
-    <div class="card code" data-code="excerpt" data-in="s3+5" style="font-size:24px;line-height:1.5">---
+  <div class="card code" data-code="excerpt" data-in="s3" style="font-size:24px">helpdesk/skills/vpn-troubleshooting/ · SKILL.md<span data-in="s3.b2"> · references/known-issues.md</span></div>
+  <div class="card code" data-code="excerpt" data-in="s3+5" style="margin-top:20px;font-size:24px;line-height:1.5">---
 name: vpn-troubleshooting
-<span class="hl" data-in="s3.b1">description: … Load it
-  whenever an employee
-  reports a VPN issue.</span>
+<span class="hl" data-in="s3.b1">description: … Load it whenever an employee reports a VPN issue.</span>
 ---
 # VPN troubleshooting runbook
 …</div>
-  </div>
   <div class="card" data-in="s3.b1+6" style="margin-top:22px;font-size:28px;border-color:var(--gold)">The description is <b style="color:var(--gold)">a trigger</b>: when to load it.</div>
 </section>
 
@@ -85,14 +77,14 @@ with_skill = base.clone(update={<span class="c-s">"tools"</span>: [<span class="
       <tr data-in="s6.b0+1"><td>A rule every conversation needs</td><td style="color:var(--blue)">The instruction</td></tr>
       <tr data-in="s6.b0+5"><td>A long procedure only some need</td><td style="color:var(--teal)">A skill</td></tr>
       <tr data-in="s6.b1"><td>Reading a system, changing data</td><td style="color:var(--gold)">A tool</td></tr>
-      <tr data-in="s6.b1+4"><td>Its own model, tools, or isolation</td><td style="color:var(--violet)">A sub-agent or an <span class="mono">AgentTool</span></td></tr>
+      <tr data-in="s6.b1+4"><td>Its own model, tools, or isolation</td><td style="color:var(--violet)">A sub-agent (takes over) or an <span class="mono">AgentTool</span> (answers back)</td></tr>
     </tbody>
   </table>
 </section>
 
 <section class="scene" id="s7">
   <h2 data-in="s7">What goes wrong</h2>
-  <div class="q" data-in="s7"><b style="background:var(--red)">1</b><div class="t">The skill fails to load</div><div class="d">folder ≠ name, capitals or underscores</div></div>
+  <div class="q" data-in="s7"><b style="background:var(--red)">1</b><div class="t">The skill fails to load</div><div class="d">folder ≠ name; use lowercase-with-hyphens</div></div>
   <div class="q" data-in="s7.b1"><b style="background:var(--red)">2</b><div class="t">The agent never loads it</div><div class="d">the description says what, not when</div></div>
   <div class="card" data-in="s7.b1+7" style="font-size:28px;border-color:var(--teal)">Write a trigger, and name the skill in the instruction.</div>
 </section>
@@ -100,7 +92,7 @@ with_skill = base.clone(update={<span class="c-s">"tools"</span>: [<span class="
 <section class="scene" id="s8">
   <h2 data-in="s8">Recap</h2>
   <div class="card" data-in="s8.b0" style="font-size:30px;border-color:var(--teal)">A skill costs <b style="color:var(--teal)">a description</b> until it's needed.</div>
-  <div class="card" data-in="s8.b1" style="margin-top:20px;font-size:30px">Loaded, it stays in the history: short bodies, detail in <span class="mono">references/</span>.</div>
+  <div class="card" data-in="s8.b1" style="margin-top:20px;font-size:30px">Loaded, it stays for the session: short bodies, detail in <span class="mono">references/</span>, split a skill that grows.</div>
   <div class="card" data-in="s8.b2" style="margin-top:20px;font-size:30px">Rules in the instruction · actions in tools · separate jobs in sub-agents.</div>
 </section>
 

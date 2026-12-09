@@ -111,38 +111,38 @@ And a task that needs its own model, tools, or isolation is a sub-agent.
 00:02:35.542 --> 00:02:38.398
 A skill shares the agent's model and tools.
 
-00:02:38.897 --> 00:02:43.906
-What goes wrong: the skill fails to load, because the folder name and the name differ,
+00:02:38.897 --> 00:02:43.860
+What goes wrong: the skill fails to load, because the folder name and the name differ.
 
-00:02:43.906 --> 00:02:46.236
-or the name has capitals or underscores.
+00:02:43.860 --> 00:02:46.342
+Use lowercase letters and hyphens for both.
 
-00:02:46.536 --> 00:02:50.652
+00:02:46.643 --> 00:02:50.759
 And the agent never loads it, because the description says what the skill is,
 
-00:02:50.652 --> 00:02:51.667
+00:02:50.759 --> 00:02:51.774
 not when to use it.
 
-00:02:51.667 --> 00:02:56.157
+00:02:51.774 --> 00:02:56.264
 Write a trigger, and name the skill in the instruction for the cases you're sure of.
 
-00:02:56.657 --> 00:03:00.689
+00:02:56.764 --> 00:03:00.796
 To recap. A skill costs a description until a conversation needs it.
 
-00:03:00.989 --> 00:03:03.225
-Once loaded, it stays in the history,
+00:03:01.096 --> 00:03:04.225
+Once loaded, it stays in the history for the session.
 
-00:03:03.225 --> 00:03:06.429
-so keep bodies short and push detail into references.
+00:03:04.225 --> 00:03:08.947
+So keep bodies short, push detail into references, and split a skill that grows.
 
-00:03:06.729 --> 00:03:11.678
+00:03:09.247 --> 00:03:14.196
 Rules stay in the instruction, actions in tools, and separate jobs in sub-agents.
 
-00:03:12.179 --> 00:03:16.790
+00:03:14.696 --> 00:03:19.307
 Now try it. Follow a loaded skill to the next turn in this lesson's simulation,
 
-00:03:16.790 --> 00:03:19.475
+00:03:19.307 --> 00:03:21.992
 then run Part 5 of the chapter three notebook.
 
-00:03:19.775 --> 00:03:24.810
+00:03:22.292 --> 00:03:27.327
 Then check yourself with the lesson's quiz. Next chapter: state, memory and artifacts.

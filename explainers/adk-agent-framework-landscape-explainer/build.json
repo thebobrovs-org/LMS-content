@@ -3,16 +3,16 @@
   "duration": 272.1,
   "files": {
     "mp4": {
-      "sha256": "00ed7e47e1b73d5d87bbf9c2e64dba0b6b1f1265235fe15076c72767833d7807",
-      "bytes": 7894172
+      "sha256": "6cc93e485a186e7fe7c76040501265a2189a5f7b3fa4edfaa254f3cfdf83c328",
+      "bytes": 8640601
     },
     "vtt": {
       "sha256": "b4d73a451d79247a1a63511022072f0f32f4db20cf43a734bdb49cbcbe119e35",
       "bytes": 6114
     },
     "poster": {
-      "sha256": "ed3e45c91dd74f3fdd7bf37d5a8f0dae21307fa453df39867621adbd1fd70ebc",
-      "bytes": 48800
+      "sha256": "44f1bd565c254f4eee14064e3a9da4867213a753123576569bae0d91b1419f70",
+      "bytes": 50288
     }
   },
   "loudness": {
@@ -20,15 +20,31 @@
     "truePeak": -1.49
   },
   "layout": {
-    "minTextPx": 24,
+    "minTextPx": 28,
     "minContrast": 7.05,
-    "problems": []
+    "problems": [],
+    "fit": {
+      "s1": 1.23,
+      "s2": 1.17,
+      "s3": 1.33,
+      "s4": 1.21,
+      "s5": 1.29,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.4,
+      "s9": 1.4
+    }
   },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
   "lessonCodeHash": "9c3a771b796af60e",
   "tools": {
     "narrate.py": "4e532146de45",
     "pronunciations.json": "8b9a5d306bde",
-    "template.html": "221d1655a5aa",
-    "build.mjs": "4d64b56db320"
+    "template.html": "308086dc8f15",
+    "build.mjs": "d3eecb27ff27"
   }
 }

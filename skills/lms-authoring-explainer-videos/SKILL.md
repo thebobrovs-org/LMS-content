@@ -35,7 +35,7 @@ Scenes run in this order, with these roles in `script.json`:
 | `objectives` | 1 | The problem the lesson solves, then what the learner can do by the end. `"objectives": [...]` lists **every** objective id in the lesson's frontmatter. |
 | `concept` | 3 to 5 concepts | One idea each, 30 to 45 seconds. `"concept": n` numbers them; a concept may take two scenes (same number). More than 5 concepts means the video is too dense: cut, or leave the detail to the lesson. |
 | `pitfall` | at least 1 | **What goes wrong**: the first failure a learner hits, with the real error text on screen, and the fix. |
-| `recap` | 1 | Three lines, tied to the objectives. |
+| `recap` | 1 | Three lines, tied to the objectives. A cost the video showed comes with how to manage it ("keep bodies short, split a skill that grows"), never stated alone. |
 | `practice` | 1, last | Sends the learner to practise: `"practice": { "notebook": true, "sims": ["<sim id>"], "quiz": true }`, only what the lesson really has. Ends with a pointer to what comes next (below). |
 
 Each scene is `{ "id": "s<index>", "role": ..., "beats": ["sentence", ...] }`. A
@@ -54,6 +54,13 @@ beat is one or two sentences, and the slide's reveals are timed to beats.
 - Match the lesson. Same names, values and example (the running helpdesk), the
   same order where possible. Every claim in the video must be in the lesson or its
   sources; if the video needs a fact the lesson lacks, fix the lesson first.
+- **Say what the slide shows.** When a slide offers two options ("a sub-agent or
+  an `AgentTool`"), the narration names both and says when to pick which. A viewer
+  who only listens, or only reads, must get the same answer.
+- **State rules as the advice, not as a default that may change.** "Use
+  lowercase-with-hyphens" stays true; "underscores fail" is only true until
+  someone turns on a setting. Say what fails only when it fails in every
+  configuration the lesson covers.
 - Ask for one prediction before a reveal ("Which category do you expect?"), as the
   lessons do.
 - About 145 words a minute; aim for 4 to 5 minutes.
@@ -78,7 +85,14 @@ beat is one or two sentences, and the slide's reveals are timed to beats.
 - **Text is at least 24 px and at least 4.5:1 against its background; nothing
   overflows its box or the frame, and the bottom 140 px stay clear for captions.**
   The build measures all of it at the end of every beat.
-- Scenes centre vertically. Use the space: code at 26 to 30 px reads on a phone.
+- Scenes centre vertically, and the template **scales each slide up to fill the
+  frame** (up to 1.4x, backing off while a code line or table would no longer fit
+  its box). Author at 24 to 28 px; the build prints each slide's scale (`fit: s2
+  ×1.3`) and flags **sparse slides** that fill under 60% of the frame even scaled
+  up: add the visual the narration describes, or merge the scene.
+- The line that carries the slide's point (a skill's trigger description, the
+  error message) stays on one line: give its box the full width rather than
+  wrapping it into a narrow column.
 - Use official product names, plus the legacy name once where tutorials still use
   it, and the setting that selects it (`GOOGLE_GENAI_USE_ENTERPRISE=1`).
 
@@ -102,7 +116,10 @@ scene's last frame (`sheet.png` in the build folder, `$TMPDIR/explainer-build/<n
 or `$EXPLAINER_BUILD_DIR/<name>`). **Look at the sheet** before rendering: the
 checks catch sizes and overflow, not a slide that says the wrong thing. `full`
 renders, masters the audio to -16 LUFS with a -1.5 dBTP ceiling, writes the
-captions from the script (cues of at most 90 characters), takes the poster from
+captions from the script (cues of at most 90 characters), embeds them in the mp4
+as an English subtitle track with the synthetic-voice disclosure in its metadata
+(**the gate checks both**; `scripts/embed-captions.mjs <name>` re-embeds a
+published video without re-rendering), takes the poster from
 the end of the cold open, publishes to `media/`, writes `build.json` and prints
 the frontmatter block:
 

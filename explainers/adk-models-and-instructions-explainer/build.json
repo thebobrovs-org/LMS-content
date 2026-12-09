@@ -3,16 +3,16 @@
   "duration": 314.8,
   "files": {
     "mp4": {
-      "sha256": "51e9431ddfdb5c8577c06cfc5f43a3624fe1b8fa7c35485d2f9af41c404afca1",
-      "bytes": 10314731
+      "sha256": "40f5d42f492140c352d4da280864833c49265f67733aaf0f8af54aeb461e0bae",
+      "bytes": 10786137
     },
     "vtt": {
       "sha256": "f26e587bacde48c7267634ad926bce142eb0964614193aa067470aba27680a0f",
       "bytes": 7594
     },
     "poster": {
-      "sha256": "f920806ec00373d8fd33b7e20db58d675b5930567dda129f01aa22526c2d5e8a",
-      "bytes": 56366
+      "sha256": "a204415834dde99ec12d50f3ea220100f625f8e5cb9351c294acee925113385a",
+      "bytes": 57834
     }
   },
   "loudness": {
@@ -22,13 +22,31 @@
   "layout": {
     "minTextPx": 24,
     "minContrast": 6.96,
-    "problems": []
+    "problems": [],
+    "fit": {
+      "s1": 1,
+      "s2": 1.06,
+      "s3": 1.35,
+      "s4": 1.17,
+      "s5": 1,
+      "s6": 1.12,
+      "s7": 1.04,
+      "s8": 1,
+      "s9": 1.28,
+      "s10": 1.35,
+      "s11": 1.23
+    }
   },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
   "lessonCodeHash": "898e04b6d5957239",
   "tools": {
     "narrate.py": "4e532146de45",
     "pronunciations.json": "8b9a5d306bde",
-    "template.html": "221d1655a5aa",
-    "build.mjs": "4d64b56db320"
+    "template.html": "308086dc8f15",
+    "build.mjs": "d3eecb27ff27"
   }
 }

@@ -3,16 +3,16 @@
   "duration": 271.1,
   "files": {
     "mp4": {
-      "sha256": "51b3a4060ee95de436c25ac67d9540bf5f2ecb30adb91bc921b8349ff3a6f637",
-      "bytes": 8118817
+      "sha256": "9b7d122af935b8982afb8cd708c6cc72a48c7e92276a00f959d40f850d76df1f",
+      "bytes": 8724759
     },
     "vtt": {
       "sha256": "1a86e4002d83a00dc9759d07bc1df0580bf135333aba9af223b960b0d66dbb01",
       "bytes": 5888
     },
     "poster": {
-      "sha256": "164fe55e23497f3cda61c6e154e08837110fb7e84b475c0c96046e36d256e05c",
-      "bytes": 41915
+      "sha256": "bde039e1013a5e3f58506a54e08ddca8acea6703247116e0acdf708ac0a69eb2",
+      "bytes": 43405
     }
   },
   "loudness": {
@@ -20,15 +20,33 @@
     "truePeak": -1.67
   },
   "layout": {
-    "minTextPx": 24,
+    "minTextPx": 25.2,
     "minContrast": 6.96,
-    "problems": []
+    "problems": [],
+    "fit": {
+      "s1": 1.1,
+      "s2": 1.4,
+      "s3": 1.08,
+      "s4": 1.25,
+      "s5": 1.13,
+      "s6": 1.08,
+      "s7": 1.05,
+      "s8": 1.31,
+      "s9": 1.4,
+      "s10": 1.4,
+      "s11": 1.23
+    }
   },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
   "lessonCodeHash": "e2554000f3007df5",
   "tools": {
     "narrate.py": "4e532146de45",
     "pronunciations.json": "8b9a5d306bde",
-    "template.html": "221d1655a5aa",
-    "build.mjs": "4d64b56db320"
+    "template.html": "308086dc8f15",
+    "build.mjs": "d3eecb27ff27"
   }
 }

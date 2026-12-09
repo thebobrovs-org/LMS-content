@@ -20,6 +20,8 @@ export const BAR = {
   concepts: { min: 3, max: 5 },
   cueChars: 90,
 };
+// Said in every video file's metadata, and by the app under every explainer.
+export const DISCLOSURE = "Narrated with a synthetic voice (Kokoro).";
 export const ROLES = ["open", "objectives", "concept", "pitfall", "recap", "practice"];
 // Model ids that age: a dated or versioned Claude, Gemini or GPT id. Aliases such as gemini-flash-latest don't age.
 export const AGING_MODEL_ID = /\b(?:claude-(?:opus|sonnet|haiku|fable|instant)-\d[\w.-]*|claude-\d[\w.-]*|gemini-\d[\w.-]*|gpt-\d[\w.-]*|o[134]-(?:mini|pro)[\w.-]*)\b/i;
@@ -245,6 +247,13 @@ export function explainerProblems(ctx) {
     if (!ref || !fs.existsSync(media(ref))) continue;
     if (build.files?.[k]?.sha256 !== sha256(fs.readFileSync(media(ref)))) errors.push(`explainer: ${ref} is not the file ${rel}/build.json measured; rebuild with build.mjs`);
   }
+  // The file itself carries the captions (a subtitle track) and the synthetic-voice disclosure.
+  if (ex.src && fs.existsSync(media(ex.src))) {
+    const mp4 = fs.readFileSync(media(ex.src));
+    if (!mp4.includes("tx3g")) errors.push(`explainer: ${ex.src} has no subtitle track; rebuild, or run embed-captions.mjs`);
+    if (!mp4.includes(DISCLOSURE)) errors.push(`explainer: ${ex.src} does not say in its metadata that the voice is synthetic; rebuild, or run embed-captions.mjs`);
+  }
+  if (build.aiBadge !== true) errors.push(`explainer: ${rel}/build.json doesn't record the on-screen AI-generated badge; rebuild with build.mjs`);
   if (typeof build.duration !== "number") errors.push(`explainer: ${rel}/build.json has no duration`);
   else if (Math.abs(build.duration - durationSeconds(ex.duration)) > 1) errors.push(`explainer: duration "${ex.duration}" is not the video's ${Math.floor(build.duration / 60)}:${String(Math.round(build.duration % 60)).padStart(2, "0")}`);
   const L = build.loudness ?? {};

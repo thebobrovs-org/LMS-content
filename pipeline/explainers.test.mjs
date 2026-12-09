@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { AGING_MODEL_ID, buildVtt, elementsWith, explainerProblems, htmlText, lessonCodeHash, parseVtt, sha256, splitBeat } from "./explainers.mjs";
+import { AGING_MODEL_ID, DISCLOSURE, buildVtt, elementsWith, explainerProblems, htmlText, lessonCodeHash, parseVtt, sha256, splitBeat } from "./explainers.mjs";
 
 test("splitBeat keeps cues within 90 characters and loses no words", () => {
   const beat = "Generate content config passes model settings through to the call: temperature, output length, and safety settings. A low temperature suits a classifier, and a very long clause that keeps going without any punctuation at all until it must be broken somewhere sensible.";
@@ -62,7 +62,7 @@ function fixture(change = {}) {
   let scenes = script.scenes.map((s) => `<section class="scene" id="${s.id}">${s.id === "s2" ? '<div class="card code" data-code="runnable">x = 1</div>' : ""}${s.id === "s7" ? '<span data-next-topic="x/next">Next lesson</span>' : ""}</section>`).join("\n");
   if (change.scenes) scenes = change.scenes(scenes);
   const timeline = { scenes: script.scenes.map((s, i) => ({ beats: s.beats.map(() => ({ t: i * 2 + 0.5, d: 1 })) })) };
-  const files = { mp4: Buffer.from("video"), vtt: Buffer.from(change.vtt ?? buildVtt(script, timeline)), poster: Buffer.from("jpg") };
+  const files = { mp4: Buffer.from(change.mp4 ?? `video tx3g ${DISCLOSURE}`), vtt: Buffer.from(change.vtt ?? buildVtt(script, timeline)), poster: Buffer.from("jpg") };
   fs.writeFileSync(path.join(root, "media", `${name}.mp4`), files.mp4);
   fs.writeFileSync(path.join(root, "media", `${name}.vtt`), files.vtt);
   fs.writeFileSync(path.join(root, "media", `${name}.jpg`), files.poster);
@@ -72,6 +72,7 @@ function fixture(change = {}) {
     loudness: { integrated: -16.1, truePeak: -1.8 },
     layout: { minTextPx: 24, minContrast: 5.2, problems: [] },
     lessonCodeHash: lessonCodeHash(content),
+    aiBadge: true,
     ...change.build,
   };
   fs.writeFileSync(path.join(root, "explainers", name, "script.json"), JSON.stringify(script));
@@ -115,4 +116,11 @@ test("files, measurements and captions must match the build", () => {
   assert.ok(vtt.errors.some((e) => /not the file/.test(e)) || vtt.errors.some((e) => /word for word/.test(e)));
   const stale = fixture({ content: "```python\nx = 1\nprint(x)\nprint(2)\n```\n[n](https://colab.research.google.com/github/thebobrovs-org/LMS-content/blob/main/notebooks/n.ipynb)" });
   assert.ok(stale.warnings.some((w) => /code changed/.test(w)));
+});
+
+test("the video file carries its captions and the synthetic-voice disclosure", () => {
+  const r = fixture({ mp4: "video", build: { aiBadge: false } });
+  assert.ok(r.errors.some((e) => /AI-generated badge/.test(e)));
+  assert.ok(r.errors.some((e) => /no subtitle track/.test(e)));
+  assert.ok(r.errors.some((e) => /voice is synthetic/.test(e)));
 });

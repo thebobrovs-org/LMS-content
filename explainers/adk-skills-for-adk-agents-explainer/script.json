@@ -87,7 +87,7 @@
       "id": "s7",
       "role": "pitfall",
       "beats": [
-        "What goes wrong: the skill fails to load, because the folder name and the name differ, or the name has capitals or underscores.",
+        "What goes wrong: the skill fails to load, because the folder name and the name differ. Use lowercase letters and hyphens for both.",
         "And the agent never loads it, because the description says what the skill is, not when to use it. Write a trigger, and name the skill in the instruction for the cases you're sure of."
       ]
     },
@@ -96,7 +96,7 @@
       "role": "recap",
       "beats": [
         "To recap. A skill costs a description until a conversation needs it.",
-        "Once loaded, it stays in the history, so keep bodies short and push detail into references.",
+        "Once loaded, it stays in the history for the session. So keep bodies short, push detail into references, and split a skill that grows.",
         "Rules stay in the instruction, actions in tools, and separate jobs in sub-agents."
       ]
     },

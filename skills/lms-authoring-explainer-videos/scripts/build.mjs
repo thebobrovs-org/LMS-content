@@ -16,7 +16,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { parseFrontmatter as matter } from "../../../pipeline/frontmatter.mjs";
-import { BAR, buildVtt, lessonCodeHash, sha256 } from "../../../pipeline/explainers.mjs";
+import { BAR, buildVtt, lessonCodeHash, sha256, DISCLOSURE } from "../../../pipeline/explainers.mjs";
+import { embedCaptions } from "./embed-captions.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../..");
@@ -60,7 +61,7 @@ function audit(safe) {
   for (let n; (n = walker.nextNode());) {
     const el = n.parentElement; if (!n.textContent.trim() || !el.closest(".scene") || el.closest("script,style")) continue;
     if (el.closest("[data-dim]") || shown(el) < 0.98) continue;
-    const cs = getComputedStyle(el); const px = parseFloat(cs.fontSize);
+    const cs = getComputedStyle(el); const px = Math.round(parseFloat(cs.fontSize) * (el.currentCSSZoom ?? 1) * 10) / 10;
     const fg = parse(cs.color), bg = background(el); const L1 = lum(over(fg, bg)), L2 = lum(bg);
     const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     const label = `${el.closest(".scene").id}: "${n.textContent.trim().slice(0, 40)}"`;
@@ -86,6 +87,8 @@ await tab.goto("file://" + path.join(OUT, "page.html"));
 await tab.evaluate(() => document.fonts.ready);
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 const layout = { minTextPx: Infinity, minContrast: Infinity, problems: [] };
+const aiBadge = await tab.evaluate(() => { const b = document.querySelector("[data-ai-badge]"); if (!b) return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.bottom <= 1080 && r.right <= 1920 && getComputedStyle(b).visibility !== "hidden"; });
+if (!aiBadge) layout.problems.push("the AI-generated badge is missing from the frame (scripts/template.html)");
 for (const s of timeline.scenes) {
   const times = [...s.beats.map((b) => b.t + b.d), s.end - 0.25];
   for (const t of times) {
@@ -99,6 +102,10 @@ for (const s of timeline.scenes) {
   await tab.screenshot({ path: path.join(OUT, `scene_${s.id}.png`) });
 }
 layout.minContrast = Math.round(layout.minContrast * 100) / 100;
+// How much each slide was scaled to fill the frame, and which still leave much of it empty.
+const fit = await tab.evaluate(() => [...document.querySelectorAll(".scene:not(.open)")].map((s) => [s.id, +s.dataset.fit, +s.dataset.fill]));
+layout.fit = Object.fromEntries(fit.map(([id, z]) => [id, z]));
+const sparse = fit.filter(([, , fill]) => fill < 0.6).map(([id, , fill]) => `${id} (${Math.round(fill * 100)}%)`);
 // A contact sheet of every scene's last frame, to look over in one image.
 const sheet = await browser.newPage({ viewport: { width: 1600, height: 450 * Math.ceil(timeline.scenes.length / 2) } });
 await sheet.setContent(`<body style="margin:0;display:grid;grid-template-columns:800px 800px;background:#000">${timeline.scenes.map((s) => `<img src="data:image/png;base64,${fs.readFileSync(path.join(OUT, `scene_${s.id}.png`)).toString("base64")}" style="width:800px;height:450px">`).join("")}</body>`);
@@ -106,6 +113,8 @@ await sheet.waitForLoadState("load");
 await sheet.screenshot({ path: path.join(OUT, "sheet.png") });
 console.log(`layout: smallest text ${layout.minTextPx} px, lowest contrast ${layout.minContrast}:1, ${layout.problems.length} problem(s)`);
 for (const p of layout.problems) console.log("  ✗ " + p);
+console.log(`fit: ${fit.map(([id, z]) => `${id} ×${z}`).join(" · ")}`);
+if (sparse.length) console.log(`  ! sparse slides, under 60% of the frame even scaled up: ${sparse.join(", ")}; add a visual or merge the scene`);
 console.log(`narration ${timeline.total.toFixed(1)} s · contact sheet ${path.join(OUT, "sheet.png")}`);
 if (!Number.isFinite(layout.minTextPx)) layout.problems.push("the layout check found no text on any slide");
 if (mode === "preview") { await browser.close(); process.exit(0); }
@@ -146,6 +155,7 @@ const duration = Number(run("ffprobe", ["-v", "error", "-show_entries", "format=
 
 // 6. Captions (the script word for word) and the poster (the cold open's last frame).
 fs.writeFileSync(vtt, buildVtt(script, timeline));
+embedCaptions(mp4, vtt);
 const open = timeline.scenes[0];
 run("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(open.end - 0.3), "-i", mp4, "-frames:v", "1", "-vf", "scale=1280:-1", "-q:v", "4", jpg]);
 
@@ -156,6 +166,9 @@ const build = {
   files: Object.fromEntries([["mp4", mp4], ["vtt", vtt], ["poster", jpg]].map(([k, f]) => [k, { sha256: sha256(fs.readFileSync(f)), bytes: fs.statSync(f).size }])),
   loudness: { integrated: Number(final.input_i), truePeak: Number(final.input_tp) },
   layout,
+  captions: { embedded: true },
+  aiBadge,
+  disclosure: DISCLOSURE,
   lessonCodeHash: lessonCodeHash(lesson.content),
   tools: Object.fromEntries(["narrate.py", "pronunciations.json", "template.html", "build.mjs"].map((f) => [f, sha256(fs.readFileSync(path.join(HERE, f))).slice(0, 12)])),
 };
