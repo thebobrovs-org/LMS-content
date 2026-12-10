@@ -1,0 +1,45 @@
+{
+  "topic": "adk/plugins-and-apps",
+  "header": { "path": "ADK development", "text": "Chapter 5, Lesson 2 · Plugins and the App" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "FastAPI": "Fast A-P-I" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Plugins and the App. In about three minutes, you'll write a policy once and have it apply to every agent, model call and tool call in the app, and predict which hook wins when a plugin and a callback both apply."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["write-plugin", "plugin-or-callback", "predict-precedence"], "beats": [
+      "A plugin is the same kind of hook as a callback, registered once on the App instead of on one agent. It's to an ADK app what middleware is to a FastAPI app.",
+      "By the end, you'll write a plugin and register it on an App, choose a plugin or an agent callback for a requirement, and predict which hook runs first."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "The email redaction lives in one agent's callback. In chapter six, the helpdesk becomes several agents, and a copied callback is one someone forgets.",
+      "So subclass BasePlugin and implement the same hook. Plugin hooks are async methods with keyword-only arguments. Then register it on an App, and build the Runner from the App."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "A security review pauses password resets for everyone. That's app-wide policy, so it's a plugin, ResetFreezePlugin, switched by an app: state flag. The agent keeps its own open-ticket guard.",
+      "Before you look: the freeze is on, and the model asks for a reset with a valid ticket. Which hook runs? Only the plugin. Plugins run first, in list order, then the agent's callback. The first value wins, so the guard and the tool never run.",
+      "For a ticket lookup, the plugin returns None, and the agent's callback runs next."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Plugins also have hooks no callback has. on_user_message_callback runs before the Runner stores the user's message.",
+      "That closes the last lesson's gap: redact the message there, and the session never holds the address. Keep the model-side plugin too, because tool results never pass through that hook."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Before you write a plugin, check the prebuilt ones: LoggingPlugin prints every hook, ReflectAndRetryToolPlugin lets the model fix a failed tool call, and ModelArmorPlugin screens input and output.",
+      "And the rule for choosing: policy for everything goes in a plugin. Logic for one agent, like the reset guard, stays in its callbacks."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: an exception in a plugin stops the whole run. A policy plugin should fail closed on purpose, by returning a refusal, not by accident.",
+      "And one plugin instance serves every user. Counters on self mix everyone's traffic, so keep per-user data in state."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. A plugin is a hook written once, on the App, for everything.",
+      "Plugins run first, in list order, and the first value ends the chain.",
+      "And on_user_message_callback keeps data out of the session itself."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["plugin-precedence-flow"], "quiz": true }, "beats": [
+      "Now try it. Follow a turn through plugins and callbacks in this lesson's simulation, then run Part 2 of the chapter five notebook.",
+      "Then check yourself with the lesson's quiz. Next: human confirmation and long-running tools."
+    ]}
+  ]
+}

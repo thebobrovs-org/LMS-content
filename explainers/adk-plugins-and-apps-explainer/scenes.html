@@ -1,0 +1,88 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 5 · Lesson 2</div>
+  <h1 data-in="s0+0.3">Plugins<br><span>and the App</span></h1>
+  <div class="sub" data-in="s0+0.8">One policy, many agents · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">BasePlugin</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">App(plugins=[…])</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">on_user_message</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">LoggingPlugin</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:30px">
+    <div class="card" data-in="s1.b0" style="font-size:28px;border-color:var(--blue)"><b style="color:var(--blue)">Callback</b> · on one agent</div>
+    <div class="card" data-in="s1.b0+3" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Plugin</b> · on the App, for everything</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Write a plugin and register it on an App</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Choose a plugin or an agent callback</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Predict which hook runs first</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Write it once, <span class="k">on the App</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s2.b1" style="font-size:24px;line-height:1.5">class RedactEmailsPlugin(BasePlugin):
+    async def <span class="hl">before_model_callback</span>(
+        self, *, callback_context: CallbackContext, llm_request: LlmRequest
+    ) -> LlmResponse | None: …</div>
+  <div class="card code" data-code="runnable" data-in="s2.b1+7" style="margin-top:20px;font-size:24px;line-height:1.5">app = App(name=<span class="c-s">"helpdesk"</span>, root_agent=root_agent, <span class="hl">plugins=[RedactEmailsPlugin()]</span>)
+runner = Runner(app=app, session_service=session_service)</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Who runs first? <span class="k">Plugins.</span></h2>
+  <div class="row" style="gap:14px;font-size:26px">
+    <span class="chip" data-in="s3.b1+8" style="border-color:var(--teal)">App's plugins, in order</span><span class="arrow" data-in="s3.b1+9">→</span><span class="chip" data-in="s3.b1+10" style="border-color:var(--blue)">agent's callback</span><span class="arrow" data-in="s3.b1+11">→</span><span class="chip" data-in="s3.b1+12">the step</span>
+  </div>
+  <div class="card" data-in="s3.b1" style="margin-top:22px;font-size:28px;border-color:var(--gold)">Freeze on, reset with a valid ticket: <b style="color:var(--gold)">which hook runs?</b></div>
+  <div class="card mono" data-in="s3.b1+14" style="margin-top:18px;font-size:24px;border-color:var(--red)">  [plugin] before_tool reset_password
+helpdesk RESULT {'status': 'error', 'error_message': 'Password resets are paused during a security review.'}</div>
+  <div class="card mono" data-in="s3.b2" style="margin-top:18px;font-size:24px">  [plugin] before_tool lookup_ticket
+  [agent]  before_tool lookup_ticket</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Hooks only <span class="k">plugins have</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s4+2" style="font-size:26px;border-color:var(--teal)"><span class="mono" style="color:var(--teal)">on_user_message_callback</span><div class="small">before the message is stored</div></div>
+    <div class="card" data-in="s4+4" style="font-size:26px"><span class="mono">before_run_callback</span><div class="small">before the root agent starts</div></div>
+    <div class="card" data-in="s4+5" style="font-size:26px"><span class="mono">on_event_callback</span><div class="small">every event, before it's stored</div></div>
+    <div class="card" data-in="s4+6" style="font-size:26px"><span class="mono">after_run_callback</span><div class="small">cleanup and reporting</div></div>
+  </div>
+  <div class="card mono" data-in="s4.b1+2" style="margin-top:22px;font-size:24px;border-color:var(--teal)">stored: Please send updates to my personal address, [email]</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Prebuilt, and <span class="k">how to choose</span></h2>
+  <div class="row mono" style="gap:14px">
+    <span class="chip" data-in="s5+3">LoggingPlugin</span><span class="chip" data-in="s5+5">ReflectAndRetryToolPlugin</span><span class="chip" data-in="s5+8">ModelArmorPlugin</span>
+  </div>
+  <div class="grid2" style="margin-top:26px">
+    <div class="card" data-in="s5.b1" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Plugin</b><div style="margin-top:8px">policy for everything: redaction, logging, freezes</div></div>
+    <div class="card" data-in="s5.b1+4" style="font-size:28px;border-color:var(--blue)"><b style="color:var(--blue)">Callback</b><div style="margin-top:8px">logic for one agent: the reset guard</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">An exception in a plugin stops the run</div><div class="d">fail closed on purpose</div></div>
+  <div class="card bad mono" data-in="s6+5" style="font-size:24px;margin-bottom:18px"><span class="err">RuntimeError: Error in plugin 'boom' during 'before_model_callback' callback: …</span></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">State on self</div><div class="d">one instance serves every user</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">A plugin: written once, <b style="color:var(--teal)">on the App</b>, for everything.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px">Plugins first, in list order; <b style="color:var(--gold)">the first value wins</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px"><span class="mono">on_user_message_callback</span> keeps data out of the session.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Follow a turn through plugins and callbacks: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 2</b> of the chapter 5 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/human-confirmation">Human confirmation and long-running tools</span></div>
+</section>

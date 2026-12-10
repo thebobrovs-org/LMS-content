@@ -1,0 +1,92 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 5 · Lesson 1</div>
+  <h1 data-in="s0+0.3"><span>Callbacks</span></h1>
+  <div class="sub" data-in="s0+0.8">A request versus a guarantee · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">before_tool_callback</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">before_model_callback</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">after_tool_callback</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">before_agent_callback</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:30px">
+    <div class="card" data-in="s1.b0" style="font-size:28px;border-color:var(--gold)"><b style="color:var(--gold)">Instruction</b> · a request to the model</div>
+    <div class="card" data-in="s1.b0+4" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Callback</b> · code ADK always runs</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Choose the callback that fits a requirement</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Skip a model or tool call from a before-callback</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Modify a model request or a tool result</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Six callbacks, <span class="k">one rule</span></h2>
+  <table>
+    <thead><tr data-in="s2"><th>Callback</th><th>Return a value to</th></tr></thead>
+    <tbody>
+      <tr data-in="s2+2"><td class="mono" style="color:var(--gold)">before_agent</td><td>skip the agent's whole run</td></tr>
+      <tr data-in="s2+3"><td class="mono" style="color:var(--gold)">after_agent</td><td>add one more event</td></tr>
+      <tr data-in="s2+4"><td class="mono" style="color:var(--blue)">before_model</td><td>skip the model call</td></tr>
+      <tr data-in="s2+5"><td class="mono" style="color:var(--blue)">after_model</td><td>replace the model's reply</td></tr>
+      <tr data-in="s2+6"><td class="mono" style="color:var(--teal)">before_tool</td><td>skip the tool: your dict is its result</td></tr>
+      <tr data-in="s2+7"><td class="mono" style="color:var(--teal)">after_tool</td><td>replace the tool's result</td></tr>
+    </tbody>
+  </table>
+  <div class="card" data-in="s2.b1" style="margin-top:20px;font-size:28px;border-color:var(--teal)">Return <span class="mono" style="color:var(--teal)">None</span>: ADK carries on.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Block a reset <span class="k">without an open ticket</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s3" style="font-size:24px;line-height:1.5">def require_open_ticket(tool, args, tool_context) -> dict | None:
+    if tool.name != <span class="c-s">"reset_password"</span>:
+        return None                           <span class="c-c"># every other tool runs as usual</span>
+    ticket = TICKETS.get(args.get(<span class="c-s">"ticket_id"</span>, <span class="c-s">""</span>))
+<span class="hl">    if ticket is None or ticket["status"] != "open" or ticket["reporter"] != tool_context.user_id:</span>
+        return {<span class="c-s">"status"</span>: <span class="c-s">"error"</span>, <span class="c-s">"error_message"</span>: …}
+    return None</div>
+  <div class="card mono" data-in="s3.b2" style="margin-top:20px;font-size:24px;border-color:var(--red)">helpdesk RESULT {'status': 'error', 'error_message': 'A password reset needs an open ticket filed by this user. …'}</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Change the request, <span class="k">trim the result</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s4" style="font-size:24px;line-height:1.5">def redact_emails(callback_context, llm_request):
+    for content in llm_request.contents: …
+                <span class="hl">part.text = EMAIL.sub("[email]", part.text)</span>
+    return None</div>
+  <div class="card mono" data-in="s4+9" style="margin-top:16px;font-size:24px;border-color:var(--teal)">Please send updates to my personal address, [email]</div>
+  <div class="card code" data-code="excerpt" data-in="s4.b1" style="margin-top:20px;font-size:24px;line-height:1.5">def trim_long_lists(tool, args, tool_context, tool_response): …
+    <span class="hl">trimmed["note"] = f"Lists trimmed to the first {MAX_ITEMS} items."</span>
+    return trimmed</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Skip the run, and <span class="k">a trap</span></h2>
+  <div class="card mono" data-in="s5+4" style="font-size:24px;border-color:var(--gold)">helpdesk TEXT The helpdesk is down for maintenance until 14:00. …</div>
+  <div class="card" data-in="s5+8" style="margin-top:16px;font-size:26px">One event · no model call · no tools</div>
+  <div class="card" data-in="s5.b1" style="margin-top:22px;font-size:28px;border-color:var(--gold)">A <span class="mono">before_tool_callback</span> returns <span class="mono">{}</span>: <b style="color:var(--gold)">does the tool run?</b></div>
+  <div class="card bad" data-in="s5.b1+6" style="margin-top:16px;font-size:26px">No. Only <span class="mono">None</span> steps aside; the model reads <span class="mono">{}</span> as the result.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">An empty dict skips the tool</div><div class="d">or wipes its result</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">Redacting the request, not the record</div><div class="d">the session keeps the original</div></div>
+  <div class="card" data-in="s6.b1+6" style="font-size:28px;border-color:var(--teal)">Return <span class="mono">None</span> to step aside · keep data out of storage with a plugin</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">Rules that must hold go in <b style="color:var(--teal)">callbacks</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px">Before: the value replaces the step · after: it replaces the result.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px"><span class="mono">None</span> carries on; anything else, even <span class="mono">{}</span>, is an answer.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>What does a returned value skip? <b>The simulation</b>, in this lesson</div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 1</b> of the chapter 5 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/plugins-and-apps">Plugins and the App</span></div>
+</section>

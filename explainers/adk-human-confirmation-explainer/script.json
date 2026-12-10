@@ -1,0 +1,45 @@
+{
+  "topic": "adk/human-confirmation",
+  "header": { "path": "ADK development", "text": "Chapter 5, Lesson 3 · Human confirmation and long-running tools" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "SQLite": "S-Q-Lite", "HR": "H-R" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Human confirmation and long-running tools. In about three minutes, you'll make a risky tool wait for a person's yes, model an approval that arrives hours later, and resume the paused run, even after a restart."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["require-confirmation", "long-running-tool", "resume-safely"], "beats": [
+      "A password reset locks the user out of every session. Many teams want a person to say yes first, and that means the agent has to stop, keep its place, and carry on when the answer comes.",
+      "By the end, you'll require confirmation before a tool runs, model a later approval as a long-running tool, and explain what must persist for a resume to work."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Wrap the function in a FunctionTool with require confirmation set to True. The guard from the callbacks lesson stays.",
+      "Ask for a reset. The guard passes, then ADK's confirmation gate answers the call instead of running it, and the run ends. ADK adds a call named adk request confirmation, and its id is marked as waiting for an answer."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The answer is a new message in the same session: a function response named adk request confirmation, with the request's id, and confirmed true or false.",
+      "Approve, and ADK runs the original call through the callbacks again, then the tool. Deny, and the model gets: this tool call is rejected.",
+      "Because the guard runs again, a ticket closed while the approval waited still blocks the reset."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Admin rights need the user's manager to approve, in the HR system, sometime today. Nobody in the chat can say yes. That's a long-running tool.",
+      "The function starts the approval, records the call id and the session, and returns pending at once. When the manager decides, the approval system sends a function response with that call id, and the agent picks up."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Nothing about a paused run lives in the Runner. What remains is events in the session, including the pending call the answer is matched to.",
+      "So the session service decides whether a pause survives a restart. With SQLite sessions, a new process finds the call and runs the tool. With in-memory sessions, the answer fails: session not found."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: answering with the original reset password call's id. Nothing fails loudly. ADK doesn't treat it as an approval, and the request stays pending.",
+      "And approval isn't permission. Keep checks like the ticket guard in callbacks, where they run again on the resumed call."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Require confirmation holds the call until someone in the conversation says yes.",
+      "A long-running tool starts work elsewhere and accepts its result later, by call id.",
+      "And a pause is only events in the session, so use a session store that outlives the process."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["confirmation-resume-flow", "approval-gate-explorer"], "quiz": true }, "beats": [
+      "Now try it. Follow a reset through a restart, and deny a refund on both tracks, in this lesson's simulations. Then run Part 3 of the chapter five notebook.",
+      "Then check yourself with the lesson's quiz. Next chapter: multi-agent systems and workflows."
+    ]}
+  ]
+}

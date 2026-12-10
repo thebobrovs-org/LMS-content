@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:01.520
+Plugins and the App.
+
+00:00:01.520 --> 00:00:06.224
+In about three minutes, you'll write a policy once and have it apply to every agent,
+
+00:00:06.224 --> 00:00:08.240
+model call and tool call in the app,
+
+00:00:08.240 --> 00:00:12.048
+and predict which hook wins when a plugin and a callback both apply.
+
+00:00:12.548 --> 00:00:15.766
+A plugin is the same kind of hook as a callback,
+
+00:00:15.766 --> 00:00:19.185
+registered once on the App instead of on one agent.
+
+00:00:19.185 --> 00:00:22.873
+It's to an ADK app what middleware is to a FastAPI app.
+
+00:00:23.173 --> 00:00:26.441
+By the end, you'll write a plugin and register it on an App,
+
+00:00:26.441 --> 00:00:31.344
+choose a plugin or an agent callback for a requirement, and predict which hook runs first.
+
+00:00:31.844 --> 00:00:35.109
+The email redaction lives in one agent's callback.
+
+00:00:35.109 --> 00:00:38.505
+In chapter six, the helpdesk becomes several agents,
+
+00:00:38.505 --> 00:00:41.444
+and a copied callback is one someone forgets.
+
+00:00:41.744 --> 00:00:44.730
+So subclass BasePlugin and implement the same hook.
+
+00:00:44.730 --> 00:00:48.183
+Plugin hooks are async methods with keyword-only arguments.
+
+00:00:48.183 --> 00:00:51.813
+Then register it on an App, and build the Runner from the App.
+
+00:00:52.313 --> 00:00:55.830
+A security review pauses password resets for everyone.
+
+00:00:55.830 --> 00:01:01.041
+That's app-wide policy, so it's a plugin, ResetFreezePlugin, switched by an app:
+
+00:01:01.041 --> 00:01:04.558
+state flag. The agent keeps its own open-ticket guard.
+
+00:01:04.859 --> 00:01:09.945
+Before you look: the freeze is on, and the model asks for a reset with a valid ticket.
+
+00:01:09.945 --> 00:01:11.897
+Which hook runs? Only the plugin.
+
+00:01:11.897 --> 00:01:15.445
+Plugins run first, in list order, then the agent's callback.
+
+00:01:15.445 --> 00:01:18.875
+The first value wins, so the guard and the tool never run.
+
+00:01:19.175 --> 00:01:23.698
+For a ticket lookup, the plugin returns None, and the agent's callback runs next.
+
+00:01:24.197 --> 00:01:26.675
+Plugins also have hooks no callback has.
+
+00:01:26.675 --> 00:01:31.258
+on_user_message_callback runs before the Runner stores the user's message.
+
+00:01:31.559 --> 00:01:34.991
+That closes the last lesson's gap: redact the message there,
+
+00:01:34.991 --> 00:01:37.279
+and the session never holds the address.
+
+00:01:37.279 --> 00:01:41.970
+Keep the model-side plugin too, because tool results never pass through that hook.
+
+00:01:42.469 --> 00:01:47.734
+Before you write a plugin, check the prebuilt ones: LoggingPlugin prints every hook,
+
+00:01:47.734 --> 00:01:51.746
+ReflectAndRetryToolPlugin lets the model fix a failed tool call,
+
+00:01:51.746 --> 00:01:54.629
+and ModelArmorPlugin screens input and output.
+
+00:01:54.929 --> 00:01:58.897
+And the rule for choosing: policy for everything goes in a plugin.
+
+00:01:58.897 --> 00:02:02.865
+Logic for one agent, like the reset guard, stays in its callbacks.
+
+00:02:03.365 --> 00:02:07.182
+What goes wrong: an exception in a plugin stops the whole run.
+
+00:02:07.182 --> 00:02:12.538
+A policy plugin should fail closed on purpose, by returning a refusal, not by accident.
+
+00:02:12.839 --> 00:02:15.488
+And one plugin instance serves every user.
+
+00:02:15.488 --> 00:02:20.028
+Counters on self mix everyone's traffic, so keep per-user data in state.
+
+00:02:20.528 --> 00:02:24.325
+To recap. A plugin is a hook written once, on the App, for everything.
+
+00:02:24.625 --> 00:02:28.550
+Plugins run first, in list order, and the first value ends the chain.
+
+00:02:28.851 --> 00:02:32.414
+And on_user_message_callback keeps data out of the session itself.
+
+00:02:32.913 --> 00:02:37.775
+Now try it. Follow a turn through plugins and callbacks in this lesson's simulation,
+
+00:02:37.775 --> 00:02:40.380
+then run Part 2 of the chapter five notebook.
+
+00:02:40.680 --> 00:02:43.160
+Then check yourself with the lesson's quiz.
+
+00:02:43.160 --> 00:02:45.928
+Next: human confirmation and long-running tools.

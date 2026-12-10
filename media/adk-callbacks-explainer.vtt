@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.409
+Callbacks. In about three minutes,
+
+00:00:02.409 --> 00:00:07.726
+you'll turn the helpdesk's must-hold rules into code that runs whatever the model decides:
+
+00:00:07.726 --> 00:00:12.453
+block a password reset, hide email addresses, and trim results that are too big.
+
+00:00:12.953 --> 00:00:15.563
+An instruction is a request to the model.
+
+00:00:15.563 --> 00:00:20.910
+A callback is a Python function that ADK itself calls at a fixed point of every run.
+
+00:00:21.211 --> 00:00:24.899
+By the end, you'll choose the callback that fits a requirement,
+
+00:00:24.899 --> 00:00:27.767
+skip a model or tool call from a before-callback,
+
+00:00:27.767 --> 00:00:30.342
+and modify a model request or a tool result.
+
+00:00:30.841 --> 00:00:35.799
+There are six. Before and after the agent's run, before and after every model call,
+
+00:00:35.799 --> 00:00:38.009
+and before and after every tool call.
+
+00:00:38.309 --> 00:00:42.399
+Return None from any of them, and ADK carries on as if it weren't there.
+
+00:00:42.399 --> 00:00:46.602
+Return a value from a before-callback, and it takes the place of its step.
+
+00:00:46.602 --> 00:00:47.909
+That's a short-circuit.
+
+00:00:48.409 --> 00:00:52.507
+The rule: no password reset without an open ticket the user filed.
+
+00:00:52.507 --> 00:00:58.094
+A before_tool_callback sees the tool, the arguments the model chose, and the tool context.
+
+00:00:58.395 --> 00:01:00.940
+For reset_password, it checks the ticket.
+
+00:01:00.940 --> 00:01:05.596
+If it isn't open, or isn't this user's, it returns an error result instead.
+
+00:01:05.596 --> 00:01:08.700
+The user id comes from the session, not the model,
+
+00:01:08.700 --> 00:01:12.176
+so no one can talk the guard into someone else's ticket.
+
+00:01:12.476 --> 00:01:17.733
+The tool never runs, but the function response is still there, so the model, the dev UI,
+
+00:01:17.733 --> 00:01:20.839
+and evaluations all see the attempt and the refusal.
+
+00:01:21.339 --> 00:01:25.524
+A before_model_callback receives the request ADK is about to send.
+
+00:01:25.524 --> 00:01:30.153
+Edit it in place, return None, and the call goes ahead with your changes.
+
+00:01:30.153 --> 00:01:35.035
+redact_emails replaces every address with a placeholder, on every model call.
+
+00:01:35.335 --> 00:01:40.033
+An after_tool_callback receives the tool's result, and can return a smaller one.
+
+00:01:40.033 --> 00:01:43.733
+trim_long_lists keeps every list to five items, for every tool,
+
+00:01:43.733 --> 00:01:46.023
+including ones you haven't written yet.
+
+00:01:46.523 --> 00:01:51.081
+During maintenance, a before_agent_callback returns a notice as Content.
+
+00:01:51.081 --> 00:01:54.246
+The whole run is skipped: no model call, no tools.
+
+00:01:54.545 --> 00:01:58.995
+Predict first: a teammate's before_tool_callback returns an empty dict,
+
+00:01:58.995 --> 00:02:02.818
+to mean no objection. What happens to the tool? It's skipped.
+
+00:02:02.818 --> 00:02:05.639
+For tool callbacks, ADK only checks for None,
+
+00:02:05.639 --> 00:02:08.710
+and the model reads the empty dict as the result.
+
+00:02:09.211 --> 00:02:13.856
+What goes wrong: an empty dict skips the tool, or, from an after_tool_callback,
+
+00:02:13.856 --> 00:02:16.443
+wipes the result. Return None to step aside.
+
+00:02:16.743 --> 00:02:19.899
+And redacting the request isn't redacting the record:
+
+00:02:19.899 --> 00:02:24.722
+the session still stores the original message. A plugin, next lesson, fixes that.
+
+00:02:25.221 --> 00:02:29.082
+To recap. Rules that must hold go in callbacks, not instructions.
+
+00:02:29.383 --> 00:02:32.084
+A before-callback's value replaces its step;
+
+00:02:32.084 --> 00:02:34.908
+an after-callback's value replaces the result.
+
+00:02:35.208 --> 00:02:39.283
+And None means carry on. Anything else, even an empty dict, is an answer.
+
+00:02:39.783 --> 00:02:44.010
+Now try it. See what a returned value skips in this lesson's simulation,
+
+00:02:44.010 --> 00:02:46.652
+then run Part 1 of the chapter five notebook.
+
+00:02:46.952 --> 00:02:50.856
+Then check yourself with the lesson's quiz. Next: plugins and the App.

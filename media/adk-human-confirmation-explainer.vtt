@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.966
+Human confirmation and long-running tools.
+
+00:00:02.966 --> 00:00:07.427
+In about three minutes, you'll make a risky tool wait for a person's yes,
+
+00:00:07.427 --> 00:00:11.704
+model an approval that arrives hours later, and resume the paused run,
+
+00:00:11.704 --> 00:00:12.987
+even after a restart.
+
+00:00:13.487 --> 00:00:16.676
+A password reset locks the user out of every session.
+
+00:00:16.676 --> 00:00:21.490
+Many teams want a person to say yes first, and that means the agent has to stop,
+
+00:00:21.490 --> 00:00:24.559
+keep its place, and carry on when the answer comes.
+
+00:00:24.859 --> 00:00:28.369
+By the end, you'll require confirmation before a tool runs,
+
+00:00:28.369 --> 00:00:31.105
+model a later approval as a long-running tool,
+
+00:00:31.105 --> 00:00:34.139
+and explain what must persist for a resume to work.
+
+00:00:34.639 --> 00:00:38.994
+Wrap the function in a FunctionTool with require confirmation set to True.
+
+00:00:38.994 --> 00:00:41.466
+The guard from the callbacks lesson stays.
+
+00:00:41.765 --> 00:00:42.824
+Ask for a reset.
+
+00:00:42.824 --> 00:00:48.518
+The guard passes, then ADK's confirmation gate answers the call instead of running it,
+
+00:00:48.518 --> 00:00:52.821
+and the run ends. ADK adds a call named adk request confirmation,
+
+00:00:52.821 --> 00:00:55.866
+and its id is marked as waiting for an answer.
+
+00:00:56.367 --> 00:00:59.391
+The answer is a new message in the same session:
+
+00:00:59.391 --> 00:01:04.054
+a function response named adk request confirmation, with the request's id,
+
+00:01:04.054 --> 00:01:05.818
+and confirmed true or false.
+
+00:01:06.117 --> 00:01:11.468
+Approve, and ADK runs the original call through the callbacks again, then the tool.
+
+00:01:11.468 --> 00:01:14.885
+Deny, and the model gets: this tool call is rejected.
+
+00:01:15.185 --> 00:01:16.738
+Because the guard runs again,
+
+00:01:16.738 --> 00:01:20.220
+a ticket closed while the approval waited still blocks the reset.
+
+00:01:20.720 --> 00:01:25.856
+Admin rights need the user's manager to approve, in the HR system, sometime today.
+
+00:01:25.856 --> 00:01:29.552
+Nobody in the chat can say yes. That's a long-running tool.
+
+00:01:29.852 --> 00:01:34.070
+The function starts the approval, records the call id and the session,
+
+00:01:34.070 --> 00:01:35.758
+and returns pending at once.
+
+00:01:35.758 --> 00:01:41.181
+When the manager decides, the approval system sends a function response with that call id,
+
+00:01:41.181 --> 00:01:42.567
+and the agent picks up.
+
+00:01:43.067 --> 00:01:48.013
+Nothing about a paused run lives in the Runner. What remains is events in the session,
+
+00:01:48.013 --> 00:01:51.003
+including the pending call the answer is matched to.
+
+00:01:51.303 --> 00:01:55.455
+So the session service decides whether a pause survives a restart.
+
+00:01:55.455 --> 00:01:59.796
+With SQLite sessions, a new process finds the call and runs the tool.
+
+00:01:59.796 --> 00:02:03.634
+With in-memory sessions, the answer fails: session not found.
+
+00:02:04.133 --> 00:02:08.407
+What goes wrong: answering with the original reset password call's id.
+
+00:02:08.407 --> 00:02:13.840
+Nothing fails loudly. ADK doesn't treat it as an approval, and the request stays pending.
+
+00:02:14.140 --> 00:02:15.797
+And approval isn't permission.
+
+00:02:15.797 --> 00:02:20.711
+Keep checks like the ticket guard in callbacks, where they run again on the resumed call.
+
+00:02:21.211 --> 00:02:26.630
+To recap. Require confirmation holds the call until someone in the conversation says yes.
+
+00:02:26.929 --> 00:02:31.772
+A long-running tool starts work elsewhere and accepts its result later, by call id.
+
+00:02:32.072 --> 00:02:34.406
+And a pause is only events in the session,
+
+00:02:34.406 --> 00:02:37.128
+so use a session store that outlives the process.
+
+00:02:37.628 --> 00:02:42.717
+Now try it. Follow a reset through a restart, and deny a refund on both tracks,
+
+00:02:42.717 --> 00:02:47.548
+in this lesson's simulations. Then run Part 3 of the chapter five notebook.
+
+00:02:47.848 --> 00:02:50.409
+Then check yourself with the lesson's quiz.
+
+00:02:50.409 --> 00:02:53.267
+Next chapter: multi-agent systems and workflows.
