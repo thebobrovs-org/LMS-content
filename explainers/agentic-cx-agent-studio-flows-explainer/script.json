@@ -1,0 +1,50 @@
+{
+  "topic": "agentic-ai/cx-agent-studio-flows",
+  "header": { "path": "Agentic Architect", "text": "Chapter 2, Lesson 2 · CX Agent Studio: flows, routes and instructions" },
+  "versions": {},
+  "say": { "XML": "X-M-L" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "CX Agent Studio: flows, routes, and instructions. In under five minutes, you'll know when a customer conversation needs a flow, which route fires on a turn, and how to write instructions the model follows."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["instruction-vs-flow", "predict-route", "write-instructions"], "beats": [
+      "CX Agent Studio builds customer-facing agents for chat and voice. Some parts of a call must happen the same way every time, and others need open conversation. Mixing them up is where designs fail.",
+      "By the end, you'll choose an instruction-based agent or a flow for each part of a conversation, predict which route or event handler fires, and write structured instructions with task flows and few-shot examples."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "There are two ways to steer. An instruction-based agent reads your instructions each turn and decides what to say and which tools or sub-agents to use. That's where working out what the customer wants belongs.",
+      "A flow is a state machine built in Dialogflow CX and imported. The conversation moves from page to page by rules you wrote, so the same inputs always take the same path.",
+      "The agent hands over to a flow for a fixed procedure, passing values in as session parameters, and takes back over when the flow ends, receiving its output parameters. Use flows for highly deterministic logic, like card verification."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Inside a flow, the states are pages, and exactly one is current. Each page carries state handlers.",
+      "A transition route has an intent, a condition, or both. An intent is a named category of what the customer means, like confirm dot yes. A condition is an expression over parameters, like balance due greater than zero.",
+      "An event handler responds to an event, such as no match or no input. Every flow has no-match and no-input handlers that can't be deleted, so the agent always has a fallback."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Only handlers in scope count: the current page's routes and handlers, the flow's event handlers, and the flow's routes. But off the start page, only flow routes with an intent stay in scope.",
+      "Then they're checked in three phases: routes with an intent, then routes with only a condition, then event handlers. The first handler with a transition target ends the evaluation.",
+      "Predict. Balance due is 120, the customer is on Confirm payment, and the reply matches nothing. Does the flow's balance route fire?",
+      "No. It's still true, but it's condition-only and out of scope off the start page. The no-match event goes to the page's own handler. Asking for a person still works, because flow routes with an intent stay in scope everywhere."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Instructions can be plain text, but Google suggests an XML structure: a role, a persona with a primary goal, constraints, a task flow, and examples.",
+      "The task flow breaks the conversation into subtasks, each a series of steps with a trigger, when the step applies, and an action, what to do. Resources are referenced by name, like a tool name in curly braces.",
+      "Add few-shot examples only when instructions alone fail: a repeated mistake, a strict format, or a subtle decision. Use few, or the agent copies them instead of reasoning."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: putting a hard limit in instructions alone.",
+      "The rule says allow two retries on card verification. In an instruction-based agent, the model applies that rule, and a customer who goes off script can get a fourth try.",
+      "Put anything that must never be skipped, like identity checks and payments, in a flow, where a retry route with a counter ends the verification on the third wrong answer, every run."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. The instruction-based agent works out what the customer wants, and flows run the fixed procedures.",
+      "To predict a turn, note the page, the parameters, and the intent or event, then walk the three phases and stop at the first transition.",
+      "Structure instructions in XML with a step-by-step task flow, and add few-shot examples sparingly."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["cx-instruction-vs-flow", "cx-route-resolver"], "quiz": true }, "beats": [
+      "Now try it. Run one call both ways in this lesson's first simulation, then step a payment flow through three turns in the route resolver.",
+      "Then check yourself with the lesson's quiz. Next: connecting enterprise data to Gemini Enterprise."
+    ]}
+  ]
+}

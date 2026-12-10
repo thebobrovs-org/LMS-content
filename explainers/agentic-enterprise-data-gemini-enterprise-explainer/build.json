@@ -1,0 +1,50 @@
+{
+  "topic": "agentic-ai/enterprise-data-gemini-enterprise",
+  "duration": 242.3,
+  "files": {
+    "mp4": {
+      "sha256": "adfcb5f0e0fe48f518903ccc9407eda2424ccab137b9763b3c10b4d0d92e3c97",
+      "bytes": 7693093
+    },
+    "vtt": {
+      "sha256": "5ec22dda109edc1b5496c13bcce8e980ebd51eb8b7b4b783b054cf3d642e2f70",
+      "bytes": 5683
+    },
+    "poster": {
+      "sha256": "9aaeb470348b7f6b8514efadeea5f0c545ba3ab646096580586b44fffc994694",
+      "bytes": 51638
+    }
+  },
+  "loudness": {
+    "integrated": -16.13,
+    "truePeak": -1.59
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.05,
+    "problems": [],
+    "fit": {
+      "s1": 1.16,
+      "s2": 1.4,
+      "s3": 1.4,
+      "s4": 1.39,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.4,
+      "s9": 1.4
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "e3b0c44298fc1c14",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "d3eecb27ff27"
+  }
+}

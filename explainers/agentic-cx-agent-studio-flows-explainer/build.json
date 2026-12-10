@@ -1,0 +1,49 @@
+{
+  "topic": "agentic-ai/cx-agent-studio-flows",
+  "duration": 251,
+  "files": {
+    "mp4": {
+      "sha256": "6744b8bf00fc89a3ed321c274b900bf1bc31fc0b7f07f9cf30dbc55046421ab7",
+      "bytes": 7811787
+    },
+    "vtt": {
+      "sha256": "355a0e5c19ac81c724d070b8f5413be73305b17ceebb570d20e25368f47f7721",
+      "bytes": 6030
+    },
+    "poster": {
+      "sha256": "9e80685f1b115400bf8e462af0b069ac03c1f44ca5e3df8f52a9c80e9c09d81a",
+      "bytes": 57213
+    }
+  },
+  "loudness": {
+    "integrated": -16.16,
+    "truePeak": -1.63
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.34,
+    "problems": [],
+    "fit": {
+      "s1": 1.4,
+      "s2": 1.4,
+      "s3": 1.4,
+      "s4": 1.4,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.23
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "c069247ad14aeec3",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "d3eecb27ff27"
+  }
+}

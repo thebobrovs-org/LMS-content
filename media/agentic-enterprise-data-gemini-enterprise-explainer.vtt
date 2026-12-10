@@ -1,0 +1,175 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.121
+Connecting enterprise data to Gemini Enterprise.
+
+00:00:03.121 --> 00:00:06.806
+In under five minutes, you'll connect the right data to an agent,
+
+00:00:06.806 --> 00:00:10.491
+and keep it from showing anyone more than they're allowed to see.
+
+00:00:10.991 --> 00:00:13.577
+An agent can only answer from what it can reach,
+
+00:00:13.577 --> 00:00:17.348
+and it's only safe if it reaches no more than the person asking could.
+
+00:00:17.648 --> 00:00:22.761
+By the end, you'll explain apps, data stores, and connectors, choose the right store type,
+
+00:00:22.761 --> 00:00:27.419
+keep retrieval permission-aware, and describe how images, video, and audio get in.
+
+00:00:27.919 --> 00:00:33.002
+Three pieces. An app is what users work with: search results, actions, and agents.
+
+00:00:33.002 --> 00:00:37.651
+A data store holds the content an app searches, one type of data per store.
+
+00:00:37.651 --> 00:00:42.362
+And a connector brings content from a source in, as one or more data stores.
+
+00:00:42.661 --> 00:00:46.548
+Apps and stores are many-to-many: one app can search several stores,
+
+00:00:46.548 --> 00:00:48.549
+and a store can serve several apps.
+
+00:00:49.049 --> 00:00:54.303
+Connectors work in one of two ways. Federated: each query goes to the source system live,
+
+00:00:54.303 --> 00:00:58.436
+and nothing is copied into the index, but search quality can be lower.
+
+00:00:58.736 --> 00:01:03.794
+Ingestion: content is copied into Gemini Enterprise's index and kept in sync,
+
+00:01:03.794 --> 00:01:05.699
+by default every three hours.
+
+00:01:05.699 --> 00:01:10.363
+Search quality is usually better, at the cost of storage and sync time.
+
+00:01:10.663 --> 00:01:15.079
+Predict: a policy changes at 9 o'clock, and the next sync runs at 11.
+
+00:01:15.079 --> 00:01:17.191
+What does the agent answer at 10?
+
+00:01:17.491 --> 00:01:22.759
+The old policy, just as confidently. Three hours is already the shortest sync interval,
+
+00:01:22.759 --> 00:01:27.603
+so when answers must reflect a change within minutes, use a federated connector.
+
+00:01:28.103 --> 00:01:33.946
+Choose the store by the source. Rows in BigQuery or JSON records go in a structured store.
+
+00:01:33.946 --> 00:01:39.465
+Documents go in an unstructured store, from Cloud Storage, BigQuery, or Google Drive.
+
+00:01:39.465 --> 00:01:44.594
+Apps like Jira, Confluence, or Salesforce come through a third-party connector.
+
+00:01:44.893 --> 00:01:46.983
+And a public website is the trap.
+
+00:01:46.983 --> 00:01:50.592
+Gemini Enterprise apps can't connect website data stores.
+
+00:01:50.592 --> 00:01:56.038
+Website search is a feature of Agent Search, so bring a site's content in another way,
+
+00:01:56.038 --> 00:01:58.824
+such as exported documents in Cloud Storage.
+
+00:01:59.124 --> 00:02:01.965
+Blended search connects several stores to one app,
+
+00:02:01.965 --> 00:02:06.057
+so one query searches across all of them. Each store keeps its own type.
+
+00:02:06.557 --> 00:02:10.845
+The rule that matters most: an agent must never widen what a user can read.
+
+00:02:11.145 --> 00:02:14.720
+IAM roles and a licence decide who may use the app at all.
+
+00:02:14.720 --> 00:02:19.650
+Inside it, results are filtered per user, which needs two things: who is asking,
+
+00:02:19.650 --> 00:02:23.348
+from your identity provider, and who may read each document.
+
+00:02:23.648 --> 00:02:28.340
+Connectors bring the source's permissions along, with an identity sync for groups.
+
+00:02:28.340 --> 00:02:32.231
+For documents you import yourself, you add access lists to each one,
+
+00:02:32.231 --> 00:02:37.152
+and mark the store as access-controlled when you create it. That can't be added later.
+
+00:02:37.652 --> 00:02:41.054
+Images, video, and audio enter in two main ways.
+
+00:02:41.054 --> 00:02:46.936
+In the conversation, users upload files to the assistant: documents, images, video,
+
+00:02:46.936 --> 00:02:50.409
+and audio, up to 800,000 tokens per chat session.
+
+00:02:50.709 --> 00:02:54.269
+In the data store, unstructured stores take documents,
+
+00:02:54.269 --> 00:02:57.961
+and a layout parser can read text inside images in PDFs.
+
+00:02:57.961 --> 00:03:01.851
+A Workflow Builder agent can also carry files as knowledge,
+
+00:03:01.851 --> 00:03:04.554
+loaded straight into the model's context.
+
+00:03:05.055 --> 00:03:08.575
+What goes wrong: importing your own documents without access lists.
+
+00:03:08.875 --> 00:03:13.923
+Then nothing limits who sees them: anyone who can use the app can get them in an answer.
+
+00:03:13.923 --> 00:03:15.472
+Connectors have limits too:
+
+00:03:15.472 --> 00:03:19.947
+Jira attachments on private comments don't inherit the comment's restrictions.
+
+00:03:20.247 --> 00:03:22.701
+Before an agent goes live on a new source,
+
+00:03:22.701 --> 00:03:27.842
+test it as a user who should not see a sensitive document, and confirm it never appears.
+
+00:03:28.341 --> 00:03:33.663
+To recap. Apps search data stores, and connectors fill them, federated for live answers,
+
+00:03:33.663 --> 00:03:35.296
+ingested for better search.
+
+00:03:35.596 --> 00:03:39.884
+Pick the store type by the source, and remember that websites need Agent Search.
+
+00:03:40.184 --> 00:03:44.053
+Permission filtering is only as good as the access lists behind it,
+
+00:03:44.053 --> 00:03:46.883
+so test as a user who shouldn't see the document.
+
+00:03:47.383 --> 00:03:51.599
+Now try it. Step one query through the app in this lesson's simulation,
+
+00:03:51.599 --> 00:03:55.874
+and predict whether a document the user can't open reaches their answer.
+
+00:03:56.173 --> 00:04:00.248
+Then check yourself with the lesson's quiz. Next chapter: Coding agents.

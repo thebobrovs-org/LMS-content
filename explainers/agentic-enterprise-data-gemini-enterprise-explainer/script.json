@@ -1,0 +1,53 @@
+{
+  "topic": "agentic-ai/enterprise-data-gemini-enterprise",
+  "header": { "path": "Agentic Architect", "text": "Chapter 2, Lesson 3 · Connecting enterprise data to Gemini Enterprise" },
+  "versions": {},
+  "say": { "ACLs": "A-C-Ls", "IAM": "I-A-M" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Connecting enterprise data to Gemini Enterprise. In under five minutes, you'll connect the right data to an agent, and keep it from showing anyone more than they're allowed to see."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["app-store-connector", "choose-store-type", "secure-retrieval", "multimodal"], "beats": [
+      "An agent can only answer from what it can reach, and it's only safe if it reaches no more than the person asking could.",
+      "By the end, you'll explain apps, data stores, and connectors, choose the right store type, keep retrieval permission-aware, and describe how images, video, and audio get in."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Three pieces. An app is what users work with: search results, actions, and agents. A data store holds the content an app searches, one type of data per store. And a connector brings content from a source in, as one or more data stores.",
+      "Apps and stores are many-to-many: one app can search several stores, and a store can serve several apps."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Connectors work in one of two ways. Federated: each query goes to the source system live, and nothing is copied into the index, but search quality can be lower.",
+      "Ingestion: content is copied into Gemini Enterprise's index and kept in sync, by default every three hours. Search quality is usually better, at the cost of storage and sync time.",
+      "Predict: a policy changes at 9 o'clock, and the next sync runs at 11. What does the agent answer at 10?",
+      "The old policy, just as confidently. Three hours is already the shortest sync interval, so when answers must reflect a change within minutes, use a federated connector."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Choose the store by the source. Rows in BigQuery or JSON records go in a structured store. Documents go in an unstructured store, from Cloud Storage, BigQuery, or Google Drive. Apps like Jira, Confluence, or Salesforce come through a third-party connector.",
+      "And a public website is the trap. Gemini Enterprise apps can't connect website data stores. Website search is a feature of Agent Search, so bring a site's content in another way, such as exported documents in Cloud Storage.",
+      "Blended search connects several stores to one app, so one query searches across all of them. Each store keeps its own type."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "The rule that matters most: an agent must never widen what a user can read.",
+      "IAM roles and a licence decide who may use the app at all. Inside it, results are filtered per user, which needs two things: who is asking, from your identity provider, and who may read each document.",
+      "Connectors bring the source's permissions along, with an identity sync for groups. For documents you import yourself, you add access lists to each one, and mark the store as access-controlled when you create it. That can't be added later."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Images, video, and audio enter in two main ways. In the conversation, users upload files to the assistant: documents, images, video, and audio, up to 800,000 tokens per chat session.",
+      "In the data store, unstructured stores take documents, and a layout parser can read text inside images in PDFs. A Workflow Builder agent can also carry files as knowledge, loaded straight into the model's context."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: importing your own documents without access lists.",
+      "Then nothing limits who sees them: anyone who can use the app can get them in an answer. Connectors have limits too: Jira attachments on private comments don't inherit the comment's restrictions.",
+      "Before an agent goes live on a new source, test it as a user who should not see a sensitive document, and confirm it never appears."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Apps search data stores, and connectors fill them, federated for live answers, ingested for better search.",
+      "Pick the store type by the source, and remember that websites need Agent Search.",
+      "Permission filtering is only as good as the access lists behind it, so test as a user who shouldn't see the document."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["enterprise-data-flow"], "quiz": true }, "beats": [
+      "Now try it. Step one query through the app in this lesson's simulation, and predict whether a document the user can't open reaches their answer.",
+      "Then check yourself with the lesson's quiz. Next chapter: Coding agents."
+    ]}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "topic": "agentic-ai/workflow-builder",
+  "header": { "path": "Agentic Architect", "text": "Chapter 2, Lesson 1 · Workflow Builder: chat agents and workflows" },
+  "versions": {},
+  "say": { "ENTITY_NOT_FOUND": "entity not found", "HR": "H-R" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Workflow Builder: chat agents and workflows. In under five minutes, you'll know when to build a chat agent or a workflow, how to configure each step, and how to change and debug one safely."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["chat-vs-workflow", "configure-workflow", "operate-workflow"], "beats": [
+      "Workflow Builder is the low-code tool inside Gemini Enterprise for building agents. It was called Agent Designer until it became generally available in September 2026.",
+      "By the end, you'll choose a chat agent or a workflow for a use case, configure a trigger, a Gemini Agent step, a condition, and a human review, and use versions and run logs to change and debug a workflow."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Workflow Builder builds two kinds of agent. A chat agent holds a conversation: the user drives, and the agent works out how to answer, possibly with sub-agents. It suits questions and answers, lookups, and personal help.",
+      "A workflow runs a sequence of steps you lay out on a canvas. Something starts it, the steps run in your order, conditions choose branches, and people can be asked to approve.",
+      "The test is the one from chapter 1. If the path should be fixed and checked, build a workflow. If the user should lead an open conversation, build a chat agent."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Take a new-starter request. A manager emails HR: Maria joins on 3 March as a support engineer, please set her up. As a workflow, every request goes through the same five steps.",
+      "A trigger watches Gmail for the new-starter subject line. A Gemini Agent step extracts the name, role, start date, and manager, into a JSON schema whose fields become variables.",
+      "Predict: what happens when the email names no manager?",
+      "A condition catches the empty field, and a separate branch asks the sender for one. Otherwise, an approval pauses the run for a reviewer, and only then does a final step create the IT ticket and send the welcome email."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Triggers come in three kinds. Manual, when someone types the workflow's name in the chat. Schedule, at a frequency and time zone. And event, a change in a connected app, like a new email.",
+      "Event triggers work by polling, so a run can start 5 to 10 minutes after the change. Always add filters, so only the emails or files you mean start runs.",
+      "In a Gemini Agent step, you give instructions, knowledge, and connected apps, and choose plain text or a JSON schema as output. A JSON field gives later steps an exact value to test."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Two kinds of human in the loop. Request info pauses to ask a person questions you set. Approval pauses until a person signs off on what the workflow has produced so far.",
+      "Put the approval before the first step that is hard to undo: sending a message, creating an account, changing a record, or moving money. An approval after that step only reviews what has already happened."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "When a workflow is ready, you turn it on. That version becomes Live, and a new draft holds your next edits, so changes never touch the running version until you update it. Test a draft first in the Preview tab.",
+      "The Runs tab lists every run, with its status: Running, Needs Review, Completed, or Error. To debug, open the failed run, see which step failed and why, fix it in the draft, test it in Preview, then update the live version."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong first: a write action that can't find its record.",
+      "You turn on a connector's action to update a ServiceNow ticket, but not its search actions. Write actions find the record by searching first, so the run fails with ENTITY_NOT_FOUND.",
+      "The fix: turn on the search actions too. And remember that every connector write also needs human review."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. A workflow when the path should be fixed and checked, a chat agent when the user leads.",
+      "Trigger, Gemini Agent step with a JSON schema, condition, then approval before anything hard to undo.",
+      "Change the draft, test it in Preview, and debug from the run logs before you update the live version."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["workflow-canvas-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through the new-starter workflow in this lesson's simulation, and predict what happens when the request names no manager.",
+      "Then check yourself with the lesson's quiz. Next: CX Agent Studio, flows, routes, and instructions."
+    ]}
+  ]
+}
