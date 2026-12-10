@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.665
+Agents CLI: the agent lifecycle from a coding agent.
+
+00:00:03.665 --> 00:00:07.181
+In under five minutes, you'll know what Agents CLI adds,
+
+00:00:07.181 --> 00:00:12.581
+run each phase of an agent's lifecycle with it, and decide who should drive each step.
+
+00:00:13.081 --> 00:00:16.326
+A coding agent without guidance can still write an agent,
+
+00:00:16.326 --> 00:00:21.337
+but it has to guess the project layout, the evaluation format, and the deployment steps.
+
+00:00:21.637 --> 00:00:25.780
+By the end, you'll explain what Agents CLI adds to a coding agent,
+
+00:00:25.780 --> 00:00:31.052
+use its skills and commands to run the lifecycle, and choose whether a coding agent,
+
+00:00:31.052 --> 00:00:33.626
+a person, or a pipeline drives each step.
+
+00:00:34.127 --> 00:00:39.625
+Agents CLI applies the skills idea to one job: building agents on Google Cloud.
+
+00:00:39.625 --> 00:00:42.618
+It's a command-line tool plus seven skills.
+
+00:00:42.618 --> 00:00:48.186
+Its README says it plainly: a tool for coding agents, not a coding agent itself.
+
+00:00:48.485 --> 00:00:54.318
+One setup command installs the agents-cli command and the skills into every coding agent
+
+00:00:54.318 --> 00:00:58.626
+it finds, such as Antigravity CLI, Claude Code, Codex, or Cursor.
+
+00:00:58.626 --> 00:01:02.935
+The skills say what to do at each phase and which command to run.
+
+00:01:02.935 --> 00:01:04.592
+The commands do the work.
+
+00:01:04.892 --> 00:01:10.801
+It builds with ADK by default, with templates for LangChain and the Claude Agent SDK.
+
+00:01:11.301 --> 00:01:14.672
+Each phase pairs a skill with, mostly, a command.
+
+00:01:14.672 --> 00:01:19.970
+Spec: agree what the agent should do, written to a spec file before any code.
+
+00:01:19.970 --> 00:01:25.061
+Scaffold: agents-cli create lays out an ADK project for its deploy target.
+
+00:01:25.361 --> 00:01:28.052
+Build: the coding agent writes the tools,
+
+00:01:28.052 --> 00:01:31.990
+then tries them with agents-cli run or the local playground.
+
+00:01:31.990 --> 00:01:37.372
+Evaluate: eval run grades the agent's responses to a dataset against your metrics.
+
+00:01:37.672 --> 00:01:41.799
+Deploy, then publish to Gemini Enterprise so users can reach it.
+
+00:01:41.799 --> 00:01:46.312
+And observe: generated projects send traces to Cloud Trace by default.
+
+00:01:46.812 --> 00:01:51.398
+Follow an order-support agent that looks up orders and books carrier pickups.
+
+00:01:51.398 --> 00:01:55.388
+Predict: the evaluation fails. Where does the coding agent go next?
+
+00:01:55.688 --> 00:01:58.932
+Back to Build. It fixes the tools and evaluates again.
+
+00:01:58.932 --> 00:02:02.838
+What production shows later feeds the next round of building too,
+
+00:02:02.838 --> 00:02:05.181
+so the lifecycle is a loop, not a line.
+
+00:02:05.481 --> 00:02:09.559
+For local work, a Gemini API key is enough: run, playground,
+
+00:02:09.559 --> 00:02:15.337
+and eval work without a Google Cloud project. Deploying needs a project with billing.
+
+00:02:15.837 --> 00:02:17.302
+There are three drivers.
+
+00:02:17.302 --> 00:02:21.820
+A coding agent drives through the skills, asking you what a command needs,
+
+00:02:21.820 --> 00:02:27.314
+within its own permission settings. A person typing can ask the CLI to prompt for choices.
+
+00:02:27.615 --> 00:02:33.412
+An unattended pipeline must never stop at a prompt, so it passes every choice as a flag:
+
+00:02:33.412 --> 00:02:37.628
+yes to skip prompts, and the project named explicitly on deploy.
+
+00:02:37.628 --> 00:02:42.634
+It gates on exit codes: eval run exits 1 when a metric misses its threshold.
+
+00:02:42.933 --> 00:02:45.118
+Choose by what a mistake would cost.
+
+00:02:45.118 --> 00:02:49.548
+Let the coding agent drive the cheap inner loop in a development project.
+
+00:02:49.548 --> 00:02:51.672
+Put repeatable steps in a pipeline.
+
+00:02:51.672 --> 00:02:56.163
+And keep a person approving deploys to production and publishing to users,
+
+00:02:56.163 --> 00:02:57.802
+with a dry run as evidence.
+
+00:02:58.303 --> 00:03:02.356
+What goes wrong: a nightly script that deploys after a failed evaluation.
+
+00:03:02.656 --> 00:03:06.176
+A plain Bash script carries on after a failed command.
+
+00:03:06.176 --> 00:03:09.696
+So eval run exits 1, and the next line deploys anyway.
+
+00:03:09.996 --> 00:03:14.490
+Start the script with set dash e, or chain the commands with double ampersands,
+
+00:03:14.490 --> 00:03:17.505
+so the first failure stops the run before the deploy.
+
+00:03:18.005 --> 00:03:24.249
+To recap. Agents CLI is a command-line tool plus seven skills that a coding agent uses.
+
+00:03:24.249 --> 00:03:26.474
+It isn't a coding agent itself.
+
+00:03:26.775 --> 00:03:32.117
+Each phase pairs a skill with a command: create, run, eval run, deploy, and publish,
+
+00:03:32.117 --> 00:03:33.516
+with tracing built in.
+
+00:03:33.816 --> 00:03:38.712
+Let the coding agent drive cheap local steps, let pipelines gate on exit codes,
+
+00:03:38.712 --> 00:03:42.307
+and keep a person approving what changes shared resources.
+
+00:03:42.807 --> 00:03:47.763
+Now try it. Step the order-support agent round the loop in this lesson's simulation,
+
+00:03:47.763 --> 00:03:51.362
+and predict where a failed evaluation sends the coding agent.
+
+00:03:51.661 --> 00:03:54.232
+Then check yourself with the lesson's quiz.
+
+00:03:54.232 --> 00:03:57.101
+Next: running coding agents safely in sandboxes.

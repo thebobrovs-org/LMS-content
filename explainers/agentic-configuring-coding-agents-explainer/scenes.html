@@ -1,0 +1,113 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 3 · Lesson 1</div>
+  <h1 data-in="s0+0.3">Configuring<br><span>coding agents</span></h1>
+  <div class="sub" data-in="s0+0.8">MCP servers for tools, skills for know-how · Antigravity and Claude Code</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">MCP server · tools</div>
+    <div data-in="s0+1.5" style="border-color:var(--violet);color:var(--violet)">Skill · know-how</div>
+    <div data-in="s0+1.8" style="border-color:var(--blue);color:var(--blue)">Instructions file · facts</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:30px"><span class="chip" data-in="s1+1">read</span><span class="arrow" data-in="s1+1">→</span><span class="chip" data-in="s1+2">plan</span><span class="arrow" data-in="s1+2">→</span><span class="chip" data-in="s1+3">change</span><span class="arrow" data-in="s1+3">→</span><span class="chip" data-in="s1+4" style="border-color:var(--teal)">verify</span></div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">MCP server, skill or instructions file; scope the tools</div></div>
+  <div class="q" data-in="s1.b1+8"><b>2</b><div class="t">A skill that loads only when relevant</div></div>
+  <div class="q" data-in="s1.b1+11"><b>3</b><div class="t">Run in an enterprise Google Cloud project</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Three mechanisms, <span class="k">three jobs</span></h2>
+  <table>
+    <thead><tr data-in="s2"><th>You want the agent to</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr data-in="s2.b1"><td>Call a live system</td><td><b style="color:var(--teal)">An MCP server</b> · a BigQuery table's schema</td></tr>
+      <tr data-in="s2.b1+6"><td>Follow a procedure for one kind of task</td><td><b style="color:var(--violet)">A skill</b> · a cost review checklist</td></tr>
+      <tr data-in="s2.b2"><td>Always know a short fact</td><td><b style="color:var(--blue)">The instructions file</b> · <span class="mono">AGENTS.md</span>, <span class="mono">CLAUDE.md</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Only the tools <span class="k">the task needs</span></h2>
+  <div class="small mono" data-in="s3.b1" style="margin-bottom:10px">.agents/mcp_config.json</div>
+  <div class="card code" data-code="runnable" data-in="s3.b1" style="font-size:26px;line-height:1.5">{
+  "mcpServers": {
+    "bigquery": {
+      "serverUrl": "https://bigquery.googleapis.com/mcp",
+      "authProviderType": "google_credentials",
+<span class="hl" data-in="s3.b1+3">      "enabledTools": ["list_dataset_ids", "get_table_info", "execute_sql_readonly"]</span>
+    }
+  }
+}</div>
+  <div class="card warn" data-in="s3.b2" style="margin-top:22px;font-size:28px">Hiding a tool is a convenience. <b>IAM is what the server enforces.</b></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">A skill loads <span class="k">in steps</span></h2>
+  <div style="display:flex;gap:26px">
+    <div data-code="excerpt" class="card term" data-in="s4" style="flex:1;font-size:26px">bigquery-cost-review/
+├── SKILL.md
+├── pricing-rules.md
+└── scripts/
+    └── dry_run.sh</div>
+    <div style="flex:1.3;display:flex;flex-direction:column;gap:14px">
+      <div class="card warn" data-in="s4.b1" data-out="s4.b2" style="font-size:28px">How much of <span class="mono">dry_run.sh</span> enters the context?</div>
+      <div class="q" data-in="s4.b2+2" style="padding:14px 26px;margin:0;font-size:28px"><b>1</b><div class="t">Every turn: name and description</div></div>
+      <div class="q" data-in="s4.b2+6" style="padding:14px 26px;margin:0;font-size:28px"><b>2</b><div class="t">Task matches: the full SKILL.md</div></div>
+      <div class="q" data-in="s4.b2+9" style="padding:14px 26px;margin:0;font-size:28px"><b>3</b><div class="t">Body points to it: other files</div></div>
+      <div class="card" data-in="s4.b2+1" style="font-size:26px;padding:14px 26px;border-color:var(--teal)">Scripts: usually <b style="color:var(--teal)">only their output</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Where <span class="k">files load from</span></h2>
+  <table>
+    <thead><tr data-in="s5"><th>Scope</th><th>Skills</th></tr></thead>
+    <tbody>
+      <tr data-in="s5+3"><td>One workspace · Antigravity</td><td class="mono">.agents/skills/</td></tr>
+      <tr data-in="s5+6"><td>One project · Claude Code</td><td class="mono">.claude/skills/</td></tr>
+      <tr data-in="s5+10"><td>Every project</td><td>the folder under your home directory</td></tr>
+    </tbody>
+  </table>
+  <div class="card warn" data-in="s5.b1+5" style="margin-top:16px;font-size:28px">A skill isn't a safety control: permission mode decides what waits for a person.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">In your <span class="k">Google Cloud project</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s6.b1" style="font-size:28px;line-height:1.45"><b style="color:var(--teal)">Claude Code via Agent Platform</b>
+      <div class="small" style="margin-top:10px">1 · enable the Agent Platform API</div>
+      <div class="small" data-in="s6.b1+3">2 · request Claude in Model Garden</div>
+      <div class="small" data-in="s6.b1+6">3 · grant <span class="mono">roles/aiplatform.user</span></div>
+      <div class="small" data-in="s6.b1+9">4 · <span class="mono">CLAUDE_CODE_USE_VERTEX=1</span></div></div>
+    <div class="card" data-in="s6.b2" style="font-size:28px;line-height:1.45"><b style="color:var(--blue)">Antigravity, business account</b>
+      <div class="small" style="margin-top:10px">“Continue with Google Cloud”</div>
+      <div class="small">Google Cloud terms · logged to your project</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong: <span class="k">a skill nobody uses</span></h2>
+  <div class="grid2">
+    <div class="card bad" data-in="s7.b1" style="font-size:28px"><b class="err">Wrong folder</b><div class="small" style="margin-top:8px">the agent never sees its description</div></div>
+    <div class="card bad" data-in="s7.b1+5" style="font-size:28px"><b class="err">Vague description</b><div class="small" style="margin-top:8px">no task ever matches it</div></div>
+  </div>
+  <div class="card" data-in="s7.b2" style="margin-top:28px;font-size:30px;border-color:var(--teal)">Right folder for the scope; a description that says <b style="color:var(--teal)">what it does and when to use it</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">MCP gives tools; skills give know-how; instructions hold facts.</div>
+  <div class="card" data-in="s8.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Fewest tools: allowlist or deny rule, and IAM.</div>
+  <div class="card" data-in="s8.b2" style="font-size:36px;line-height:1.45">Skills load in steps; folder and description get them used.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>Follow one cost review through a skill: <b>the context loading simulation</b></div></div>
+  <div class="card cta" data-in="s9.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/customizing-coding-agents">Customising coding agents: rules, hooks, skills, subagents and plugins</span></div>
+</section>

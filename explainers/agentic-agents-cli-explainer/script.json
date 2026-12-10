@@ -1,0 +1,49 @@
+{
+  "topic": "agentic-ai/agents-cli",
+  "header": { "path": "Agentic Architect", "text": "Chapter 3, Lesson 3 · Agents CLI: the agent lifecycle from a coding agent" },
+  "versions": {},
+  "say": { "agents-cli": "agents C-L-I", "uvx": "U-V-X", "README": "read-me" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Agents CLI: the agent lifecycle from a coding agent. In under five minutes, you'll know what Agents CLI adds, run each phase of an agent's lifecycle with it, and decide who should drive each step."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["agents-cli-role", "choose-driver", "cli-skills"], "beats": [
+      "A coding agent without guidance can still write an agent, but it has to guess the project layout, the evaluation format, and the deployment steps.",
+      "By the end, you'll explain what Agents CLI adds to a coding agent, use its skills and commands to run the lifecycle, and choose whether a coding agent, a person, or a pipeline drives each step."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Agents CLI applies the skills idea to one job: building agents on Google Cloud. It's a command-line tool plus seven skills. Its README says it plainly: a tool for coding agents, not a coding agent itself.",
+      "One setup command installs the agents-cli command and the skills into every coding agent it finds, such as Antigravity CLI, Claude Code, Codex, or Cursor. The skills say what to do at each phase and which command to run. The commands do the work.",
+      "It builds with ADK by default, with templates for LangChain and the Claude Agent SDK."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Each phase pairs a skill with, mostly, a command. Spec: agree what the agent should do, written to a spec file before any code. Scaffold: agents-cli create lays out an ADK project for its deploy target.",
+      "Build: the coding agent writes the tools, then tries them with agents-cli run or the local playground. Evaluate: eval run grades the agent's responses to a dataset against your metrics.",
+      "Deploy, then publish to Gemini Enterprise so users can reach it. And observe: generated projects send traces to Cloud Trace by default."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Follow an order-support agent that looks up orders and books carrier pickups. Predict: the evaluation fails. Where does the coding agent go next?",
+      "Back to Build. It fixes the tools and evaluates again. What production shows later feeds the next round of building too, so the lifecycle is a loop, not a line.",
+      "For local work, a Gemini API key is enough: run, playground, and eval work without a Google Cloud project. Deploying needs a project with billing."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "There are three drivers. A coding agent drives through the skills, asking you what a command needs, within its own permission settings. A person typing can ask the CLI to prompt for choices.",
+      "An unattended pipeline must never stop at a prompt, so it passes every choice as a flag: yes to skip prompts, and the project named explicitly on deploy. It gates on exit codes: eval run exits 1 when a metric misses its threshold.",
+      "Choose by what a mistake would cost. Let the coding agent drive the cheap inner loop in a development project. Put repeatable steps in a pipeline. And keep a person approving deploys to production and publishing to users, with a dry run as evidence."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: a nightly script that deploys after a failed evaluation.",
+      "A plain Bash script carries on after a failed command. So eval run exits 1, and the next line deploys anyway.",
+      "Start the script with set dash e, or chain the commands with double ampersands, so the first failure stops the run before the deploy."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Agents CLI is a command-line tool plus seven skills that a coding agent uses. It isn't a coding agent itself.",
+      "Each phase pairs a skill with a command: create, run, eval run, deploy, and publish, with tracing built in.",
+      "Let the coding agent drive cheap local steps, let pipelines gate on exit codes, and keep a person approving what changes shared resources."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["agents-cli-loop"], "quiz": true }, "beats": [
+      "Now try it. Step the order-support agent round the loop in this lesson's simulation, and predict where a failed evaluation sends the coding agent.",
+      "Then check yourself with the lesson's quiz. Next: running coding agents safely in sandboxes."
+    ]}
+  ]
+}

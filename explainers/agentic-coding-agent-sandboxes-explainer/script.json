@@ -1,0 +1,49 @@
+{
+  "topic": "agentic-ai/coding-agent-sandboxes",
+  "header": { "path": "Agentic Architect", "text": "Chapter 3, Lesson 4 · Running coding agents safely in sandboxes" },
+  "versions": {},
+  "say": { "gVisor": "G-visor", "microVM": "micro V-M", "rm -rf": "R-M dash R-F", "rm -fr": "R-M dash F-R", "IPs": "I-Ps" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Running coding agents safely in sandboxes. In under five minutes, you'll choose where a coding agent's code should run, set what it may do without asking, and ship its patches through review."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["choose-sandbox", "permission-presets", "safe-refactor"], "beats": [
+      "A coding agent writes code and runs commands, and both can be wrong. The model can misread the task, or follow an instruction hidden in a file it read. On a laptop, whatever runs can reach SSH keys, cloud credentials, and every file in the home folder.",
+      "By the end, you'll choose an isolation option for a scenario, set permission presets that make risky commands wait for approval, and run a refactor or security patch through tests and human review before merge."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Three rules. Treat agent-generated code as untrusted until it's reviewed and tested. Isolate where it runs, and keep production credentials out of reach. And keep a person reviewing every patch that ships.",
+      "Hooks and tool lists limit what an agent tries. Isolation limits the damage when something gets through."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Antigravity runs the agent's shell commands in a terminal sandbox, using the operating system's own process isolation. Writes stay in the workspace and temp folders, SSH keys and dot env files are blocked, and there's no network by default.",
+      "A permission preset sets how much it may do without asking. Request Review always asks. Default allows commands in the sandbox and asks outside it. Auto decides outside it without asking. And Turbo turns the sandbox off, with no limits: never use it on a machine with production credentials.",
+      "Rules add allow, ask, and deny, like asking before every git push and denying rm -rf. Deny beats ask, and ask beats allow. But rules match by literal prefix, so rm -fr isn't caught: deny rules narrow risk, but they aren't a complete blocklist."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "For a whole team, Cloud Workstations moves the environment, and the agent with it, off the laptop. Each workstation is its own VM in your VPC.",
+      "Keep it off the internet with two settings that work together: a private gateway on the cluster, and no public IPs on the VMs. Add a VPC Service Controls perimeter, and keep each workstation single-user.",
+      "The agent acts with the workstation's service account. Attach a dedicated one with only the roles development needs. When the agent keeps hitting permission errors, add the one role a failing task needs, never Owner or Editor."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "When an agent product runs generated code for many users, GKE Agent Sandbox gives each run its own isolated Pod, with its own kernel boundary: gVisor or a microVM. A warm pool hands out sandboxes in under a second.",
+      "Pods from a template get a default-deny network policy that blocks the metadata server, so generated code can't borrow the node's identity. But public internet egress is allowed by default, so restrict it if the code shouldn't call out.",
+      "Predict: what's the lowest rung on this ladder that keeps company credentials off developers' laptops?",
+      "Cloud Workstations. The terminal sandbox still runs on the laptop, next to whatever credentials are on it."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: letting the agent approve its own patch.",
+      "Say a scanner flags a vulnerable dependency. An agent that pushes straight to main, or marks its own tests as passing, turns one bad suggestion into shipped code.",
+      "Use review gates instead. The agent writes a failing reproduction test, fixes it on its own branch, and tests in the sandbox. CI runs the full tests and scans, and a person reviews the diff and merges. Protect main on the server, so no agent credential can skip the gates."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Agent-generated code is untrusted until reviewed: isolate it, and keep production credentials out of reach.",
+      "A laptop gets the terminal sandbox with Default or Request Review, a team gets private Cloud Workstations, and a product gets GKE Agent Sandbox with egress restricted.",
+      "The agent proposes, tests and scans check, and a person decides."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["sandbox-ladder-explorer"], "quiz": true }, "beats": [
+      "Now try it. Climb the isolation ladder in this lesson's simulation, and see what each rung blocks and what it leaves open.",
+      "Then check yourself with the lesson's quiz. Next chapter: Custom agents."
+    ]}
+  ]
+}

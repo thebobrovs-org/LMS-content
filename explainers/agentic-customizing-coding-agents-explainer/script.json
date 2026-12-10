@@ -1,0 +1,50 @@
+{
+  "topic": "agentic-ai/customizing-coding-agents",
+  "header": { "path": "Agentic Architect", "text": "Chapter 3, Lesson 2 · Customising coding agents" },
+  "versions": {},
+  "say": { "ESLint": "E-S lint", "CLAUDE.md": "Claude dot M-D", "SKILL.md": "skill dot M-D" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Customising coding agents: rules, hooks, skills, subagents, and plugins. In under five minutes, you'll pick the right mechanism for a requirement by what it actually guarantees."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["pick-mechanism", "enforce-vs-guide", "share-customizations"], "beats": [
+      "Teams want house conventions followed, checks that always run, focused helpers, and a way to give all of it to every developer. Coding agents offer five mechanisms, and the difference that matters is what each one guarantees.",
+      "By the end, you'll choose a rule, hook, skill, subagent, or plugin for a requirement, explain why a hook enforces and a rule only guides, and share customisations as a plugin or through Skill Registry."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A rule is guidance in a Markdown file. CLAUDE.md is always loaded in Claude Code, and in Antigravity each rule file takes a trigger: always on, a file glob, model decision, or manual.",
+      "Scope rules so they appear only where they apply. A convention for migration files belongs in a rule scoped to migrations, not in the always-on file.",
+      "But a rule can't enforce. The model reads it and decides. A skill is the same once loaded: it loads when a task matches its description, then guides like a rule."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "A hook is a command the agent harness runs on a lifecycle event. The model doesn't decide whether it runs.",
+      "The core events: SessionStart, PreToolUse before a tool call, which can block it, PostToolUse after one, which can only react, and Stop when the turn ends.",
+      "Take one requirement: every TypeScript file the agent edits must pass the linter. A PostToolUse hook on Edit and Write runs ESLint on the file, and exits with code 2 if it fails, so the error goes back to the model, which fixes it.",
+      "To stop an action rather than react to it, use PreToolUse. A hook that sees a read of a dot env file returns deny, and the read never happens."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "A subagent is a delegated agent with its own instructions. It starts without the parent's conversation, works in its own context, and returns only a result. A review that reads hundreds of files leaves the main session with a list of findings.",
+      "Its tool list is where its guarantee comes from. A security reviewer with only read and search tools can't edit a file, even if a file it reads tells it to.",
+      "Running several in parallel? Give each its own Git worktree, Antigravity's branch mode, so they don't overwrite each other's files."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Predict. The rule says to lint every edit, and the model ignores it. Does the linter still run?",
+      "With a hook, yes, every time its matcher covers the edit. With a rule or a skill, only if the model chooses to. That's the whole difference.",
+      "To share all of this, a plugin packages skills, MCP servers, subagents, and hooks into one versioned unit that a team installs together. It adds no guarantee of its own. And Skill Registry, in Preview on Agent Platform, stores skills for the agents you build and deploy to load."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: trusting a hook as the last line of defence.",
+      "A hook that matches git push dash dash force misses dash f, a plus refspec, or an alias. And a hook that crashes or times out lets the call through by default.",
+      "So write policy hooks to deny explicitly, pair them with a permission deny rule or a protected branch, and keep the same checks in CI as the final gate before merge."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Rules and skills guide: the model reads them and decides.",
+      "Hooks run every time. PreToolUse can block, PostToolUse can only react, and CI stays the final gate.",
+      "Subagents get their own context, and their tool list enforces their limits. Plugins share the set."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["customization-guarantees-flow"], "quiz": true }, "beats": [
+      "Now try it. Step one edit request through the agent in this lesson's simulation, and watch where each of the five mechanisms sits.",
+      "Then check yourself with the lesson's quiz. Next: Agents CLI, the agent lifecycle from a coding agent."
+    ]}
+  ]
+}

@@ -1,0 +1,196 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.756
+Running coding agents safely in sandboxes.
+
+00:00:02.756 --> 00:00:07.020
+In under five minutes, you'll choose where a coding agent's code should run,
+
+00:00:07.020 --> 00:00:11.003
+set what it may do without asking, and ship its patches through review.
+
+00:00:11.503 --> 00:00:15.762
+A coding agent writes code and runs commands, and both can be wrong.
+
+00:00:15.762 --> 00:00:20.898
+The model can misread the task, or follow an instruction hidden in a file it read.
+
+00:00:20.898 --> 00:00:24.969
+On a laptop, whatever runs can reach SSH keys, cloud credentials,
+
+00:00:24.969 --> 00:00:27.098
+and every file in the home folder.
+
+00:00:27.397 --> 00:00:30.976
+By the end, you'll choose an isolation option for a scenario,
+
+00:00:30.976 --> 00:00:34.848
+set permission presets that make risky commands wait for approval,
+
+00:00:34.848 --> 00:00:39.600
+and run a refactor or security patch through tests and human review before merge.
+
+00:00:40.100 --> 00:00:45.229
+Three rules. Treat agent-generated code as untrusted until it's reviewed and tested.
+
+00:00:45.229 --> 00:00:49.381
+Isolate where it runs, and keep production credentials out of reach.
+
+00:00:49.381 --> 00:00:52.495
+And keep a person reviewing every patch that ships.
+
+00:00:52.795 --> 00:00:55.579
+Hooks and tool lists limit what an agent tries.
+
+00:00:55.579 --> 00:00:58.896
+Isolation limits the damage when something gets through.
+
+00:00:59.396 --> 00:01:03.650
+Antigravity runs the agent's shell commands in a terminal sandbox,
+
+00:01:03.650 --> 00:01:06.937
+using the operating system's own process isolation.
+
+00:01:06.937 --> 00:01:12.480
+Writes stay in the workspace and temp folders, SSH keys and dot env files are blocked,
+
+00:01:12.480 --> 00:01:14.671
+and there's no network by default.
+
+00:01:14.971 --> 00:01:20.339
+A permission preset sets how much it may do without asking. Request Review always asks.
+
+00:01:20.339 --> 00:01:23.980
+Default allows commands in the sandbox and asks outside it.
+
+00:01:23.980 --> 00:01:29.410
+Auto decides outside it without asking. And Turbo turns the sandbox off, with no limits:
+
+00:01:29.410 --> 00:01:32.742
+never use it on a machine with production credentials.
+
+00:01:33.041 --> 00:01:39.040
+Rules add allow, ask, and deny, like asking before every git push and denying rm -rf.
+
+00:01:39.040 --> 00:01:41.581
+Deny beats ask, and ask beats allow.
+
+00:01:41.581 --> 00:01:47.369
+But rules match by literal prefix, so rm -fr isn't caught: deny rules narrow risk,
+
+00:01:47.369 --> 00:01:49.980
+but they aren't a complete blocklist.
+
+00:01:50.480 --> 00:01:55.976
+For a whole team, Cloud Workstations moves the environment, and the agent with it,
+
+00:01:55.976 --> 00:01:59.931
+off the laptop. Each workstation is its own VM in your VPC.
+
+00:02:00.231 --> 00:02:04.252
+Keep it off the internet with two settings that work together:
+
+00:02:04.252 --> 00:02:08.337
+a private gateway on the cluster, and no public IPs on the VMs.
+
+00:02:08.337 --> 00:02:13.266
+Add a VPC Service Controls perimeter, and keep each workstation single-user.
+
+00:02:13.565 --> 00:02:16.830
+The agent acts with the workstation's service account.
+
+00:02:16.830 --> 00:02:20.518
+Attach a dedicated one with only the roles development needs.
+
+00:02:20.518 --> 00:02:25.718
+When the agent keeps hitting permission errors, add the one role a failing task needs,
+
+00:02:25.718 --> 00:02:27.048
+never Owner or Editor.
+
+00:02:27.548 --> 00:02:31.638
+When an agent product runs generated code for many users,
+
+00:02:31.638 --> 00:02:37.665
+GKE Agent Sandbox gives each run its own isolated Pod, with its own kernel boundary:
+
+00:02:37.665 --> 00:02:42.759
+gVisor or a microVM. A warm pool hands out sandboxes in under a second.
+
+00:02:43.059 --> 00:02:48.300
+Pods from a template get a default-deny network policy that blocks the metadata server,
+
+00:02:48.300 --> 00:02:51.373
+so generated code can't borrow the node's identity.
+
+00:02:51.373 --> 00:02:54.325
+But public internet egress is allowed by default,
+
+00:02:54.325 --> 00:02:57.096
+so restrict it if the code shouldn't call out.
+
+00:02:57.396 --> 00:03:01.724
+Predict: what's the lowest rung on this ladder that keeps company credentials off
+
+00:03:01.724 --> 00:03:02.793
+developers' laptops?
+
+00:03:03.093 --> 00:03:04.236
+Cloud Workstations.
+
+00:03:04.236 --> 00:03:09.408
+The terminal sandbox still runs on the laptop, next to whatever credentials are on it.
+
+00:03:09.908 --> 00:03:12.873
+What goes wrong: letting the agent approve its own patch.
+
+00:03:13.173 --> 00:03:15.983
+Say a scanner flags a vulnerable dependency.
+
+00:03:15.983 --> 00:03:20.646
+An agent that pushes straight to main, or marks its own tests as passing,
+
+00:03:20.646 --> 00:03:23.392
+turns one bad suggestion into shipped code.
+
+00:03:23.692 --> 00:03:25.294
+Use review gates instead.
+
+00:03:25.294 --> 00:03:29.972
+The agent writes a failing reproduction test, fixes it on its own branch,
+
+00:03:29.972 --> 00:03:31.574
+and tests in the sandbox.
+
+00:03:31.574 --> 00:03:36.380
+CI runs the full tests and scans, and a person reviews the diff and merges.
+
+00:03:36.380 --> 00:03:40.865
+Protect main on the server, so no agent credential can skip the gates.
+
+00:03:41.365 --> 00:03:45.909
+To recap. Agent-generated code is untrusted until reviewed: isolate it,
+
+00:03:45.909 --> 00:03:48.789
+and keep production credentials out of reach.
+
+00:03:49.089 --> 00:03:53.433
+A laptop gets the terminal sandbox with Default or Request Review,
+
+00:03:53.433 --> 00:03:55.999
+a team gets private Cloud Workstations,
+
+00:03:55.999 --> 00:03:59.948
+and a product gets GKE Agent Sandbox with egress restricted.
+
+00:04:00.248 --> 00:04:04.109
+The agent proposes, tests and scans check, and a person decides.
+
+00:04:04.609 --> 00:04:08.496
+Now try it. Climb the isolation ladder in this lesson's simulation,
+
+00:04:08.496 --> 00:04:11.628
+and see what each rung blocks and what it leaves open.
+
+00:04:11.928 --> 00:04:15.981
+Then check yourself with the lesson's quiz. Next chapter: Custom agents.
