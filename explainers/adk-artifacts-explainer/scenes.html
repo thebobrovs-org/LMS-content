@@ -1,0 +1,83 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 4 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Artifacts:<br><span>files in and out</span></h1>
+  <div class="sub" data-in="s0+0.8">A filename in state, the bytes elsewhere · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">save_artifact</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">load_artifact</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">artifact_delta</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">artifact_service</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="card" data-in="s1.b0" style="font-size:28px;border-color:var(--teal);margin-bottom:30px"><b style="color:var(--teal)">Artifact</b> · a named, versioned file, saved and loaded by tools</div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Save, version and load an artifact from a tool</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Choose an artifact or state for a piece of data</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Files don't belong <span class="k">in state</span></h2>
+  <div class="grid3">
+    <div class="card" data-in="s2+3" style="font-size:26px"><b style="color:var(--blue)">State</b><div class="small">small values, loaded with the session</div></div>
+    <div class="card" data-in="s2+6" style="font-size:26px"><b style="color:var(--red)">History</b><div class="small">sent on every model call</div></div>
+    <div class="card" data-in="s2+9" style="font-size:26px"><b style="color:var(--teal)">Artifact</b><div class="small">the bytes, loaded by a tool</div></div>
+  </div>
+  <div class="card" data-in="s2.b1" style="margin-top:26px;font-size:34px;border-color:var(--teal);text-align:center">A <b style="color:var(--blue)">filename in state</b>, the <b style="color:var(--teal)">bytes in an artifact</b>.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Uploads become <span class="k">artifacts</span></h2>
+  <div class="card code" data-code="runnable" data-in="s3" style="font-size:24px;line-height:1.5">app = App(name=<span class="c-s">"helpdesk"</span>, root_agent=files_agent, plugins=[<span class="hl">SaveFilesAsArtifactsPlugin()</span>])
+files_runner = Runner(app=app, session_service=session_service, <span class="hl">artifact_service=artifact_service</span>)</div>
+  <div class="card mono" data-in="s3.b1+5" style="margin-top:20px;font-size:24px;border-color:var(--violet)">artifact_delta={'vpn.log': 0}</div>
+  <div class="card mono" data-in="s3.b2" style="margin-top:20px;font-size:24px;border-color:var(--teal)">the user's message as stored: ['My VPN keeps dropping, here is the log.', '[Uploaded Artifact: "vpn.log"]']</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Load in a tool, <span class="k">save a version</span></h2>
+  <div class="card code" data-code="runnable" data-in="s4" style="font-size:24px;line-height:1.5">part = <span class="hl">await tool_context.load_artifact(filename)</span></div>
+  <div class="card mono" data-in="s4+5" style="margin-top:16px;font-size:24px">RESULT {'status': 'success', 'lines': 40002, 'error_count': 2, 'first_error': '2026-12-05 10:00:01 …'}</div>
+  <div class="card code" data-code="runnable" data-in="s4.b1" style="margin-top:20px;font-size:24px;line-height:1.5">version = <span class="hl">await tool_context.save_artifact(</span>
+    filename, types.Part.from_bytes(data=report.encode(), mime_type=<span class="c-s">"text/markdown"</span>))</div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card mono" data-in="s4.b1+8" style="font-size:24px">version=0: Status open</div>
+    <div class="card mono" data-in="s4.b1+10" style="font-size:24px;border-color:var(--teal)">version=None: Status closed</div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Scope and <span class="k">storage</span></h2>
+  <div class="card mono" data-in="s5+2" style="font-size:24px;border-color:var(--blue)">a later session of u_7 sees: ['user:laptop_specs.txt']</div>
+  <table style="margin-top:20px">
+    <thead><tr data-in="s5.b1"><th>Where it runs</th><th>Service</th></tr></thead>
+    <tbody>
+      <tr data-in="s5.b1+1"><td>Notebook, tests</td><td class="mono">InMemoryArtifactService <span style="color:var(--red)">· lost on restart</span></td></tr>
+      <tr data-in="s5.b1+5"><td>One machine</td><td class="mono">FileArtifactService</td></tr>
+      <tr data-in="s5.b1+7"><td>Google Cloud</td><td class="mono">GcsArtifactService</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">No artifact service on the Runner</div><div class="d">the plugin leaves the file in the message</div></div>
+  <div class="card bad mono" data-in="s6+4" style="font-size:24px;margin-bottom:18px"><span class="err">ValueError: Artifact service is not initialized.</span></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">A tool returns the whole file</div><div class="d">return a summary instead</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">A <b style="color:var(--blue)">filename in state</b>, the <b style="color:var(--teal)">bytes in an artifact</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px">Uploads become artifacts; tools return summaries; every save is a version.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px">An artifact service that lasts as long as your files must.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Follow an uploaded file: <b>the simulation</b>, in this lesson</div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 3</b> of the chapter 4 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/context-compaction-and-caching">Context compaction and caching</span></div>
+</section>

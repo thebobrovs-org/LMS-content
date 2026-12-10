@@ -1,0 +1,46 @@
+{
+  "topic": "adk/context-compaction-and-caching",
+  "header": { "path": "ADK development", "text": "Chapter 4, Lesson 4 · Context compaction and caching" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "555": "five hundred fifty-five", "2,946": "two thousand nine hundred forty-six", "120": "a hundred twenty", "126": "a hundred twenty-six", "1,500": "fifteen hundred" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Context compaction and caching. In about four minutes, you'll measure what a long helpdesk conversation sends to the model, then cut it with compaction, and discount it with caching, knowing what each one costs."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["measure-context", "configure-compaction", "configure-caching"], "beats": [
+      "Two levers for two problems. Compaction sends fewer tokens, and loses some detail. Caching makes the same tokens cheaper, and loses nothing, but only pays on a large, stable prefix.",
+      "By the end, you'll measure the tokens each turn sends, configure compaction and say what's lost, and configure caching and say when it pays off."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Measure first. Every model event carries usage_metadata, with the prompt token count that was sent.",
+      "Thirty ticket questions in one session: the prompt grows from 555 to 2,946 tokens. On turn one, the instruction and the tools are almost everything. By turn thirty, history is about eighty percent, and growing every turn. So history is the part to cut."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Compaction is configured on the App, with EventsCompactionConfig. A sliding window summarises every few invocations. A token threshold waits until the prompt passes a size, then keeps the newest events raw.",
+      "Before the numbers: with compaction on, how many events does the thirty-turn session hold? More, not fewer. 120 became 126. Compaction appends summary events, and only the requests built after them read the summary instead.",
+      "State is untouched. What's lost is whatever the summary leaves out, so keep facts that must survive exactly, like ticket ids, in state."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Caching is configured on the App too, with ContextCacheConfig. ADK fingerprints the instruction, the tools, and the earlier contents. When a later request has the same prefix, and it's past the model's minimum, ADK caches it.",
+      "So nothing per-user may sit in that prefix. Put the fixed rules in static_instruction: they become the system instruction, and the templated instruction moves after the cacheable part.",
+      "For this helpdesk, the prefix is a few hundred tokens, far below the minimum of thousands, so nothing is cached. Caching pays once the fixed part is a long runbook or many tools."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "So decide with the numbers. History that dominates and grows: compaction. A large fixed prefix on many calls: caching. Both: use both.",
+      "And when tool declarations dominate, neither helps: give the agent fewer tools, or move procedures into skills."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: something per-turn at the top of the prompt. A timestamp or a user name in the system instruction changes the fingerprint on every call, so nothing is ever reused.",
+      "And a fact that lived only in history is gone after compaction: the model sees the summary, not the old events."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Read usage_metadata before and after: find what dominates.",
+      "Compaction bounds history with a lossy summary, so keep exact facts in state.",
+      "Caching discounts a large, stable prefix, so keep the fixed rules in static_instruction."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["compaction-trigger-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through when compaction runs, and what it keeps, in this lesson's simulation, then run Part 4 of the chapter four notebook.",
+      "Then check yourself with the lesson's quiz. Next chapter: deterministic control."
+    ]}
+  ]
+}

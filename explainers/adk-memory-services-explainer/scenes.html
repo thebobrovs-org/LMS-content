@@ -1,0 +1,94 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 4 · Lesson 2</div>
+  <h1 data-in="s0+0.3">Long-term memory<br><span>with memory services</span></h1>
+  <div class="sub" data-in="s0+0.8">What users said, months later · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">memory_service</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">load_memory</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">preload_memory</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">Memory Bank</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:30px">
+    <div class="card" data-in="s1.b0" style="font-size:28px;border-color:var(--blue)"><b style="color:var(--blue)">State</b> · fields you decided on</div>
+    <div class="card" data-in="s1.b0+4" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Memory</b> · conversations, searched</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Save a session, recall it in a new one</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Choose preload or on-demand recall</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Decide what may go into memory</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Save a <span class="k">finished conversation</span></h2>
+  <div class="card code" data-code="runnable" data-in="s2" style="font-size:24px;line-height:1.5">runner = Runner(app_name=<span class="c-s">"helpdesk"</span>, agent=helpdesk.agent.root_agent,
+                session_service=session_service, <span class="hl">memory_service=memory_service</span>)
+<span class="ln" data-in="s2.b1+5">await <span class="hl">memory_service.add_session_to_memory(monday)</span></span></div>
+  <div class="card mono" data-in="s2.b2+2" style="margin-top:20px;font-size:24px;border-color:var(--teal)">user | My laptop is a 2023 ThinkPad X1 Carbon, and I prefer chat over phone calls.</div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card mono" data-in="s2.b2+6" style="font-size:24px">u_6 finds: 0</div>
+    <div class="card mono" data-in="s2.b2+10" style="font-size:24px">'notebook' finds: 0</div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Recall on demand: <span class="k">load_memory</span></h2>
+  <div class="card mono" data-in="s3+4" style="font-size:24px">CALL   load_memory {'query': 'laptop'}</div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s3.b1" style="font-size:26px;border-color:var(--teal)">Which laptop do I have?<div class="mono small" style="margin-top:8px">model calls: 2, memory searches: 1</div></div>
+    <div class="card" data-in="s3.b1+4" style="font-size:26px;border-color:var(--blue)">What's the status of T-1042?<div class="mono small" style="margin-top:8px">model calls: 2, memory searches: 0</div></div>
+  </div>
+  <div class="card warn" data-in="s3.b1+8" style="margin-top:22px">Recall is only as good as the model's query.</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Recall every call: <span class="k">preload_memory</span></h2>
+  <table>
+    <thead><tr data-in="s4"><th></th><th>preload_memory</th><th>load_memory</th></tr></thead>
+    <tbody>
+      <tr data-in="s4+3"><td>Searches</td><td>before every model call</td><td>when the model calls it</td></tr>
+      <tr data-in="s4.b1"><td>Laptop question</td><td style="color:var(--teal)">1 model call</td><td>2 model calls</td></tr>
+      <tr data-in="s4.b2"><td>Ticket question</td><td style="color:var(--gold)">2 searches</td><td style="color:var(--teal)">0 searches</td></tr>
+      <tr data-in="s4.b2+7"><td>Fits</td><td>facts most turns need</td><td>facts a few turns need</td></tr>
+    </tbody>
+  </table>
+  <div class="card" data-in="s4.b1+5" style="margin-top:20px;font-size:28px;border-color:var(--gold)">Ticket question, two model calls: <b style="color:var(--gold)">how many searches?</b></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">In production: <span class="k">Memory Bank</span></h2>
+  <div class="card code" data-code="runnable" data-in="s5" style="font-size:26px;line-height:1.5">memory_service = <span class="hl">VertexAiMemoryBankService</span>(
+    project=<span class="c-s">"PROJECT_ID"</span>, location=<span class="c-s">"us-central1"</span>, agent_engine_id=<span class="c-s">"AGENT_RUNTIME_ID"</span>)</div>
+  <div class="grid3" style="margin-top:24px">
+    <div class="card" data-in="s5.b1" style="font-size:26px"><b style="color:var(--teal)">Extracts</b><div class="small">facts, not raw messages</div></div>
+    <div class="card" data-in="s5.b1+3" style="font-size:26px"><b style="color:var(--blue)">Consolidates</b><div class="small">per user</div></div>
+    <div class="card" data-in="s5.b1+5" style="font-size:26px"><b style="color:var(--violet)">Searches</b><div class="small">by meaning</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">a secret in memory</span></h2>
+  <div class="card bad mono" data-in="s6+4" style="font-size:24px"><span class="err">found: The reset portal gave me code 482913, is that right?</span></div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card" data-in="s6.b1" style="font-size:26px;border-color:var(--teal)">Choose what you send</div>
+    <div class="card" data-in="s6.b1+3" style="font-size:26px;border-color:var(--teal)">Narrow extraction</div>
+    <div class="card" data-in="s6.b1+5" style="font-size:26px;border-color:var(--teal)">Plan retention and deletion</div>
+  </div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">Memory stores <b style="color:var(--teal)">conversations, per user</b>; your app decides what and when.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px"><span class="mono">load_memory</span>: the model searches · <span class="mono">preload_memory</span>: every call.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px">Memory is personal data: <b style="color:var(--gold)">filter before saving</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Two ways to recall memory: <b>the simulation</b>, in this lesson</div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 2</b> of the chapter 4 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/artifacts">Artifacts: files in and out of an agent</span></div>
+</section>
