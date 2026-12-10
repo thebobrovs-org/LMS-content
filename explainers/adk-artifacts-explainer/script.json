@@ -1,0 +1,45 @@
+{
+  "topic": "adk/artifacts",
+  "header": { "path": "ADK development", "text": "Chapter 4, Lesson 3 · Artifacts: files in and out of an agent" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "1.8 MB": "one point eight megabytes", "2 MB": "two megabytes", "inline_data": "inline data" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Artifacts: files in and out of an agent. In about three minutes, you'll let the helpdesk take a user's log file and hand back a report, without sending either through the model on every call."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["save-load-artifact", "choose-artifact-or-state"], "beats": [
+      "An artifact is a named, versioned file that a tool saves or loads through an artifact service.",
+      "By the end, you'll save, version and load an artifact from a tool, and choose between an artifact and state for a piece of data."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A user attaches a VPN log. State is for small values, and history is sent to the model on every call, so a 2 MB log there is paid for, in tokens and latency, on every call of the session.",
+      "So the rule of thumb: a filename in state, the bytes in an artifact."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Give the Runner an artifact service, and register SaveFilesAsArtifactsPlugin on the App.",
+      "The user sends the 1.8 MB log. Before you look: what does the session keep of it? The plugin saves the upload as an artifact before the agent runs, and the event records an artifact delta: vpn.log, version zero.",
+      "The stored message keeps one placeholder line, uploaded artifact vpn.log. The bytes never reach the history."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "scan_log loads the artifact in a tool, decodes it, and returns four small fields. The model reads a few dozen tokens, while the file stays in the artifact service.",
+      "Saving works the same way. write_incident_report saves a Markdown file, and each save adds a version. Load without a version and you get the latest; ask for version zero and you get the report from before the ticket closed."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "A user: prefix on a filename means the same as in state: the file follows the user into later sessions.",
+      "And InMemoryArtifactService loses every file on restart. Swap the service and the tools don't change: files on disk for one machine, a Cloud Storage bucket on Google Cloud."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: no artifact service on the Runner. A tool that loads or saves raises a ValueError, and the plugin only logs a warning, leaving the file in the message on every call.",
+      "And a tool that returns a whole file puts it into the history anyway. Return a summary; keep the file in the artifact."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. A filename in state, the bytes in an artifact.",
+      "The plugin turns uploads into artifacts; tools load them and return summaries, and every save is a new version.",
+      "And pick an artifact service that lasts as long as your files must."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["artifact-upload-flow"], "quiz": true }, "beats": [
+      "Now try it. Follow an uploaded file in this lesson's simulation, then run Part 3 of the chapter four notebook.",
+      "Then check yourself with the lesson's quiz. Next: context compaction and caching."
+    ]}
+  ]
+}

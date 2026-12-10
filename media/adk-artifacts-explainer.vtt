@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:04.164
+Artifacts: files in and out of an agent. In about three minutes,
+
+00:00:04.164 --> 00:00:08.280
+you'll let the helpdesk take a user's log file and hand back a report,
+
+00:00:08.280 --> 00:00:11.515
+without sending either through the model on every call.
+
+00:00:12.015 --> 00:00:13.376
+An artifact is a named,
+
+00:00:13.376 --> 00:00:17.519
+versioned file that a tool saves or loads through an artifact service.
+
+00:00:17.819 --> 00:00:21.555
+By the end, you'll save, version and load an artifact from a tool,
+
+00:00:21.555 --> 00:00:25.008
+and choose between an artifact and state for a piece of data.
+
+00:00:25.508 --> 00:00:27.346
+A user attaches a VPN log.
+
+00:00:27.346 --> 00:00:32.577
+State is for small values, and history is sent to the model on every call,
+
+00:00:32.577 --> 00:00:38.585
+so a 2 MB log there is paid for, in tokens and latency, on every call of the session.
+
+00:00:38.885 --> 00:00:42.917
+So the rule of thumb: a filename in state, the bytes in an artifact.
+
+00:00:43.417 --> 00:00:48.772
+Give the Runner an artifact service, and register SaveFilesAsArtifactsPlugin on the App.
+
+00:00:49.072 --> 00:00:54.810
+The user sends the 1.8 MB log. Before you look: what does the session keep of it?
+
+00:00:54.810 --> 00:00:59.414
+The plugin saves the upload as an artifact before the agent runs,
+
+00:00:59.414 --> 00:01:03.877
+and the event records an artifact delta: vpn.log, version zero.
+
+00:01:04.177 --> 00:01:09.067
+The stored message keeps one placeholder line, uploaded artifact vpn.log.
+
+00:01:09.067 --> 00:01:11.345
+The bytes never reach the history.
+
+00:01:11.845 --> 00:01:16.891
+scan_log loads the artifact in a tool, decodes it, and returns four small fields.
+
+00:01:16.891 --> 00:01:21.936
+The model reads a few dozen tokens, while the file stays in the artifact service.
+
+00:01:22.236 --> 00:01:23.812
+Saving works the same way.
+
+00:01:23.812 --> 00:01:28.296
+write_incident_report saves a Markdown file, and each save adds a version.
+
+00:01:28.296 --> 00:01:31.084
+Load without a version and you get the latest;
+
+00:01:31.084 --> 00:01:35.569
+ask for version zero and you get the report from before the ticket closed.
+
+00:01:36.069 --> 00:01:39.559
+A user: prefix on a filename means the same as in state:
+
+00:01:39.559 --> 00:01:42.426
+the file follows the user into later sessions.
+
+00:01:42.727 --> 00:01:46.501
+And InMemoryArtifactService loses every file on restart.
+
+00:01:46.501 --> 00:01:51.555
+Swap the service and the tools don't change: files on disk for one machine,
+
+00:01:51.555 --> 00:01:54.183
+a Cloud Storage bucket on Google Cloud.
+
+00:01:54.683 --> 00:01:57.856
+What goes wrong: no artifact service on the Runner.
+
+00:01:57.856 --> 00:02:03.021
+A tool that loads or saves raises a ValueError, and the plugin only logs a warning,
+
+00:02:03.021 --> 00:02:05.883
+leaving the file in the message on every call.
+
+00:02:06.183 --> 00:02:10.272
+And a tool that returns a whole file puts it into the history anyway.
+
+00:02:10.272 --> 00:02:13.116
+Return a summary; keep the file in the artifact.
+
+00:02:13.616 --> 00:02:16.987
+To recap. A filename in state, the bytes in an artifact.
+
+00:02:17.287 --> 00:02:22.097
+The plugin turns uploads into artifacts; tools load them and return summaries,
+
+00:02:22.097 --> 00:02:24.071
+and every save is a new version.
+
+00:02:24.371 --> 00:02:27.955
+And pick an artifact service that lasts as long as your files must.
+
+00:02:28.455 --> 00:02:32.363
+Now try it. Follow an uploaded file in this lesson's simulation,
+
+00:02:32.363 --> 00:02:35.111
+then run Part 3 of the chapter four notebook.
+
+00:02:35.411 --> 00:02:40.062
+Then check yourself with the lesson's quiz. Next: context compaction and caching.

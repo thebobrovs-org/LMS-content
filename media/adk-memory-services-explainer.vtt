@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.536
+Long-term memory with memory services.
+
+00:00:02.536 --> 00:00:07.315
+In about three minutes, you'll let the helpdesk remember what a user said months ago,
+
+00:00:07.315 --> 00:00:09.957
+choose how it recalls it, and keep secrets out.
+
+00:00:10.457 --> 00:00:13.409
+State remembers fields you decided on in advance.
+
+00:00:13.409 --> 00:00:17.868
+Memory remembers conversations: things users said that you never modelled,
+
+00:00:17.868 --> 00:00:19.374
+which the agent searches.
+
+00:00:19.675 --> 00:00:23.880
+By the end, you'll save a session to memory and recall it in a new one,
+
+00:00:23.880 --> 00:00:28.678
+choose preload or on-demand recall, and decide what may go into long-term memory.
+
+00:00:29.177 --> 00:00:32.515
+A memory service sits on the Runner, next to the session service.
+
+00:00:32.515 --> 00:00:35.236
+It holds nothing until your app puts something in it.
+
+00:00:35.536 --> 00:00:37.965
+On Monday the user mentions their laptop.
+
+00:00:37.965 --> 00:00:43.119
+When the conversation ends, the app calls add_session_to_memory with the whole session.
+
+00:00:43.119 --> 00:00:45.904
+Call it once, at the end, not after every turn.
+
+00:00:46.204 --> 00:00:49.512
+Search for laptop, and the user's own words come back.
+
+00:00:49.512 --> 00:00:53.250
+Another user finds nothing: memory is scoped by app and user.
+
+00:00:53.250 --> 00:00:58.151
+And the in-memory service matches words, not meaning, so notebook finds nothing.
+
+00:00:58.651 --> 00:01:02.689
+On Thursday, in a new session, the user asks which laptop they have.
+
+00:01:02.689 --> 00:01:07.974
+load_memory is an ordinary tool: the model decides when to call it, and writes the query.
+
+00:01:08.273 --> 00:01:12.064
+The memory question costs a tool call and a second model call.
+
+00:01:12.064 --> 00:01:14.693
+The ticket question costs no search at all.
+
+00:01:14.693 --> 00:01:18.300
+And recall is only as good as the queries the model writes.
+
+00:01:18.800 --> 00:01:21.404
+preload_memory is never called by the model.
+
+00:01:21.404 --> 00:01:24.956
+Before each model call, it searches with the user's message,
+
+00:01:24.956 --> 00:01:27.205
+and adds what it finds to the request.
+
+00:01:27.505 --> 00:01:31.120
+The laptop question now takes one model call instead of two.
+
+00:01:31.120 --> 00:01:36.060
+Before the next one: the ticket question takes two model calls. How many searches?
+
+00:01:36.360 --> 00:01:40.379
+Two, one before each call, plus the tokens of whatever they find.
+
+00:01:40.379 --> 00:01:45.512
+So preload fits facts most turns need, and load_memory fits facts a few turns need.
+
+00:01:46.012 --> 00:01:49.200
+For production, swap in Memory Bank on Google Cloud.
+
+00:01:49.200 --> 00:01:51.836
+The agent and your save call stay the same.
+
+00:01:52.136 --> 00:01:57.343
+What changes is what's stored: instead of raw messages, it extracts facts with a model,
+
+00:01:57.343 --> 00:02:00.456
+consolidates them per user, and searches by meaning.
+
+00:02:00.956 --> 00:02:03.203
+What goes wrong: a secret in memory.
+
+00:02:03.203 --> 00:02:07.135
+A user pastes a one-time reset code, the app saves the session,
+
+00:02:07.135 --> 00:02:11.879
+and the code is now searchable, ready for preload to put back into a prompt.
+
+00:02:12.179 --> 00:02:16.586
+Choose what you send before saving, narrow what Memory Bank extracts,
+
+00:02:16.586 --> 00:02:21.950
+and plan retention and deletion: Memory Bank in ADK doesn't implement delete_memory.
+
+00:02:22.449 --> 00:02:23.000
+To recap.
+
+00:02:23.000 --> 00:02:28.017
+Memory stores conversations, per user, and your app decides what to save and when.
+
+00:02:28.317 --> 00:02:31.239
+load_memory lets the model search when it chooses;
+
+00:02:31.239 --> 00:02:33.693
+preload_memory searches before every call.
+
+00:02:33.993 --> 00:02:38.004
+And memory is personal data: filter it before it's saved, not after.
+
+00:02:38.504 --> 00:02:39.164
+Now try it.
+
+00:02:39.164 --> 00:02:44.207
+Follow both recall tools through the same two questions in this lesson's simulation,
+
+00:02:44.207 --> 00:02:46.909
+then run Part 2 of the chapter four notebook.
+
+00:02:47.209 --> 00:02:52.457
+Then check yourself with the lesson's quiz. Next: artifacts, files in and out of an agent.

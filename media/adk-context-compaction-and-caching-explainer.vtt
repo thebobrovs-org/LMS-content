@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.459
+Context compaction and caching. In about four minutes,
+
+00:00:03.459 --> 00:00:07.311
+you'll measure what a long helpdesk conversation sends to the model,
+
+00:00:07.311 --> 00:00:12.240
+then cut it with compaction, and discount it with caching, knowing what each one costs.
+
+00:00:12.740 --> 00:00:18.125
+Two levers for two problems. Compaction sends fewer tokens, and loses some detail.
+
+00:00:18.125 --> 00:00:23.576
+Caching makes the same tokens cheaper, and loses nothing, but only pays on a large,
+
+00:00:23.576 --> 00:00:24.495
+stable prefix.
+
+00:00:24.795 --> 00:00:27.800
+By the end, you'll measure the tokens each turn sends,
+
+00:00:27.800 --> 00:00:32.752
+configure compaction and say what's lost, and configure caching and say when it pays off.
+
+00:00:33.252 --> 00:00:34.081
+Measure first.
+
+00:00:34.081 --> 00:00:39.055
+Every model event carries usage_metadata, with the prompt token count that was sent.
+
+00:00:39.355 --> 00:00:45.432
+Thirty ticket questions in one session: the prompt grows from 555 to 2,946 tokens.
+
+00:00:45.432 --> 00:00:50.249
+On turn one, the instruction and the tools are almost everything.
+
+00:00:50.249 --> 00:00:55.585
+By turn thirty, history is about eighty percent, and growing every turn.
+
+00:00:55.585 --> 00:00:57.808
+So history is the part to cut.
+
+00:00:58.308 --> 00:01:02.522
+Compaction is configured on the App, with EventsCompactionConfig.
+
+00:01:02.522 --> 00:01:05.764
+A sliding window summarises every few invocations.
+
+00:01:05.764 --> 00:01:11.535
+A token threshold waits until the prompt passes a size, then keeps the newest events raw.
+
+00:01:11.835 --> 00:01:17.986
+Before the numbers: with compaction on, how many events does the thirty-turn session hold?
+
+00:01:17.986 --> 00:01:22.565
+More, not fewer. 120 became 126. Compaction appends summary events,
+
+00:01:22.565 --> 00:01:26.939
+and only the requests built after them read the summary instead.
+
+00:01:27.239 --> 00:01:28.418
+State is untouched.
+
+00:01:28.418 --> 00:01:33.881
+What's lost is whatever the summary leaves out, so keep facts that must survive exactly,
+
+00:01:33.881 --> 00:01:35.495
+like ticket ids, in state.
+
+00:01:35.995 --> 00:01:40.047
+Caching is configured on the App too, with ContextCacheConfig.
+
+00:01:40.047 --> 00:01:44.621
+ADK fingerprints the instruction, the tools, and the earlier contents.
+
+00:01:44.621 --> 00:01:49.587
+When a later request has the same prefix, and it's past the model's minimum,
+
+00:01:49.587 --> 00:01:50.502
+ADK caches it.
+
+00:01:50.801 --> 00:01:53.200
+So nothing per-user may sit in that prefix.
+
+00:01:53.200 --> 00:01:57.552
+Put the fixed rules in static_instruction: they become the system instruction,
+
+00:01:57.552 --> 00:02:00.956
+and the templated instruction moves after the cacheable part.
+
+00:02:01.256 --> 00:02:06.658
+For this helpdesk, the prefix is a few hundred tokens, far below the minimum of thousands,
+
+00:02:06.658 --> 00:02:11.880
+so nothing is cached. Caching pays once the fixed part is a long runbook or many tools.
+
+00:02:12.380 --> 00:02:17.298
+So decide with the numbers. History that dominates and grows: compaction.
+
+00:02:17.298 --> 00:02:21.340
+A large fixed prefix on many calls: caching. Both: use both.
+
+00:02:21.640 --> 00:02:26.466
+And when tool declarations dominate, neither helps: give the agent fewer tools,
+
+00:02:26.466 --> 00:02:28.360
+or move procedures into skills.
+
+00:02:28.860 --> 00:02:32.516
+What goes wrong: something per-turn at the top of the prompt.
+
+00:02:32.516 --> 00:02:37.609
+A timestamp or a user name in the system instruction changes the fingerprint on every
+
+00:02:37.609 --> 00:02:39.527
+call, so nothing is ever reused.
+
+00:02:39.827 --> 00:02:43.590
+And a fact that lived only in history is gone after compaction:
+
+00:02:43.590 --> 00:02:46.398
+the model sees the summary, not the old events.
+
+00:02:46.897 --> 00:02:51.313
+To recap. Read usage_metadata before and after: find what dominates.
+
+00:02:51.613 --> 00:02:56.136
+Compaction bounds history with a lossy summary, so keep exact facts in state.
+
+00:02:56.436 --> 00:03:01.855
+Caching discounts a large, stable prefix, so keep the fixed rules in static_instruction.
+
+00:03:02.355 --> 00:03:02.998
+Now try it.
+
+00:03:02.998 --> 00:03:07.789
+Step through when compaction runs, and what it keeps, in this lesson's simulation,
+
+00:03:07.789 --> 00:03:10.419
+then run Part 4 of the chapter four notebook.
+
+00:03:10.719 --> 00:03:15.220
+Then check yourself with the lesson's quiz. Next chapter: deterministic control.

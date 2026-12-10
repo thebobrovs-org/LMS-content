@@ -1,0 +1,46 @@
+{
+  "topic": "adk/session-state-in-code",
+  "header": { "path": "ADK development", "text": "Chapter 4, Lesson 1 · Session state in code" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "u_1": "user one", "u_2": "user two" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Session state in code. In about three minutes, you'll decide who should see each value the helpdesk keeps, and how long it has to last, and set both in code."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["read-write-state", "choose-state-scope", "pick-session-service"], "beats": [
+      "Get either decision wrong and the bug is silent: a value leaks between users, vanishes from the next conversation, or is gone after a restart.",
+      "By the end, you'll read and write state from an instruction, a tool, and output_key, choose the right scope for a value, and pick a session service for each stage."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Session state is a dictionary attached to a session, and a key's prefix is its scope.",
+      "No prefix: this session only, like the step of the current conversation. user: is one person across all their sessions, like their language. app: is everyone, like a service notice. And temp: lasts one invocation, then it's discarded."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The instruction reads state as a template. Curly braces with a question mark insert a value, or nothing when a new user doesn't have it yet.",
+      "A tool writes it. set_language stores user:language, and the change rides on the function response event as a state delta.",
+      "Now open a new session for the same user: user:language is already there. A different user gets the app's notice, but not the language. Had the tool written a plain key, the new session would start without it."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "output_key is the third way to write state: the agent saves its final response under that key. With a plain key, the triage result stays in the session.",
+      "With a temp: key, it lasts only this invocation. lookup_ticket counts lookups in temp:lookups, two per message. The three calls of one turn share the counter, yet no saved event ever holds it, and the next message starts from zero."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "The prefix decides who shares a value, not whether it survives. That's the session service.",
+      "InMemorySessionService is for notebooks and tests: everything dies with the process. The adk CLI keeps a SQLite file per agent. DatabaseSessionService is for a server you run, and VertexAiSessionService is the managed one on Google Cloud.",
+      "Before you look: a script on the in-memory service, run twice. What does the second run find? Nothing. On DatabaseSessionService, the session, its eight events, and the user's language all come back."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: editing a fetched session. Changing session.state directly touches an object no event knows about, so the change is never saved.",
+      "Write through tool_context.state, a callback's context, output_key, or the state_delta of run_async."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. The prefix is the scope: the session, the user, the app, or this invocation.",
+      "Read state in the instruction with a question mark; write it through a tool, output_key, or an event.",
+      "And the session service decides what survives: in memory for tests, a database or the managed service for anything real."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["state-scope-explorer"], "quiz": true }, "beats": [
+      "Now try it. Predict which values survive a new session, and a restart, in this lesson's simulation, then run Part 1 of the chapter four notebook.",
+      "Then check yourself with the lesson's quiz. Next: long-term memory with memory services."
+    ]}
+  ]
+}

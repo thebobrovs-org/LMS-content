@@ -1,0 +1,96 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 4 · Lesson 1</div>
+  <h1 data-in="s0+0.3">Session state<br><span>in code</span></h1>
+  <div class="sub" data-in="s0+0.8">Who sees a value, and how long it lasts · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">step</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">user:language</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">app:service_notice</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">temp:lookups</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:30px">
+    <span class="chip" data-in="s1.b0+3" style="border-color:var(--red)">leaks between users</span><span class="chip" data-in="s1.b0+4" style="border-color:var(--red)">vanishes next chat</span><span class="chip" data-in="s1.b0+5" style="border-color:var(--red)">gone after a restart</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Read and write state: instruction, tool, output_key</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Choose the scope for a value</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Pick a session service for each stage</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">The prefix is <span class="k">the scope</span></h2>
+  <table>
+    <thead><tr data-in="s2"><th>Prefix</th><th>Who shares it</th><th>Helpdesk value</th></tr></thead>
+    <tbody>
+      <tr data-in="s2.b1"><td style="color:var(--teal)">none</td><td>this session only</td><td class="mono">step</td></tr>
+      <tr data-in="s2.b1+4"><td class="mono" style="color:var(--blue)">user:</td><td>one user, all their sessions</td><td class="mono">user:language</td></tr>
+      <tr data-in="s2.b1+8"><td class="mono" style="color:var(--violet)">app:</td><td>every user and session</td><td class="mono">app:service_notice</td></tr>
+      <tr data-in="s2.b1+11"><td class="mono" style="color:var(--gold)">temp:</td><td>one invocation, then discarded</td><td class="mono">temp:lookups</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Read in the instruction, <span class="k">write from a tool</span></h2>
+  <div class="card code" data-code="runnable" data-in="s3" style="font-size:24px;line-height:1.5">Reply in <span class="hl">{user:language?}</span>, or in English if that is empty.</div>
+  <div class="card code" data-code="runnable" data-in="s3.b1" style="margin-top:18px;font-size:24px;line-height:1.5">def set_language(language: str, tool_context: ToolContext) -> dict:
+    <span class="hl">tool_context.state["user:language"] = language</span>
+    return {<span class="c-s">"status"</span>: <span class="c-s">"success"</span>, <span class="c-s">"language"</span>: language}</div>
+  <div class="card mono" data-in="s3.b1+6" style="margin-top:18px;font-size:24px">state_delta={'user:language': 'French'}</div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card" data-in="s3.b2+2" style="font-size:26px;border-color:var(--teal)">u_1, new session<div class="mono small" style="color:var(--teal);margin-top:6px">user:language: French ✓</div></div>
+    <div class="card" data-in="s3.b2+5" style="font-size:26px;border-color:var(--gold)">u_2, new session<div class="mono small" style="color:var(--gold);margin-top:6px">app:service_notice only</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4"><span class="k">output_key</span> and temp:</h2>
+  <div class="grid2">
+    <div class="card" data-in="s4+3" style="font-size:26px;border-color:var(--teal)"><span class="mono" style="color:var(--teal)">output_key="triage"</span><div style="margin-top:8px">saved in the session</div></div>
+    <div class="card" data-in="s4.b1" style="font-size:26px;border-color:var(--gold)"><span class="mono" style="color:var(--gold)">output_key="temp:triage"</span><div style="margin-top:8px">this invocation only</div></div>
+  </div>
+  <div class="card code" data-code="excerpt" data-in="s4.b1+4" style="margin-top:20px;font-size:24px;line-height:1.5">lookups = tool_context.state.get(<span class="c-s">"temp:lookups"</span>, 0)
+if lookups >= MAX_LOOKUPS_PER_TURN:
+    return {<span class="c-s">"status"</span>: <span class="c-s">"error"</span>, …}
+<span class="hl">tool_context.state["temp:lookups"] = lookups + 1</span></div>
+  <div class="card" data-in="s4.b1+11" style="margin-top:18px;font-size:26px;border-color:var(--violet)">Shared by one turn's calls · <b style="color:var(--violet)">never in a saved event</b></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">What survives: <span class="k">the session service</span></h2>
+  <table>
+    <thead><tr data-in="s5.b1"><th>Stage</th><th>Service</th><th>Survives a restart</th></tr></thead>
+    <tbody>
+      <tr data-in="s5.b1+1"><td>Notebook, tests</td><td class="mono">InMemorySessionService</td><td style="color:var(--red)">no</td></tr>
+      <tr data-in="s5.b1+5"><td>adk web, adk run</td><td>SQLite per agent</td><td style="color:var(--teal)">yes</td></tr>
+      <tr data-in="s5.b1+8"><td>One server you run</td><td class="mono">DatabaseSessionService</td><td style="color:var(--teal)">yes</td></tr>
+      <tr data-in="s5.b1+11"><td>Managed, Google Cloud</td><td class="mono">VertexAiSessionService</td><td style="color:var(--teal)">yes</td></tr>
+    </tbody>
+  </table>
+  <div class="card mono" data-in="s5.b2+8" style="margin-top:20px;font-size:24px;border-color:var(--teal)">restored state: {'user:language': 'French', 'user:last_ticket': 'T-1042'} | 8 events</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">Editing a fetched session</div><div class="d mono">session.state[...] = ...</div></div>
+  <div class="card warn" data-in="s6+5" style="font-size:26px">No event knows about the change, so it is never saved.</div>
+  <div class="card" data-in="s6.b1" style="margin-top:18px;font-size:26px;border-color:var(--teal)">Write through <span class="mono">tool_context.state</span> · a callback · <span class="mono">output_key</span> · <span class="mono">state_delta</span></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">The prefix is <b style="color:var(--teal)">the scope</b>: session, user, app, invocation.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px">Read with <span class="mono">{key?}</span>; write through a tool, <span class="mono">output_key</span> or an event.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px">The <b style="color:var(--gold)">session service</b> decides what survives.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Predict what survives a new session and a restart: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 1</b> of the chapter 4 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/memory-services">Long-term memory with memory services</span></div>
+</section>

@@ -1,0 +1,88 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 4 · Lesson 4</div>
+  <h1 data-in="s0+0.3">Context compaction<br><span>and caching</span></h1>
+  <div class="sub" data-in="s0+0.8">Fewer tokens, or cheaper ones · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">usage_metadata</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">EventsCompactionConfig</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">ContextCacheConfig</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">static_instruction</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:30px">
+    <div class="card" data-in="s1.b0+1" style="font-size:28px;border-color:var(--blue)"><b style="color:var(--blue)">Compaction</b> · fewer tokens, some detail lost</div>
+    <div class="card" data-in="s1.b0+5" style="font-size:28px;border-color:var(--violet)"><b style="color:var(--violet)">Caching</b> · cheaper tokens, nothing lost</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Measure the tokens each turn sends</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Configure compaction, and say what's lost</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Configure caching, and say when it pays</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Measure <span class="k">first</span></h2>
+  <div class="card mono" data-in="s2+4" style="font-size:24px">prompt tokens per turn: [555, 616, 678, 736, 821, … 2861, 2946]</div>
+  <div class="card mono" data-in="s2.b1+5" style="margin-top:18px;font-size:24px">first request: {'instruction': 143, 'tools': 404, 'history': 7}</div>
+  <div class="card mono" data-in="s2.b1+8" style="margin-top:18px;font-size:24px;border-color:var(--gold)">last request:  {'instruction': 145, 'tools': 404, <span style="color:var(--gold)">'history': 2151</span>}</div>
+  <div class="card warn" data-in="s2.b1+13" style="margin-top:18px">By turn 30, history is about 80% and still growing.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Compaction: <span class="k">a summary event</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s3" style="font-size:26px;line-height:1.6">EventsCompactionConfig(<span class="hl">compaction_interval=5, overlap_size=1</span>)       <span class="c-c"># sliding window</span>
+EventsCompactionConfig(<span class="hl">token_threshold=1500, event_retention_size=4</span>)  <span class="c-c"># token threshold</span></div>
+  <div class="card" data-in="s3.b1" style="margin-top:20px;font-size:28px;border-color:var(--gold)">With compaction on, how many events? <b style="color:var(--gold)">More or fewer?</b></div>
+  <div class="card mono" data-in="s3.b1+6" style="margin-top:18px;font-size:24px;border-color:var(--teal)">events kept in the session: 120 126</div>
+  <div class="card" data-in="s3.b2" style="margin-top:18px;font-size:26px">State untouched · the summary is lossy: <b style="color:var(--teal)">exact facts go in state</b></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Caching: <span class="k">a stable prefix</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s4" style="font-size:24px;line-height:1.5">cached_agent = root_agent.clone(update={
+    <span class="hl">"static_instruction": STATIC_RULES</span>,          <span class="c-c"># identical for every user and turn</span>
+    "instruction": "Reply in {user:language?}, …",  <span class="c-c"># changes per user</span>
+})
+cache_app = App(…, context_cache_config=<span class="hl">ContextCacheConfig(</span>
+    <span class="hl">min_tokens=4096, ttl_seconds=600, cache_intervals=10)</span>)</div>
+  <div class="row" style="margin-top:22px;gap:14px;font-size:26px">
+    <span class="chip" data-in="s4.b1+2" style="border-color:var(--teal)">fixed rules: system instruction</span><span class="arrow" data-in="s4.b1+4">→</span><span class="chip" data-in="s4.b1+5">history</span><span class="arrow" data-in="s4.b1+6">→</span><span class="chip" data-in="s4.b1+7" style="border-color:var(--gold)">per-user line, last</span>
+  </div>
+  <div class="card warn" data-in="s4.b2" style="margin-top:22px">This prefix: a few hundred tokens. The minimum: thousands. <b>Nothing cached.</b></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Decide <span class="k">with the numbers</span></h2>
+  <table>
+    <thead><tr data-in="s5"><th>Symptom in the numbers</th><th>Lever</th></tr></thead>
+    <tbody>
+      <tr data-in="s5+3"><td>History dominates and grows</td><td style="color:var(--blue)">Compaction</td></tr>
+      <tr data-in="s5+6"><td>A large fixed prefix, many calls</td><td style="color:var(--violet)">Caching</td></tr>
+      <tr data-in="s5+9"><td>Both</td><td>Both</td></tr>
+      <tr data-in="s5.b1"><td>Tool declarations dominate</td><td style="color:var(--gold)">Neither: fewer tools, or skills</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">Something per-turn at the top of the prompt</div><div class="d">nothing is ever reused</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">A fact that lived only in history</div><div class="d">after compaction, only the summary</div></div>
+  <div class="card" data-in="s6.b1+5" style="font-size:28px;border-color:var(--teal)">Fixed rules in <span class="mono">static_instruction</span> · exact facts in state</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">Read <span class="mono">usage_metadata</span>: find <b style="color:var(--teal)">what dominates</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px"><b style="color:var(--blue)">Compaction</b> bounds history, lossily: exact facts in state.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px"><b style="color:var(--violet)">Caching</b> discounts a stable prefix: fixed rules in <span class="mono">static_instruction</span>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>When compaction runs, and what it keeps: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 4</b> of the chapter 4 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next chapter</span><span class="card next" data-next-chapter="adk-development:5">Deterministic control</span></div>
+</section>
