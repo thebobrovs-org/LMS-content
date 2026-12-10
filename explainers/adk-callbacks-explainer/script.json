@@ -1,0 +1,44 @@
+{
+  "topic": "adk/callbacks",
+  "header": { "path": "ADK development", "text": "Chapter 5, Lesson 1 · Callbacks" },
+  "versions": { "google-adk": "2.16.0" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Callbacks. In about three minutes, you'll turn the helpdesk's must-hold rules into code that runs whatever the model decides: block a password reset, hide email addresses, and trim results that are too big."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["pick-callback", "short-circuit", "modify-calls"], "beats": [
+      "An instruction is a request to the model. A callback is a Python function that ADK itself calls at a fixed point of every run.",
+      "By the end, you'll choose the callback that fits a requirement, skip a model or tool call from a before-callback, and modify a model request or a tool result."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "There are six. Before and after the agent's run, before and after every model call, and before and after every tool call.",
+      "Return None from any of them, and ADK carries on as if it weren't there. Return a value from a before-callback, and it takes the place of its step. That's a short-circuit."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The rule: no password reset without an open ticket the user filed. A before_tool_callback sees the tool, the arguments the model chose, and the tool context.",
+      "For reset_password, it checks the ticket. If it isn't open, or isn't this user's, it returns an error result instead. The user id comes from the session, not the model, so no one can talk the guard into someone else's ticket.",
+      "The tool never runs, but the function response is still there, so the model, the dev UI, and evaluations all see the attempt and the refusal."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "A before_model_callback receives the request ADK is about to send. Edit it in place, return None, and the call goes ahead with your changes. redact_emails replaces every address with a placeholder, on every model call.",
+      "An after_tool_callback receives the tool's result, and can return a smaller one. trim_long_lists keeps every list to five items, for every tool, including ones you haven't written yet."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "During maintenance, a before_agent_callback returns a notice as Content. The whole run is skipped: no model call, no tools.",
+      "Predict first: a teammate's before_tool_callback returns an empty dict, to mean no objection. What happens to the tool? It's skipped. For tool callbacks, ADK only checks for None, and the model reads the empty dict as the result."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: an empty dict skips the tool, or, from an after_tool_callback, wipes the result. Return None to step aside.",
+      "And redacting the request isn't redacting the record: the session still stores the original message. A plugin, next lesson, fixes that."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Rules that must hold go in callbacks, not instructions.",
+      "A before-callback's value replaces its step; an after-callback's value replaces the result.",
+      "And None means carry on. Anything else, even an empty dict, is an answer."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["callback-chain"], "quiz": true }, "beats": [
+      "Now try it. See what a returned value skips in this lesson's simulation, then run Part 1 of the chapter five notebook.",
+      "Then check yourself with the lesson's quiz. Next: plugins and the App."
+    ]}
+  ]
+}

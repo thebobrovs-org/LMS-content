@@ -1,0 +1,87 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 5 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Human confirmation<br><span>and long-running tools</span></h1>
+  <div class="sub" data-in="s0+0.8">Pause, approve, resume · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">require_confirmation</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">FunctionResponse</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">LongRunningFunctionTool</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">session store</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="gap:14px;font-size:26px;margin-bottom:30px">
+    <span class="chip" data-in="s1.b0+4" style="border-color:var(--red)">stop</span><span class="arrow" data-in="s1.b0+5">→</span><span class="chip" data-in="s1.b0+6" style="border-color:var(--gold)">keep its place</span><span class="arrow" data-in="s1.b0+7">→</span><span class="chip" data-in="s1.b0+8" style="border-color:var(--teal)">carry on</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Require human confirmation before a tool runs</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Model a later approval as a long-running tool</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Explain what must persist for a resume</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Hold the call: <span class="k">require_confirmation</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s2" style="font-size:24px;line-height:1.5">tools=[lookup_ticket, create_ticket,
+       FunctionTool(reset_password, <span class="hl">require_confirmation=True</span>)],
+before_tool_callback=require_open_ticket,</div>
+  <div class="card mono" data-in="s2.b1+2" style="margin-top:20px;font-size:24px;line-height:1.6">CALL reset_password {'username': 'dana', …}<br>CALL <span class="hl">adk_request_confirmation</span> {'originalFunctionCall': …}<br>RESULT reset_password {'error': 'This tool call requires confirmation, …'}</div>
+  <div class="card" data-in="s2.b1+9" style="margin-top:20px;font-size:26px;border-color:var(--gold)">The run <b style="color:var(--gold)">ends</b>. The request's id is in <span class="mono">long_running_tool_ids</span>.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Approve, or deny, <span class="k">by id</span></h2>
+  <div class="card code" data-code="runnable" data-in="s3" style="font-size:22px;line-height:1.5">def confirmation_answer(request, confirmed: bool) -> types.Content:
+    return types.Content(role=<span class="c-s">"user"</span>, parts=[types.Part(function_response=types.FunctionResponse(
+        id=<span class="hl">request.id</span>, name=<span class="c-s">"adk_request_confirmation"</span>, response={<span class="c-s">"confirmed"</span>: confirmed}))])</div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s3.b1" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">True</b><div class="small">callbacks again, then the tool runs</div></div>
+    <div class="card" data-in="s3.b1+5" style="font-size:26px;border-color:var(--red)"><b style="color:var(--red)">False</b><div class="small mono">This tool call is rejected.</div></div>
+  </div>
+  <div class="card" data-in="s3.b2" style="margin-top:20px;font-size:26px;border-color:var(--gold)">Ticket closed while waiting? <b style="color:var(--gold)">The guard still blocks it.</b></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">An answer from elsewhere: <span class="k">long-running</span></h2>
+  <div class="row" style="gap:14px;font-size:26px">
+    <span class="chip" data-in="s4+3" style="border-color:var(--blue)">chat user</span><span class="arrow" data-in="s4+4">≠</span><span class="chip" data-in="s4+5" style="border-color:var(--violet)">manager, in the HR system</span>
+  </div>
+  <div class="card code" data-code="excerpt" data-in="s4.b1" style="margin-top:22px;font-size:24px;line-height:1.5">def request_manager_approval(username, access, tool_context):
+    APPROVALS[approval_id] = {<span class="c-s">"call_id"</span>: <span class="hl">tool_context.function_call_id</span>, …}
+    return {<span class="c-s">"status"</span>: <span class="c-s">"pending"</span>, <span class="c-s">"approval_id"</span>: approval_id}</div>
+  <div class="card mono" data-in="s4.b1+4" style="margin-top:18px;font-size:24px;border-color:var(--violet)">LongRunningFunctionTool(request_manager_approval)</div>
+  <div class="card" data-in="s4.b1+9" style="margin-top:18px;font-size:26px;border-color:var(--teal)">Later: a <span class="mono">FunctionResponse</span> with the <b style="color:var(--teal)">stored call id</b></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">A pause is <span class="k">events in the session</span></h2>
+  <div class="row" style="gap:14px;font-size:26px">
+    <span class="chip" data-in="s5.b1">request</span><span class="arrow" data-in="s5.b1+1">→</span><span class="chip" data-in="s5.b1+2" style="border-color:var(--red)">restart</span><span class="arrow" data-in="s5.b1+3">→</span><span class="chip" data-in="s5.b1+4">approve</span>
+  </div>
+  <div class="grid2" style="margin-top:26px">
+    <div class="card" data-in="s5.b1+5" style="font-size:26px;border-color:var(--teal)"><span class="mono" style="color:var(--teal)">SqliteSessionService</span><div class="small">the new process finds the call; the tool runs</div></div>
+    <div class="card bad" data-in="s5.b1+9" style="font-size:26px"><span class="mono">InMemorySessionService</span><div class="small err mono">SessionNotFoundError</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">Answering with the original call's id</div><div class="d">no error; the request stays pending</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">Checking only once</div><div class="d">keep the guard in callbacks; it runs on resume</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)"><span class="mono">require_confirmation</span> holds the call for a <b style="color:var(--teal)">yes</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">A long-running tool accepts its result <b style="color:var(--violet)">later, by call id</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">A pause lives in the session: <b style="color:var(--gold)">persist the store</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Follow a reset through a restart: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b0+3" style="margin-top:18px"><span class="ic">◇</span><div>Deny a refund on both tracks: <b>the approval gate</b></div></div>
+  <div class="card cta" data-in="s8.b0+7" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 3</b> of the chapter 5 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next chapter</span><span class="card next" data-next-chapter="adk-development:6">Multi-agent systems and workflows</span></div>
+</section>
