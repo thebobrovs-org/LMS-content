@@ -1,0 +1,48 @@
+{
+  "topic": "agentic-ai/deploying-agents",
+  "header": { "path": "Agentic Architect", "text": "Chapter 5, Lesson 3 · Deploying agents" },
+  "versions": {},
+  "say": { "GPUs": "G-P-Us" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Deploying agents: Agent Runtime, Cloud Run, or GKE. In under five minutes, you'll choose where an agent runs, set its scaling for a load pattern, and name what drives the bill."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["choose-runtime", "scaling", "cost-levers"], "beats": [
+      "Your agent works on your machine. Now users need to reach it, and the same code can run in three places, each with different things for you to operate.",
+      "By the end, you'll choose Agent Runtime, Cloud Run, or GKE from a scenario's requirements, set minimum and maximum instances and concurrency for a load pattern, and name the cost levers of a deployed agent."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Agent Runtime, formerly Agent Engine, is a managed runtime built for agents, next to managed Sessions, Memory Bank, evaluation, and observability. You give up control of the infrastructure under the container.",
+      "Cloud Run runs any container on serverless infrastructure that scales with requests, down to zero. You control the server, the dependencies, the billing mode, and the scaling, with no cluster to run.",
+      "GKE runs your containers on Kubernetes: node types, accelerators, network policy. It gives you the most control, and leaves you the most to operate. They're substitutes, so pick the one with the least you must run that still meets the requirements."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Three scenarios. A small team with no platform engineers needs an agent live this month, with history and memory: Agent Runtime. The state services are managed, and there's no server or cluster to run.",
+      "A company ships every API to Cloud Run through one pipeline: Cloud Run, reusing the pipeline, networking, and dashboards, with a persistent session service.",
+      "A regulated firm must audit its own nodes and serve an open-weights model on its own GPUs: GKE. Cloud Run can attach a GPU and run sidecars, so one GPU alone is no reason to move. And it's not all or nothing: an agent on Cloud Run can use Agent Runtime's Sessions and Memory Bank."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Three scaling settings. Minimum instances keep instances warm. At zero, the first request after a quiet spell waits for a cold start; at one or more, you pay for instances while they wait.",
+      "Maximum instances cap scale-out, protecting your budget and the systems behind the agent from a burst. Concurrency is how many requests one instance handles at once. Agents mostly wait on the model and tools, so several fit, but too many and a memory-hungry agent runs out of memory.",
+      "For spiky traffic, keep the minimum at zero, or one if cold starts hurt users, and size the maximum to what your back end can take. For steady traffic, a warm floor costs little extra, because those instances are busy anyway."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Four cost levers. Model calls are often the largest, because every turn of the loop sends the conversation to the model. Fewer turns, shorter context, and a smaller model where it's good enough all help.",
+      "Instance settings: idle minimum instances, instance size, and a maximum that bounds the worst case. Billing mode: on Cloud Run, request-based billing suits spiky traffic, and instance-based billing can cost less under steady load.",
+      "And what you operate. GKE's node prices can look low, but the cluster, its upgrades, and the engineers who run it are part of the cost. The cheapest runtime has the lowest total cost for this agent's load, including your work."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: deploying to Cloud Run without a session service.",
+      "An ADK agent then falls back to in-memory sessions. But Cloud Run starts and stops instances as traffic changes, and the next request can land on a different instance. The conversation history is gone.",
+      "On Cloud Run and GKE, state is yours to place: configure a persistent session service, or use Agent Runtime's managed Sessions."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Agent Runtime, Cloud Run, and GKE are substitutes: pick the least you must operate that meets the requirements.",
+      "Minimum instances trade idle cost for no cold starts, the maximum caps spend, and concurrency sets requests per instance.",
+      "Count model calls, instance settings, billing mode, and the platform you run. Then release in order: evaluate, deploy to staging, evaluate again, promote, and monitor."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "quiz": true }, "beats": [
+      "Now check yourself with the lesson's quiz. Next: choosing evaluation criteria for agents."
+    ]}
+  ]
+}

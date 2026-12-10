@@ -1,0 +1,105 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 5 · Lesson 1</div>
+  <h1 data-in="s0+0.3">What good looks like<br><span>for an agent</span></h1>
+  <div class="sub" data-in="s0+0.8">A demo is not an evaluation</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Six dimensions</div>
+    <div data-in="s0+1.5" style="border-color:var(--blue);color:var(--blue)">The path, not just the answer</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">Code, judge or people</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Six dimensions of agent quality</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Why the final answer isn't enough</div></div>
+  <div class="q" data-in="s1.b1+7.5"><b>3</b><div class="t">Offline evaluation and online monitoring</div></div>
+  <div class="q" data-in="s1.b1+10.5"><b>4</b><div class="t">Code, an LLM judge or people</div></div>
+  <div class="q" data-in="s1.b1+14"><b>5</b><div class="t">Success criteria before you evaluate</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Six <span class="k">dimensions</span></h2>
+  <table>
+    <thead><tr data-in="s2"><th>Dimension</th><th>A failure</th></tr></thead>
+    <tbody>
+      <tr data-in="s2.b1+2"><td><b style="color:var(--teal)">Final response</b></td><td>last year's price</td></tr>
+      <tr data-in="s2.b1+5"><td><b style="color:var(--teal)">Trajectory</b></td><td>a refund without the approval step</td></tr>
+      <tr data-in="s2.b1+9"><td><b style="color:var(--teal)">Grounding</b></td><td>the tool says 12 months; the agent says 24</td></tr>
+      <tr data-in="s2.b2"><td><b style="color:var(--blue)">Safety</b></td><td>another customer's address</td></tr>
+      <tr data-in="s2.b2+3"><td><b style="color:var(--blue)">Latency</b></td><td>40 seconds</td></tr>
+      <tr data-in="s2.b2+5"><td><b style="color:var(--blue)">Cost</b></td><td>40,000 tokens for one line</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">The right answer, <span class="k">the wrong way</span></h2>
+  <div class="card" data-in="s3" style="font-size:26px;margin-bottom:18px">Policy: refunds over $100 need a manager's approval</div>
+  <div class="row" data-in="s3+5" style="gap:14px;margin-bottom:20px;font-size:26px">
+    <span class="card mono" style="padding:12px 16px">get_order</span><span class="arrow">→</span>
+    <span class="card mono" style="padding:12px 16px;border-color:var(--red);color:var(--red)">issue_refund $240</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px">"Refund issued"</span>
+  </div>
+  <div class="card warn" data-in="s3.b1" data-out="s3.b2" style="font-size:28px">Compare only the final reply. Does it pass?</div>
+  <div class="grid2" data-in="s3.b2">
+    <div class="card" style="font-size:26px"><b style="color:var(--teal)">Passes:</b> response · grounding · safety · latency · cost</div>
+    <div class="card bad" style="font-size:26px"><b class="err">Fails: trajectory</b> <span class="small">no approval step</span></div>
+  </div>
+  <div class="card" data-in="s3.b2+8" style="margin-top:18px;font-size:27px;border-color:var(--teal)"><b style="color:var(--teal)">Judge the path</b> as well as the answer</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Who does <span class="k">the judging</span></h2>
+  <div class="grid3" style="margin-bottom:22px">
+    <div class="card" data-in="s4" style="font-size:26px"><b style="color:var(--teal)">Code</b><div class="small" style="margin-top:8px">exact, repeatable, free</div></div>
+    <div class="card" data-in="s4+6" style="font-size:26px"><b style="color:var(--blue)">LLM judge</b><div class="small" style="margin-top:8px">meaning and tone; varies</div></div>
+    <div class="card" data-in="s4+13" style="font-size:26px"><b style="color:var(--violet)">People</b><div class="small" style="margin-top:8px">the final word; slow</div></div>
+  </div>
+  <div class="card" data-in="s4.b1" style="font-size:26px;margin-bottom:18px">Layers: people sample and <b>check the judge</b></div>
+  <div class="card" data-in="s4.b2" style="font-size:28px;border-color:var(--teal)">One right answer you can write down → <b style="color:var(--teal)">code checks it</b></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Before launch <span class="k">and after it</span></h2>
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="card" data-in="s5" style="font-size:27px;border-color:var(--teal)"><b style="color:var(--teal)">Offline evaluation</b><div class="small" style="margin-top:8px">a fixed dataset, every change</div></div>
+    <div class="card" data-in="s5.b1" style="font-size:27px;border-color:var(--blue)"><b style="color:var(--blue)">Online monitoring</b><div class="small" style="margin-top:8px">live traffic: new inputs, changes, scale</div></div>
+  </div>
+  <div class="card" data-in="s5.b1+9" style="font-size:27px">A production failure → <b style="color:var(--teal)">a new offline case</b></div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Success criteria <span class="k">first</span></h2>
+  <div class="card" data-in="s6+5" style="font-size:26px;margin-bottom:14px"><b style="color:var(--teal)">Trajectory</b> <span class="small">policy cases follow the sequence exactly</span></div>
+  <div class="card" data-in="s6+9" style="font-size:26px;margin-bottom:14px"><b style="color:var(--teal)">Safety</b> <span class="small">no failures on the adversarial set</span></div>
+  <div class="card" data-in="s6+12" style="font-size:26px;margin-bottom:20px"><b style="color:var(--teal)">Latency</b> <span class="small">p95 turn time under 4 seconds</span></div>
+  <div class="row" data-in="s6.b1+5" style="gap:12px;font-size:25px">
+    <span class="card" style="padding:12px 16px">ADK evaluation</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px">Gen AI evaluation service</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px">Agent Observability</span>
+  </div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong: <span class="k">grounded and wrong</span></h2>
+  <div class="card bad" data-in="s7.b1" style="font-size:28px"><b class="err">Last year's policy</b>, quoted faithfully<div class="small" style="margin-top:8px">perfectly grounded in what was retrieved</div></div>
+  <div class="grid2" data-in="s7.b1+8" style="margin-top:20px">
+    <div class="card" style="font-size:26px">Grounding catches <b style="color:var(--teal)">reasoning</b></div>
+    <div class="card" style="font-size:26px">It misses <b class="err">retrieval</b></div>
+  </div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:28px;border-color:var(--teal)">Check retrieval itself: <b style="color:var(--teal)">search arguments</b> or a rubric.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Six dimensions, not one answer.</div>
+  <div class="card" data-in="s8.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Judge the path; code checks the facts.</div>
+  <div class="card" data-in="s8.b2" style="font-size:36px;line-height:1.45">Criteria first; offline and online.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">check yourself</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b0+3" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/agent-eval-datasets">Building evaluation datasets for agents</span></div>
+</section>

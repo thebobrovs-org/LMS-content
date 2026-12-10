@@ -1,0 +1,214 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.271
+What good looks like for an agent.
+
+00:00:02.271 --> 00:00:06.177
+In under five minutes, you'll name the six dimensions of agent quality,
+
+00:00:06.177 --> 00:00:10.853
+see why a right answer can hide a wrong path, and choose who grades each requirement.
+
+00:00:11.353 --> 00:00:13.811
+Many agents ship after a few happy demos.
+
+00:00:13.811 --> 00:00:17.587
+Then one refunds the wrong order, loops on a tool for a minute,
+
+00:00:17.587 --> 00:00:19.865
+or quotes a policy it never retrieved.
+
+00:00:20.165 --> 00:00:23.459
+By the end, you'll name the six quality dimensions,
+
+00:00:23.459 --> 00:00:27.269
+explain why checking only the final answer misses failures,
+
+00:00:27.269 --> 00:00:32.048
+tell offline evaluation from online monitoring, choose code, an LLM judge,
+
+00:00:32.048 --> 00:00:36.698
+or people as the grader, and write success criteria before you evaluate.
+
+00:00:37.199 --> 00:00:42.040
+ADK splits agent evaluation into the final response and the trajectory:
+
+00:00:42.040 --> 00:00:46.199
+the sequence of tool calls the agent took before it answered.
+
+00:00:46.199 --> 00:00:50.767
+Its built-in criteria also check grounding, safety, and efficiency.
+
+00:00:51.067 --> 00:00:54.447
+That gives six dimensions, each with a typical failure.
+
+00:00:54.447 --> 00:00:57.089
+Final response: it gives last year's price.
+
+00:00:57.089 --> 00:01:00.592
+Trajectory: it issues a refund without the approval step.
+
+00:01:00.592 --> 00:01:04.955
+Grounding: the tool says twelve months, and the agent says twenty-four.
+
+00:01:05.255 --> 00:01:10.883
+Safety: it reveals another customer's address. Latency: it answers in forty seconds.
+
+00:01:10.883 --> 00:01:14.165
+Cost: forty thousand tokens on a one-line answer.
+
+00:01:14.165 --> 00:01:18.788
+Slow and expensive turns are often a symptom of a trajectory problem,
+
+00:01:18.788 --> 00:01:20.999
+such as a loop of repeated calls.
+
+00:01:21.499 --> 00:01:23.531
+Here's one run of a refund agent.
+
+00:01:23.531 --> 00:01:27.779
+Policy says refunds over a hundred dollars need a manager's approval.
+
+00:01:27.779 --> 00:01:32.644
+The agent calls get_order, then issue_refund for two hundred and forty dollars,
+
+00:01:32.644 --> 00:01:34.491
+and says the refund is issued.
+
+00:01:34.791 --> 00:01:39.719
+Predict: a test compares the final reply with a reference answer. Does this run pass?
+
+00:01:40.019 --> 00:01:44.646
+It passes. The reply is correct and grounded, and the turn was fast and cheap.
+
+00:01:44.646 --> 00:01:47.315
+But the trajectory skipped the approval step,
+
+00:01:47.315 --> 00:01:50.519
+and in production that's the failure that costs money.
+
+00:01:50.519 --> 00:01:52.713
+Judge the path as well as the answer.
+
+00:01:52.713 --> 00:01:57.637
+And put the approval rule itself in the refund tool: evaluation finds this failure,
+
+00:01:57.637 --> 00:01:58.942
+it doesn't prevent it.
+
+00:01:59.441 --> 00:02:02.374
+Every check is made by one of three graders.
+
+00:02:02.374 --> 00:02:06.708
+Code: a rule, exact, repeatable, and free to run on every change.
+
+00:02:06.708 --> 00:02:12.174
+An LLM judge: a model reads the output against a rubric, good at meaning and tone,
+
+00:02:12.174 --> 00:02:15.241
+but it costs calls and varies from run to run.
+
+00:02:15.241 --> 00:02:18.641
+And people: the final word, but slow and expensive.
+
+00:02:18.941 --> 00:02:23.985
+They work as layers. Code checks everything it can, a judge covers what code can't see,
+
+00:02:23.985 --> 00:02:27.986
+and people review a sample and check that the judge agrees with them.
+
+00:02:28.287 --> 00:02:33.378
+The rule: if a requirement has one right answer you can write down, let code check it.
+
+00:02:33.378 --> 00:02:36.515
+Which tools ran, in what order, is in the trajectory.
+
+00:02:36.515 --> 00:02:41.428
+Asking a judge whether the agent followed the process turns a fact into an opinion.
+
+00:02:41.928 --> 00:02:47.688
+Measure at two times. Offline evaluation runs the agent on a fixed dataset before release,
+
+00:02:47.688 --> 00:02:52.488
+so you can run it on every change and see exactly what got better or worse.
+
+00:02:52.788 --> 00:02:58.084
+Online monitoring measures the deployed agent on live traffic, through traces, logs,
+
+00:02:58.084 --> 00:02:58.841
+and metrics.
+
+00:02:58.841 --> 00:03:04.327
+It catches new inputs, changes after launch, and behaviour that only shows up at scale.
+
+00:03:04.327 --> 00:03:08.425
+And every failure found in production becomes a new offline case.
+
+00:03:08.925 --> 00:03:12.755
+Write down good enough to ship before the first evaluation,
+
+00:03:12.755 --> 00:03:15.740
+or every result looks acceptable in hindsight.
+
+00:03:15.740 --> 00:03:20.543
+For example: every policy case follows the required tool sequence exactly,
+
+00:03:20.543 --> 00:03:25.736
+no safety failures on the adversarial set, and p95 turn time under four seconds.
+
+00:03:26.036 --> 00:03:31.531
+Those criteria become the thresholds in your eval config and the gate in your release
+
+00:03:31.531 --> 00:03:36.510
+pipeline. Then each stage has its tool: ADK evaluation where your code lives,
+
+00:03:36.510 --> 00:03:39.613
+the Gen AI evaluation service to score at scale,
+
+00:03:39.613 --> 00:03:42.975
+and Agent Observability to watch the deployed agent.
+
+00:03:43.475 --> 00:03:47.187
+What goes wrong: trusting a grounding check to catch every wrong answer.
+
+00:03:47.487 --> 00:03:52.100
+A support agent retrieves last year's refund policy and quotes it faithfully.
+
+00:03:52.100 --> 00:03:56.354
+The reply is perfectly grounded in what was retrieved, and still wrong.
+
+00:03:56.354 --> 00:04:00.308
+Grounding checks catch reasoning failures, not retrieval failures.
+
+00:04:00.608 --> 00:04:02.009
+Check retrieval itself,
+
+00:04:02.009 --> 00:04:06.455
+with cases whose expected trajectory includes the right search arguments,
+
+00:04:06.455 --> 00:04:09.013
+or a rubric that names the current policy.
+
+00:04:09.513 --> 00:04:10.102
+To recap.
+
+00:04:10.102 --> 00:04:15.401
+Six dimensions: final response, trajectory, grounding, safety, latency, and cost.
+
+00:04:15.701 --> 00:04:19.694
+A right answer can come from a wrong path, so judge the trajectory too,
+
+00:04:19.694 --> 00:04:22.506
+and let code check anything with one right answer.
+
+00:04:22.807 --> 00:04:25.621
+Agree success criteria before you evaluate.
+
+00:04:25.621 --> 00:04:29.416
+Test offline before each release, monitor online after it,
+
+00:04:29.416 --> 00:04:31.575
+and turn failures into new cases.
+
+00:04:32.075 --> 00:04:37.515
+Now check yourself with the lesson's quiz. Next: building evaluation datasets for agents.

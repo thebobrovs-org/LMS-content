@@ -1,0 +1,50 @@
+{
+  "topic": "agentic-ai/agent-observability-troubleshooting",
+  "duration": 267.3,
+  "files": {
+    "mp4": {
+      "sha256": "bcde52db470d3d02d43311a9f6483371ff234f81dc50b4553339339de931d3ac",
+      "bytes": 7732403
+    },
+    "vtt": {
+      "sha256": "cde136bab7429017aeffa7fff8349f9dc32c27632b7a69880de7122aa3dd0dba",
+      "bytes": 6258
+    },
+    "poster": {
+      "sha256": "62a818ed2479e856bd91b3ce368c74161b49e646d7bcc9204677e75ace6a0ce4",
+      "bytes": 49309
+    }
+  },
+  "loudness": {
+    "integrated": -16.18,
+    "truePeak": -2.14
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.05,
+    "problems": [],
+    "fit": {
+      "s1": 1.11,
+      "s2": 1.4,
+      "s3": 1.4,
+      "s4": 1.37,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.4,
+      "s9": 1.4
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "e3b0c44298fc1c14",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}
