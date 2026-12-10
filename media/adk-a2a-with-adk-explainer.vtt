@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:05.755
+A2A with ADK. In about three minutes, you'll expose an ADK agent over A2A,
+
+00:00:05.755 --> 00:00:10.097
+read the agent card it publishes, call it from the helpdesk,
+
+00:00:10.097 --> 00:00:13.136
+and see exactly what crosses the boundary.
+
+00:00:13.636 --> 00:00:17.318
+Procurement's hardware-ordering agent belongs to another team.
+
+00:00:17.318 --> 00:00:20.881
+They build it, deploy it, and hold the ordering credentials.
+
+00:00:20.881 --> 00:00:25.156
+You call it across a network boundary, and A2A is the protocol for that.
+
+00:00:25.456 --> 00:00:29.888
+By the end, you'll expose an agent with to_a2a and read its card,
+
+00:00:29.888 --> 00:00:32.547
+use a remote agent with RemoteA2aAgent,
+
+00:00:32.547 --> 00:00:36.229
+and say what crosses an A2A boundary and what doesn't.
+
+00:00:36.729 --> 00:00:40.058
+Procurement's agent is an ordinary ADK agent.
+
+00:00:40.058 --> 00:00:46.494
+to_a2a wraps it in an app that speaks A2A and serves an agent card at a well-known URL.
+
+00:00:46.494 --> 00:00:48.121
+Serve it with uvicorn.
+
+00:00:48.421 --> 00:00:53.298
+to_a2a doesn't open a port. Its port only builds the URL written into the card,
+
+00:00:53.298 --> 00:00:55.952
+so it must match where you really serve it.
+
+00:00:56.452 --> 00:01:01.229
+The card is the contract: the agent's name and description, where to send messages,
+
+00:01:01.229 --> 00:01:02.553
+and one skill per tool.
+
+00:01:02.853 --> 00:01:06.294
+The generated card is a fair start and a poor contract:
+
+00:01:06.294 --> 00:01:10.487
+version zero point zero point one forever, and a skill named model.
+
+00:01:10.487 --> 00:01:14.992
+Write the card yourself, and bump its version when the contract changes.
+
+00:01:15.492 --> 00:01:20.143
+On the helpdesk side, a RemoteA2aAgent takes a name and the card's URL.
+
+00:01:20.143 --> 00:01:25.711
+Use it like any other sub-agent, and the coordinator routes to it by its description.
+
+00:01:26.011 --> 00:01:30.907
+The remote tool call shows up in your stream, but it ran in procurement's process.
+
+00:01:30.907 --> 00:01:35.504
+And integers come back as floats: everything that crosses is serialized JSON,
+
+00:01:35.504 --> 00:01:36.400
+so validate it.
+
+00:01:36.900 --> 00:01:40.467
+Before you look: the helpdesk session holds the user's department.
+
+00:01:40.467 --> 00:01:41.764
+Does procurement see it?
+
+00:01:42.064 --> 00:01:47.176
+No. Its instruction rendered the department empty, and its tool saw empty state.
+
+00:01:47.176 --> 00:01:49.732
+Messages, task status and results cross.
+
+00:01:49.732 --> 00:01:53.630
+State, memory, tools and instructions stay on their own side.
+
+00:01:53.630 --> 00:01:55.803
+Send what it needs in the request.
+
+00:01:56.303 --> 00:02:01.126
+What goes wrong: fetching the card from one origin when it advertises another.
+
+00:02:01.126 --> 00:02:05.455
+ADK refuses it, so a card can't point your messages at another server.
+
+00:02:05.755 --> 00:02:10.072
+And to_a2a's security schemes only describe auth in the card.
+
+00:02:10.072 --> 00:02:13.115
+Enforce it in front, with IAM or a gateway.
+
+00:02:13.615 --> 00:02:19.226
+To recap. to_a2a exposes an agent and publishes its card; write the card yourself.
+
+00:02:19.525 --> 00:02:23.642
+RemoteA2aAgent uses a remote agent like a sub-agent.
+
+00:02:23.943 --> 00:02:27.506
+And only messages, task status and results cross the boundary.
+
+00:02:28.005 --> 00:02:33.262
+Now try it. Step through a remote call and a refused card in this lesson's simulations,
+
+00:02:33.262 --> 00:02:35.920
+then run Part 4 of the chapter six notebook.
+
+00:02:36.220 --> 00:02:40.487
+Then check yourself with the lesson's quiz. Next chapter: test and evaluate.

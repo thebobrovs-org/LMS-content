@@ -1,0 +1,75 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 6 · Lesson 4</div>
+  <h1 data-in="s0+0.3">A2A<br><span>with ADK</span></h1>
+  <div class="sub" data-in="s0+0.8">Agents across a network boundary · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">to_a2a</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">agent-card.json</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">RemoteA2aAgent</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">the boundary</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="gap:14px;font-size:26px;margin-bottom:26px">
+    <span class="chip" data-in="s1.b0+4" style="border-color:var(--blue)">helpdesk :8000</span><span class="arrow" data-in="s1.b0+5">⇄ A2A ⇄</span><span class="chip" data-in="s1.b0+6" style="border-color:var(--violet)">procurement :8001</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Expose an agent with to_a2a and read its card</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Use a remote agent with RemoteA2aAgent</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Say what crosses the boundary</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Expose it: <span class="k">to_a2a</span></h2>
+  <div class="card code" data-code="runnable" data-in="s2+3" style="font-size:26px;line-height:1.5">a2a_app = <span class="hl">to_a2a(root_agent, port=8001)</span></div>
+  <div class="card mono" data-in="s2+9" style="margin-top:20px;font-size:26px">$ uvicorn procurement.agent:a2a_app --host localhost --port 8001</div>
+  <div class="card" data-in="s2.b1" style="margin-top:20px;font-size:26px;border-color:var(--gold)"><span class="mono">port</span> only builds the card's URL: <b style="color:var(--gold)">match uvicorn's</b></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">The card <span class="k">is the contract</span></h2>
+  <div class="card mono" data-in="s3+1" style="font-size:23px;line-height:1.5">GET /.well-known/agent-card.json<br>{ "name": "hardware_orders",<br>  "supportedInterfaces": [{ "url": "http://localhost:8001", … }],<br>  <span class="hl">"version": "0.0.1"</span>,<br>  "skills": [{ <span class="hl">"name": "model"</span>, … }, { "name": "order_hardware", … }] }</div>
+  <div class="card" data-in="s3.b1+6" style="margin-top:20px;font-size:26px;border-color:var(--teal)">Write it yourself: <b style="color:var(--teal)">version 1.0.0</b>, real skills, the public URL</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Use it: <span class="k">RemoteA2aAgent</span></h2>
+  <div class="card code" data-code="runnable" data-in="s4" style="font-size:23px;line-height:1.5">hardware_orders = RemoteA2aAgent(
+    name=<span class="c-s">"hardware_orders"</span>,
+    description=<span class="c-s">"Orders standard hardware (docks, monitors, keyboards, mice) for employees."</span>,
+    <span class="hl">agent_card=f"http://localhost:8001{AGENT_CARD_WELL_KNOWN_PATH}"</span>,
+)</div>
+  <div class="card mono" data-in="s4.b1" style="margin-top:20px;font-size:23px">RESULT order_hardware {'order_id': 'PO-7781', <span class="hl">'quantity': 1.0</span>, <span class="hl">'eta_days': 3.0</span>}</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">What crosses <span class="k">the boundary</span></h2>
+  <div class="card mono" data-in="s5.b1" style="font-size:22px;line-height:1.5">[procurement] instruction starts: '… employees in <span class="hl">department .</span> Use order'<br>[procurement] state this agent can see: <span class="hl">{}</span></div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s5.b1+5" style="font-size:25px;border-color:var(--teal)"><b style="color:var(--teal)">Crosses</b><div class="small">the card · the request · task status · results</div></div>
+    <div class="card" data-in="s5.b1+8" style="font-size:25px;border-color:var(--red)"><b style="color:var(--red)">Stays</b><div class="small">state · memory · tools · instructions</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">The card from another origin</div><div class="d">fetch from the advertised URL</div></div>
+  <div class="card bad mono" data-in="s6+4" style="font-size:22px;margin-bottom:18px"><span class="err">Agent card RPC URL must have the same origin as the location the card was fetched from</span></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">Schemes in the card aren't enforced</div><div class="d">IAM or a gateway in front</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)"><span class="mono">to_a2a</span> exposes an agent; <b style="color:var(--teal)">write the card</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)"><span class="mono">RemoteA2aAgent</span>: <b style="color:var(--violet)">a remote sub-agent</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Only <b style="color:var(--gold)">messages, status and results</b> cross.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Step through a remote call and a refused card: <b>the simulations</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 4</b> of the chapter 6 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next chapter</span><span class="card next" data-next-chapter="adk-development:7">Test and evaluate</span></div>
+</section>

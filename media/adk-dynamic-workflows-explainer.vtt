@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.082
+Dynamic workflows, retries and human input.
+
+00:00:03.082 --> 00:00:08.632
+In about three minutes, you'll write a loop as plain async Python with an exit and a cap,
+
+00:00:08.632 --> 00:00:10.690
+retry a flaky API with a timeout,
+
+00:00:10.690 --> 00:00:15.056
+and pause a workflow for a manager's approval that survives a restart.
+
+00:00:15.556 --> 00:00:21.317
+Real processes loop until a check passes, retry a flaky API, and wait hours for a person.
+
+00:00:21.317 --> 00:00:26.820
+A loop with a counter is clearer as a loop, and the runtime still records every step.
+
+00:00:27.120 --> 00:00:31.111
+By the end, you'll write a dynamic workflow with an exit and a cap,
+
+00:00:31.111 --> 00:00:35.995
+configure retries and a timeout, and pause for human input, then resume or end it.
+
+00:00:36.495 --> 00:00:40.662
+A dynamic workflow is an async function with the node decorator.
+
+00:00:40.662 --> 00:00:45.220
+It runs other nodes with ctx dot run node, and gets their output back.
+
+00:00:45.520 --> 00:00:49.655
+Here, a model drafts the reply, and plain code checks the policy.
+
+00:00:49.655 --> 00:00:52.581
+Every loop needs both exits: the draft passes,
+
+00:00:52.581 --> 00:00:55.952
+or the cap ends it after three drafts and hands over.
+
+00:00:56.452 --> 00:01:00.423
+Filing a ticket calls an API that sometimes answers 503.
+
+00:01:00.423 --> 00:01:04.252
+A RetryConfig on the node runs it again, with backoff.
+
+00:01:04.252 --> 00:01:09.145
+The timeout is per attempt, and turns a hang into a NodeTimeoutError.
+
+00:01:09.445 --> 00:01:10.980
+List the transient errors.
+
+00:01:10.980 --> 00:01:15.525
+Only those are retried, so a bug fails once instead of burning every attempt.
+
+00:01:16.025 --> 00:01:21.576
+Paid software needs a manager's yes. A node that yields RequestInput pauses the workflow,
+
+00:01:21.576 --> 00:01:24.196
+and the answer becomes that node's output.
+
+00:01:24.496 --> 00:01:27.632
+On the wire, it's a call named adk request input,
+
+00:01:27.632 --> 00:01:32.176
+the same shape as the confirmations in chapter five. The process exits.
+
+00:01:32.176 --> 00:01:33.712
+Nothing waits in memory.
+
+00:01:34.212 --> 00:01:37.967
+Before you look: the answer arrives in a new process. What runs again?
+
+00:01:38.267 --> 00:01:43.811
+Only licence flow, from the top. Price licence's output comes back from the session,
+
+00:01:43.811 --> 00:01:47.110
+so keep the order of run node calls deterministic.
+
+00:01:47.110 --> 00:01:50.278
+With SQLite sessions, a pause survives a deploy.
+
+00:01:50.777 --> 00:01:55.208
+What goes wrong: a broad except that returns an error dict never raises,
+
+00:01:55.208 --> 00:01:57.177
+so the retry policy never fires.
+
+00:01:57.477 --> 00:01:59.875
+And a retry runs the whole node again.
+
+00:01:59.875 --> 00:02:05.114
+A ticket created just before a timeout is created twice, so use an idempotency key.
+
+00:02:05.615 --> 00:02:10.287
+To recap. A dynamic workflow is a loop in Python, with an exit and a cap.
+
+00:02:10.587 --> 00:02:14.598
+Retries and timeouts go on the node; list only the transient errors.
+
+00:02:14.897 --> 00:02:19.185
+And RequestInput pauses for a person, resumable from a persistent session.
+
+00:02:19.685 --> 00:02:24.535
+Now try it. Read a retry timeline, and step through an approval and a restart,
+
+00:02:24.535 --> 00:02:29.136
+in this lesson's simulations. Then run Part 3 of the chapter six notebook.
+
+00:02:29.436 --> 00:02:33.575
+Then check yourself with the lesson's quiz. Next: A2A with ADK.

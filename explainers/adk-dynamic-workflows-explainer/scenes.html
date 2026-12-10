@@ -1,0 +1,86 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 6 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Dynamic workflows,<br><span>retries and<br>human input</span></h1>
+  <div class="sub" data-in="s0+0.8">Loops, failures and pauses · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">@node</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">ctx.run_node</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">RetryConfig</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">RequestInput</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="gap:14px;font-size:26px;margin-bottom:26px">
+    <span class="chip" data-in="s1.b0+1" style="border-color:var(--teal)">loop</span><span class="chip" data-in="s1.b0+2" style="border-color:var(--violet)">retry</span><span class="chip" data-in="s1.b0+3" style="border-color:var(--gold)">wait for a person</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Write a loop with an exit and a cap</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Configure retries and a timeout</div></div>
+  <div class="q" data-in="s1.b1+6"><b>3</b><div class="t">Pause for human input, resume or end it</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">A loop <span class="k">in plain Python</span></h2>
+  <div class="card code" data-code="runnable" data-in="s2+2" style="font-size:22px;line-height:1.5">@node(rerun_on_resume=True)
+async def reply_with_policy(ctx: Context, node_input: str):
+    request = node_input
+    for attempt in range(1, <span class="hl">MAX_DRAFTS</span> + 1):
+        draft = await <span class="hl">ctx.run_node</span>(draft_reply, request)
+        verdict = await ctx.run_node(policy_check, draft)
+        if verdict[<span class="c-s">"ok"</span>]:
+            return draft                                            <span class="c-c"># exit: the draft passed</span>
+        request = (f<span class="c-s">"{node_input}\n\nProblems: {' '.join(verdict['problems'])}\nLast draft: {draft}"</span>)
+    return <span class="c-s">"Thanks, a helpdesk engineer will reply to you shortly."</span>  <span class="c-c"># cap: stop and hand over</span></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Retry the flaky call, <span class="k">time out the hang</span></h2>
+  <div class="card code" data-code="runnable" data-in="s3+3" style="font-size:24px;line-height:1.5">@node(retry_config=RetryConfig(max_attempts=3, initial_delay=0.5, jitter=0.0,
+                               <span class="hl">exceptions=[TicketApiUnavailable, NodeTimeoutError]</span>),
+      <span class="hl">timeout=2.0</span>)</div>
+  <div class="row mono" style="gap:14px;font-size:24px;margin-top:24px">
+    <span class="chip" data-in="s3+8" style="border-color:var(--red)">t=0.0 503</span><span class="chip" data-in="s3+10" style="border-color:var(--red)">t=0.5 timeout</span><span class="chip" data-in="s3+12" style="border-color:var(--teal)">t=3.5 T-2002</span>
+  </div>
+  <div class="card bad mono" data-in="s3.b1+2" style="margin-top:22px;font-size:24px">a bug, not listed → <span class="err">TypeError</span> on attempt 1</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Pause <span class="k">for a person</span></h2>
+  <div class="card code" data-code="runnable" data-in="s4+2" style="font-size:24px;line-height:1.5">async def ask_manager(node_input: dict):
+    <span class="hl">yield RequestInput</span>(message=f<span class="c-s">"Approve {node_input['item']} for ${node_input['cost_usd']}?"</span>,
+                       payload=node_input, response_schema=Approval)</div>
+  <div class="card mono" data-in="s4.b1" style="margin-top:22px;font-size:24px;border-color:var(--gold)">PAUSED: <span class="hl">adk_request_input</span> 'Approve Figma Professional licence for $540?'</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Resume <span class="k">in a new process</span></h2>
+  <div class="card" data-in="s5" style="font-size:28px;border-color:var(--gold)">The answer arrives after a restart: <b style="color:var(--gold)">what runs again?</b></div>
+  <div class="card mono" data-in="s5.b1" style="margin-top:22px;font-size:24px;line-height:1.6">$ python licence_app.py approve<br>   licence_flow started<br>   output of licence_wf@1/licence_flow@1: 'Ordered Figma Professional licence.'</div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s5.b1+4" style="font-size:26px;border-color:var(--teal)"><span class="mono" style="color:var(--teal)">price_licence</span><div class="small">output replayed from the session</div></div>
+    <div class="card" data-in="s5.b1+9" style="font-size:26px;border-color:var(--gold)"><span class="mono" style="color:var(--gold)">SqliteSessionService</span><div class="small">survives a deploy</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">A broad except hides the failure</div><div class="d">the retry never fires</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">Retries repeat side effects</div><div class="d">use an idempotency key</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">A loop in Python, with <b style="color:var(--teal)">an exit and a cap</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">Retries and timeouts on the node: <b style="color:var(--violet)">list transient errors</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)"><span class="mono">RequestInput</span> pauses; <b style="color:var(--gold)">a persistent session</b> resumes.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Read a retry timeline: <b>Workflow run</b></div></div>
+  <div class="card cta" data-in="s8.b0+3" style="margin-top:18px"><span class="ic">◇</span><div>Step through an approval and a restart: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b0+7" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 3</b> of the chapter 6 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/a2a-with-adk">A2A with ADK</span></div>
+</section>

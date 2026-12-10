@@ -1,0 +1,44 @@
+{
+  "topic": "adk/dynamic-workflows",
+  "header": { "path": "ADK development", "text": "Chapter 6, Lesson 3 · Dynamic workflows, retries and human input" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "RetryConfig": "Retry Config", "RequestInput": "Request Input", "SQLite": "S-Q-Lite", "NodeTimeoutError": "Node Timeout Error", "503": "five oh three" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Dynamic workflows, retries and human input. In about three minutes, you'll write a loop as plain async Python with an exit and a cap, retry a flaky API with a timeout, and pause a workflow for a manager's approval that survives a restart."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["write-dynamic-workflow", "configure-retry-timeout", "pause-for-input"], "beats": [
+      "Real processes loop until a check passes, retry a flaky API, and wait hours for a person. A loop with a counter is clearer as a loop, and the runtime still records every step.",
+      "By the end, you'll write a dynamic workflow with an exit and a cap, configure retries and a timeout, and pause for human input, then resume or end it."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A dynamic workflow is an async function with the node decorator. It runs other nodes with ctx dot run node, and gets their output back.",
+      "Here, a model drafts the reply, and plain code checks the policy. Every loop needs both exits: the draft passes, or the cap ends it after three drafts and hands over."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Filing a ticket calls an API that sometimes answers 503. A RetryConfig on the node runs it again, with backoff. The timeout is per attempt, and turns a hang into a NodeTimeoutError.",
+      "List the transient errors. Only those are retried, so a bug fails once instead of burning every attempt."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Paid software needs a manager's yes. A node that yields RequestInput pauses the workflow, and the answer becomes that node's output.",
+      "On the wire, it's a call named adk request input, the same shape as the confirmations in chapter five. The process exits. Nothing waits in memory."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Before you look: the answer arrives in a new process. What runs again?",
+      "Only licence flow, from the top. Price licence's output comes back from the session, so keep the order of run node calls deterministic. With SQLite sessions, a pause survives a deploy."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: a broad except that returns an error dict never raises, so the retry policy never fires.",
+      "And a retry runs the whole node again. A ticket created just before a timeout is created twice, so use an idempotency key."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. A dynamic workflow is a loop in Python, with an exit and a cap.",
+      "Retries and timeouts go on the node; list only the transient errors.",
+      "And RequestInput pauses for a person, resumable from a persistent session."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["workflow-run", "request-input-resume-flow"], "quiz": true }, "beats": [
+      "Now try it. Read a retry timeline, and step through an approval and a restart, in this lesson's simulations. Then run Part 3 of the chapter six notebook.",
+      "Then check yourself with the lesson's quiz. Next: A2A with ADK."
+    ]}
+  ]
+}

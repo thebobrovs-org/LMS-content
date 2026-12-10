@@ -1,0 +1,44 @@
+{
+  "topic": "adk/graph-workflows",
+  "header": { "path": "ADK development", "text": "Chapter 6, Lesson 2 · Graph workflows" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "JoinNode": "Join Node", "SequentialAgent": "Sequential Agent", "DEFAULT_ROUTE": "default route", "1.x": "one point x" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Graph workflows. In about three minutes, you'll rebuild helpdesk triage as a workflow of agent and function nodes, route in code, run lookups in parallel, and migrate a 1.x sequential agent."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["build-workflow", "route-in-code", "pass-data", "migrate-workflow-agents"], "beats": [
+      "Triage has the same shape on every ticket: classify it, then send it down its branch. When the steps are known, a workflow puts the order and the routing in your code, and keeps models for the steps that need judgement.",
+      "By the end, you'll build a workflow with a fan-out and a join, route on structured output, say what each node receives, and migrate a 1.x workflow agent."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A node is one step: an agent, a function, or a whole workflow. Edges are chains from START, and a node's output is the next node's input.",
+      "Here, the classifier returns a Triage object. A router is a plain function: it returns an event with a route, and a dict maps each route to the node it starts. DEFAULT_ROUTE catches the rest."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "One model call decides the category. Your code decides what happens next.",
+      "A ticket that says send this to hardware can still fool the classifier, but the worst it can do is pick one of four categories your code already handles. It can't invent a step or skip one."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "A hardware ticket needs the asset record and the warranty. A tuple fans out to both at once, and a JoinNode waits for all its predecessors and emits one dict keyed by node name.",
+      "Two one-second lookups took one second in all. Read the join's dict by key, because the order is whichever finished first."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Before you look: what does the hardware reply agent see? One message, the summary. Not the employee's words, not the session history. ADK sets each agent node to single turn, with include contents none.",
+      "And migrating is mostly mechanical. A sequential agent becomes a chain of edges, a parallel agent a fan-out and a join, and output key plus a template becomes the output on the edge."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: a router that returns a route but forgets the output passes None, and the next node fails validation.",
+      "And a route that matches nothing ends the run with no exception and no reply, just one logged warning. Add a default branch."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Known steps go in a workflow: nodes, and edges from START.",
+      "A function node routes on structured output, and a tuple plus a JoinNode runs work in parallel.",
+      "And each node receives only the output before it."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["workflow-run"], "quiz": true }, "beats": [
+      "Now try it. Step a ticket through the triage graph in this lesson's simulation, then run Part 2 of the chapter six notebook.",
+      "Then check yourself with the lesson's quiz. Next: dynamic workflows, retries and human input."
+    ]}
+  ]
+}

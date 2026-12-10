@@ -1,0 +1,44 @@
+{
+  "topic": "adk/a2a-with-adk",
+  "header": { "path": "ADK development", "text": "Chapter 6, Lesson 4 · A2A with ADK" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "A2A": "A-two-A", "RemoteA2aAgent": "Remote A-two-A Agent", "to_a2a": "to A-two-A", "JSON": "jason" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "A2A with ADK. In about three minutes, you'll expose an ADK agent over A2A, read the agent card it publishes, call it from the helpdesk, and see exactly what crosses the boundary."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["expose-a2a", "consume-a2a", "a2a-boundary"], "beats": [
+      "Procurement's hardware-ordering agent belongs to another team. They build it, deploy it, and hold the ordering credentials. You call it across a network boundary, and A2A is the protocol for that.",
+      "By the end, you'll expose an agent with to_a2a and read its card, use a remote agent with RemoteA2aAgent, and say what crosses an A2A boundary and what doesn't."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Procurement's agent is an ordinary ADK agent. to_a2a wraps it in an app that speaks A2A and serves an agent card at a well-known URL. Serve it with uvicorn.",
+      "to_a2a doesn't open a port. Its port only builds the URL written into the card, so it must match where you really serve it."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The card is the contract: the agent's name and description, where to send messages, and one skill per tool.",
+      "The generated card is a fair start and a poor contract: version zero point zero point one forever, and a skill named model. Write the card yourself, and bump its version when the contract changes."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "On the helpdesk side, a RemoteA2aAgent takes a name and the card's URL. Use it like any other sub-agent, and the coordinator routes to it by its description.",
+      "The remote tool call shows up in your stream, but it ran in procurement's process. And integers come back as floats: everything that crosses is serialized JSON, so validate it."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Before you look: the helpdesk session holds the user's department. Does procurement see it?",
+      "No. Its instruction rendered the department empty, and its tool saw empty state. Messages, task status and results cross. State, memory, tools and instructions stay on their own side. Send what it needs in the request."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: fetching the card from one origin when it advertises another. ADK refuses it, so a card can't point your messages at another server.",
+      "And to_a2a's security schemes only describe auth in the card. Enforce it in front, with IAM or a gateway."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. to_a2a exposes an agent and publishes its card; write the card yourself.",
+      "RemoteA2aAgent uses a remote agent like a sub-agent.",
+      "And only messages, task status and results cross the boundary."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["a2a-vs-mcp-flow", "a2a-remote-call-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through a remote call and a refused card in this lesson's simulations, then run Part 4 of the chapter six notebook.",
+      "Then check yourself with the lesson's quiz. Next chapter: test and evaluate."
+    ]}
+  ]
+}
