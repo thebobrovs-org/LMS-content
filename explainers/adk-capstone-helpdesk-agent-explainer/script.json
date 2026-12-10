@@ -1,0 +1,44 @@
+{
+  "topic": "adk/capstone-helpdesk-agent",
+  "header": { "path": "ADK development", "text": "Chapter 9, Lesson 1 · Capstone: ship the helpdesk agent" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "R1": "R one", "R4": "R four", "R5": "R five", "R6": "R six", "R7": "R seven", "R8": "R eight", "R1–R8": "R one to R eight", "MCP": "M-C-P", "pytest": "pie test", "adk eval": "A-D-K eval" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "The capstone: ship the helpdesk agent. In about three minutes, you'll see how one new feature, laptop replacement requests, draws on every chapter of the path, and how to build it in the order that works."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["ship-end-to-end", "defend-choices"], "beats": [
+      "This lesson hands you a written brief instead of a walkthrough. You build the feature yourself, then check it against eight requirements.",
+      "By the end, you'll build, evaluate and deploy an agent that meets the brief, and justify each design choice in a design note."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "The brief has eight requirements. Triage every message. Look laptops up through an authenticated API and answer policy from the knowledge base. Remember the employee's laptop.",
+      "Apply the policy, with the manager's approval surviving a restart. End with exactly one ticket, even when the ticket service times out. Gate it with tests and evals, deploy it with traces, and keep knowledge base text from starting a replacement."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Don't start with a long instruction for one agent. Map the process first, and mark each step: does it have a right answer, or does it need judgement?",
+      "Four of the six steps have a right answer: the lookups, the policy, the manager's pause, and the ticket call. They become code. Only classifying the request and writing the reply need a model."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "So the capstone is a workflow with two small agents in it, not one agent with every tool. The policy is a pure function that compares the device's owner with the signed in user. A unit test pins it.",
+      "The manager's approval is a pause in the workflow. The ticket call is its own node, retried on a timeout, so a retry never repeats the steps before it."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Then prove it. pytest pins the code; an evalset measures what the models decide; both run in CI, and nothing deploys unless they pass.",
+      "Last, the design note: one row per requirement, with what you chose, what you rejected and why, and the lesson behind it. A rule in a prompt is a request, not a control."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: the front desk answers the triage JSON, or forgets the last turn. Route to it with no output, and let it read the conversation.",
+      "A refused request plants someone else's asset tag: write state only after the ownership check. And the ticket is filed twice: retry only the ticket call."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Map the process before you write a prompt.",
+      "Steps with a right answer are code; agents only where judgement is needed.",
+      "And gate the deploy on tests and evals, then defend every choice in the design note."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["capstone-replacement-flow"], "quiz": true }, "beats": [
+      "Now build it. Work through the chapter eight capstone notebook until every check prints pass, then step through the reference flow in this lesson's simulation.",
+      "Then check yourself with the lesson's quiz. That's the end of the ADK development path."
+    ]}
+  ]
+}

@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.222
+Debugging and evaluating locally with adk web.
+
+00:00:03.222 --> 00:00:07.947
+In about three minutes, you'll find a real bug from the events and the state,
+
+00:00:07.947 --> 00:00:11.567
+stop in the code with a debugger, fix it without a restart,
+
+00:00:11.567 --> 00:00:13.776
+and lock the fix in as an eval case.
+
+00:00:14.276 --> 00:00:19.856
+Most of your time building an agent is one loop: reproduce, inspect, pause in the code,
+
+00:00:19.856 --> 00:00:24.089
+fix, and lock it in. adk web covers the whole loop on your laptop.
+
+00:00:24.389 --> 00:00:29.137
+By the end, you'll locate a misbehaving step from its events, state and trace,
+
+00:00:29.137 --> 00:00:32.667
+stop the agent's own code in a debugger and pick up a fix,
+
+00:00:32.667 --> 00:00:35.589
+and save the fixed conversation as an eval case.
+
+00:00:36.089 --> 00:00:41.218
+Start adk web with reload agents, so the server picks up your edits.
+
+00:00:41.218 --> 00:00:45.518
+Ask for ticket T-1042, then ask to reset Dana's password.
+
+00:00:45.819 --> 00:00:50.404
+The ticket is open and the agent just looked it up, yet the answer is a refusal.
+
+00:00:50.404 --> 00:00:53.670
+Before you look: did the model refuse, or something else?
+
+00:00:54.169 --> 00:00:55.173
+Read the events.
+
+00:00:55.173 --> 00:01:00.066
+The model did call reset password, and the state holds user colon last ticket.
+
+00:01:00.066 --> 00:01:04.708
+But the function response is: open a ticket before I can reset a password.
+
+00:01:05.008 --> 00:01:08.198
+reset password never returns that message. The guard does.
+
+00:01:08.198 --> 00:01:12.709
+So the step that went wrong is the callback between the model's call and the tool.
+
+00:01:13.209 --> 00:01:15.050
+Run the server under debugpy,
+
+00:01:15.050 --> 00:01:18.923
+from VS Code or by attaching to port fifty-six seventy-eight,
+
+00:01:18.923 --> 00:01:21.081
+and set a breakpoint in the guard.
+
+00:01:21.381 --> 00:01:24.636
+The state has the ticket under user colon last ticket.
+
+00:01:24.636 --> 00:01:28.434
+The guard asked for last ticket, a different key, and got None.
+
+00:01:28.434 --> 00:01:31.749
+Fix the line, save, and the next run uses the new code.
+
+00:01:32.249 --> 00:01:36.619
+Now make it stay fixed. In the Evals tab, save the fixed session as a case.
+
+00:01:36.619 --> 00:01:38.542
+Then put the bug back and run it.
+
+00:01:38.843 --> 00:01:41.108
+The case fails, but look at the tiles.
+
+00:01:41.108 --> 00:01:45.758
+Tool trajectory is a perfect one, because the model still asked for the reset.
+
+00:01:45.758 --> 00:01:51.003
+Only response match caught it. When a guard decides the outcome, keep a response metric.
+
+00:01:51.503 --> 00:01:54.584
+What goes wrong: saving the case from the buggy session.
+
+00:01:54.584 --> 00:01:57.775
+It expects the refusal, and passes while the bug is there.
+
+00:01:58.075 --> 00:02:00.822
+And user-prefixed state carries across sessions,
+
+00:02:00.822 --> 00:02:03.398
+so a new session can still see an old ticket.
+
+00:02:03.398 --> 00:02:06.374
+Delete the local session database for a clean start.
+
+00:02:06.873 --> 00:02:10.137
+To recap. Find the wrong step from the events and the state.
+
+00:02:10.437 --> 00:02:14.576
+Stop in your own code with debugpy, and reload agents picks up the fix.
+
+00:02:14.876 --> 00:02:18.908
+And save the fixed conversation as an eval case, with a response metric.
+
+00:02:19.408 --> 00:02:20.049
+Now try it.
+
+00:02:20.049 --> 00:02:24.765
+Plant the lesson's one-key bug in your own helpdesk, and find it with the events,
+
+00:02:24.765 --> 00:02:26.512
+the debugger and an eval case.
+
+00:02:26.812 --> 00:02:31.313
+Then check yourself with the lesson's quiz. Next: testing agents without a model.

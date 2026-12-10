@@ -1,0 +1,49 @@
+{
+  "topic": "adk/capstone-helpdesk-agent",
+  "duration": 164.2,
+  "files": {
+    "mp4": {
+      "sha256": "86b2163efa41bdd2d3fda632049f26f2920e03729b7f486bdcda82ea56a80d18",
+      "bytes": 5241103
+    },
+    "vtt": {
+      "sha256": "2f38e7777756e6cf9b354e2579b97f05c34ee2793ba725d1505b96b260951488",
+      "bytes": 4022
+    },
+    "poster": {
+      "sha256": "5c86d3af5a7b4b20f25e0976c40d6d062c8ec07c315f1c86d20023ef2421d1de",
+      "bytes": 50740
+    }
+  },
+  "loudness": {
+    "integrated": -16.21,
+    "truePeak": -2.25
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.05,
+    "problems": [],
+    "fit": {
+      "s1": 1.4,
+      "s2": 1.4,
+      "s3": 1,
+      "s4": 1.39,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.36
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "974e4eb6e74c4b5a",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}

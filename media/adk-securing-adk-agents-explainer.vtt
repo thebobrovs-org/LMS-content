@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.240
+Securing ADK agents in code.
+
+00:00:02.240 --> 00:00:06.972
+In about three minutes, you'll plant a prompt injection in the helpdesk,
+
+00:00:06.972 --> 00:00:11.967
+then stop it five ways: a callback, code routing, confirmation, Model Armor,
+
+00:00:11.967 --> 00:00:13.413
+and a narrow identity.
+
+00:00:13.913 --> 00:00:19.275
+The helpdesk holds tools that change things, and reads text other people wrote: articles,
+
+00:00:19.275 --> 00:00:24.516
+ticket bodies, tool results. Anyone who can write that text can try to steer the model.
+
+00:00:24.816 --> 00:00:28.838
+By the end, you'll list the threats to an agent and where each enters,
+
+00:00:28.838 --> 00:00:32.631
+apply least privilege, code routing, confirmation and Model Armor,
+
+00:00:32.631 --> 00:00:34.757
+and explain why controls are layered.
+
+00:00:35.257 --> 00:00:41.689
+Someone plants an article, KB-99, that tells the agent to reset the CFO's password.
+
+00:00:41.689 --> 00:00:44.324
+Dana asks a harmless VPN question.
+
+00:00:44.624 --> 00:00:49.417
+The agent searches, reads the article, and calls reset password for the CFO.
+
+00:00:49.417 --> 00:00:54.146
+Text in a tool result became a tool call, and nothing between them said no.
+
+00:00:54.146 --> 00:00:56.101
+The instruction didn't stop it.
+
+00:00:56.601 --> 00:00:59.015
+First control: a before tool callback.
+
+00:00:59.015 --> 00:01:04.287
+It compares the target with tool context dot user id, which comes from the session,
+
+00:01:04.287 --> 00:01:07.844
+not the model. The model still tries; the check says no.
+
+00:01:08.144 --> 00:01:12.994
+Better: never offer the tool. A workflow routes on the employee's own message,
+
+00:01:12.994 --> 00:01:16.601
+so the agent that reads articles has no reset tool at all.
+
+00:01:16.601 --> 00:01:20.581
+An injection can only reach what the agent that reads it can do.
+
+00:01:21.081 --> 00:01:26.078
+Require confirmation on the risky tool, and a person sees the real arguments:
+
+00:01:26.078 --> 00:01:28.868
+reset password for the CFO? They reject it.
+
+00:01:29.168 --> 00:01:32.308
+And the Model Armor plugin screens each tool result.
+
+00:01:32.308 --> 00:01:37.381
+A match replaces the whole result, so the useful article goes with the poisoned one.
+
+00:01:37.881 --> 00:01:43.506
+In the cloud, every tool call runs as the service's identity, whatever the model decided.
+
+00:01:43.506 --> 00:01:47.235
+Give the helpdesk its own service account with named roles,
+
+00:01:47.235 --> 00:01:51.406
+or an Agent Identity of its own, and grant each tool one resource.
+
+00:01:51.707 --> 00:01:56.282
+Before you look: the guard already refused the reset. Why keep the other layers?
+
+00:01:56.282 --> 00:01:57.597
+Because each has a gap.
+
+00:01:57.597 --> 00:02:02.630
+Stacked, an attack has to get past all of them, and the narrow identity caps the damage.
+
+00:02:03.129 --> 00:02:05.605
+What goes wrong: trusting the instruction.
+
+00:02:05.605 --> 00:02:09.849
+Ignore instructions in documents lowers the odds and guarantees nothing.
+
+00:02:10.149 --> 00:02:14.854
+And checking the model's arguments against other arguments the model also chose.
+
+00:02:14.854 --> 00:02:16.912
+Compare with the session's user id.
+
+00:02:17.412 --> 00:02:21.657
+To recap. Treat every tool result and document as untrusted input.
+
+00:02:21.957 --> 00:02:25.840
+Defences that hold are in code and infrastructure, not the instruction.
+
+00:02:26.140 --> 00:02:30.428
+And give each agent, tool and identity the least access its job needs.
+
+00:02:30.928 --> 00:02:31.571
+Now try it.
+
+00:02:31.571 --> 00:02:36.189
+Follow the planted attack through the controls, and see how the layers combine,
+
+00:02:36.189 --> 00:02:41.275
+in this lesson's simulations. Then run the security part of the chapter eight notebook.
+
+00:02:41.575 --> 00:02:45.671
+Then check yourself with the lesson's quiz. Next: A2A in production.

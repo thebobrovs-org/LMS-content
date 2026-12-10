@@ -1,0 +1,44 @@
+{
+  "topic": "adk/operating-agents-in-production",
+  "header": { "path": "ADK development", "text": "Chapter 8, Lesson 4 · Operating ADK agents in production" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "SLO": "S-L-O", "SLOs": "S-L-Os", "SLI": "S-L-I", "SLIs": "S-L-Is", "BigQuery": "Big Query", "PromQL": "Prom Q-L", "429": "four twenty-nine", "r1": "R one", "r2": "R two" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Operating ADK agents in production. In about three minutes, you'll set SLOs from ADK's own metrics, price every invocation, survive a 429, feed production conversations back into the evalset, and run an incident drill."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["define-slos", "control-cost-and-quota", "close-the-loop", "run-incident"], "beats": [
+      "Deployed is where the work starts. Is it fast enough, most of the time? What does a turn cost? Did last night's release make answers worse without raising a single error?",
+      "By the end, you'll define SLOs and alert on them, compute cost per invocation and absorb quota errors, turn sampled conversations into eval cases, and run an incident to a rollback."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "An SLO is a target for a number users feel. For an agent, four matter: success, latency, cost and quality. The first two come straight from ADK's invoke agent duration histogram.",
+      "Put latency thresholds on a bucket bound, like three point two seconds, so the count is exact. Then alert on the burn rate: how fast you spend the error budget, not any single bad half hour."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Every model span carries its token counts. Sum them per trace, times your rates, and chart the maximum next to the median, because one runaway turn costs what a hundred normal ones do.",
+      "A 429 fails the turn unless the model has retry options with backoff and jitter. A fallback model borrows capacity elsewhere. Steady contention calls for provisioned throughput."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "The BigQuery analytics plugin logs every event to a table, so which tool fails most since Tuesday's release is one query. It logs content by default, so redact before the first row.",
+      "Then sample production sessions by the path they took, convert them to eval cases, and have a person read each one. Their pass rate is the quality SLI."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Release r2 goes out, and the latency alert fires. Success is still a hundred percent. Before you look: what else changed? Tool calls per turn halved, and cost fell.",
+      "Traces show a slow ticket lookup, and how-to turns with no knowledge-base search on a cheaper model. Roll back by moving traffic to r1, then turn the incident into tests and an alert on tool calls per turn."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: the SLO is green and users are unhappy. A model regression raises neither latency nor errors, so measure quality too.",
+      "And retries at two layers multiply load just as the service is overloaded. Retry once, in the client, with backoff."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. SLOs for success, latency, cost and quality, alerted on burn rate.",
+      "Cost per invocation from token usage; backoff and fallback for 429s.",
+      "And sampled conversations, reviewed, become the evalset that catches the next regression."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "quiz": true }, "beats": [
+      "Now try it. Run the chapter eight operations notebook: the SLIs, the cost report, the 429 with retries, the sampled evalset and the drill, all offline.",
+      "Then check yourself with the lesson's quiz. Next: securing ADK agents in code."
+    ]}
+  ]
+}

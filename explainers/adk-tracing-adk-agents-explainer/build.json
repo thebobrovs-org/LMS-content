@@ -1,0 +1,49 @@
+{
+  "topic": "adk/tracing-adk-agents",
+  "duration": 163.7,
+  "files": {
+    "mp4": {
+      "sha256": "503301031396a22d7db3bfd634fa200e140da794fa5d2a1fa42044bfa38c4c21",
+      "bytes": 5166083
+    },
+    "vtt": {
+      "sha256": "97bacd17ea63305cc6f4e0414c1a6e2e524a6cda21763ae85ae808690ab7774e",
+      "bytes": 3754
+    },
+    "poster": {
+      "sha256": "dba8111c48abc9122d1cd70de0cb17b0a63cb3f89eea0b6b9d6fa2a0446e9e49",
+      "bytes": 45985
+    }
+  },
+  "loudness": {
+    "integrated": -16.2,
+    "truePeak": -1.96
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.05,
+    "problems": [],
+    "fit": {
+      "s1": 1.33,
+      "s2": 1.4,
+      "s3": 1.4,
+      "s4": 1.4,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.23
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "8a65e77282a35cf1",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}

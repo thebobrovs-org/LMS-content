@@ -1,0 +1,44 @@
+{
+  "topic": "adk/testing-agents",
+  "header": { "path": "ADK development", "text": "Chapter 7, Lesson 2 · Testing agents without a model" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "pytest": "pie-test", "FakeLlm": "Fake L-L-M", "YAML": "yammel", "adk web": "A-D-K web", "ToolContext": "Tool Context" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Testing agents without a model. In about three minutes, you'll unit-test a tool, a callback and a router, run the whole agent against a stubbed model, and catch a behaviour change with conformance tests."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["unit-test-code", "stub-model", "conformance-test"], "beats": [
+      "An agent's model is unpredictable, but almost everything around it is ordinary code. A router that sends billing to hardware is a bug in a function, not a finding about model quality.",
+      "By the end, you'll unit-test a tool, a callback and a router, run an agent end to end against a stubbed model, and record a baseline that detects a regression."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A tool that takes a tool context needs one in the test. Build a real ToolContext over an in-memory session, with no Runner and no model.",
+      "A state write doesn't reach the session in a unit test. It lands in actions dot state delta, exactly what the Runner would commit, so assert on that."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The guard only reads the tool's name, so a simple namespace stands in for the tool. Test both outcomes: None lets the tool run, a dict replaces its result.",
+      "And a router returns an event with a route. Assert on the route, and on the output, because a router with no output hands its branch None. These tests run in well under a second, with no API key."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Unit tests can't see the wiring. Is the callback attached? Does the tool's result go back to the model? For that, run the real agent with a stubbed model.",
+      "FakeLlm replays scripted turns and records every request. Clone the agent with the fake model, run one message, and assert on the calls and results. The scripted model decides what to call; the test checks the agent did the rest."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "A conformance test records how the agent behaved once, then checks on every run that it still behaves the same. Replay needs no model and no key.",
+      "Before you look: you change keep answers under eighty words to keep answers short. What happens? The replay fails at the very first model request. If the change was intended, record again, and the new baseline shows up in review."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: a test that imports the agent and runs it without swapping the model calls Gemini, or fails without a key.",
+      "And asserting on the wording. A stubbed model's text is your own script, so assert on tool calls, results and state."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Test tools, callbacks and routers as ordinary code.",
+      "A stubbed model tests the wiring, end to end.",
+      "And conformance replay catches any change in behaviour, intended or not."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["conformance-replay-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through a recording and a replay in this lesson's simulation, then run Part 1 of the chapter seven notebook. It needs no API key.",
+      "Then check yourself with the lesson's quiz. Next: evaluating agents with adk eval."
+    ]}
+  ]
+}

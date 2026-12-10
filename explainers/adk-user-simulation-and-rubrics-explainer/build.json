@@ -1,0 +1,49 @@
+{
+  "topic": "adk/user-simulation-and-rubrics",
+  "duration": 161.9,
+  "files": {
+    "mp4": {
+      "sha256": "7b22e5e99bb514465d65fbfe8006c306a81c0542705effea49447bf049c1d4a3",
+      "bytes": 5181966
+    },
+    "vtt": {
+      "sha256": "5e7feb1cfb4494954d6b520a9c2856db279b1fb1607ef854202a969a856d9327",
+      "bytes": 3714
+    },
+    "poster": {
+      "sha256": "89e497baf2ea70e30d11d0c53afa652ea3bc073d5a9c1b51a9befd75038c3b4c",
+      "bytes": 56229
+    }
+  },
+  "loudness": {
+    "integrated": -16.17,
+    "truePeak": -2.35
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 6.96,
+    "problems": [],
+    "fit": {
+      "s1": 1.34,
+      "s2": 1.4,
+      "s3": 1.3,
+      "s4": 1.4,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.23
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "4bbe83fb732ee4fa",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}

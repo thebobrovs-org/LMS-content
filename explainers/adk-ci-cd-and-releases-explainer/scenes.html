@@ -1,0 +1,81 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 8 · Lesson 2</div>
+  <h1 data-in="s0+0.3">CI/CD and releases<br><span>for ADK agents</span></h1>
+  <div class="sub" data-in="s0+0.8">More than a deploy · ADK 2.16.0, Agents CLI 1.17.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">scaffold enhance</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">required check</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">smoke test</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">update-traffic</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="gap:12px;font-size:24px;margin-bottom:24px">
+    <span class="chip" data-in="s1.b0+4">try a build</span><span class="chip" data-in="s1.b0+6">prove the service</span><span class="chip" data-in="s1.b0+8">a person's yes</span><span class="chip" data-in="s1.b0+9.5" style="border-color:var(--gold)">a way back</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Lay out the pipeline and what each gate proves</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Generate it with Agents CLI, close the gaps</div></div>
+  <div class="q" data-in="s1.b1+6"><b>3</b><div class="t">Smoke-test a pause and resume</div></div>
+  <div class="q" data-in="s1.b1+8"><b>4</b><div class="t">Roll out gradually, and back</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">One project <span class="k">per environment</span></h2>
+  <div class="row" style="gap:14px;font-size:26px">
+    <span class="chip" data-in="s2+3">dev</span><span class="arrow" data-in="s2+3.5">→</span><span class="chip" data-in="s2+4" style="border-color:var(--blue)">staging</span><span class="arrow" data-in="s2+4.5">→</span><span class="chip" data-in="s2+5" style="border-color:var(--teal)">prod</span><span class="chip" data-in="s2+6" style="border-color:var(--violet)">CI/CD</span>
+  </div>
+  <div class="card mono" data-in="s2.b1+2" style="margin-top:24px;font-size:23px;line-height:1.55">agents-cli deploy --project=<span class="hl">$PROJECT</span> --region=us-central1 \<br>  --secrets=TICKETS_API_KEY=ticket-api-key:<span class="hl">3</span></div>
+  <div class="card" data-in="s2.b1+7" style="margin-top:20px;font-size:26px;border-color:var(--gold)">Same id, different values; <b style="color:var(--gold)">pin the version</b></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Generate it, <span class="k">then close the gaps</span></h2>
+  <div class="card mono" data-in="s3+2" style="font-size:22px;line-height:1.55">uvx google-agents-cli@1.17.0 scaffold enhance --adk -n helpdesk -dir helpdesk \<br>  -d agent_runtime --cicd-runner github_actions -y</div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card bad" data-in="s3.b1+2" style="font-size:24px"><b>1 · No evaluation</b><div class="small">adk eval, a required check</div></div>
+    <div class="card bad" data-in="s3.b1+5" style="font-size:24px"><b>2 · No approval</b><div class="small">required reviewers on production</div></div>
+    <div class="card bad" data-in="s3.b1+8" style="font-size:24px"><b>3 · No smoke test</b><div class="small">the load test checks no answer</div></div>
+    <div class="card bad" data-in="s3.b1+10" style="font-size:24px"><b>4 · Broad agent roles</b><div class="small">trim agent_identity_roles</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Smoke-test <span class="k">the deployment</span></h2>
+  <div class="card mono" data-in="s4+4" style="font-size:24px;line-height:1.55">PASS  ticket lookup calls lookup_ticket<br>PASS  ticket lookup answers<br>PASS  <span class="hl">reset pauses for confirmation</span><br>PASS  <span class="hl">approved reset runs once</span></div>
+  <div class="card mono bad" data-in="s4.b1+4" style="margin-top:20px;font-size:22px">memory://  <span class="err">HTTP 404 {"detail":"Session not found: 6ed58c72-…"}</span></div>
+  <div class="card mono" data-in="s4.b1+7" style="margin-top:14px;font-size:22px;border-color:var(--teal)">sqlite:///./shared_sessions.db  [{'status': 'success', 'message': 'Reset link sent to u_1.'}]</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Roll out, <span class="k">roll back</span></h2>
+  <div class="row mono" style="gap:12px;font-size:23px">
+    <span class="chip" data-in="s5+1">--no-traffic --tag=candidate</span><span class="arrow" data-in="s5+3">→</span><span class="chip" data-in="s5+4">smoke test</span><span class="arrow" data-in="s5+5">→</span><span class="chip" data-in="s5+5.5">10%</span><span class="arrow" data-in="s5+6">→</span><span class="chip" data-in="s5+6.5" style="border-color:var(--teal)">--to-latest</span>
+  </div>
+  <div class="card mono" data-in="s5+9" style="margin-top:22px;font-size:22px;border-color:var(--gold)">gcloud run services update-traffic helpdesk --to-revisions=helpdesk-00041-xuv=100 --region=us-central1</div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card" data-in="s5.b1" style="font-size:24px"><b>Agent Runtime</b><div class="small">revisions, manual split (Preview)</div></div>
+    <div class="card" data-in="s5.b1+5" style="font-size:24px"><b>GKE</b><div class="small mono">kubectl rollout undo</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">A regression with every check green</div><div class="d">the scaffold runs no eval</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">The new revision gets no traffic</div><div class="d">an old split; end with --to-latest</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">Separate projects: <b style="color:var(--teal)">IAM, data and secrets</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">Add the <b style="color:var(--violet)">eval gate, approval and smoke test</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">No traffic, canary, promote; <b style="color:var(--gold)">roll back by moving traffic</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">▶</span><div>Run the chapter 8 <b>CI/CD Colab notebook</b>, offline</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/tracing-adk-agents">Tracing ADK agents</span></div>
+</section>

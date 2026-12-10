@@ -1,0 +1,44 @@
+{
+  "topic": "adk/ci-cd-and-releases",
+  "header": { "path": "ADK development", "text": "Chapter 8, Lesson 2 · CI/CD and releases for ADK agents" },
+  "versions": { "google-adk": "2.16.0", "google-agents-cli": "1.17.0" },
+  "say": { "CI/CD": "C-I C-D", "CI": "C-I", "GKE": "G-K-E", "adk eval": "A-D-K eval", "Terraform": "Terra-form" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "CI/CD and releases for ADK agents. In about three minutes, you'll lay out a dev, staging and production pipeline, generate it with Agents CLI and close its gaps, smoke-test a deployment, and roll a release out and back."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["release-pipeline", "scaffold-cicd", "smoke-test-release", "roll-out-back"], "beats": [
+      "An eval gate is not a release process. You also need somewhere to try a build, proof the deployed service works, a person who says yes, and a way back in seconds.",
+      "By the end, you'll lay out the pipeline and say what each gate proves, generate it with Agents CLI, smoke-test a pause and resume, and roll out gradually and back."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Give each environment its own Google Cloud project: dev, staging, prod, plus one for the pipeline. The boundary you need is IAM and data. A staging agent that can read production's sessions is not a test.",
+      "Secrets follow the same line: the same secret id in each project, with different values, and a pinned version, so the deploy command differs only in the project."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "agents-cli scaffold enhance adds the workflows, the Dockerfile and Terraform around your agent, with keyless Workload Identity Federation.",
+      "Then read what it produced, and close four gaps. No evaluation: add adk eval as a required check. No approval: add required reviewers on production. No smoke test. And broad roles for each agent: trim them."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "The evalset runs inside the CI runner. A smoke test checks the deployment itself, over HTTP: a ticket lookup, and a reset that must pause, then run once after the approval.",
+      "Before you look: the pause hits one instance, the approval another. With in-memory sessions? Session not found. With shared sessions, the reset goes through."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "On Cloud Run, deploy with no traffic and a candidate tag, smoke-test its URL, send it ten percent, then promote. Roll back by moving traffic, which takes effect at once.",
+      "Agent Runtime has revisions and a manual traffic split, in preview. GKE rolls back with rollout undo. Everywhere, both revisions read the same sessions, so keep state changes backward compatible."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: a regression reaches staging with every check green, because the generated workflows run no evaluation.",
+      "And a new Cloud Run revision gets no traffic, because an old split is still in force. Finish every canary with to latest."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Separate projects give each environment its own IAM, data and secrets.",
+      "Generate the pipeline, then add the eval gate, the approval and the smoke test.",
+      "And release with no traffic, canary, promote, and roll back by moving traffic."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "quiz": true }, "beats": [
+      "Now try it. Run the chapter eight CI/CD notebook: it scaffolds the pipeline, runs the eval gate and the smoke test, and shows the pause and resume across two servers, offline.",
+      "Then check yourself with the lesson's quiz. Next: tracing ADK agents."
+    ]}
+  ]
+}

@@ -1,0 +1,74 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 7 · Lesson 1</div>
+  <h1 data-in="s0+0.3">Debugging locally<br><span>with adk web</span></h1>
+  <div class="sub" data-in="s0+0.8">Reproduce, inspect, fix, lock in · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Events · State</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">Traces</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">debugpy</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">.evalset.json</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="gap:12px;font-size:25px;margin-bottom:26px">
+    <span class="chip" data-in="s1.b0+3">reproduce</span><span class="arrow" data-in="s1.b0+3.5">→</span><span class="chip" data-in="s1.b0+4">inspect</span><span class="arrow" data-in="s1.b0+4.5">→</span><span class="chip" data-in="s1.b0+5">pause</span><span class="arrow" data-in="s1.b0+5.5">→</span><span class="chip" data-in="s1.b0+6">fix</span><span class="arrow" data-in="s1.b0+6.5">→</span><span class="chip" data-in="s1.b0+7" style="border-color:var(--gold)">lock in</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Locate the wrong step from events, state and trace</div></div>
+  <div class="q" data-in="s1.b1+5"><b>2</b><div class="t">Stop in a debugger and pick up a fix</div></div>
+  <div class="q" data-in="s1.b1+9"><b>3</b><div class="t">Save the fixed conversation as an eval case</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Reproduce <span class="k">the bug</span></h2>
+  <div class="card mono" data-in="s2" style="font-size:26px">$ adk web <span class="hl">--reload_agents</span></div>
+  <div class="card" data-in="s2+5" style="margin-top:20px;font-size:26px"><b>You:</b> What's the status of T-1042?<div class="small">open: VPN drops every hour</div></div>
+  <div class="card" data-in="s2+8" style="margin-top:16px;font-size:26px"><b>You:</b> Please reset dana's password<div class="small err">Open a ticket before I can reset a password.</div></div>
+  <div class="card" data-in="s2.b1+4" style="margin-top:20px;font-size:26px;border-color:var(--gold)">Did the model refuse, <b style="color:var(--gold)">or something else?</b></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Read the events <span class="k">and the state</span></h2>
+  <div class="card mono" data-in="s3" style="font-size:23px;line-height:1.6">#3 RESULT lookup_ticket · state: <span class="hl">user:last_ticket = "T-1042"</span><br>#6 CALL   reset_password("dana")<br>#7 RESULT {"status": "error", "error_message": "Open a ticket before I can reset a password."}</div>
+  <div class="row" style="gap:14px;font-size:26px;margin-top:24px">
+    <span class="chip" data-in="s3.b1+2">model's call</span><span class="arrow" data-in="s3.b1+3">→</span><span class="chip" data-in="s3.b1+4" style="border-color:var(--red);color:var(--red)">before_tool_callback</span><span class="arrow" data-in="s3.b1+5">→</span><span class="chip" data-in="s3.b1+6">the tool</span>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Stop <span class="k">in the guard</span></h2>
+  <div class="card mono" data-in="s4+2" style="font-size:24px">$ python -m debugpy --listen 5678 -m google.adk.cli web</div>
+  <div class="card mono" data-in="s4.b1" style="margin-top:20px;font-size:24px;line-height:1.6">tool_context.state.to_dict() {'user:last_ticket': 'T-1042'}<br>ticket_id                    <span class="hl">None</span></div>
+  <div class="card code" data-code="runnable" data-in="s4.b1+8" style="margin-top:20px;font-size:26px;line-height:1.5">    ticket_id = tool_context.state.get(<span class="c-s hl">"user:last_ticket"</span>)</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Make it <span class="k">stay fixed</span></h2>
+  <div class="card mono" data-in="s5+2" style="font-size:24px">Evals → reset_flow → From Current Session → reset_after_lookup</div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s5.b1+3" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">Tool Trajectory 1.00</b><div class="small">same calls; can't see the guard</div></div>
+    <div class="card bad" data-in="s5.b1+7" style="font-size:26px"><b class="err">Response Match 0.56 &lt; 0.70</b><div class="small">caught it</div></div>
+  </div>
+  <div class="card mono" data-in="s5.b1+11" style="margin-top:20px;font-size:24px">$ adk eval helpdesk helpdesk/reset_flow.evalset.json</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">Saving the buggy session</div><div class="d">the case expects the refusal</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">user: state carries over</div><div class="d">delete helpdesk/.adk/ for a clean start</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">Events and state <b style="color:var(--teal)">point at the step</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)"><span class="mono">debugpy</span> stops it; <span class="mono">--reload_agents</span> <b style="color:var(--violet)">picks up the fix</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Save it as an eval case, <b style="color:var(--gold)">with a response metric</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">▶</span><div>Plant the one-key bug and <b>find it with adk web</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/testing-agents">Testing agents without a model</span></div>
+</section>

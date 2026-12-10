@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:06.042
+Tracing ADK agents. In about three minutes, you'll switch on traces, metrics and logs,
+
+00:00:06.042 --> 00:00:09.584
+map an invocation's spans to its model and tool steps,
+
+00:00:09.584 --> 00:00:12.667
+and find a slow tool and a loop from the trace.
+
+00:00:13.167 --> 00:00:15.863
+In production, nobody is watching adk web.
+
+00:00:15.863 --> 00:00:20.614
+When an employee says the helpdesk was slow and then said something wrong,
+
+00:00:20.614 --> 00:00:23.246
+the record of what happened is the trace.
+
+00:00:23.246 --> 00:00:27.034
+ADK writes one for every invocation, through OpenTelemetry.
+
+00:00:27.333 --> 00:00:31.922
+By the end, you'll enable traces, metrics and logs for a deployed agent,
+
+00:00:31.922 --> 00:00:35.938
+map spans to agent, model and tool steps, and find a slow span,
+
+00:00:35.938 --> 00:00:37.786
+a repeated call or a failure.
+
+00:00:38.287 --> 00:00:40.026
+A trace is one invocation.
+
+00:00:40.026 --> 00:00:45.242
+A span is one operation inside it, nested under the operation that started it.
+
+00:00:45.541 --> 00:00:49.498
+ADK emits spans as soon as OpenTelemetry has a provider.
+
+00:00:49.498 --> 00:00:55.223
+Deployed, one flag, otel to cloud, sends traces, metrics and logs to Cloud Trace,
+
+00:00:55.223 --> 00:00:56.848
+Monitoring and Logging.
+
+00:00:57.348 --> 00:01:02.058
+The tree for one turn: the workflow, the agent, then a model call, the tool,
+
+00:01:02.058 --> 00:01:03.546
+and a second model call.
+
+00:01:03.546 --> 00:01:08.690
+Only the leaves produce events: each model call yields a function call or the text,
+
+00:01:08.690 --> 00:01:10.425
+each tool call its response.
+
+00:01:10.725 --> 00:01:15.013
+By default, no span carries the prompt, the tool arguments or the reply.
+
+00:01:15.513 --> 00:01:17.278
+Now ask about a closed ticket.
+
+00:01:17.278 --> 00:01:22.574
+Before you look: two spans each claim about one point two seconds. Which one did the work?
+
+00:01:22.875 --> 00:01:28.526
+The tool. A model span stays open while the tool it asked for runs, so read start offsets,
+
+00:01:28.526 --> 00:01:33.674
+not durations. The tool span starts one millisecond in, then holds twelve hundred.
+
+00:01:33.674 --> 00:01:36.123
+Fix the archive lookup, not the prompt.
+
+00:01:36.623 --> 00:01:39.850
+With no printer article, the model keeps searching.
+
+00:01:39.850 --> 00:01:44.533
+Cap the run with max LLM calls, and the trace shows repeated search spans,
+
+00:01:44.533 --> 00:01:49.786
+each followed by a model call whose input grows, ending in an error. That's a loop.
+
+00:01:50.085 --> 00:01:54.387
+Metrics show the same without opening a trace: tool duration per tool,
+
+00:01:54.387 --> 00:01:56.784
+and tool calls per turn. Alert on both.
+
+00:01:57.284 --> 00:01:59.801
+What goes wrong: blaming the wrong span.
+
+00:01:59.801 --> 00:02:04.772
+A model span's duration includes the tools it requested. Compare start offsets.
+
+00:02:05.072 --> 00:02:06.833
+And user data in your logs.
+
+00:02:06.833 --> 00:02:11.204
+Leave content capture off in production, and log decisions and ids,
+
+00:02:11.204 --> 00:02:12.965
+never prompts or arguments.
+
+00:02:13.465 --> 00:02:16.985
+To recap. One flag exports traces, metrics and logs.
+
+00:02:17.285 --> 00:02:21.232
+Each model and tool call is a span, under the agent and the workflow.
+
+00:02:21.532 --> 00:02:25.521
+And start offsets find the slow step; repeated tool spans find the loop.
+
+00:02:26.021 --> 00:02:30.790
+Now try it. Step through a turn span by span, then read a longer waterfall,
+
+00:02:30.790 --> 00:02:35.877
+in this lesson's simulations. Run Part 2 of the chapter eight notebook, offline.
+
+00:02:36.177 --> 00:02:41.617
+Then check yourself with the lesson's quiz. Next: operating ADK agents in production.

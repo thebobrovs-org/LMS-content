@@ -1,0 +1,77 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 7 · Lesson 2</div>
+  <h1 data-in="s0+0.3">Testing agents<br><span>without a model</span></h1>
+  <div class="sub" data-in="s0+0.8">Fast, deterministic, every commit · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">pytest</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">ToolContext</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">FakeLlm</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">adk conformance</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:26px">
+    <div class="card" data-in="s1.b0+1" style="font-size:26px;border-color:var(--violet)"><b style="color:var(--violet)">The model</b> · unpredictable</div>
+    <div class="card" data-in="s1.b0+3" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">Everything around it</b> · ordinary code</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Unit-test a tool, a callback and a router</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Run an agent against a stubbed model</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Detect a regression with conformance tests</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Test a tool <span class="k">with a real context</span></h2>
+  <div class="card code" data-code="runnable" data-in="s2+3" style="font-size:25px;line-height:1.5">def test_lookup_records_the_ticket_as_a_state_delta(tool_context):
+    lookup_ticket(<span class="c-s">"T-1042"</span>, tool_context)
+    assert <span class="hl">tool_context.actions.state_delta</span> == {<span class="c-s">"user:last_ticket"</span>: <span class="c-s">"T-1042"</span>}</div>
+  <div class="card" data-in="s2.b1+2" style="margin-top:20px;font-size:26px;border-color:var(--gold)">No Runner commits it: <b style="color:var(--gold)">assert on the delta</b></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">The guard <span class="k">and the router</span></h2>
+  <div class="card code" data-code="runnable" data-in="s3" style="font-size:24px;line-height:1.5">def test_allows_reset_with_an_open_ticket():
+    ctx = make_tool_context({<span class="c-s">"user:last_ticket"</span>: <span class="c-s">"T-1042"</span>})
+    assert block_reset_without_ticket(RESET, {<span class="c-s">"username"</span>: <span class="c-s">"dana"</span>}, ctx) <span class="hl">is None</span></div>
+  <div class="card code" data-code="runnable" data-in="s3.b1" style="margin-top:20px;font-size:24px;line-height:1.5">def test_router_passes_the_triage_on():
+    triage = {<span class="c-s">"category"</span>: <span class="c-s">"billing"</span>, <span class="c-s">"summary"</span>: <span class="c-s">"Charged twice"</span>}
+    assert <span class="hl">route_by_category(triage).output</span> == triage</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Test the wiring: <span class="k">a stubbed model</span></h2>
+  <div class="card code" data-code="runnable" data-in="s4.b1" style="font-size:22px;line-height:1.5">runner = InMemoryRunner(agent=root_agent.clone(update={<span class="c-s">"model"</span>: <span class="hl">fake</span>}), app_name=<span class="c-s">"helpdesk"</span>)
+events = await runner.run_debug(<span class="c-s">"Reset my password, my username is dana."</span>, quiet=True)
+results = [r.response for e in events for r in e.get_function_responses()]
+assert results == [{<span class="c-s">"status"</span>: <span class="c-s">"error"</span>, <span class="c-s">"error_message"</span>: <span class="c-s">"Open a ticket before I can reset a password."</span>}]</div>
+  <div class="card" data-in="s4.b1+10" style="margin-top:20px;font-size:26px;border-color:var(--teal)">Proves the guard is <b style="color:var(--teal)">attached</b>, which its unit test can't</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Record once, <span class="k">replay every run</span></h2>
+  <div class="card mono" data-in="s5+3" style="font-size:24px;line-height:1.6">$ adk conformance record tests/conformance none<br>$ adk conformance test tests/conformance</div>
+  <div class="card" data-in="s5.b1" style="margin-top:20px;font-size:26px">“Keep answers under 80 words.” → <b style="color:var(--gold)">“Keep answers short.”</b></div>
+  <div class="card bad mono" data-in="s5.b1+6" style="margin-top:20px;font-size:23px"><span class="err">ReplayVerificationError: LLM request mismatch in turn 0 for agent 'helpdesk' (index 0)</span></div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">The test calls Gemini</div><div class="d">clone the agent with a stubbed model</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">Asserting on the wording</div><div class="d">assert on calls, results and state</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">Tools, callbacks, routers: <b style="color:var(--teal)">ordinary unit tests</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">A stubbed model <b style="color:var(--violet)">tests the wiring</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Conformance replay <b style="color:var(--gold)">catches any change</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Step through a recording and a replay: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 1</b> of the chapter 7 Colab notebook, no API key</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/adk-eval">Evaluating agents with adk eval</span></div>
+</section>

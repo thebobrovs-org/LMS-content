@@ -1,0 +1,44 @@
+{
+  "topic": "adk/user-simulation-and-rubrics",
+  "header": { "path": "ADK development", "text": "Chapter 7, Lesson 4 · User simulation and rubric evaluation" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "adk eval": "A-D-K eval" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "User simulation and rubric evaluation. In about three minutes, you'll write a scenario a model plays as the user, judge the conversation with rubrics and a policy check, and read the efficiency report to spot a costly agent."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["write-scenario", "write-rubric", "read-efficiency"], "beats": [
+      "A scripted case tests the conversation you imagined. Real users give their username before the ticket, or change their mind halfway. With user simulation, you write the user's goal and manner, and a model plays the user.",
+      "By the end, you'll write a scenario for user simulation, write rubric criteria for response and tool-use quality, and use efficiency metrics to spot a costly or looping agent."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A scenario has three parts: the user's first message, a conversation plan the simulated user follows, and a persona, such as expert or novice.",
+      "Write the plan as instructions to the user: what they want, what they know, when to reveal it, and when to stop."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Before you look: the conversation is new every run. Which criteria can still judge it?",
+      "Not trajectory or response match. With nothing to compare against, they're skipped, not failed. Rubrics, code and the multi-turn criteria judge what actually happened."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "A rubric is one checkable statement, and a judge model scores the share that hold. A rule you can state exactly doesn't need a judge: write a custom metric.",
+      "This one fails any conversation where a reset succeeded before a lookup found an open ticket. Delete the guard, and two of the three simulated users get a reset they shouldn't."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Every run also reports efficiency metrics: tool calls, model calls, tokens and duration. They never pass or fail. Their use is comparison.",
+      "Add one careful sentence to the instruction, and every case still passes. But the agent now looks each ticket up twice, and the tokens climb on every turn. A looping agent shows the same way, only more."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: the simulated user is the one off-script. It can ignore the plan or stop early, so read the turns before blaming the agent.",
+      "And defaults you didn't choose. Set the simulator's and the judge's models explicitly, so a default change doesn't change your scores."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. A scenario states the goal and manner; a model plays the user.",
+      "Rubrics, custom metrics and multi-turn criteria judge what happened.",
+      "And efficiency metrics show the cost a pass hides."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["eval-bench", "eval-case-explorer", "user-sim-loop-flow"], "quiz": true }, "beats": [
+      "Now try it. Compare a scripted and a simulated case, and follow a simulated user into its judges, in this lesson's simulations. Then run Part 3 of the chapter seven notebook.",
+      "Then check yourself with the lesson's quiz. Next chapter: ship and operate."
+    ]}
+  ]
+}

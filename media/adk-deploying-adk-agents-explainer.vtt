@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:01.689
+Deploying ADK agents.
+
+00:00:01.689 --> 00:00:07.213
+In about three minutes, you'll deploy the same helpdesk to Agent Runtime and to Cloud Run,
+
+00:00:07.213 --> 00:00:09.178
+see what each runtime gives you,
+
+00:00:09.178 --> 00:00:13.904
+and run the checklist that catches the failures you only see after deploying.
+
+00:00:14.404 --> 00:00:16.714
+The agent definition doesn't change.
+
+00:00:16.714 --> 00:00:21.206
+What changes is who provides sessions, memory, artifacts, credentials,
+
+00:00:21.206 --> 00:00:22.553
+identity and scaling.
+
+00:00:22.853 --> 00:00:27.271
+By the end, you'll deploy to Agent Runtime with managed sessions and memory,
+
+00:00:27.271 --> 00:00:32.154
+deploy to Cloud Run and say what you now manage, and apply the pre-deploy checklist.
+
+00:00:32.655 --> 00:00:36.993
+Five checks, each a failure that only appears in production.
+
+00:00:36.993 --> 00:00:39.379
+Sessions in a persistent service.
+
+00:00:39.379 --> 00:00:44.513
+No API key at all: the deployed agent calls Gemini as its own identity.
+
+00:00:44.513 --> 00:00:48.634
+MCP servers the container can start, or remote over HTTP.
+
+00:00:48.933 --> 00:00:51.763
+A service account with only the roles it needs.
+
+00:00:51.763 --> 00:00:54.714
+And an eval gate that passes before every deploy.
+
+00:00:55.215 --> 00:00:56.917
+adk deploy is a packager.
+
+00:00:56.917 --> 00:01:01.956
+For Cloud Run, it copies the folder, writes a Dockerfile, and runs gcloud.
+
+00:01:02.256 --> 00:01:07.766
+Before you look: with no session flag, where do sessions live? In one container's memory.
+
+00:01:07.766 --> 00:01:10.677
+The command line says memory colon slash slash.
+
+00:01:10.677 --> 00:01:16.187
+When Cloud Run starts a second instance, the user's second message is: session not found.
+
+00:01:16.687 --> 00:01:19.094
+Agent Runtime is the managed option.
+
+00:01:19.094 --> 00:01:24.510
+adk deploy agent engine wires Agent Platform Sessions and Memory Bank in for you,
+
+00:01:24.510 --> 00:01:29.658
+and sends dot env as the agent's environment, which is why the key had to go.
+
+00:01:29.957 --> 00:01:33.352
+To ship a new version, update the same instance with its id,
+
+00:01:33.352 --> 00:01:35.162
+instead of creating another one.
+
+00:01:35.663 --> 00:01:40.951
+On Cloud Run you choose the services: reuse the Agent Runtime instance for sessions,
+
+00:01:40.951 --> 00:01:44.666
+and a bucket for artifacts. Callers need an identity token.
+
+00:01:44.965 --> 00:01:49.626
+And neither deploy command evaluates anything. Run adk eval first.
+
+00:01:49.626 --> 00:01:53.933
+Drop one tool, and one case fails, the exit code goes to one,
+
+00:01:53.933 --> 00:01:56.122
+and the deploy step never runs.
+
+00:01:56.623 --> 00:02:00.646
+What goes wrong: the service fails to start with an import error.
+
+00:02:00.646 --> 00:02:03.246
+The image installs only your requirements,
+
+00:02:03.246 --> 00:02:06.650
+so list the gcp extra for managed sessions and buckets.
+
+00:02:06.949 --> 00:02:11.421
+And a stdio MCP server that worked locally fails in the cloud,
+
+00:02:11.421 --> 00:02:14.522
+because the slim image has no Node for npx.
+
+00:02:15.023 --> 00:02:19.610
+To recap. Same code; the runtime provides sessions, identity and scaling.
+
+00:02:19.909 --> 00:02:25.626
+Agent Runtime wires in managed sessions and memory. On Cloud Run, you pass them yourself.
+
+00:02:25.927 --> 00:02:28.572
+And an eval gate runs before every deploy.
+
+00:02:29.072 --> 00:02:29.757
+Now try it.
+
+00:02:29.757 --> 00:02:34.800
+Follow one release from the eval gate to a user's second message in this lesson's
+
+00:02:34.800 --> 00:02:38.971
+simulation, then run Part 1 of the chapter eight notebook, offline.
+
+00:02:39.271 --> 00:02:45.863
+Then check yourself with the lesson's quiz. Next: CI/CD and releases for ADK agents.
