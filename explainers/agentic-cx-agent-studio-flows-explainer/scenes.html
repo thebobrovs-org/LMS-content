@@ -1,0 +1,92 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 2 · Lesson 2</div>
+  <h1 data-in="s0+0.3">CX Agent Studio:<br><span>flows, routes, instructions</span></h1>
+  <div class="sub" data-in="s0+0.8">Customer-facing agents for chat and voice</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Instruction-based agent</div>
+    <div data-in="s0+1.5" style="border-color:var(--line);color:var(--muted)">hands over ↓ ↑ takes back</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">Flow · fixed procedure</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Choose an instruction-based agent or a flow</div></div>
+  <div class="q" data-in="s1.b1+5"><b>2</b><div class="t">Predict which route or event handler fires</div></div>
+  <div class="q" data-in="s1.b1+8"><b>3</b><div class="t">Write XML instructions, task flows, few-shot examples</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Two ways <span class="k">to steer</span></h2>
+  <div class="grid2" style="margin-bottom:26px">
+    <div class="card" data-in="s2" style="font-size:30px;line-height:1.4;border-color:var(--teal)"><b style="color:var(--teal)">Instruction-based agent</b><div class="small" style="margin-top:10px">the model reads instructions each turn; works out what the customer wants</div></div>
+    <div class="card" data-in="s2.b1" style="font-size:30px;line-height:1.4;border-color:var(--gold)"><b style="color:var(--gold)">Flow</b><div class="small" style="margin-top:10px">a state machine from Dialogflow CX: same inputs, same path</div></div>
+  </div>
+  <div class="row" data-in="s2.b2" style="gap:12px;font-size:28px;flex-wrap:nowrap">
+    <span class="chip" style="border-color:var(--teal)">Agent</span><span class="arrow">→</span><span class="chip mono">session params</span><span class="arrow">→</span><span class="chip" style="border-color:var(--gold)">Flow</span><span class="arrow">→</span><span class="chip mono">output params</span><span class="arrow">→</span><span class="chip" style="border-color:var(--teal)">Agent</span>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Pages, <span class="k">routes</span> and handlers</h2>
+  <div class="card" data-in="s3" style="font-size:28px;margin-bottom:22px">One <b>current page</b> at a time, each with state handlers</div>
+  <div class="grid2">
+    <div class="card" data-in="s3.b1" style="font-size:28px;line-height:1.45"><b style="color:var(--teal)">Transition route</b>
+      <div style="margin-top:10px">intent <span class="mono" style="color:var(--blue)">confirm.yes</span></div>
+      <div style="margin-top:6px">condition <span class="mono" style="color:var(--blue)">balance_due &gt; 0</span></div>
+      <div class="small" style="margin-top:8px">fulfillment + transition target</div></div>
+    <div class="card" data-in="s3.b2" style="font-size:28px;line-height:1.45"><b style="color:var(--gold)">Event handler</b>
+      <div class="mono" style="margin-top:10px;font-size:26px">sys.no-match-default</div>
+      <div class="mono" style="margin-top:6px;font-size:26px">sys.no-input-default</div>
+      <div class="small" style="margin-top:8px">built into every flow, can't be deleted</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Which <span class="k">handler fires</span>?</h2>
+  <div class="grid3" style="margin-bottom:22px">
+    <div class="card" data-in="s4.b1" style="font-size:28px"><b>1</b> Intent routes<div class="small" style="margin-top:6px">page, then flow</div></div>
+    <div class="card" data-in="s4.b1+3" style="font-size:28px"><b>2</b> Condition-only routes<div class="small" style="margin-top:6px">flow's: start page only</div></div>
+    <div class="card" data-in="s4.b1+6" style="font-size:28px"><b>3</b> Event handlers<div class="small" style="margin-top:6px">parameter, page, flow</div></div>
+  </div>
+  <div class="card warn" data-in="s4.b2" style="margin-bottom:20px">On <b>Confirm payment</b>, <span class="mono">balance_due = 120</span>, no match. Does the flow's balance route fire?</div>
+  <div class="card" data-in="s4.b3" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">No:</b> condition-only, out of scope off the start page → the page's no-match handler. <span class="small">“Talk to a person” still works: intent routes stay in scope.</span></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Writing <span class="k">instructions</span></h2>
+  <div style="display:flex;gap:28px">
+    <div class="card code" data-code="excerpt" data-in="s5" style="flex:1.3;font-size:26px;line-height:1.5"><span class="c-k">&lt;role&gt;</span>You help customers …<span class="c-k">&lt;/role&gt;</span>
+<span class="c-k">&lt;persona&gt;&lt;primary_goal&gt;</span>…
+<span class="c-k">&lt;constraints&gt;</span>…
+<span class="ln" data-in="s5.b1"><span class="c-k">&lt;taskflow&gt;</span> <span class="c-k">&lt;subtask&gt;</span> <span class="c-k">&lt;step&gt;</span></span><span class="ln" data-in="s5.b1">  <span class="c-k">&lt;trigger&gt;</span>The customer wants to pay.</span><span class="ln" data-in="s5.b1">  <span class="c-k">&lt;action&gt;</span>… {@TOOL: take_payment}</span><span class="c-k">&lt;examples&gt;</span>…</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:16px">
+      <div class="card" data-in="s5.b1+3" style="font-size:28px"><b style="color:var(--teal)">Task flow</b><div class="small" style="margin-top:6px">steps with a trigger and an action</div></div>
+      <div class="card" data-in="s5.b2" style="font-size:28px"><b style="color:var(--gold)">Few-shot examples</b><div class="small" style="margin-top:6px">only when instructions fail; use few</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">a hard limit in instructions</span></h2>
+  <div class="grid2">
+    <div class="card bad" data-in="s6.b1" style="font-size:28px;line-height:1.45"><div class="small">Instruction-based agent</div><div style="margin-top:10px">“Allow two retries”: <b class="err">the model applies it</b>, and an off-script customer can slip past</div></div>
+    <div class="card" data-in="s6.b2" style="font-size:28px;line-height:1.45;border-color:var(--teal)"><div class="small">Flow</div><div style="margin-top:10px">A retry route with a counter ends verification on the third wrong answer, <b style="color:var(--teal)">every run</b></div></div>
+  </div>
+  <div class="card warn" data-in="s6.b2+4" style="margin-top:26px">Identity checks and payments: always a flow.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">The agent understands; flows run fixed procedures.</div>
+  <div class="card" data-in="s7.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Page, parameters, intent or event: walk three phases.</div>
+  <div class="card" data-in="s7.b2" style="font-size:36px;line-height:1.45">XML instructions with a task flow; few examples.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>One call, two ways to steer it: <b>instruction agent vs flow</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">◇</span><div>Three turns through a payment flow: <b>the route resolver</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/enterprise-data-gemini-enterprise">Connecting enterprise data to Gemini Enterprise</span></div>
+</section>

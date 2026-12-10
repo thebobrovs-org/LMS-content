@@ -1,0 +1,101 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 2 · Lesson 1</div>
+  <h1 data-in="s0+0.3">Workflow Builder:<br><span>chat agents and workflows</span></h1>
+  <div class="sub" data-in="s0+0.8">Gemini Enterprise's low-code tool, formerly Agent Designer</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--blue);color:var(--blue)">Trigger</div>
+    <div data-in="s0+1.4" style="border-color:var(--teal);color:var(--teal)">Gemini Agent step</div>
+    <div data-in="s0+1.6" style="border-color:var(--gold);color:var(--gold)">Condition · Approval</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">Connector actions</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:34px">
+    <span class="chip" data-in="s1.b0+3">inside Gemini Enterprise</span>
+    <span class="chip" data-in="s1.b0+6" style="border-color:var(--gold)">formerly Agent Designer · GA September 2026</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Choose a chat agent or a workflow</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Configure trigger, Gemini Agent step, condition, review</div></div>
+  <div class="q" data-in="s1.b1+9"><b>3</b><div class="t">Change and debug with versions and run logs</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Two kinds of agent, <span class="k">no code</span></h2>
+  <div class="grid2" style="margin-bottom:28px">
+    <div class="card" data-in="s2" style="font-size:30px;line-height:1.4"><b style="color:var(--blue)">Chat agent</b><div style="margin-top:10px">the user drives</div><div class="small" style="margin-top:10px">Q&amp;A, lookups, personal help · may use sub-agents</div></div>
+    <div class="card" data-in="s2.b1" style="font-size:30px;line-height:1.4"><b style="color:var(--teal)">Workflow</b><div style="margin-top:10px">steps you lay out on a canvas</div><div class="small" style="margin-top:10px">trigger, ordered steps, conditions, approvals</div></div>
+  </div>
+  <div class="card warn" data-in="s2.b2">Path fixed and checked? <b>Workflow.</b> User leads an open conversation? <b>Chat agent.</b></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">One request, <span class="k">five steps</span></h2>
+  <div class="card" data-in="s3" style="font-size:28px;margin-bottom:22px">“Maria joins on 3 March as a support engineer, please set her up.”</div>
+  <div class="q" data-in="s3.b1" style="padding:14px 28px;margin-bottom:12px;font-size:30px"><b>1</b><div class="t">Trigger: Gmail, filtered to the subject line</div></div>
+  <div class="q" data-in="s3.b1+4" style="padding:14px 28px;margin-bottom:12px;font-size:30px"><b>2</b><div class="t">Gemini Agent step → JSON schema</div><div class="d mono" style="font-size:24px">name · role · start_date · manager</div></div>
+  <div class="q" data-in="s3.b3" style="padding:14px 28px;margin-bottom:12px;font-size:30px"><b>3</b><div class="t">Condition: manager empty?</div><div class="d" style="font-size:24px">→ ask the sender, end run</div></div>
+  <div class="q" data-in="s3.b3+5" style="padding:14px 28px;margin-bottom:12px;font-size:30px"><b>4</b><div class="t">Approval: a reviewer checks the details</div></div>
+  <div class="q" data-in="s3.b3+8" style="padding:14px 28px;margin-bottom:12px;font-size:30px"><b>5</b><div class="t">Create the IT ticket, send the welcome email</div></div>
+  <div class="card warn" data-in="s3.b2" data-out="s3.b3" style="position:absolute;right:110px;top:150px;padding:16px 28px">No manager named?</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Triggers and <span class="k">steps</span></h2>
+  <div class="grid3" style="margin-bottom:24px">
+    <div class="card" data-in="s4+1" style="font-size:28px"><b style="color:var(--blue)">Manual</b><div class="small" style="margin-top:8px">@ the workflow in chat</div></div>
+    <div class="card" data-in="s4+5" style="font-size:28px"><b style="color:var(--blue)">Schedule</b><div class="small" style="margin-top:8px">frequency and time zone</div></div>
+    <div class="card" data-in="s4+8" style="font-size:28px"><b style="color:var(--blue)">Event</b><div class="small" style="margin-top:8px">a change in a connected app</div></div>
+  </div>
+  <div class="card warn" data-in="s4.b1" style="margin-bottom:24px">Event triggers poll: a run can start <b>5 to 10 minutes</b> later. Always add filters.</div>
+  <div class="card" data-in="s4.b2" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Gemini Agent step:</b> instructions · knowledge · connected apps · output as text or a <b>JSON schema</b> (exact values to test)</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Human <span class="k">in the loop</span></h2>
+  <div class="grid2" style="margin-bottom:28px">
+    <div class="card" data-in="s5" style="font-size:30px;line-height:1.4"><b style="color:var(--gold)">Request info</b><div class="small" style="margin-top:10px">asks a person the questions you set</div></div>
+    <div class="card" data-in="s5+5" style="font-size:30px;line-height:1.4"><b style="color:var(--gold)">Approval</b><div class="small" style="margin-top:10px">pauses until a person signs off</div></div>
+  </div>
+  <div class="row" data-in="s5.b1" style="gap:16px;font-size:28px">
+    <span class="chip" style="border-color:var(--gold)">Approval</span><span class="arrow">→</span>
+    <span class="chip">send a message</span><span class="chip">create an account</span><span class="chip">change a record</span><span class="chip">move money</span>
+  </div>
+  <div class="card bad" data-in="s5.b1+8" style="margin-top:24px;font-size:28px">Approval <b>after</b> a hard-to-undo step only reviews what already happened.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Versions and <span class="k">run logs</span></h2>
+  <div class="row" style="gap:16px;margin-bottom:28px">
+    <div class="card" data-in="s6" style="flex:1;font-size:28px"><b style="color:var(--teal)">Live</b><div class="small" style="margin-top:8px">the version that runs</div></div>
+    <div class="card" data-in="s6+4" style="flex:1;font-size:28px"><b>Draft</b><div class="small" style="margin-top:8px">your next edits</div></div>
+    <div class="card" data-in="s6.b0+11" style="flex:1;font-size:28px"><b>Preview</b><div class="small" style="margin-top:8px">a test run</div></div>
+  </div>
+  <div class="row" data-in="s6.b1" style="gap:14px;margin-bottom:24px"><span class="chip">Running</span><span class="chip" style="border-color:var(--gold)">Needs Review</span><span class="chip" style="border-color:var(--green)">Completed</span><span class="chip" style="border-color:var(--red)">Error</span></div>
+  <div class="card" data-in="s6.b1+7" style="font-size:28px">Failed run → failing step → fix the draft → Preview → <b style="color:var(--teal)">Update</b> live</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong: <span class="k">a write with no search</span></h2>
+  <div style="display:flex;gap:18px;align-items:center">
+    <div class="card" data-in="s7.b1" style="flex:1;font-size:28px">Update-ticket action <b>on</b>, search actions <b>off</b></div>
+    <div class="arrow" data-in="s7.b1+5">→</div>
+    <div data-code="excerpt" class="card bad term" data-in="s7.b1+5" style="flex:1"><span class="err">ENTITY_NOT_FOUND</span></div>
+  </div>
+  <div class="card" data-in="s7.b2" style="margin-top:30px;font-size:30px;border-color:var(--teal)">Turn on the <b style="color:var(--teal)">search actions</b> too: writes find their record by searching first. Every connector write also needs human review.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Fixed, checked path: workflow. User leads: chat agent.</div>
+  <div class="card" data-in="s8.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Trigger, JSON schema, condition, approval before anything hard to undo.</div>
+  <div class="card" data-in="s8.b2" style="font-size:36px;line-height:1.45">Edit the draft, test in Preview, debug from run logs.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>Step through the new-starter request: <b>the workflow canvas simulation</b></div></div>
+  <div class="card cta" data-in="s9.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/cx-agent-studio-flows">CX Agent Studio: flows, routes and instructions</span></div>
+</section>

@@ -1,0 +1,190 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.025
+Workflow Builder: chat agents and workflows.
+
+00:00:03.025 --> 00:00:07.560
+In under five minutes, you'll know when to build a chat agent or a workflow,
+
+00:00:07.560 --> 00:00:11.557
+how to configure each step, and how to change and debug one safely.
+
+00:00:12.057 --> 00:00:17.775
+Workflow Builder is the low-code tool inside Gemini Enterprise for building agents.
+
+00:00:17.775 --> 00:00:23.492
+It was called Agent Designer until it became generally available in September 2026.
+
+00:00:23.792 --> 00:00:29.282
+By the end, you'll choose a chat agent or a workflow for a use case, configure a trigger,
+
+00:00:29.282 --> 00:00:32.552
+a Gemini Agent step, a condition, and a human review,
+
+00:00:32.552 --> 00:00:36.315
+and use versions and run logs to change and debug a workflow.
+
+00:00:36.815 --> 00:00:39.521
+Workflow Builder builds two kinds of agent.
+
+00:00:39.521 --> 00:00:45.184
+A chat agent holds a conversation: the user drives, and the agent works out how to answer,
+
+00:00:45.184 --> 00:00:50.532
+possibly with sub-agents. It suits questions and answers, lookups, and personal help.
+
+00:00:50.832 --> 00:00:54.174
+A workflow runs a sequence of steps you lay out on a canvas.
+
+00:00:54.174 --> 00:00:58.462
+Something starts it, the steps run in your order, conditions choose branches,
+
+00:00:58.462 --> 00:01:00.411
+and people can be asked to approve.
+
+00:01:00.711 --> 00:01:02.781
+The test is the one from chapter 1.
+
+00:01:02.781 --> 00:01:06.211
+If the path should be fixed and checked, build a workflow.
+
+00:01:06.211 --> 00:01:10.055
+If the user should lead an open conversation, build a chat agent.
+
+00:01:10.555 --> 00:01:12.346
+Take a new-starter request.
+
+00:01:12.346 --> 00:01:17.984
+A manager emails HR: Maria joins on 3 March as a support engineer, please set her up.
+
+00:01:17.984 --> 00:01:22.096
+As a workflow, every request goes through the same five steps.
+
+00:01:22.396 --> 00:01:26.204
+A trigger watches Gmail for the new-starter subject line.
+
+00:01:26.204 --> 00:01:30.814
+A Gemini Agent step extracts the name, role, start date, and manager,
+
+00:01:30.814 --> 00:01:34.087
+into a JSON schema whose fields become variables.
+
+00:01:34.387 --> 00:01:37.310
+Predict: what happens when the email names no manager?
+
+00:01:37.609 --> 00:01:42.773
+A condition catches the empty field, and a separate branch asks the sender for one.
+
+00:01:42.773 --> 00:01:46.071
+Otherwise, an approval pauses the run for a reviewer,
+
+00:01:46.071 --> 00:01:51.049
+and only then does a final step create the IT ticket and send the welcome email.
+
+00:01:51.549 --> 00:01:56.978
+Triggers come in three kinds. Manual, when someone types the workflow's name in the chat.
+
+00:01:56.978 --> 00:01:59.357
+Schedule, at a frequency and time zone.
+
+00:01:59.357 --> 00:02:02.834
+And event, a change in a connected app, like a new email.
+
+00:02:03.135 --> 00:02:08.464
+Event triggers work by polling, so a run can start 5 to 10 minutes after the change.
+
+00:02:08.464 --> 00:02:12.778
+Always add filters, so only the emails or files you mean start runs.
+
+00:02:13.077 --> 00:02:18.297
+In a Gemini Agent step, you give instructions, knowledge, and connected apps,
+
+00:02:18.297 --> 00:02:21.619
+and choose plain text or a JSON schema as output.
+
+00:02:21.619 --> 00:02:25.280
+A JSON field gives later steps an exact value to test.
+
+00:02:25.780 --> 00:02:31.240
+Two kinds of human in the loop. Request info pauses to ask a person questions you set.
+
+00:02:31.240 --> 00:02:36.447
+Approval pauses until a person signs off on what the workflow has produced so far.
+
+00:02:36.747 --> 00:02:41.344
+Put the approval before the first step that is hard to undo: sending a message,
+
+00:02:41.344 --> 00:02:44.603
+creating an account, changing a record, or moving money.
+
+00:02:44.603 --> 00:02:48.502
+An approval after that step only reviews what has already happened.
+
+00:02:49.001 --> 00:02:51.435
+When a workflow is ready, you turn it on.
+
+00:02:51.435 --> 00:02:55.293
+That version becomes Live, and a new draft holds your next edits,
+
+00:02:55.293 --> 00:02:59.033
+so changes never touch the running version until you update it.
+
+00:02:59.033 --> 00:03:01.289
+Test a draft first in the Preview tab.
+
+00:03:01.589 --> 00:03:07.088
+The Runs tab lists every run, with its status: Running, Needs Review, Completed, or Error.
+
+00:03:07.088 --> 00:03:12.099
+To debug, open the failed run, see which step failed and why, fix it in the draft,
+
+00:03:12.099 --> 00:03:15.093
+test it in Preview, then update the live version.
+
+00:03:15.593 --> 00:03:18.964
+What goes wrong first: a write action that can't find its record.
+
+00:03:19.264 --> 00:03:22.951
+You turn on a connector's action to update a ServiceNow ticket,
+
+00:03:22.951 --> 00:03:24.531
+but not its search actions.
+
+00:03:24.531 --> 00:03:29.739
+Write actions find the record by searching first, so the run fails with ENTITY_NOT_FOUND.
+
+00:03:30.039 --> 00:03:32.410
+The fix: turn on the search actions too.
+
+00:03:32.410 --> 00:03:36.204
+And remember that every connector write also needs human review.
+
+00:03:36.704 --> 00:03:37.208
+To recap.
+
+00:03:37.208 --> 00:03:42.080
+A workflow when the path should be fixed and checked, a chat agent when the user leads.
+
+00:03:42.380 --> 00:03:46.137
+Trigger, Gemini Agent step with a JSON schema, condition,
+
+00:03:46.137 --> 00:03:48.972
+then approval before anything hard to undo.
+
+00:03:49.272 --> 00:03:51.324
+Change the draft, test it in Preview,
+
+00:03:51.324 --> 00:03:54.819
+and debug from the run logs before you update the live version.
+
+00:03:55.319 --> 00:03:59.692
+Now try it. Step through the new-starter workflow in this lesson's simulation,
+
+00:03:59.692 --> 00:04:02.999
+and predict what happens when the request names no manager.
+
+00:04:03.299 --> 00:04:06.042
+Then check yourself with the lesson's quiz.
+
+00:04:06.042 --> 00:04:09.550
+Next: CX Agent Studio, flows, routes, and instructions.

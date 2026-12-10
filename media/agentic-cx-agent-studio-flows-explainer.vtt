@@ -1,0 +1,199 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.428
+CX Agent Studio: flows, routes, and instructions.
+
+00:00:03.428 --> 00:00:08.186
+In under five minutes, you'll know when a customer conversation needs a flow,
+
+00:00:08.186 --> 00:00:12.944
+which route fires on a turn, and how to write instructions the model follows.
+
+00:00:13.444 --> 00:00:17.604
+CX Agent Studio builds customer-facing agents for chat and voice.
+
+00:00:17.604 --> 00:00:21.252
+Some parts of a call must happen the same way every time,
+
+00:00:21.252 --> 00:00:25.860
+and others need open conversation. Mixing them up is where designs fail.
+
+00:00:26.160 --> 00:00:26.837
+By the end,
+
+00:00:26.837 --> 00:00:31.946
+you'll choose an instruction-based agent or a flow for each part of a conversation,
+
+00:00:31.946 --> 00:00:34.592
+predict which route or event handler fires,
+
+00:00:34.592 --> 00:00:39.024
+and write structured instructions with task flows and few-shot examples.
+
+00:00:39.524 --> 00:00:41.148
+There are two ways to steer.
+
+00:00:41.148 --> 00:00:46.251
+An instruction-based agent reads your instructions each turn and decides what to say and
+
+00:00:46.251 --> 00:00:48.165
+which tools or sub-agents to use.
+
+00:00:48.165 --> 00:00:51.471
+That's where working out what the customer wants belongs.
+
+00:00:51.771 --> 00:00:55.763
+A flow is a state machine built in Dialogflow CX and imported.
+
+00:00:55.763 --> 00:00:59.626
+The conversation moves from page to page by rules you wrote,
+
+00:00:59.626 --> 00:01:02.523
+so the same inputs always take the same path.
+
+00:01:02.823 --> 00:01:06.131
+The agent hands over to a flow for a fixed procedure,
+
+00:01:06.131 --> 00:01:11.125
+passing values in as session parameters, and takes back over when the flow ends,
+
+00:01:11.125 --> 00:01:13.123
+receiving its output parameters.
+
+00:01:13.123 --> 00:01:17.180
+Use flows for highly deterministic logic, like card verification.
+
+00:01:17.680 --> 00:01:21.748
+Inside a flow, the states are pages, and exactly one is current.
+
+00:01:21.748 --> 00:01:23.845
+Each page carries state handlers.
+
+00:01:24.145 --> 00:01:27.638
+A transition route has an intent, a condition, or both.
+
+00:01:27.638 --> 00:01:32.654
+An intent is a named category of what the customer means, like confirm dot yes.
+
+00:01:32.654 --> 00:01:37.798
+A condition is an expression over parameters, like balance due greater than zero.
+
+00:01:38.099 --> 00:01:42.392
+An event handler responds to an event, such as no match or no input.
+
+00:01:42.392 --> 00:01:46.684
+Every flow has no-match and no-input handlers that can't be deleted,
+
+00:01:46.684 --> 00:01:48.894
+so the agent always has a fallback.
+
+00:01:49.393 --> 00:01:53.488
+Only handlers in scope count: the current page's routes and handlers,
+
+00:01:53.488 --> 00:01:56.396
+the flow's event handlers, and the flow's routes.
+
+00:01:56.396 --> 00:02:00.550
+But off the start page, only flow routes with an intent stay in scope.
+
+00:02:00.851 --> 00:02:04.454
+Then they're checked in three phases: routes with an intent,
+
+00:02:04.454 --> 00:02:07.756
+then routes with only a condition, then event handlers.
+
+00:02:07.756 --> 00:02:11.539
+The first handler with a transition target ends the evaluation.
+
+00:02:11.839 --> 00:02:12.377
+Predict.
+
+00:02:12.377 --> 00:02:18.166
+Balance due is 120, the customer is on Confirm payment, and the reply matches nothing.
+
+00:02:18.166 --> 00:02:20.522
+Does the flow's balance route fire?
+
+00:02:20.821 --> 00:02:25.527
+No. It's still true, but it's condition-only and out of scope off the start page.
+
+00:02:25.527 --> 00:02:30.348
+The no-match event goes to the page's own handler. Asking for a person still works,
+
+00:02:30.348 --> 00:02:33.834
+because flow routes with an intent stay in scope everywhere.
+
+00:02:34.335 --> 00:02:39.475
+Instructions can be plain text, but Google suggests an XML structure: a role,
+
+00:02:39.475 --> 00:02:44.148
+a persona with a primary goal, constraints, a task flow, and examples.
+
+00:02:44.448 --> 00:02:47.583
+The task flow breaks the conversation into subtasks,
+
+00:02:47.583 --> 00:02:52.889
+each a series of steps with a trigger, when the step applies, and an action, what to do.
+
+00:02:52.889 --> 00:02:56.928
+Resources are referenced by name, like a tool name in curly braces.
+
+00:02:57.228 --> 00:03:02.178
+Add few-shot examples only when instructions alone fail: a repeated mistake,
+
+00:03:02.178 --> 00:03:04.654
+a strict format, or a subtle decision.
+
+00:03:04.654 --> 00:03:08.236
+Use few, or the agent copies them instead of reasoning.
+
+00:03:08.736 --> 00:03:11.744
+What goes wrong: putting a hard limit in instructions alone.
+
+00:03:12.044 --> 00:03:15.308
+The rule says allow two retries on card verification.
+
+00:03:15.308 --> 00:03:18.942
+In an instruction-based agent, the model applies that rule,
+
+00:03:18.942 --> 00:03:22.391
+and a customer who goes off script can get a fourth try.
+
+00:03:22.691 --> 00:03:27.703
+Put anything that must never be skipped, like identity checks and payments, in a flow,
+
+00:03:27.703 --> 00:03:32.540
+where a retry route with a counter ends the verification on the third wrong answer,
+
+00:03:32.540 --> 00:03:33.123
+every run.
+
+00:03:33.623 --> 00:03:37.915
+To recap. The instruction-based agent works out what the customer wants,
+
+00:03:37.915 --> 00:03:40.002
+and flows run the fixed procedures.
+
+00:03:40.301 --> 00:03:44.542
+To predict a turn, note the page, the parameters, and the intent or event,
+
+00:03:44.542 --> 00:03:47.981
+then walk the three phases and stop at the first transition.
+
+00:03:48.281 --> 00:03:52.014
+Structure instructions in XML with a step-by-step task flow,
+
+00:03:52.014 --> 00:03:54.254
+and add few-shot examples sparingly.
+
+00:03:54.755 --> 00:03:58.760
+Now try it. Run one call both ways in this lesson's first simulation,
+
+00:03:58.760 --> 00:04:02.648
+then step a payment flow through three turns in the route resolver.
+
+00:04:02.948 --> 00:04:05.606
+Then check yourself with the lesson's quiz.
+
+00:04:05.606 --> 00:04:08.943
+Next: connecting enterprise data to Gemini Enterprise.
