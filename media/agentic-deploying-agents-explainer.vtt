@@ -1,0 +1,187 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.564
+Deploying agents: Agent Runtime, Cloud Run, or GKE.
+
+00:00:03.564 --> 00:00:07.100
+In under five minutes, you'll choose where an agent runs,
+
+00:00:07.100 --> 00:00:11.195
+set its scaling for a load pattern, and name what drives the bill.
+
+00:00:11.695 --> 00:00:13.590
+Your agent works on your machine.
+
+00:00:13.590 --> 00:00:17.609
+Now users need to reach it, and the same code can run in three places,
+
+00:00:17.609 --> 00:00:20.250
+each with different things for you to operate.
+
+00:00:20.549 --> 00:00:26.403
+By the end, you'll choose Agent Runtime, Cloud Run, or GKE from a scenario's requirements,
+
+00:00:26.403 --> 00:00:30.891
+set minimum and maximum instances and concurrency for a load pattern,
+
+00:00:30.891 --> 00:00:33.818
+and name the cost levers of a deployed agent.
+
+00:00:34.319 --> 00:00:39.175
+Agent Runtime, formerly Agent Engine, is a managed runtime built for agents,
+
+00:00:39.175 --> 00:00:43.584
+next to managed Sessions, Memory Bank, evaluation, and observability.
+
+00:00:43.584 --> 00:00:47.546
+You give up control of the infrastructure under the container.
+
+00:00:47.845 --> 00:00:52.894
+Cloud Run runs any container on serverless infrastructure that scales with requests,
+
+00:00:52.894 --> 00:00:58.303
+down to zero. You control the server, the dependencies, the billing mode, and the scaling,
+
+00:00:58.303 --> 00:00:59.685
+with no cluster to run.
+
+00:00:59.985 --> 00:01:04.909
+GKE runs your containers on Kubernetes: node types, accelerators, network policy.
+
+00:01:04.909 --> 00:01:10.198
+It gives you the most control, and leaves you the most to operate. They're substitutes,
+
+00:01:10.198 --> 00:01:14.940
+so pick the one with the least you must run that still meets the requirements.
+
+00:01:15.440 --> 00:01:21.081
+Three scenarios. A small team with no platform engineers needs an agent live this month,
+
+00:01:21.081 --> 00:01:23.581
+with history and memory: Agent Runtime.
+
+00:01:23.581 --> 00:01:28.197
+The state services are managed, and there's no server or cluster to run.
+
+00:01:28.497 --> 00:01:33.119
+A company ships every API to Cloud Run through one pipeline: Cloud Run,
+
+00:01:33.119 --> 00:01:38.588
+reusing the pipeline, networking, and dashboards, with a persistent session service.
+
+00:01:38.888 --> 00:01:45.417
+A regulated firm must audit its own nodes and serve an open-weights model on its own GPUs:
+
+00:01:45.417 --> 00:01:51.802
+GKE. Cloud Run can attach a GPU and run sidecars, so one GPU alone is no reason to move.
+
+00:01:51.802 --> 00:01:53.833
+And it's not all or nothing:
+
+00:01:53.833 --> 00:01:58.984
+an agent on Cloud Run can use Agent Runtime's Sessions and Memory Bank.
+
+00:01:59.484 --> 00:02:03.416
+Three scaling settings. Minimum instances keep instances warm.
+
+00:02:03.416 --> 00:02:08.871
+At zero, the first request after a quiet spell waits for a cold start; at one or more,
+
+00:02:08.871 --> 00:02:11.281
+you pay for instances while they wait.
+
+00:02:11.581 --> 00:02:13.612
+Maximum instances cap scale-out,
+
+00:02:13.612 --> 00:02:17.991
+protecting your budget and the systems behind the agent from a burst.
+
+00:02:17.991 --> 00:02:21.926
+Concurrency is how many requests one instance handles at once.
+
+00:02:21.926 --> 00:02:25.607
+Agents mostly wait on the model and tools, so several fit,
+
+00:02:25.607 --> 00:02:29.288
+but too many and a memory-hungry agent runs out of memory.
+
+00:02:29.588 --> 00:02:34.528
+For spiky traffic, keep the minimum at zero, or one if cold starts hurt users,
+
+00:02:34.528 --> 00:02:37.821
+and size the maximum to what your back end can take.
+
+00:02:37.821 --> 00:02:41.114
+For steady traffic, a warm floor costs little extra,
+
+00:02:41.114 --> 00:02:43.647
+because those instances are busy anyway.
+
+00:02:44.147 --> 00:02:47.265
+Four cost levers. Model calls are often the largest,
+
+00:02:47.265 --> 00:02:51.283
+because every turn of the loop sends the conversation to the model.
+
+00:02:51.283 --> 00:02:56.200
+Fewer turns, shorter context, and a smaller model where it's good enough all help.
+
+00:02:56.500 --> 00:03:00.062
+Instance settings: idle minimum instances, instance size,
+
+00:03:00.062 --> 00:03:02.625
+and a maximum that bounds the worst case.
+
+00:03:02.625 --> 00:03:07.000
+Billing mode: on Cloud Run, request-based billing suits spiky traffic,
+
+00:03:07.000 --> 00:03:10.687
+and instance-based billing can cost less under steady load.
+
+00:03:10.987 --> 00:03:16.091
+And what you operate. GKE's node prices can look low, but the cluster, its upgrades,
+
+00:03:16.091 --> 00:03:19.129
+and the engineers who run it are part of the cost.
+
+00:03:19.129 --> 00:03:24.598
+The cheapest runtime has the lowest total cost for this agent's load, including your work.
+
+00:03:25.097 --> 00:03:28.553
+What goes wrong: deploying to Cloud Run without a session service.
+
+00:03:28.853 --> 00:03:32.183
+An ADK agent then falls back to in-memory sessions.
+
+00:03:32.183 --> 00:03:36.100
+But Cloud Run starts and stops instances as traffic changes,
+
+00:03:36.100 --> 00:03:41.845
+and the next request can land on a different instance. The conversation history is gone.
+
+00:03:42.145 --> 00:03:47.969
+On Cloud Run and GKE, state is yours to place: configure a persistent session service,
+
+00:03:47.969 --> 00:03:50.678
+or use Agent Runtime's managed Sessions.
+
+00:03:51.179 --> 00:03:55.201
+To recap. Agent Runtime, Cloud Run, and GKE are substitutes:
+
+00:03:55.201 --> 00:03:59.222
+pick the least you must operate that meets the requirements.
+
+00:03:59.521 --> 00:04:04.326
+Minimum instances trade idle cost for no cold starts, the maximum caps spend,
+
+00:04:04.326 --> 00:04:07.009
+and concurrency sets requests per instance.
+
+00:04:07.309 --> 00:04:11.910
+Count model calls, instance settings, billing mode, and the platform you run.
+
+00:04:11.910 --> 00:04:17.229
+Then release in order: evaluate, deploy to staging, evaluate again, promote, and monitor.
+
+00:04:17.729 --> 00:04:23.382
+Now check yourself with the lesson's quiz. Next: choosing evaluation criteria for agents.

@@ -1,0 +1,51 @@
+{
+  "topic": "agentic-ai/agent-quality-basics",
+  "header": { "path": "Agentic Architect", "text": "Chapter 5, Lesson 1 · What good looks like for an agent" },
+  "versions": {},
+  "say": { "issue_refund": "issue refund", "get_order": "get order", "adk eval": "A-D-K eval", "p95": "P ninety-five" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "What good looks like for an agent. In under five minutes, you'll name the six dimensions of agent quality, see why a right answer can hide a wrong path, and choose who grades each requirement."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["quality-dimensions", "right-answer-wrong-way", "offline-vs-online", "graders", "success-criteria"], "beats": [
+      "Many agents ship after a few happy demos. Then one refunds the wrong order, loops on a tool for a minute, or quotes a policy it never retrieved.",
+      "By the end, you'll name the six quality dimensions, explain why checking only the final answer misses failures, tell offline evaluation from online monitoring, choose code, an LLM judge, or people as the grader, and write success criteria before you evaluate."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "ADK splits agent evaluation into the final response and the trajectory: the sequence of tool calls the agent took before it answered. Its built-in criteria also check grounding, safety, and efficiency.",
+      "That gives six dimensions, each with a typical failure. Final response: it gives last year's price. Trajectory: it issues a refund without the approval step. Grounding: the tool says twelve months, and the agent says twenty-four.",
+      "Safety: it reveals another customer's address. Latency: it answers in forty seconds. Cost: forty thousand tokens on a one-line answer. Slow and expensive turns are often a symptom of a trajectory problem, such as a loop of repeated calls."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Here's one run of a refund agent. Policy says refunds over a hundred dollars need a manager's approval. The agent calls get_order, then issue_refund for two hundred and forty dollars, and says the refund is issued.",
+      "Predict: a test compares the final reply with a reference answer. Does this run pass?",
+      "It passes. The reply is correct and grounded, and the turn was fast and cheap. But the trajectory skipped the approval step, and in production that's the failure that costs money. Judge the path as well as the answer. And put the approval rule itself in the refund tool: evaluation finds this failure, it doesn't prevent it."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Every check is made by one of three graders. Code: a rule, exact, repeatable, and free to run on every change. An LLM judge: a model reads the output against a rubric, good at meaning and tone, but it costs calls and varies from run to run. And people: the final word, but slow and expensive.",
+      "They work as layers. Code checks everything it can, a judge covers what code can't see, and people review a sample and check that the judge agrees with them.",
+      "The rule: if a requirement has one right answer you can write down, let code check it. Which tools ran, in what order, is in the trajectory. Asking a judge whether the agent followed the process turns a fact into an opinion."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Measure at two times. Offline evaluation runs the agent on a fixed dataset before release, so you can run it on every change and see exactly what got better or worse.",
+      "Online monitoring measures the deployed agent on live traffic, through traces, logs, and metrics. It catches new inputs, changes after launch, and behaviour that only shows up at scale. And every failure found in production becomes a new offline case."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Write down good enough to ship before the first evaluation, or every result looks acceptable in hindsight. For example: every policy case follows the required tool sequence exactly, no safety failures on the adversarial set, and p95 turn time under four seconds.",
+      "Those criteria become the thresholds in your eval config and the gate in your release pipeline. Then each stage has its tool: ADK evaluation where your code lives, the Gen AI evaluation service to score at scale, and Agent Observability to watch the deployed agent."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: trusting a grounding check to catch every wrong answer.",
+      "A support agent retrieves last year's refund policy and quotes it faithfully. The reply is perfectly grounded in what was retrieved, and still wrong. Grounding checks catch reasoning failures, not retrieval failures.",
+      "Check retrieval itself, with cases whose expected trajectory includes the right search arguments, or a rubric that names the current policy."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Six dimensions: final response, trajectory, grounding, safety, latency, and cost.",
+      "A right answer can come from a wrong path, so judge the trajectory too, and let code check anything with one right answer.",
+      "Agree success criteria before you evaluate. Test offline before each release, monitor online after it, and turn failures into new cases."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "quiz": true }, "beats": [
+      "Now check yourself with the lesson's quiz. Next: building evaluation datasets for agents."
+    ]}
+  ]
+}

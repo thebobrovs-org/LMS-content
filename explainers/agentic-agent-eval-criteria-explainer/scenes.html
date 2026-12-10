@@ -1,0 +1,114 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 5 · Lesson 4</div>
+  <h1 data-in="s0+0.3">Choosing evaluation<br><span>criteria for agents</span></h1>
+  <div class="sub" data-in="s0+0.8">The check decides what you can see</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Match modes</div>
+    <div data-in="s0+1.5" style="border-color:var(--blue);color:var(--blue)">Rules or a judge</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">Continuous evaluation</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Predict trajectory match modes</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Deterministic or judged</div></div>
+  <div class="q" data-in="s1.b1+6.5"><b>3</b><div class="t">ADK, the service or a custom metric</div></div>
+  <div class="q" data-in="s1.b1+11"><b>4</b><div class="t">The service's metric kinds</div></div>
+  <div class="q" data-in="s1.b1+13"><b>5</b><div class="t">Calibrate an autorater</div></div>
+  <div class="q" data-in="s1.b1+15"><b>6</b><div class="t">Continuous evaluation</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Three <span class="k">match modes</span></h2>
+  <table>
+    <thead><tr data-in="s2"><th>Run</th><th>EXACT</th><th>IN_ORDER</th><th>ANY_ORDER</th></tr></thead>
+    <tbody>
+      <tr data-in="s2.b1+5"><td>Extra harmless lookup</td><td class="err">fail</td><td style="color:var(--teal)">pass</td><td style="color:var(--teal)">pass</td></tr>
+      <tr data-in="s2.b1+9"><td>Refund first</td><td class="err">fail</td><td class="err">fail</td><td style="color:var(--teal)">pass</td></tr>
+      <tr data-in="s2.b1+13"><td>$600 instead of $60</td><td class="err">fail</td><td class="err">fail</td><td class="err">fail</td></tr>
+    </tbody>
+  </table>
+  <div class="card" data-in="s2.b2" style="margin-top:22px;font-size:27px;border-color:var(--teal)">The <b style="color:var(--teal)">loosest mode</b> that still fails what you care about</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Deterministic or <span class="k">judged</span></h2>
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="card" data-in="s3" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">Deterministic</b><div class="small" style="margin-top:8px">trajectory, word overlap · exact; brittle</div></div>
+    <div class="card" data-in="s3+8" style="font-size:26px;border-color:var(--blue)"><b style="color:var(--blue)">Judged</b><div class="small" style="margin-top:8px">meaning, rubrics, hallucinations, safety · an opinion</div></div>
+  </div>
+  <div class="card" data-in="s3.b1" style="font-size:26px;margin-bottom:18px">One right answer → <b style="color:var(--teal)">check it deterministically</b></div>
+  <div class="card bad" data-in="s3.b1+5" style="font-size:26px"><b class="err">Neither sees identity:</b> <span class="mono">update_payroll</span> ran as a shared account → audit logs, trace</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Which <span class="k">tool</span></h2>
+  <div class="grid3" style="margin-bottom:20px">
+    <div class="card" data-in="s4" style="font-size:25px"><b style="color:var(--teal)">ADK evaluation</b><div class="small" style="margin-top:8px">local and CI: the gate</div></div>
+    <div class="card" data-in="s4+5" style="font-size:25px"><b style="color:var(--blue)">Gen AI evaluation service</b><div class="small" style="margin-top:8px">managed, at scale</div></div>
+    <div class="card" data-in="s4+11" style="font-size:25px"><b style="color:var(--violet)">Custom metric</b><div class="small" style="margin-top:8px">refund ≤ order total</div></div>
+  </div>
+  <div class="row" data-in="s4.b1" style="gap:10px;flex-wrap:wrap;font-size:24px;margin-bottom:18px">
+    <span class="card" style="padding:10px 14px">Adaptive rubrics</span>
+    <span class="card" style="padding:10px 14px">Static rubrics</span>
+    <span class="card" style="padding:10px 14px">Computation-based</span>
+    <span class="card" style="padding:10px 14px">Custom function</span>
+  </div>
+  <div class="grid2" data-in="s4.b2">
+    <div class="card" style="font-size:24px"><b>Precision</b> <span class="small">penalises extra calls</span></div>
+    <div class="card" style="font-size:24px"><b>Recall</b> <span class="small">penalises skipped steps</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Autoraters: <span class="k">check the judge</span></h2>
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="card" data-in="s5" style="font-size:25px"><b style="color:var(--teal)">Judge model · sampling</b></div>
+    <div class="card" data-in="s5+8" style="font-size:25px"><b style="color:var(--teal)">Flipping</b> <span class="small">cancels position bias</span></div>
+    <div class="card" data-in="s5+14" style="font-size:25px;grid-column:1/-1"><b style="color:var(--teal)">Custom judge prompt</b> <span class="small">a rubric you own</span></div>
+  </div>
+  <div class="row" data-in="s5.b1" style="gap:12px;font-size:25px">
+    <span class="card" style="padding:12px 16px">People rate a sample</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px">The judge rates it</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px;border-color:var(--teal);color:var(--teal)">Measure agreement</span>
+  </div>
+  <div class="card" data-in="s5.b1+9" style="margin-top:22px;font-size:25px">Disagree? <b>Sharpen the rubric</b>, add examples, or a stronger judge; <b style="color:var(--gold)">re-check when the judge changes</b></div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Continuous <span class="k">evaluation</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s6" style="font-size:26px"><b style="color:var(--teal)">CI gate</b><div class="small" style="margin-top:8px">every change</div></div>
+    <div class="card" data-in="s6+5" style="font-size:26px"><b style="color:var(--teal)">Scheduled run</b><div class="small" style="margin-top:8px">drift with no commit</div></div>
+    <div class="card" data-in="s6.b1" style="font-size:26px"><b style="color:var(--blue)">Online monitoring</b><div class="small" style="margin-top:8px">reference-free, live sample</div></div>
+    <div class="card" data-in="s6.b1+8" style="font-size:26px;border-color:var(--gold)"><b style="color:var(--gold)">Failure → new case</b><div class="small" style="margin-top:8px">back into the evalset</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong: <span class="k">IN_ORDER as a rule</span></h2>
+  <div class="row" data-in="s7.b1" style="gap:12px;font-size:25px;margin-bottom:22px">
+    <span class="card mono" style="padding:12px 14px">get_order</span><span class="arrow">→</span>
+    <span class="card mono" style="padding:12px 14px">check_policy</span><span class="arrow">→</span>
+    <span class="card mono" style="padding:12px 14px">refund $60</span><span class="arrow">→</span>
+    <span class="card mono bad" style="padding:12px 14px"><span class="err">refund $600</span></span>
+  </div>
+  <div class="card bad" data-in="s7.b1+5" style="font-size:27px"><b class="err">Passes</b> IN_ORDER and ANY_ORDER: extras allowed</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:28px;border-color:var(--teal)">A check over <b style="color:var(--teal)">every call</b>, or EXACT with the full sequence.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">The loosest mode that still fails.</div>
+  <div class="card" data-in="s8.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Facts: rules. Meaning: a calibrated judge.</div>
+  <div class="card" data-in="s8.b2" style="font-size:36px;line-height:1.45">Gate, schedule, monitor, add cases.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>Five runs, three modes: <b>the trajectory match explorer</b></div></div>
+  <div class="card cta" data-in="s9.b0+4" style="margin-top:18px"><span class="ic">◇</span><div>One change around the loop: <b>the continuous evaluation loop</b></div></div>
+  <div class="card cta" data-in="s9.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b1+2.5" style="margin-top:36px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/agent-observability-troubleshooting">Observing and troubleshooting agents in production</span></div>
+</section>

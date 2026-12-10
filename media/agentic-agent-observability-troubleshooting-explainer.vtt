@@ -1,0 +1,202 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.383
+Observing and troubleshooting agents in production.
+
+00:00:03.383 --> 00:00:08.415
+In under five minutes, you'll read an agent trace, map a symptom to its cause and fix,
+
+00:00:08.415 --> 00:00:11.749
+and set up the platform's dashboards and online monitors.
+
+00:00:12.249 --> 00:00:16.661
+A user says the travel agent took almost fourteen seconds to move a flight.
+
+00:00:16.661 --> 00:00:19.191
+Uptime is green and the error rate is flat,
+
+00:00:19.191 --> 00:00:21.956
+because the failure is inside the agent's loop.
+
+00:00:22.256 --> 00:00:27.489
+By the end, you'll read a trace for slow spans and repeated calls, map latency, loops,
+
+00:00:27.489 --> 00:00:32.478
+drift, errors, hallucination, and cost to a cause, choose a fix that addresses it,
+
+00:00:32.478 --> 00:00:36.251
+use Agent Observability's views, and set up an online monitor.
+
+00:00:36.751 --> 00:00:41.010
+With telemetry on, ADK records three kinds, using OpenTelemetry.
+
+00:00:41.010 --> 00:00:46.135
+A trace follows one request: a tree of spans, with invoke_agent for the turn,
+
+00:00:46.135 --> 00:00:49.795
+and child spans for each model call and each tool call.
+
+00:00:49.795 --> 00:00:52.324
+Span length shows where the time went.
+
+00:00:52.624 --> 00:00:57.730
+Metrics aggregate across requests: turn duration, tool duration, calls per turn,
+
+00:00:57.730 --> 00:01:02.453
+and tokens. Logs hold the detail, with prompt content left out by default.
+
+00:01:02.453 --> 00:01:06.729
+Metrics show that something changed, traces show where in the loop,
+
+00:01:06.729 --> 00:01:08.325
+and logs show the detail.
+
+00:01:08.825 --> 00:01:12.985
+Here's the slow turn: thirteen point six seconds. Read it in two passes.
+
+00:01:13.285 --> 00:01:14.929
+First, the longest spans.
+
+00:01:14.929 --> 00:01:20.847
+get_fare_rules takes six point six seconds: a slow partner API, not the agent's reasoning.
+
+00:01:20.847 --> 00:01:23.674
+A faster model would barely move the total.
+
+00:01:23.975 --> 00:01:24.944
+Second, repeats.
+
+00:01:24.944 --> 00:01:30.152
+search_flights runs four times with the same arguments, each followed by a model call.
+
+00:01:30.152 --> 00:01:35.602
+That's a reasoning loop, adding about three point six seconds and three extra model calls.
+
+00:01:35.901 --> 00:01:40.407
+Two fixes. The search returned an empty list, so make it say no flights match,
+
+00:01:40.407 --> 00:01:44.278
+try another fare class or date, and tell the model to ask the user.
+
+00:01:44.278 --> 00:01:48.957
+Then cache fare rules per fare class, and fetch them in parallel with the search.
+
+00:01:49.457 --> 00:01:55.366
+Map each symptom to a signal. Slow turns: long tool spans and tool-duration metrics.
+
+00:01:55.366 --> 00:01:58.742
+Errors: error types on spans, by tool and model.
+
+00:01:58.742 --> 00:02:03.174
+Hallucination: a claim that no tool or retrieval span returned.
+
+00:02:03.174 --> 00:02:06.972
+Rising cost: tokens per call and model calls per turn.
+
+00:02:07.272 --> 00:02:10.308
+And drift needs evaluation, not uptime checks.
+
+00:02:10.308 --> 00:02:14.466
+A drifting agent stays up and fast; only its answers get worse.
+
+00:02:14.466 --> 00:02:20.009
+Score a sample of live responses, re-run the offline dataset on every model, prompt,
+
+00:02:20.009 --> 00:02:22.781
+or tool change, and pin the model version.
+
+00:02:23.281 --> 00:02:24.352
+On Agent Runtime,
+
+00:02:24.352 --> 00:02:29.138
+set the agent engine telemetry environment variable to true when you deploy.
+
+00:02:29.138 --> 00:02:34.365
+That turns on traces, logs, and metrics, but not the text of prompts and responses:
+
+00:02:34.365 --> 00:02:36.758
+capturing that is a separate decision,
+
+00:02:36.758 --> 00:02:40.348
+with the consent and data handling your policies require.
+
+00:02:40.648 --> 00:02:44.207
+Then Agent Observability gives each agent a dashboard.
+
+00:02:44.207 --> 00:02:47.503
+Overview shows whether p95 or p99 moved, and when.
+
+00:02:47.503 --> 00:02:51.919
+Models and Tools compare latency, errors, and quota per dependency.
+
+00:02:51.919 --> 00:02:57.588
+Traces drill from a session to one span, and Topology shows what the agent depends on.
+
+00:02:57.588 --> 00:03:01.213
+A prompt Model Armor blocked shows up in the trace too.
+
+00:03:01.713 --> 00:03:06.818
+An online monitor samples the deployed agent's traces and scores them, continuously.
+
+00:03:06.818 --> 00:03:12.045
+Pick the agent and a filter, add reference-free metrics like safety, response quality,
+
+00:03:12.045 --> 00:03:16.482
+and hallucination, and set a sampling percentage and max samples per run,
+
+00:03:16.482 --> 00:03:18.609
+which caps the cost of judge calls.
+
+00:03:18.909 --> 00:03:24.075
+Scores land on the Evaluation tab, on each sampled trace with the judge's rationale,
+
+00:03:24.075 --> 00:03:26.843
+and in Cloud Monitoring, where you can alert.
+
+00:03:26.843 --> 00:03:31.517
+And every failure a monitor finds becomes a new case in the offline dataset.
+
+00:03:32.017 --> 00:03:34.769
+What goes wrong: fixing a loop with a longer timeout.
+
+00:03:35.069 --> 00:03:39.692
+If the agent repeats the same call, more time buys more repeats, more tokens,
+
+00:03:39.692 --> 00:03:40.893
+and a later failure.
+
+00:03:41.193 --> 00:03:46.776
+Fix why it repeats: make the tool's result unambiguous, tell the model when to stop,
+
+00:03:46.776 --> 00:03:51.561
+and keep a hard cap, max_llm_calls in the run config, as the safety net.
+
+00:03:52.061 --> 00:03:56.413
+To recap. Metrics show a change, traces show where, and logs show the detail.
+
+00:03:56.713 --> 00:03:59.973
+In a trace, find the longest spans, then the repeats.
+
+00:03:59.973 --> 00:04:03.295
+Fix the cause: the tool, the result, the instructions.
+
+00:04:03.295 --> 00:04:05.694
+Drift needs scored answers, not uptime.
+
+00:04:05.995 --> 00:04:09.112
+Turn telemetry on, read the dashboard tab by tab,
+
+00:04:09.112 --> 00:04:12.928
+and let online monitors feed new cases back into evaluation.
+
+00:04:13.428 --> 00:04:17.833
+Now try it. Click the spans you blame in the slow turn, pick a fix for each,
+
+00:04:17.833 --> 00:04:19.572
+and watch the total recompute.
+
+00:04:19.872 --> 00:04:23.904
+Then check yourself with the lesson's quiz. That completes chapter five.
+
+00:04:23.904 --> 00:04:25.248
+Next: Secure and govern.

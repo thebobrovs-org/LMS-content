@@ -1,0 +1,51 @@
+{
+  "topic": "agentic-ai/agent-observability-troubleshooting",
+  "header": { "path": "Agentic Architect", "text": "Chapter 5, Lesson 5 · Observing and troubleshooting agents" },
+  "versions": {},
+  "say": { "get_fare_rules": "get fare rules", "search_flights": "search flights", "max_llm_calls": "max L-L-M calls", "invoke_agent": "invoke agent", "execute_tool": "execute tool", "generate_content": "generate content", "p95": "P ninety-five", "p99": "P ninety-nine" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Observing and troubleshooting agents in production. In under five minutes, you'll read an agent trace, map a symptom to its cause and fix, and set up the platform's dashboards and online monitors."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["read-trace", "diagnose", "optimize", "platform-dashboards", "online-monitors"], "beats": [
+      "A user says the travel agent took almost fourteen seconds to move a flight. Uptime is green and the error rate is flat, because the failure is inside the agent's loop.",
+      "By the end, you'll read a trace for slow spans and repeated calls, map latency, loops, drift, errors, hallucination, and cost to a cause, choose a fix that addresses it, use Agent Observability's views, and set up an online monitor."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "With telemetry on, ADK records three kinds, using OpenTelemetry. A trace follows one request: a tree of spans, with invoke_agent for the turn, and child spans for each model call and each tool call. Span length shows where the time went.",
+      "Metrics aggregate across requests: turn duration, tool duration, calls per turn, and tokens. Logs hold the detail, with prompt content left out by default. Metrics show that something changed, traces show where in the loop, and logs show the detail."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Here's the slow turn: thirteen point six seconds. Read it in two passes.",
+      "First, the longest spans. get_fare_rules takes six point six seconds: a slow partner API, not the agent's reasoning. A faster model would barely move the total.",
+      "Second, repeats. search_flights runs four times with the same arguments, each followed by a model call. That's a reasoning loop, adding about three point six seconds and three extra model calls.",
+      "Two fixes. The search returned an empty list, so make it say no flights match, try another fare class or date, and tell the model to ask the user. Then cache fare rules per fare class, and fetch them in parallel with the search."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Map each symptom to a signal. Slow turns: long tool spans and tool-duration metrics. Errors: error types on spans, by tool and model. Hallucination: a claim that no tool or retrieval span returned. Rising cost: tokens per call and model calls per turn.",
+      "And drift needs evaluation, not uptime checks. A drifting agent stays up and fast; only its answers get worse. Score a sample of live responses, re-run the offline dataset on every model, prompt, or tool change, and pin the model version."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "On Agent Runtime, set the agent engine telemetry environment variable to true when you deploy. That turns on traces, logs, and metrics, but not the text of prompts and responses: capturing that is a separate decision, with the consent and data handling your policies require.",
+      "Then Agent Observability gives each agent a dashboard. Overview shows whether p95 or p99 moved, and when. Models and Tools compare latency, errors, and quota per dependency. Traces drill from a session to one span, and Topology shows what the agent depends on. A prompt Model Armor blocked shows up in the trace too."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "An online monitor samples the deployed agent's traces and scores them, continuously. Pick the agent and a filter, add reference-free metrics like safety, response quality, and hallucination, and set a sampling percentage and max samples per run, which caps the cost of judge calls.",
+      "Scores land on the Evaluation tab, on each sampled trace with the judge's rationale, and in Cloud Monitoring, where you can alert. And every failure a monitor finds becomes a new case in the offline dataset."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: fixing a loop with a longer timeout.",
+      "If the agent repeats the same call, more time buys more repeats, more tokens, and a later failure.",
+      "Fix why it repeats: make the tool's result unambiguous, tell the model when to stop, and keep a hard cap, max_llm_calls in the run config, as the safety net."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Metrics show a change, traces show where, and logs show the detail.",
+      "In a trace, find the longest spans, then the repeats. Fix the cause: the tool, the result, the instructions. Drift needs scored answers, not uptime.",
+      "Turn telemetry on, read the dashboard tab by tab, and let online monitors feed new cases back into evaluation."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["trace-waterfall-explorer"], "quiz": true }, "beats": [
+      "Now try it. Click the spans you blame in the slow turn, pick a fix for each, and watch the total recompute.",
+      "Then check yourself with the lesson's quiz. That completes chapter five. Next: Secure and govern."
+    ]}
+  ]
+}

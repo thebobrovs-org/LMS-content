@@ -1,0 +1,51 @@
+{
+  "topic": "agentic-ai/agent-eval-criteria",
+  "header": { "path": "Agentic Architect", "text": "Chapter 5, Lesson 4 · Choosing evaluation criteria for agents" },
+  "versions": {},
+  "say": { "EXACT": "exact", "IN_ORDER": "in order", "ANY_ORDER": "any order", "update_payroll": "update payroll", "hallucinations_v1": "hallucinations V1", "final_response_match_v2": "final response match V2", "adk eval": "A-D-K eval", "evalset": "eval set" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Choosing evaluation criteria for agents. In under five minutes, you'll predict how trajectory match modes score a run, pick the right check and tool, and keep evaluation running before and after release."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["trajectory-modes", "pick-criterion", "pick-tooling", "genai-eval-service", "autorater", "continuous-eval"], "beats": [
+      "An eval that passes because it measured the wrong thing is worse than no eval, because people trust it. So ask: what must be true, and which check can actually see it?",
+      "By the end, you'll predict exact, in-order, and any-order matching, choose a deterministic or judged criterion, choose ADK evaluation, the Gen AI evaluation service, or a custom metric, pick the service's metric kinds, calibrate an autorater, and design continuous evaluation."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "ADK's trajectory score compares the agent's tool calls with the expected ones, name and arguments. Three modes. EXACT: the same calls, same order, nothing extra. IN_ORDER: expected calls in order, extras allowed. ANY_ORDER: every expected call, any order, extras allowed.",
+      "Expected path: look up the order, check the policy, refund. An extra harmless lookup fails EXACT, and passes the other two. Refund first passes ANY_ORDER, which can't see an order rule. A sixty-dollar refund that became six hundred fails every mode.",
+      "Choose the loosest mode that still fails the runs you care about: EXACT for a fixed sequence with side effects, IN_ORDER when extra read-only calls are fine."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Deterministic criteria, like trajectory match and word overlap, score by fixed rules: exact and repeatable, but brittle where many answers are right. Judged criteria, like meaning match, rubrics, hallucinations, and safety, handle tone and meaning, but they're a model's opinion.",
+      "If there's one right answer you can write down, check it deterministically. And some things neither can see: under whose identity a call ran. The evalset passes, but the trace shows update_payroll ran as a shared service account. Assert identity from audit logs or the trace."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Three tools. ADK evaluation runs your evalsets locally and in CI: the natural gate. The Gen AI evaluation service is managed, scales to thousands of cases, and works outside ADK. And a custom metric is your own function, for a rule like: the refund never exceeds the order total.",
+      "The service offers four kinds of metric. Adaptive rubrics generate pass-fail tests for each prompt. Static rubrics score one fixed dimension the same way everywhere. Computation-based metrics compare with ground truth, with no judge. And custom functions.",
+      "With a reference trajectory, it also computes precision, which penalises extra calls, and recall, which drops the more required steps are skipped. You run it through the GenAI client: run inference, then evaluate."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Every judged metric is an autorater: a second model in your system. You choose the judge model and the sampling count. For pairwise comparisons, flipping swaps the two responses for half the samples, so position bias cancels out. And a custom judge prompt gives you a rubric you own.",
+      "Before a judge gates a release, calibrate it. People rate a sample, the judge rates the same sample, and you measure agreement. Where they disagree, sharpen the rubric, add examples, or choose a stronger judge, and re-check whenever the judge model changes."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Evaluation is a loop. The CI gate runs the evalset on every change. A scheduled run repeats it with no commit, because documents, APIs, and users' wording drift.",
+      "Online monitoring scores a sample of live traces with reference-free checks, since live traffic has no expected answer. And a failure found online becomes a new case, so the CI gate tests every later change against it."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: trusting IN_ORDER to enforce an order rule.",
+      "The expected calls all appear in order, then the agent issues an extra six-hundred-dollar refund. IN_ORDER and ANY_ORDER allow extra calls, whatever they do, so the run passes.",
+      "For a rule about every call of a tool, such as every refund follows a policy check, add a deterministic check over all the calls, or use EXACT with the full sequence."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Pick the loosest match mode that still fails the runs you care about.",
+      "Facts go to deterministic checks, meaning goes to a calibrated judge, and identity goes to the logs. ADK evaluation gates CI, and the service scores at scale.",
+      "Gate every change, run on a schedule, monitor live traffic, and turn failures into new cases."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["trajectory-match-explorer", "continuous-eval-loop"], "quiz": true }, "beats": [
+      "Now try it. Score five runs against the three match modes, then step one change around the evaluation loop.",
+      "Then check yourself with the lesson's quiz. Next: observing and troubleshooting agents in production."
+    ]}
+  ]
+}
