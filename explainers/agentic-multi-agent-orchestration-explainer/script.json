@@ -1,0 +1,112 @@
+{
+  "topic": "agentic-ai/multi-agent-orchestration",
+  "header": {
+    "path": "Agentic Architect",
+    "text": "Chapter 4, Lesson 7 · Orchestrating multiple agents"
+  },
+  "versions": {},
+  "say": {
+    "RETRY": "retry",
+    "DONE": "done",
+    "START": "start",
+    "LoopAgent": "Loop Agent",
+    "check_result": "check result",
+    "max_iterations": "max iterations",
+    "exit_loop": "exit loop"
+  },
+  "scenes": [
+    {
+      "id": "s0",
+      "role": "open",
+      "beats": [
+        "Orchestrating multiple agents. In under five minutes, you'll pick an orchestration pattern for a task, keep parallel branches from overwriting each other, and give every loop a way to stop."
+      ]
+    },
+    {
+      "id": "s1",
+      "role": "objectives",
+      "objectives": [
+        "pick-pattern",
+        "shared-state",
+        "loop-exit"
+      ],
+      "beats": [
+        "Splitting a task across agents helps when the parts are distinct. It hurts when the split only adds model calls, latency, and places for results to get lost.",
+        "By the end, you'll choose sequential, parallel, loop, graph, or LLM-routed orchestration, avoid parallel branches overwriting shared state, and design a loop with an exit condition and an iteration cap."
+      ]
+    },
+    {
+      "id": "s2",
+      "role": "concept",
+      "concept": 1,
+      "beats": [
+        "Ask one question first: do you know the order of the steps?",
+        "If you do, wire it up deterministically. The workflow runs the steps in the order you wrote, with no model deciding what comes next: cheaper, faster, testable, and repeatable.",
+        "If you don't, because the next step depends on what the user says, let a coordinator agent route to specialists by their descriptions. A common failure is an LLM router in front of steps that always run in the same order. Every request pays for routing, and sometimes takes the wrong path."
+      ]
+    },
+    {
+      "id": "s3",
+      "role": "concept",
+      "concept": 2,
+      "beats": [
+        "Five shapes. Sequential: A, then B, then C, when each step needs the previous result. Parallel: a fan-out of independent steps, then a join that waits for all of them.",
+        "Loop: repeat until done or capped, such as draft and review. Graph: nodes and edges, with routed branches, joins, and back-edges. And LLM-routed, when the order can't be known.",
+        "Sequential, parallel, and loop are special cases of a graph. In ADK 2.0 you express all of them as graph workflows, and the old template agent classes are deprecated."
+      ]
+    },
+    {
+      "id": "s4",
+      "role": "concept",
+      "concept": 3,
+      "beats": [
+        "Take a refund decision. A fraud check and a policy check don't depend on each other, so running them in parallel cuts the run from eight seconds to six.",
+        "Predict: both checks write their result to the same state key, check_result. What does the summary agent see?",
+        "Only one of them. The policy check finishes first, and the fraud check overwrites it a second later. The summary can't confirm the return window, and hands the refund to a person.",
+        "Two rules. Each branch writes its own key, such as fraud result and policy result, or returns its output to a join node. And no branch reads a key another branch is writing: if B needs A's result, they belong in sequence."
+      ]
+    },
+    {
+      "id": "s5",
+      "role": "concept",
+      "concept": 4,
+      "beats": [
+        "A loop, such as a writer and a reviewer taking turns, needs two ways to stop.",
+        "An exit condition, for success. In a LoopAgent, a sub-agent escalates, and the built-in exit_loop tool does exactly that. In a graph, a router returns DONE instead of the back-edge's RETRY route.",
+        "And a cap, for failure. A LoopAgent's max_iterations defaults to none in Python, and a graph cycle isn't bounded either, so count attempts in state and route out at the cap. The run-level model call limit is a last-resort backstop, not a loop design."
+      ]
+    },
+    {
+      "id": "s6",
+      "role": "pitfall",
+      "beats": [
+        "What goes wrong: a router that tests for a substring.",
+        "The reviewer replies, and the router checks whether the word APPROVED appears in the reply. But the reply NOT APPROVED contains it too, so a rejected refund note goes out to the customer.",
+        "Ask the reviewer for exactly APPROVED, or REJECTED with a reason. Accept only an exact match, and treat anything else, including a malformed reply, as a rejection."
+      ]
+    },
+    {
+      "id": "s7",
+      "role": "recap",
+      "beats": [
+        "To recap. Known order: a deterministic workflow. Unknown order: let a model route.",
+        "Parallel branches each write their own key, and never read a key another branch is writing.",
+        "Every loop has an exit condition and a cap, and the router accepts only an exact verdict."
+      ]
+    },
+    {
+      "id": "s8",
+      "role": "practice",
+      "practice": {
+        "sims": [
+          "orchestration-patterns"
+        ],
+        "quiz": true
+      },
+      "beats": [
+        "Now try it. Run the refund task sequentially, in parallel, with a shared key, and as a loop with its exit turned off.",
+        "Then check yourself with the lesson's quiz. Next: context engineering at scale."
+      ]
+    }
+  ]
+}

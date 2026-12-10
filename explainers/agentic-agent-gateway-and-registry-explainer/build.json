@@ -1,0 +1,48 @@
+{
+  "topic": "agentic-ai/agent-gateway-and-registry",
+  "duration": 222.9,
+  "files": {
+    "mp4": {
+      "sha256": "aca411b9c2d2a6ccec8bf626aa2c7c01546f800741f4d88f523c98f340cedbca",
+      "bytes": 6490395
+    },
+    "vtt": {
+      "sha256": "b203b9e23919f409be07a4b0fa6f0c41840cab2692d8c82fa997dac55e23d532",
+      "bytes": 5169
+    },
+    "poster": {
+      "sha256": "fba05ae166f16a09ba3adbffe8a7faf83b6973a76be58cd2ef97469278a81175",
+      "bytes": 50789
+    }
+  },
+  "loudness": {
+    "integrated": -16.23,
+    "truePeak": -2.28
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.05,
+    "problems": [],
+    "fit": {
+      "s1": 1.4,
+      "s2": 1.4,
+      "s3": 1.4,
+      "s4": 1.4,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.3
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "e3b0c44298fc1c14",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}

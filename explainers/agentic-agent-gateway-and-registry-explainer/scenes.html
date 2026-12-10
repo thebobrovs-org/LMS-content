@@ -1,0 +1,87 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 6 · Lesson 4</div>
+  <h1 data-in="s0+0.3">Agent Gateway<br><span>and Agent Registry</span></h1>
+  <div class="sub" data-in="s0+0.8">One agent is easy; fifty are not</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Who is calling?</div>
+    <div data-in="s0+1.5" style="border-color:var(--blue);color:var(--blue)">What exists?</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">What may happen now?</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">What Agent Gateway enforces and observes</div></div>
+  <div class="q" data-in="s1.b1+5"><b>2</b><div class="t">How registry identifiers govern</div></div>
+  <div class="q" data-in="s1.b1+9"><b>3</b><div class="t">Identity, gateway and registry together</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Agent Registry: <span class="k">what exists</span></h2>
+  <div class="row" data-in="s2" style="gap:10px;font-size:25px;margin-bottom:22px">
+    <span class="card" style="padding:10px 14px">Agents</span>
+    <span class="card" style="padding:10px 14px">MCP servers</span>
+    <span class="card" style="padding:10px 14px">Endpoints</span>
+    <span class="card" style="padding:10px 14px">Skills</span>
+  </div>
+  <div class="grid2" data-in="s2.b1">
+    <div class="card" style="font-size:25px"><b style="color:var(--blue)">Registry URN</b><div class="small mono" style="margin-top:8px">urn:agent:… · urn:mcp:…</div><div class="small" style="margin-top:6px">identifies the entry</div></div>
+    <div class="card" style="font-size:25px;border-color:var(--teal)"><b style="color:var(--teal)">Resource name</b><div class="small mono" style="margin-top:8px">projects/…/agents/…</div><div class="small" style="margin-top:6px">policies and route rules</div></div>
+  </div>
+  <div class="card" data-in="s2.b2" style="margin-top:20px;font-size:26px">Register only what you approve → <b style="color:var(--teal)">your approved list</b></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Agent Gateway: <span class="k">what may happen now</span></h2>
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card" data-in="s3.b1" style="font-size:25px"><b style="color:var(--teal)">Agent-to-Anywhere</b><div class="small" style="margin-top:8px">out · the agent's identity · IAP checks destinations</div></div>
+    <div class="card" data-in="s3.b1+9" style="font-size:25px"><b style="color:var(--blue)">Client-to-Agent</b><div class="small" style="margin-top:8px">in · authenticates the user</div></div>
+  </div>
+  <div class="row" data-in="s3.b2" style="gap:12px;font-size:25px">
+    <span class="card" style="padding:12px 16px">Know the caller</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px">Access policy</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px">Model Armor</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px;border-color:var(--teal);color:var(--teal)">Record</span>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Putting the <span class="k">three together</span></h2>
+  <div class="row" data-in="s4" style="gap:12px;font-size:25px;margin-bottom:20px">
+    <span class="card" style="padding:12px 16px">Invoice agent <span class="small">own principal</span></span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px;border-color:var(--violet);color:var(--violet)">Agent Gateway</span>
+  </div>
+  <div class="grid2" data-in="s4+9">
+    <div class="card" style="font-size:25px;border-color:var(--teal)"><b class="mono" style="color:var(--teal)">finance-mcp</b> <span class="small">registered</span><div data-in="s4.b2" style="margin-top:8px">passes · logged</div></div>
+    <div class="card" style="font-size:25px"><b class="mono">pdf-tools-online</b> <span class="small">not registered</span><div data-in="s4.b2" class="err" style="margin-top:8px">refused · logged</div></div>
+  </div>
+  <div class="card warn" data-in="s4.b1" data-out="s4.b2" style="margin-top:20px;font-size:26px">A call to pdf-tools-online. What happens?</div>
+  <div class="card" data-in="s4.b2+9" style="margin-top:20px;font-size:25px">Identity → register → <b style="color:var(--teal)">route through the gateway</b></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">What goes wrong: <span class="k">around the gateway</span></h2>
+  <div class="row" data-in="s5.b1" style="gap:12px;font-size:26px;margin-bottom:22px">
+    <span class="card" style="padding:12px 16px">Agent</span><span class="arrow">→</span>
+    <span class="card bad" style="padding:12px 16px"><span class="err">Unreviewed server, directly</span></span>
+  </div>
+  <div class="grid2" data-in="s5.b1+5">
+    <div class="card bad" style="font-size:26px"><b class="err">Nothing refuses it</b></div>
+    <div class="card bad" style="font-size:26px"><b class="err">Nothing records it</b></div>
+  </div>
+  <div class="card" data-in="s5.b2" style="margin-top:22px;font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">All outbound traffic</b> through the gateway; registered targets only.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Recap</h2>
+  <div class="card" data-in="s6.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Who calls, what exists, what may happen.</div>
+  <div class="card" data-in="s6.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Policies use resource names, not URNs.</div>
+  <div class="card" data-in="s6.b2" style="font-size:36px;line-height:1.45">One place to enforce and see.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s7.b0+1"><span class="ic">◇</span><div>Two calls through the gateway: <b>the gateway and registry flow</b></div></div>
+  <div class="card cta" data-in="s7.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s7.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/guardrails-model-armor-hitl">Guardrails: Model Armor, data protection and human in the loop</span></div>
+</section>

@@ -1,0 +1,50 @@
+{
+  "topic": "agentic-ai/guardrails-model-armor-hitl",
+  "duration": 260.9,
+  "files": {
+    "mp4": {
+      "sha256": "e54040f6caa72d7b633b83a11f7c8fbcd9aad0ee46246d83bb975989bb1b254b",
+      "bytes": 7808656
+    },
+    "vtt": {
+      "sha256": "49de92b2888274e6e7edff008b0a0b73dcb2fe781d3fcd78dc96e7e021596042",
+      "bytes": 6192
+    },
+    "poster": {
+      "sha256": "4db7f3ec9ab48e353df9340bf4af04c50a6f034b4a8364f49d794491d0b4562c",
+      "bytes": 50335
+    }
+  },
+  "loudness": {
+    "integrated": -16.2,
+    "truePeak": -2.27
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.34,
+    "problems": [],
+    "fit": {
+      "s1": 1.11,
+      "s2": 1.4,
+      "s3": 1.4,
+      "s4": 1.4,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.4,
+      "s9": 1.04
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "e3b0c44298fc1c14",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}

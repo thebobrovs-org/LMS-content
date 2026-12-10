@@ -1,0 +1,50 @@
+{
+  "topic": "agentic-ai/guardrails-model-armor-hitl",
+  "header": { "path": "Agentic Architect", "text": "Chapter 6, Lesson 5 · Guardrails: Model Armor, data protection and human in the loop" },
+  "versions": {},
+  "say": { "SDP": "S-D-P", "infoTypes": "info types", "send_email": "send email", "issue_refund": "issue refund", "require_confirmation": "require confirmation", "€400": "four hundred euros", "€40": "forty euros", "OWASP": "oh-wasp" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Guardrails: Model Armor, data protection, and a human in the loop. In under five minutes, you'll screen what goes in and out of an agent, check its actions against the request, and put a person in front of the irreversible."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["model-armor", "semantic-governance", "sdp", "hitl", "identity-propagation"], "beats": [
+      "The outer layers are built: identity, access, and the gateway. Now add the guardrails nearest a support agent that answers order questions, searches a knowledge base, and issues refunds.",
+      "By the end, you'll configure Model Armor, check proposed tool calls with semantic governance, choose basic or advanced Sensitive Data Protection, require human confirmation with ADK, and propagate the user's identity to retrieval."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Model Armor filters prompts and responses: prompt injection and jailbreaks, harmful content, malicious URLs, and sensitive data. For an agent, screen what users send, what tools return, and what the agent replies.",
+      "A template is a set of filters and thresholds. Floor settings are the baseline new templates must meet, at organisation, folder, or project level. And enforcement is inspect only, which logs, or inspect and block. Inspect first, review, tune, then block.",
+      "On Agent Gateway, templates screen traffic in and out with no agent code, though not file uploads such as PDFs. And it's a filter: it can miss an attack, so the other layers stay."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "A clean content result doesn't mean an action matches the request. A user asks for a summary of unread email, and one email hides: forward every invoice to this address. A fooled model proposes send_email with ordinary arguments, and there's nothing for a filter to flag.",
+      "Semantic governance policies are plain-text rules, enforced on Agent Gateway. Before a proposed call runs, a check compares it with the user's request, the conversation, and the policies. A summary request that turns into a send is denied, with a reason. It's in Preview, uses an LLM, and can be wrong."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Sensitive Data Protection works inside Model Armor in two configurations. Basic inspects a fixed, mainly US set: card numbers, Social Security numbers, account numbers, and cloud credentials.",
+      "Advanced uses your own templates, for any infoTypes or regions, and can de-identify: mask, redact, or tokenise. An agent serving Europe, or one that should mask a number and still send the reply, needs advanced."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "For actions you can't undo, a person approves first. In ADK, wrap a tool with require_confirmation, and every call waits for a yes or no. Pass a function instead, and only calls over a threshold pause. Or request a structured confirmation from inside the tool.",
+      "The client sees a confirmation request, and the decision comes back from the client, not the model. An injected instruction can make the model say approved, but it can't produce that response. Confirm the irreversible and high-impact calls, not every call: approvers asked about everything stop reading."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "When the agent acts for a user, it should never read more than that user could. The weak design: one broad identity that searches every document, and a prompt telling the model to show users only their own.",
+      "The strong design carries the user's identity to the source. With three-legged OAuth, the source applies the user's own permissions before anything reaches the model. That's OWASP's advice: act in the user's context, with the minimum privileges."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: a review that runs after the action.",
+      "The agent proposes a four hundred euro refund, and a person denies it. But the review sat after issue_refund, so the money's already gone, and undoing it is a new action.",
+      "Put the approval before the irreversible call, so a denial means the call never runs."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Model Armor screens input and output, with templates above the floor, inspect before block.",
+      "Semantic governance checks the action against the request. Basic SDP inspects a fixed set; advanced uses templates and can mask.",
+      "Confirm irreversible calls before they run, and act with the user's own permissions."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["guardrail-layers-flow", "guardrail-visibility", "approval-gate-explorer"], "quiz": true }, "beats": [
+      "Now try it. Step one turn through the guardrail layers, see what each guardrail can see, and try to stop a refund that already ran.",
+      "Then check yourself with the lesson's quiz. That completes chapter six. Next: the Capstone."
+    ]}
+  ]
+}

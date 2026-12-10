@@ -1,0 +1,44 @@
+{
+  "topic": "agentic-ai/agent-gateway-and-registry",
+  "header": { "path": "Agentic Architect", "text": "Chapter 6, Lesson 4 · Agent Gateway and Agent Registry" },
+  "versions": {},
+  "say": { "URN": "U-R-N", "URNs": "U-R-Ns", "IAP": "I-A-P", "finance-mcp": "finance M-C-P", "pdf-tools-online": "P-D-F tools online", "mTLS": "M-T-L-S" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Agent Gateway and Agent Registry. In under five minutes, you'll see what the registry catalogues, what the gateway enforces and records, and how to combine both with agent identity."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["gateway-role", "registry-role", "design-governance"], "beats": [
+      "With one agent, you can read its code to see which tools it calls. With fifty agents from different teams, calling MCP servers, endpoints, and each other, nobody can say what's allowed to exist, or what's actually happening.",
+      "By the end, you'll explain what Agent Gateway enforces and observes, how Agent Registry identifiers support discovery and governance, and design governance that combines identity, gateway policy, and the registry."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Agent Registry answers what exists. It gives registered agents, MCP servers, endpoints, and skills distinct identifiers, so you can discover capabilities, enforce access policies, and route traffic. A team looking for an invoice agent searches it before building a new one.",
+      "Each entry has two identifiers for two jobs. A registry URN identifies it across the registry. A resource name, projects slash locations slash agents, is for governance: policy bindings and gateway route rules use resource names, and URNs can't be used there.",
+      "Register only what you approve, and the registry becomes your list of approved targets."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Agent Gateway answers what may happen now. It sits on agent traffic, including calls to MCP servers, and centralises access policies, mTLS, and MCP security.",
+      "It knows the caller. In Agent-to-Anywhere mode, for traffic out of the agent, the caller is the agent's identity, and IAP checks which destinations it may reach. In Client-to-Agent mode, for traffic in, it authenticates the user. Gemini Enterprise supports only the outbound mode.",
+      "Then it applies access policy: is this target approved, and may this agent call it? It can screen content with Model Armor templates, and it records every call. One place to enforce rules and one place to see every call, instead of trusting each team to build both."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Put the three together. Identity: who is calling? The invoice agent's own principal. Registry: what exists, and is it approved? finance-mcp is registered; pdf-tools-online isn't.",
+      "Predict: the invoice agent calls pdf-tools-online through the gateway. What happens?",
+      "It's refused, and the attempt is logged, while the call to finance-mcp passes and is logged too. So design in that order: give every agent its own identity, register every agent, server, and endpoint you approve, then route traffic through the gateway with policies that name the caller's identity and the target's resource name."
+    ]},
+    { "id": "s5", "role": "pitfall", "beats": [
+      "What goes wrong: traffic that goes around the gateway.",
+      "The policy is perfect, but one agent calls an unreviewed server directly. The gateway never sees it, so nothing refuses it, and nothing records it.",
+      "Routing is part of the design: send all of an agent's outbound traffic through the gateway, and allow only the targets you registered."
+    ]},
+    { "id": "s6", "role": "recap", "beats": [
+      "To recap. Identity answers who is calling, the registry what exists, and the gateway whether a call may happen now, and what happened.",
+      "The registry catalogues agents, MCP servers, endpoints, and skills, and policies use resource names, never URNs.",
+      "The gateway enforces policy on the traffic that passes through it, can screen it with Model Armor, and records it in one place."
+    ]},
+    { "id": "s7", "role": "practice", "practice": { "sims": ["gateway-registry-flow"], "quiz": true }, "beats": [
+      "Now try it. Follow the invoice agent's two calls through the gateway, and predict what happens to the second.",
+      "Then check yourself with the lesson's quiz. Next: guardrails, with Model Armor, data protection, and a human in the loop."
+    ]}
+  ]
+}

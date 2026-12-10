@@ -1,0 +1,101 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 7 · Capstone</div>
+  <h1 data-in="s0+0.3">Design and review<br><span>an agentic system</span></h1>
+  <div class="sub" data-in="s0+0.8">Every choice traces to a requirement</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">The brief</div>
+    <div data-in="s0+1.5" style="border-color:var(--blue);color:var(--blue)">Ten decisions</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">A design review</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">An end-to-end design, each choice justified</div></div>
+  <div class="q" data-in="s1.b1+5"><b>2</b><div class="t">Find and fix a flawed design's defects</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">The <span class="k">brief</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s2+5" style="font-size:24px"><b style="color:var(--teal)">R1</b> <span class="small">policy answers; pages edited weekly</span></div>
+    <div class="card" data-in="s2+9" style="font-size:24px"><b style="color:var(--teal)">R2</b> <span class="small">own orders only</span></div>
+    <div class="card" data-in="s2+13" style="font-size:24px"><b style="color:var(--teal)">R3</b> <span class="small">refunds; approval over $200</span></div>
+    <div class="card" data-in="s2.b1" style="font-size:24px"><b style="color:var(--teal)">R4</b> <span class="small">card numbers never repeated or logged</span></div>
+    <div class="card" data-in="s2.b1+4" style="font-size:24px"><b style="color:var(--teal)">R5</b> <span class="small">every change tested</span></div>
+    <div class="card" data-in="s2.b1+7" style="font-size:24px"><b style="color:var(--teal)">R6</b> <span class="small">quiet nights; 10× sale days</span></div>
+    <div class="card" data-in="s2.b1+10" style="font-size:24px"><b style="color:var(--teal)">R7</b> <span class="small">security sees and controls reach</span></div>
+    <div class="card" data-in="s2.b1+13" style="font-size:24px"><b style="color:var(--teal)">R8</b> <span class="small">least to build, run and pay</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Build, knowledge, <span class="k">tools</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s3" style="font-size:25px"><b style="color:var(--teal)">ADK in code</b> <span class="small">R5 · R3 · R2</span></div>
+    <div class="card" data-in="s3+4" style="font-size:25px"><b style="color:var(--teal)">Managed Gemini</b> <span class="small">R8</span></div>
+    <div class="card" data-in="s3+6" style="font-size:25px"><b style="color:var(--teal)">Agent Search</b> <span class="small">R1 · filter superseded pages</span></div>
+    <div class="card" data-in="s3.b1" style="font-size:25px"><b style="color:var(--teal)">One named query</b> <span class="small">R2 · id from session state</span></div>
+    <div class="card" data-in="s3.b1+8" style="font-size:25px"><b style="color:var(--teal)">issue_refund tool</b> <span class="small">R3</span></div>
+    <div class="card" data-in="s3.b1+11" style="font-size:25px"><b style="color:var(--teal)">One agent, three tools</b> <span class="small">R8</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Run, test, <span class="k">secure</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s4" style="font-size:25px"><b style="color:var(--blue)">Persistent sessions</b> <span class="small">R6 · no Memory Bank</span></div>
+    <div class="card" data-in="s4+7" style="font-size:25px"><b style="color:var(--blue)">Evalset in CI</b> <span class="small">R5 · assert no refund</span></div>
+    <div class="card" data-in="s4+12" style="font-size:25px"><b style="color:var(--blue)">Agent Runtime</b> <span class="small">R6 · R8</span></div>
+    <div class="card" data-in="s4.b1" style="font-size:25px"><b style="color:var(--violet)">Own narrow identity + PAB</b> <span class="small">R7 · R2</span></div>
+    <div class="card" data-in="s4.b1+5" style="font-size:25px"><b style="color:var(--violet)">Registry + Gateway</b> <span class="small">R7</span></div>
+    <div class="card" data-in="s4.b2" style="font-size:25px"><b style="color:var(--violet)">Inbound screening + advanced SDP</b> <span class="small">R4</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">The refund limit: <span class="k">where it's enforced</span></h2>
+  <div class="card bad" data-in="s5" style="font-size:26px;margin-bottom:18px"><b class="err">In the instruction</b> <span class="small">skippable; injectable</span></div>
+  <div class="card warn" data-in="s5.b1" style="font-size:26px;margin-bottom:18px">Tool confirmation: <b>VertexAiSessionService unsupported</b></div>
+  <div class="row" data-in="s5.b1+9" style="gap:12px;font-size:25px">
+    <span class="card mono" style="padding:12px 16px">issue_refund</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 16px;border-color:var(--teal);color:var(--teal)">≤ $200: pay</span>
+    <span class="card" style="padding:12px 16px;border-color:var(--gold);color:var(--gold)">&gt; $200: lead's queue</span>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Review a <span class="k">flawed design</span></h2>
+  <table data-in="s6.b1">
+    <tbody>
+      <tr><td><b class="err">Default account, Editor</b></td><td>→ own identity, narrow roles, PAB</td></tr>
+      <tr data-in="s6.b1+3"><td><b class="err">execute_sql</b></td><td>→ one parameterised query</td></tr>
+      <tr data-in="s6.b1+7"><td><b class="err">Limit in the instruction</b></td><td>→ limit in the tool's code</td></tr>
+      <tr data-in="s6.b1+11"><td><b class="err">In-memory sessions</b></td><td>→ a persistent session service</td></tr>
+      <tr data-in="s6.b1+15"><td><b class="err">50 answers, read once</b></td><td>→ evalset in CI + monitoring</td></tr>
+    </tbody>
+  </table>
+  <div class="card warn" data-in="s6.b2" style="margin-top:18px;font-size:25px">Uncovered: <b>R1</b> no data store · <b>R4</b> no screening · <b>R7</b> no gateway or registry</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong: <span class="k">a silent gap</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s7.b1" style="font-size:26px"><b>A wrong choice</b><div class="small" style="margin-top:8px">on the page; questionable</div></div>
+    <div class="card bad" data-in="s7.b1+5" style="font-size:26px"><b class="err">A missing one</b><div class="small" style="margin-top:8px">invisible; just as much a defect</div></div>
+  </div>
+  <div class="card" data-in="s7.b2" style="margin-top:24px;font-size:28px;border-color:var(--teal)">Walk <b style="color:var(--teal)">R1 to R8</b>: each needs a design element.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Every choice cites a requirement.</div>
+  <div class="card" data-in="s8.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Rules in code; security designed in.</div>
+  <div class="card" data-in="s8.b2" style="font-size:36px;line-height:1.45">Read constraints together; find the gaps.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>Open every box: <b>the capstone architecture explorer</b></div></div>
+  <div class="card" data-in="s9.b1" style="margin-top:28px;font-size:30px;border-color:var(--teal)">You've completed <b style="color:var(--teal)">the Agentic Architect path</b>.</div>
+</section>

@@ -1,0 +1,83 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 6 · Lesson 2</div>
+  <h1 data-in="s0+0.3">Agent Identity<br><span>and least privilege</span></h1>
+  <div class="sub" data-in="s0+0.8">Shrink the blast radius in three steps</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Its own identity</div>
+    <div data-in="s0+1.5" style="border-color:var(--blue);color:var(--blue)">The narrowest roles</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">A boundary</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Agent Identity over a shared account</div></div>
+  <div class="q" data-in="s1.b1+5"><b>2</b><div class="t">The narrowest roles its tools need</div></div>
+  <div class="q" data-in="s1.b1+9"><b>3</b><div class="t">Cap its reach with a boundary</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Step 1: <span class="k">its own identity</span></h2>
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card" data-in="s2.b1" style="font-size:25px"><b style="color:var(--teal)">One agent</b> <span class="small">a grant reaches only it</span></div>
+    <div class="card" data-in="s2.b1+6" style="font-size:25px"><b style="color:var(--teal)">Grantable</b> <span class="small">roles on its identifier</span></div>
+    <div class="card" data-in="s2.b1+10" style="font-size:25px"><b style="color:var(--teal)">Audited</b> <span class="small">the agent and its user</span></div>
+    <div class="card" data-in="s2.b1+14" style="font-size:25px"><b style="color:var(--teal)">Hard to steal</b> <span class="small">no keys; bound tokens</span></div>
+  </div>
+  <div class="card mono" data-in="s2" style="font-size:22px">principal://agents.global.org-…/resources/aiplatform/…/reasoningEngines/ENGINE_ID</div>
+  <div class="card warn" data-in="s2.b2" style="margin-top:18px;font-size:25px">Redeployed = <b>a new principal</b>: grant again; remove old grants</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Step 2: <span class="k">only what the tools need</span></h2>
+  <table>
+    <thead><tr data-in="s3"><th>Tool</th><th>Grant</th></tr></thead>
+    <tbody>
+      <tr data-in="s3+4"><td>Invoice tool</td><td>read-only on <b>one bucket</b></td></tr>
+      <tr data-in="s3+7"><td>Lookup tool</td><td>read-only on <b>one dataset</b></td></tr>
+    </tbody>
+  </table>
+  <div class="card" data-in="s3.b2" style="margin-top:20px;font-size:26px"><b>403</b> → the permission it names → <b style="color:var(--teal)">the narrowest role</b> on that resource</div>
+  <div class="grid2" data-in="s3.b2+9" style="margin-top:18px">
+    <div class="card" style="font-size:25px;border-color:var(--teal)"><b style="color:var(--teal)">Accessor, viewer</b> <span class="small">on one resource</span></div>
+    <div class="card bad" style="font-size:25px"><b class="err">Editor, owner</b> <span class="small">on the project</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Step 3: <span class="k">cap the reach</span></h2>
+  <div class="card" data-in="s4" style="font-size:26px;margin-bottom:20px"><b style="color:var(--violet)">Principal Access Boundary</b> <span class="small">eligible resources, whatever the roles</span></div>
+  <table data-in="s4.b1">
+    <thead><tr><th>Finance boundary on</th><th>Exports</th><th>Payroll</th><th>Invoices</th></tr></thead>
+    <tbody>
+      <tr><td>Broad org-wide read</td><td style="color:var(--teal)">open</td><td class="err">closed</td><td style="color:var(--teal)">open</td></tr>
+      <tr data-in="s4.b1+9"><td>No grants</td><td class="err">closed</td><td class="err">closed</td><td class="err">closed</td></tr>
+    </tbody>
+  </table>
+  <div class="card warn" data-in="s4.b2+8" style="margin-top:18px;font-size:25px">Several boundaries combine by <b>union</b></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">What goes wrong: <span class="k">broad basic roles</span></h2>
+  <div class="card bad" data-in="s5.b1" style="font-size:28px"><b class="err">Owner or Editor</b><div class="small" style="margin-top:8px">most resources in the project</div></div>
+  <div class="row" data-in="s5.b1+5" style="gap:12px;font-size:26px;margin-top:20px">
+    <span class="card" style="padding:12px 16px">One injection</span><span class="arrow">→</span>
+    <span class="card bad" style="padding:12px 16px"><span class="err">read · change · delete anything</span></span>
+  </div>
+  <div class="card" data-in="s5.b2" style="margin-top:22px;font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Narrowest roles</b>, plus a boundary as the backstop.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">Recap</h2>
+  <div class="card" data-in="s6.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Its own identity: grantable, auditable.</div>
+  <div class="card" data-in="s6.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">The narrowest role, the narrowest resource.</div>
+  <div class="card" data-in="s6.b2" style="font-size:36px;line-height:1.45">Roles grant; a boundary caps.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s7.b0+1"><span class="ic">◇</span><div>Two tokens, one replay: <b>where an agent's credentials come from</b></div></div>
+  <div class="card cta" data-in="s7.b0+6" style="margin-top:18px"><span class="ic">◇</span><div>Boundary on and off: <b>which doors can the agent open?</b></div></div>
+  <div class="card cta" data-in="s7.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s7.b1+2.5" style="margin-top:36px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/agent-auth-oauth">Authenticating agent tool calls with OAuth 2.0</span></div>
+</section>

@@ -1,0 +1,187 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.196
+Capstone: design and review an agentic system.
+
+00:00:03.196 --> 00:00:07.330
+In under five minutes, you'll design one agent from a written brief,
+
+00:00:07.330 --> 00:00:09.397
+tie every choice to a requirement,
+
+00:00:09.397 --> 00:00:12.923
+and find the defects in a weaker design of the same agent.
+
+00:00:13.423 --> 00:00:16.886
+The exam asks you to combine choices, not recite them.
+
+00:00:16.886 --> 00:00:21.630
+Two rules: every choice traces to a requirement, and evaluation, identity,
+
+00:00:21.630 --> 00:00:24.580
+and guardrails are designed in from the start.
+
+00:00:24.880 --> 00:00:29.817
+By the end, you'll produce an end-to-end design that names and justifies each choice,
+
+00:00:29.817 --> 00:00:33.477
+and find the defects in a flawed agent design and fix each one.
+
+00:00:33.977 --> 00:00:37.561
+The brief. Northwind Outdoor wants a website agent.
+
+00:00:37.561 --> 00:00:42.270
+R1: answer policy questions from two thousand pages, edited weekly.
+
+00:00:42.270 --> 00:00:45.925
+R2: a signed-in customer sees only their own orders.
+
+00:00:45.925 --> 00:00:50.212
+R3: refunds, with a lead's approval over two hundred dollars.
+
+00:00:50.512 --> 00:00:56.263
+R4: card numbers never repeated or logged. R5: every weekly change tested.
+
+00:00:56.263 --> 00:01:00.071
+R6: quiet nights, ten times traffic on sale days.
+
+00:01:00.071 --> 00:01:06.832
+R7: security controls what the agent reaches. R8: the least to build, operate, and pay.
+
+00:01:07.332 --> 00:01:14.078
+Build it with ADK in code, for R5, R3, and R2. A managed Gemini model, for R8.
+
+00:01:14.078 --> 00:01:18.575
+Agent Search for R1, filtering out superseded pages.
+
+00:01:18.875 --> 00:01:22.503
+For R2, one parameterised query through MCP Toolbox,
+
+00:01:22.503 --> 00:01:27.248
+with the customer id bound from session state, never from the model.
+
+00:01:27.248 --> 00:01:29.272
+For R3, an issue_refund tool.
+
+00:01:29.272 --> 00:01:34.854
+And one agent with three tools: a team would only add routing failures and cost.
+
+00:01:35.353 --> 00:01:38.616
+Persistent sessions for R6, and no Memory Bank,
+
+00:01:38.616 --> 00:01:42.296
+since nothing needs remembering across conversations.
+
+00:01:42.296 --> 00:01:47.434
+A golden evalset in CI for R5, with adversarial cases asserting no refund.
+
+00:01:47.434 --> 00:01:50.905
+Agent Runtime for scale with the least to operate.
+
+00:01:51.205 --> 00:01:56.183
+For R7, the agent's own narrow identity inside a Principal Access Boundary,
+
+00:01:56.183 --> 00:02:01.360
+registered in Agent Registry, with all outbound traffic through Agent Gateway.
+
+00:02:01.660 --> 00:02:05.157
+For R4, screen where customers' text enters and leaves,
+
+00:02:05.157 --> 00:02:08.908
+with an inbound gateway or Model Armor on the Gemini calls,
+
+00:02:08.908 --> 00:02:14.567
+and use advanced Sensitive Data Protection to remove card numbers, blocking from day one.
+
+00:02:15.067 --> 00:02:16.551
+R3 most often goes wrong.
+
+00:02:16.551 --> 00:02:21.477
+A refund limit written in the instruction isn't enforcement: the model can skip it,
+
+00:02:21.477 --> 00:02:23.792
+and an injection can talk it out of it.
+
+00:02:24.092 --> 00:02:27.174
+Tool confirmation is the first thing to reach for,
+
+00:02:27.174 --> 00:02:31.365
+but ADK lists the session service Agent Runtime uses as unsupported.
+
+00:02:31.365 --> 00:02:35.433
+So the rule lives in issue_refund: at two hundred or less it pays,
+
+00:02:35.433 --> 00:02:38.762
+and above that it files the refund for a support lead.
+
+00:02:38.762 --> 00:02:42.460
+Two good choices conflicted, and the review caught it early.
+
+00:02:42.960 --> 00:02:47.259
+Now review a second team's design: Cloud Run with in-memory sessions,
+
+00:02:47.259 --> 00:02:51.059
+the default compute account with Editor, an execute_sql tool,
+
+00:02:51.059 --> 00:02:54.672
+and the customer and refund rules only in the instruction.
+
+00:02:54.972 --> 00:02:59.005
+Five wrong choices. A broad, shared identity. Free-form SQL.
+
+00:02:59.005 --> 00:03:04.449
+The refund limit only in the instruction. Sessions lost as instances come and go.
+
+00:03:04.449 --> 00:03:07.810
+And one reviewer reading fifty final answers once,
+
+00:03:07.810 --> 00:03:11.036
+which can't see the path or test weekly changes.
+
+00:03:11.336 --> 00:03:15.304
+And requirements nothing covers: R1, R4, and R7.
+
+00:03:15.804 --> 00:03:18.620
+What goes wrong: a requirement with nothing behind it.
+
+00:03:18.920 --> 00:03:22.505
+A wrong choice is on the page, where a reviewer can question it.
+
+00:03:22.505 --> 00:03:26.707
+A missing one isn't, so it's easier to overlook, and just as much a defect.
+
+00:03:27.007 --> 00:03:29.256
+Walk the numbered requirements one by one,
+
+00:03:29.256 --> 00:03:32.255
+and make sure each has a design element that answers it.
+
+00:03:32.755 --> 00:03:33.248
+To recap.
+
+00:03:33.248 --> 00:03:37.960
+Make every choice cite a requirement, and choose the least you must build and operate.
+
+00:03:38.260 --> 00:03:43.779
+Enforce rules in code, never only in the instruction, and design evaluation, identity,
+
+00:03:43.779 --> 00:03:45.897
+and guardrails in from the start.
+
+00:03:46.197 --> 00:03:48.319
+Read your choices' constraints together,
+
+00:03:48.319 --> 00:03:52.192
+and look for wrong choices and for requirements with nothing behind them.
+
+00:03:52.692 --> 00:03:56.966
+Now try it. Predict which box holds a big refund for a support lead,
+
+00:03:56.966 --> 00:03:59.732
+then open every box on the architecture map.
+
+00:04:00.032 --> 00:04:02.770
+That completes the Agentic Architect path.
+
+00:04:02.770 --> 00:04:07.072
+To build an agent like this in code, try the ADK development path.
