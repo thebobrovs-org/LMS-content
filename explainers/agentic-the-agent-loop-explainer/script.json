@@ -1,0 +1,49 @@
+{
+  "topic": "agentic-ai/the-agent-loop",
+  "header": { "path": "Agentic Architect", "text": "Chapter 4, Lesson 1 · The agent loop" },
+  "versions": {},
+  "say": { "A1234": "A one two three four", "max_llm_calls": "max L-L-M calls", "ReAct": "re-act", "LlmCallsLimitExceededError": "L-L-M calls limit exceeded error" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "The agent loop. In under five minutes, you'll trace one request through every model call and tool call, describe tools so the model picks the right one, and make sure every loop stops."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["trace-loop", "who-executes", "describe-tools", "stop-conditions"], "beats": [
+      "Many of the hardest production problems with agents are properties of the loop: an agent that repeats the same search, a wrong tool chosen because its description was vague, or a bill that grows with every turn. You can't debug what you can't trace.",
+      "By the end, you'll trace a multi-step request, explain that the model proposes a tool call and the runtime executes it, write tool descriptions the model can choose by, and name the conditions that end a loop."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A user asks a support agent: where is order A1234, and can I still change the address? No single tool answers that.",
+      "The loop runs in four steps. The model is called, reading the instruction, the tool declarations, and the conversation so far. It proposes a call, like get_order_status for A1234, or it answers. The runtime executes the call. And the result is appended, and the model is called again.",
+      "Google's guide puts it plainly: the model doesn't execute the function itself. So whoever executes the call holds the credentials, and permissions belong to the runtime's identity."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Predict: the shipment lookup needs the tracking id from the order lookup. How many model calls does the answer take?",
+      "Three. One proposes each tool call, and one more reads the last result and answers. So count model calls, not tool calls, when you size a cap.",
+      "And tokens grow every turn. Each model call re-reads the instruction, the declarations, and the whole history, so the third call reads far more than the first."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "The declaration is the only thing the model knows about a tool. ADK builds it from a Python function's name, docstring, parameters, and type hints.",
+      "So say what the tool does, when to use it, what each parameter means, and what it returns. Name tools by action and object: get_order_status, not fetch. And say when not to use one.",
+      "With tools named fetch, query, and lookup, the model guesses. It keeps calling lookup, which turns out to be the help search, gets the same article back, and never converges."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "A loop ends in one of three ways. A final answer, text with no function call: the normal ending. An escalation to a person or another agent, for example after the same tool fails twice. Or a cap.",
+      "In ADK, pass a RunConfig with max_llm_calls to the runner. The default is 500 model calls per run, a safety net rather than a design. At the cap, ADK raises an error, so catch it and give the user a fallback or an escalation.",
+      "Size the cap from the task's longest legitimate path, plus headroom. Too high, and a stuck agent burns hundreds of calls. Too low, and you cut healthy runs short."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: a loop that never converges.",
+      "The symptom is distinctive. The same tool is called again and again with near-identical arguments, the same result comes back, latency and tokens climb every turn, and no answer arrives.",
+      "A cap limits the damage, but it doesn't fix the cause. Look at why it wasn't converging: usually a vague tool, or a tool that returns errors the model can't act on."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Each trip round the loop is a model call that proposes, then a runtime that executes and appends the result.",
+      "Tool descriptions are prompts: name by action and object, and say when to use the tool and when not.",
+      "Every loop needs a stop: a final answer, an escalation, or a cap sized from the longest real path."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["agent-loop-stepper"], "quiz": true }, "beats": [
+      "Now try it. Step the order question through this lesson's simulation, counting model calls, then switch to vague descriptions, and set the cap low enough to fire.",
+      "Then check yourself with the lesson's quiz. Next: building agents with ADK."
+    ]}
+  ]
+}

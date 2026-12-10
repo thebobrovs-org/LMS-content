@@ -1,0 +1,193 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.045
+Context engineering at scale.
+
+00:00:02.045 --> 00:00:05.903
+In under five minutes, you'll break a turn's context into its parts,
+
+00:00:05.903 --> 00:00:10.384
+cut each one with the right technique, and prove the change with an evaluation.
+
+00:00:10.884 --> 00:00:14.532
+Your support agent now runs at ten times its launch traffic.
+
+00:00:14.532 --> 00:00:17.634
+It has forty tools, and its conversations run long.
+
+00:00:17.634 --> 00:00:22.255
+Every call is slower and costs more, and it picks the wrong tool more often.
+
+00:00:22.555 --> 00:00:27.192
+By the end, you'll break a turn's context into components and find the largest,
+
+00:00:27.192 --> 00:00:30.772
+choose a technique to reduce each one without losing quality,
+
+00:00:30.772 --> 00:00:33.883
+and verify the change with evaluation, not intuition.
+
+00:00:34.383 --> 00:00:37.415
+Context is everything the model sees in one call.
+
+00:00:37.415 --> 00:00:41.871
+At scale it decides cost, because input tokens are billed on every call.
+
+00:00:41.871 --> 00:00:45.893
+Latency, because more tokens take longer before the first output.
+
+00:00:45.893 --> 00:00:51.215
+And quality, because material the model doesn't need still competes for its attention.
+
+00:00:51.515 --> 00:00:52.874
+So measure the parts.
+
+00:00:52.874 --> 00:00:57.469
+A turn late in a long session, with illustrative numbers: instructions,
+
+00:00:57.469 --> 00:01:02.841
+three thousand tokens. Tool declarations, ten thousand. History, eighteen thousand.
+
+00:01:02.841 --> 00:01:06.918
+Preloaded memory, six thousand. Retrieved chunks, ten thousand.
+
+00:01:07.217 --> 00:01:11.069
+That's forty-seven thousand tokens before the user's message,
+
+00:01:11.069 --> 00:01:16.248
+and history is the largest part. Usage metadata on each response gives the totals,
+
+00:01:16.248 --> 00:01:19.216
+and count tokens measures any piece on its own.
+
+00:01:19.216 --> 00:01:24.774
+Measure on real long sessions: history is small at turn two and dominant at turn twenty.
+
+00:01:25.275 --> 00:01:28.819
+Tool declarations: expose only what the step needs.
+
+00:01:28.819 --> 00:01:33.961
+Give each McpToolset a tool_filter list, or split tools across sub-agents.
+
+00:01:33.961 --> 00:01:39.312
+Eight tools instead of forty drops declarations to about two thousand tokens.
+
+00:01:39.612 --> 00:01:43.612
+History: compact it. Set an events compaction config on the App,
+
+00:01:43.612 --> 00:01:48.175
+and ADK summarises older events once a call's prompt reaches a threshold,
+
+00:01:48.175 --> 00:01:50.300
+keeping the last few as they were.
+
+00:01:50.600 --> 00:01:52.500
+But a summary can drop a detail.
+
+00:01:52.500 --> 00:01:57.132
+Facts the agent will need again, such as an order id, belong in session state,
+
+00:01:57.132 --> 00:01:59.210
+which compaction doesn't summarise.
+
+00:01:59.210 --> 00:02:04.317
+A placeholder at the end of the instruction puts the value back in front of the model.
+
+00:02:04.817 --> 00:02:09.424
+Memory: recall it on demand. preload_memory adds results before every call.
+
+00:02:09.424 --> 00:02:13.602
+With load_memory, the model searches only on the turns that need it.
+
+00:02:13.602 --> 00:02:15.752
+If one turn in four recalls memory,
+
+00:02:15.752 --> 00:02:19.437
+that's about fifteen hundred tokens instead of six thousand:
+
+00:02:19.437 --> 00:02:21.649
+an assumption to check by measuring.
+
+00:02:21.949 --> 00:02:27.059
+Retrieved content: pass fewer, better chunks. A reranker rescores the candidates,
+
+00:02:27.059 --> 00:02:30.845
+so a smaller top-k keeps the right evidence in fewer tokens.
+
+00:02:31.145 --> 00:02:36.050
+Then cache the prefix. Instructions and tool declarations repeat on every call,
+
+00:02:36.050 --> 00:02:38.782
+and context caching reuses their processing.
+
+00:02:38.782 --> 00:02:43.438
+It's cheaper, not smaller: cached tokens still count in the context window,
+
+00:02:43.438 --> 00:02:45.673
+and are still in front of the model.
+
+00:02:46.173 --> 00:02:50.024
+A context change can save tokens and quietly break an answer.
+
+00:02:50.024 --> 00:02:53.874
+Token counts show the saving; only evaluation shows the cost.
+
+00:02:54.175 --> 00:02:59.938
+An evalset is a fixed set of cases, each with the user's input, the expected tool calls,
+
+00:02:59.938 --> 00:03:04.981
+and a reference reply. ADK scores the tool trajectory and the response match,
+
+00:03:04.981 --> 00:03:09.172
+and token_usage_v1 reports the tokens, so one run measures both.
+
+00:03:09.472 --> 00:03:13.528
+The loop: run the evalset and record the scores, make one change,
+
+00:03:13.528 --> 00:03:18.581
+run it again with adk eval, and ship only if the scores hold and the tokens fell.
+
+00:03:18.581 --> 00:03:23.573
+A case like a warranty question catches a filter that dropped the warranty tool.
+
+00:03:24.073 --> 00:03:27.038
+What goes wrong: reaching for a bigger context window.
+
+00:03:27.339 --> 00:03:32.676
+It fits all forty tool declarations and the whole history, so the errors seem to go away.
+
+00:03:32.676 --> 00:03:35.914
+But all forty choices are still in front of the model,
+
+00:03:35.914 --> 00:03:38.432
+and every call still pays for every token.
+
+00:03:38.732 --> 00:03:43.352
+The fix is always less in front of the model: fewer tools, compacted history,
+
+00:03:43.352 --> 00:03:45.452
+fewer chunks, then a cached prefix.
+
+00:03:45.952 --> 00:03:51.541
+To recap. Context is a budget: measure each part, and find the largest on long sessions.
+
+00:03:51.841 --> 00:03:56.728
+Filter tools, compact history with key facts in state, recall memory on demand,
+
+00:03:56.728 --> 00:03:59.265
+rerank chunks, and cache a stable prefix.
+
+00:03:59.565 --> 00:04:03.960
+And prove every change with an evalset: the scores hold and the tokens fall.
+
+00:04:04.460 --> 00:04:08.940
+Now try it. Step through the same late turn in the context budget explorer,
+
+00:04:08.940 --> 00:04:11.031
+and watch each cut shrink one part.
+
+00:04:11.331 --> 00:04:15.469
+Then check yourself with the lesson's quiz. That completes chapter four.
+
+00:04:15.469 --> 00:04:16.963
+Next: Evaluate and deploy.

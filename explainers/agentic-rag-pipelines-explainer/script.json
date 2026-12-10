@@ -1,0 +1,49 @@
+{
+  "topic": "agentic-ai/rag-pipelines",
+  "header": { "path": "Agentic Architect", "text": "Chapter 4, Lesson 4 · RAG pipelines: retrieve, rerank and ground" },
+  "versions": {},
+  "say": { "RAG": "rag", "top-k": "top K", "RRF": "R-R-F" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "RAG pipelines: retrieve, rerank, and ground. In under five minutes, you'll tune what a model reads before it answers, choose the right Google Cloud backend, and fix an answer that's grounded but wrong."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["rag-stages", "tune-retrieval", "choose-backend", "grounded-but-wrong"], "beats": [
+      "Retrieval-augmented generation finds the most relevant passages in your documents and puts them in the model's context. The model can only be as right as what it reads, so most RAG problems are fixed in the pipeline, not in the prompt.",
+      "By the end, you'll name the stages and the decision at each, predict how chunk size, top-k, and reranking change what the model sees, choose Agent Search, RAG Engine, or Vector Search, and diagnose a grounded but wrong answer."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Retrieval finds passages by meaning. Each chunk and each question becomes a vector, an embedding, and closeness between vectors is a similarity score.",
+      "There are six stages. Ingest the documents. Chunk them into passages. Embed each chunk. Index the vectors with metadata, like source and date. Those four run ahead of time.",
+      "The last two run on every question. Retrieve: embed the question, find the closest chunks, optionally rerank, and keep the top-k. And generate: the model answers from those chunks, ideally citing them."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Three knobs decide what the model sees. Chunk size: small chunks match precisely but can cut a rule off from its exception. Large chunks keep context but dilute the match. RAG Engine defaults to 1,024-token chunks with a 256-token overlap.",
+      "Top-k: too few, and the answer misses a second relevant chunk. Too many, and near-misses crowd the context and cost tokens on every call.",
+      "Reranking: a stronger model rescores a wider set of candidates, so the few that reach the model are the most relevant. And hybrid search adds keyword matching, so an exact product code or error number isn't missed, merged by reciprocal rank fusion."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Two numbers tell you whether retrieval worked. Precision at k: the share of the chunks you kept that are relevant. Recall at k: the share of all relevant chunks that made it in.",
+      "Now a question: how many days do I have to return an item? The corpus holds a 2024 FAQ that says 60 days, now superseded, and the current 2026 policy: 30 days, with a final-sale exception. The top 3 chunks include the current policy. Predict: what does the agent answer?",
+      "60 days. Recall is perfect, but the old FAQ ranks first, because similarity measures meaning, not which version is current. The model reads it first and cites it faithfully."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Google Cloud offers three backends, from most managed to most control.",
+      "Agent Search is an out-of-the-box RAG system: it parses, chunks, embeds, and indexes your documents, and its answers come with citations. Start here. RAG Engine is a managed pipeline you configure: chunk size, embedding model, vector database, top-k, and reranking.",
+      "Vector Search is a vector database you query directly, and you build the rest. Agent Retrieval sits a little closer to managed, with hybrid search and reranking. Each lane down buys control and costs engineering time, so move down only for a need the lane above can't meet."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: an answer that's grounded but wrong.",
+      "The answer quotes a passage that really exists in your corpus, and that passage is out of date. Reranking doesn't save you, because the old FAQ answers the question just as directly. A bigger top-k doesn't either: the old FAQ still ranks first.",
+      "Fix it in the data. Archive superseded documents, and make re-ingestion part of publishing. Add metadata like status and effective date. Then filter retrieval on it, so only current documents can be found."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Ingest, chunk, embed, and index ahead of time. Retrieve and generate on every question.",
+      "Chunk size, top-k, reranking, and hybrid search decide what the model reads. Measure precision and recall.",
+      "Start with Agent Search, move down for a real need, and fix grounded but wrong answers with metadata filters, not prompts."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["rag-retrieval-tuner", "rag-backend-lanes"], "quiz": true }, "beats": [
+      "Now try it. Cast the net on the returns question in this lesson's retrieval tuner, then run each backend lane through the pipeline stages.",
+      "Then check yourself with the lesson's quiz. Next: tools and integrations through MCP."
+    ]}
+  ]
+}

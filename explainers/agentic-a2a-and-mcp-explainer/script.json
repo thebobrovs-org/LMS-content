@@ -1,0 +1,50 @@
+{
+  "topic": "agentic-ai/a2a-and-mcp",
+  "header": { "path": "Agentic Architect", "text": "Chapter 4, Lesson 6 · A2A and MCP" },
+  "versions": {},
+  "say": { "A2A": "A-to-A", "agent-card.json": "agent card dot jason", "AgentTool": "Agent Tool", "RemoteA2aAgent": "Remote A-to-A Agent", "OpenID": "Open I-D" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "A2A and MCP: agents talking to agents and to tools. In under five minutes, you'll choose the right protocol for an integration, read an agent card, and decide when a helper agent should be local or remote."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["a2a-vs-mcp", "agent-card", "local-vs-remote"], "beats": [
+      "Your support agent now needs help from an agent the finance team runs. Wrap it as a tool, and you lose its follow-up questions, its long-running work, and the team's freedom to change it.",
+      "By the end, you'll choose A2A or MCP for an integration, explain what an agent card advertises and how agents are discovered, and choose a local sub-agent, an AgentTool, or a remote A2A agent."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Real systems cross two boundaries. Agent to tool: call a function with typed arguments and get a result. The Model Context Protocol standardises that.",
+      "Agent to agent: ask another agent, often owned by another team, to do a piece of work. It has its own model, tools and state, and it may take minutes or ask a follow-up question. The Agent2Agent protocol, A2A, standardises that.",
+      "MCP is vertical: it deepens one agent. A2A is horizontal: it connects agents across a boundary. The line is about what you're calling. Choose A2A when the other side is an agent someone else owns and publishes as an agent."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "An A2A client sends a message, with one or more parts: text, a file, or structured data. The remote agent's work is a task, which moves through states.",
+      "Submitted, then working. It can pause at input-required when it needs an answer, or auth-required when it needs more credentials. It ends completed, failed, canceled, or rejected, and its artifacts are the files or data it produced.",
+      "Long work streams updates over server-sent events, or calls back with push notifications. And the remote agent stays opaque: you see its advertised skills, never its prompts, tools, or reasoning. So the finance team can change its model without breaking yours."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "How does a client learn to work with a remote agent? From its agent card: a JSON document, usually at slash dot well-known slash agent-card.json.",
+      "It says who the agent is, with a name, description, and version. Where to reach it, in supported interfaces: a URL, a protocol binding, and the A2A version. What it can do, in capabilities and skills, written for the calling model, much like a tool's description. And how to authenticate, here with OpenID Connect.",
+      "Cards also make discovery work at scale. Agent Registry indexes A2A agent cards alongside MCP servers, and agents deployed on Agent Runtime register there automatically. A Gemini Enterprise administrator can add an A2A agent by entering its card."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "One support agent, three kinds of help.",
+      "A returns specialist your team owns, which should take over once a return starts: a sub-agent. Same code, same release, and control passes to it.",
+      "A summariser your team owns, whose result comes back to you: an AgentTool. The caller keeps control.",
+      "And the finance team's fraud-review agent: a remote agent over A2A, which another team owns, deploys, scales and secures. Go remote for ownership, not because a capability sounds separate. Every remote hop adds latency, a deployment, and an authentication path."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: treating the agent card as the lock.",
+      "The card declares security schemes and requirements, but it holds no secrets and enforces nothing. If the server's own code doesn't check every request, anyone who reads the public card can call the agent.",
+      "The client gets credentials separately, such as a token from the identity provider, and sends them with each request. The server authenticates each one against the requirements its card declares."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. MCP connects an agent to tools; A2A connects agents to agents across a boundary.",
+      "A2A exchanges messages and tasks with states and artifacts, and the agent card advertises identity, endpoint, skills, and security.",
+      "Sub-agent or AgentTool for code you own, remote A2A for agents another team runs, and the server, not the card, enforces auth."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["a2a-vs-mcp-flow"], "quiz": true }, "beats": [
+      "Now try it. Follow one support agent across both boundaries, and watch what crosses each one.",
+      "Then check yourself with the lesson's quiz. Next: orchestrating multiple agents."
+    ]}
+  ]
+}

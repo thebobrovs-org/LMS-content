@@ -1,0 +1,52 @@
+{
+  "topic": "agentic-ai/adk-agents-and-tools",
+  "header": { "path": "Agentic Architect", "text": "Chapter 4, Lesson 2 · Building agents with ADK" },
+  "versions": {},
+  "say": { "LlmAgent": "L-L-M Agent", "AgentTool": "Agent Tool", "sub_agents": "sub agents", "include_contents": "include contents", "output_key": "output key", "before_tool_callback": "before tool callback", "adk web": "A-D-K web" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Building agents with ADK. In under five minutes, you'll define an agent with tools, attach specialist agents the right way, and put the checks that must always happen in callbacks."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["build-llmagent", "compose-agents", "use-callbacks"], "beats": [
+      "Your online store wants a support agent. It must look up orders, hand returns to a specialist, refuse returns over 100 dollars without a person, and never show a full account number. Building it takes a few lines. The design question is where each behaviour belongs.",
+      "By the end, you'll define an LlmAgent with a model, an instruction, and function tools, add sub-agents or wrap an agent as an AgentTool, and use a callback to validate or modify a call."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "There are four places a behaviour can live. The instruction holds goals, tone, and when to use what. The model reads it, so it guides, but it doesn't enforce.",
+      "A tool does anything that reads live data or changes a system. Another agent takes a specialist job. And a callback, a function ADK runs at a fixed point in the loop, holds the checks that must happen every time, because callbacks are your code, not the model's judgement."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "An LlmAgent needs a name. In practice, you also give it a model, an instruction, and a description, which is what other agents read when deciding whether to route work to it. ADK looks for the agent it starts from under the name root agent.",
+      "Pass a plain Python function in tools, and ADK wraps it as a function tool, building the declaration from its name, docstring, and type hints. Return a dictionary with a status key, so the model can tell success from failure.",
+      "Then run adk web, chat with the agent, and inspect every event: model calls, tool calls, transfers, and callbacks."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Both a sub-agent and an AgentTool attach one agent to another. The difference is control.",
+      "A sub-agent receives control. The parent transfers to it, and it answers the user until control moves again. Use it when the specialist should own the conversation for a while, like a returns flow.",
+      "An AgentTool wraps an agent so the parent calls it like a function, gets the answer back, and stays in charge. Use it when the parent needs a result to fold into its own work, like a currency conversion. It costs one more model call to relay the answer."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "The other half of the choice is what each agent sees. A sub-agent shares the session, so a busy specialist can flood the coordinator's context.",
+      "Three settings keep contexts apart. An AgentTool runs in its own session, and only its final answer comes back. include_contents none sends an agent no earlier turns. And output_key saves an agent's answer to session state, so the next agent reads one clean value instead of the whole transcript."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Callbacks run in before and after pairs: around the agent's whole run, around each model call, and around each tool call. Returning None lets the step proceed. Returning a value skips or replaces it.",
+      "Predict: returns over 100 dollars need a person. Which callback enforces that?",
+      "A before_tool_callback. It runs after the model proposes start_return and before the tool executes. If the amount is over 100, it returns an error result, the tool never runs, and the model offers a handoff instead."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: putting a must-hold rule in the instruction.",
+      "Never show a full account number, written in the instruction, is guidance. The model can slip, or be talked out of it by text it reads.",
+      "Put it in a callback: an after-model callback masks 16-digit account numbers in every response, whatever the model decided."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. An LlmAgent is a name, a model, an instruction, a description, and plain Python functions as tools.",
+      "A sub-agent takes over the conversation, and an AgentTool returns a result to a parent that keeps control.",
+      "Instructions guide. Callbacks enforce, at fixed points around agents, model calls, and tool calls."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["adk-anatomy-explorer"], "quiz": true }, "beats": [
+      "Now try it. Open each part of the support agent in this lesson's simulation, and guess first which one guarantees a reply never shows a full account number.",
+      "Then check yourself with the lesson's quiz. Next: sessions, state, and Memory Bank."
+    ]}
+  ]
+}

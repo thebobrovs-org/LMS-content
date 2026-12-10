@@ -1,0 +1,91 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 4 · Lesson 1</div>
+  <h1 data-in="s0+0.3">The<br><span>agent loop</span></h1>
+  <div class="sub" data-in="s0+0.8">Propose, execute, append, decide again, until something stops it</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Model proposes a call</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">Runtime executes it</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">Result appended</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">Answer, escalate or cap</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:28px"><span class="chip" data-in="s1+5" style="border-color:var(--red)">repeated searches</span><span class="chip" data-in="s1+7" style="border-color:var(--red)">wrong tool</span><span class="chip" data-in="s1+9" style="border-color:var(--red)">a growing bill</span></div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Trace a multi-step request</div></div>
+  <div class="q" data-in="s1.b1+3"><b>2</b><div class="t">The model proposes; the runtime executes</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Write tool descriptions the model can choose by</div></div>
+  <div class="q" data-in="s1.b1+10"><b>4</b><div class="t">Name the conditions that end a loop</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">One request, <span class="k">four steps</span></h2>
+  <div class="card" data-in="s2" style="font-size:28px;margin-bottom:22px">“Where is order A1234, and can I still change the address?”</div>
+  <div class="grid4">
+    <div class="card" data-in="s2.b1" style="font-size:28px"><b style="color:var(--teal)">1 · Model called</b><div class="small" style="margin-top:8px">instruction, declarations, history</div></div>
+    <div class="card" data-in="s2.b1+5" style="font-size:28px"><b style="color:var(--teal)">2 · Proposes</b><div class="small mono" style="margin-top:8px;font-size:24px">get_order_status(order_id="A1234")</div></div>
+    <div class="card" data-in="s2.b1+11" style="font-size:28px"><b style="color:var(--blue)">3 · Runtime executes</b><div class="small" style="margin-top:8px">your code or ADK</div></div>
+    <div class="card" data-in="s2.b1+13" style="font-size:28px"><b style="color:var(--violet)">4 · Appended</b><div class="small" style="margin-top:8px">call the model again</div></div>
+  </div>
+  <div class="card warn" data-in="s2.b2" style="margin-top:24px">“The model doesn't execute the function itself.” Permissions belong to the <b>runtime's identity</b>.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Count <span class="k">model calls</span></h2>
+  <div class="card warn" data-in="s3" data-out="s3.b1" style="margin-bottom:22px">Two dependent lookups. How many model calls?</div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="row" data-in="s3.b1" style="gap:14px"><span class="chip" style="border-color:var(--teal)">model call 1</span><span class="arrow">→</span><span class="chip mono">get_order_status</span><span class="small" data-in="s3.b2" style="margin-left:auto;font-size:26px">context ▮</span></div>
+    <div class="row" data-in="s3.b1+1" style="gap:14px"><span class="chip" style="border-color:var(--teal)">model call 2</span><span class="arrow">→</span><span class="chip mono">get_shipment(tracking_id)</span><span class="small" data-in="s3.b2+2" style="margin-left:auto;font-size:26px">context ▮▮▮</span></div>
+    <div class="row" data-in="s3.b1+2" style="gap:14px"><span class="chip" style="border-color:var(--teal)">model call 3</span><span class="arrow">→</span><span class="chip">final answer</span><span class="small" data-in="s3.b2+4" style="margin-left:auto;font-size:26px">context ▮▮▮▮▮</span></div>
+  </div>
+  <div class="card" data-in="s3.b1+5" style="margin-top:24px;font-size:28px;border-color:var(--teal)">Size a cap in <b style="color:var(--teal)">model calls</b>, not tool calls</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Tool descriptions <span class="k">are prompts</span></h2>
+  <div style="display:flex;gap:26px">
+    <div class="card code" data-code="excerpt" data-in="s4" style="flex:1.4;font-size:24px;line-height:1.5"><span class="c-k">def</span> <span class="c-f">get_order_status</span>(order_id: str) -&gt; dict:
+<span class="ln hl" data-in="s4.b1">    <span class="c-s">"""Returns the status and tracking id of one customer order.</span></span><span class="ln hl" data-in="s4.b1+3"><span class="c-s">    Use when the user gives an order id. Not for general policy questions.</span></span><span class="c-s">    Args:</span>
+<span class="c-s">        order_id: The order id, for example "A1234".</span>
+<span class="c-s">    …"""</span></div>
+    <div class="card bad" data-in="s4.b2" style="flex:1;font-size:28px;line-height:1.45">Named <span class="mono">fetch</span>, <span class="mono">query</span>, <span class="mono">lookup</span><div class="err" style="margin-top:10px">the model guesses, and loops on the help search</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Every loop needs <span class="k">a stop</span></h2>
+  <div class="grid3" style="margin-bottom:24px">
+    <div class="card" data-in="s5" style="font-size:28px"><b style="color:var(--green)">Final answer</b><div class="small" style="margin-top:8px">text, no function call</div></div>
+    <div class="card" data-in="s5+6" style="font-size:28px"><b style="color:var(--blue)">Escalation</b><div class="small" style="margin-top:8px">a person or another agent</div></div>
+    <div class="card" data-in="s5+11" style="font-size:28px"><b style="color:var(--gold)">Cap</b><div class="small" style="margin-top:8px">model calls per run</div></div>
+  </div>
+  <div class="card code" data-code="runnable" data-in="s5.b1" style="font-size:28px;line-height:1.6"><span class="c-k">from</span> google.adk.agents.run_config <span class="c-k">import</span> RunConfig
+<span class="ln hl">config = RunConfig(max_llm_calls=8)</span></div>
+  <div class="small" data-in="s5.b1+5" style="margin-top:14px;font-size:26px">Default 500 · at the cap ADK raises an error: catch it, fall back or escalate</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">no convergence</span></h2>
+  <div class="card mono" data-in="s6.b1" style="font-size:28px;line-height:1.7;background:#0a0f1c"><div>lookup("change address") → article 17</div><div data-in="s6.b1+2">lookup("address A1234") → article 17</div><div data-in="s6.b1+4">lookup("A1234 address") → article 17</div></div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card bad" data-in="s6.b1+6" style="font-size:28px">Latency <b class="err">↑ every turn</b></div>
+    <div class="card bad" data-in="s6.b1+7" style="font-size:28px">Tokens <b class="err">↑ every turn</b></div>
+    <div class="card bad" data-in="s6.b1+8" style="font-size:28px"><b class="err">No answer</b></div>
+  </div>
+  <div class="card" data-in="s6.b2" style="margin-top:22px;font-size:30px;border-color:var(--teal)">A cap limits damage. <b style="color:var(--teal)">Fix the cause</b>: a vague tool, or errors the model can't act on.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">The model proposes; the runtime executes and appends.</div>
+  <div class="card" data-in="s7.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Descriptions are prompts: action, object, when and when not.</div>
+  <div class="card" data-in="s7.b2" style="font-size:36px;line-height:1.45">Answer, escalate or cap, sized from the longest real path.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Count model calls, try vague tools, fire the cap: <b>the agent loop stepper</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/adk-agents-and-tools">Building agents with ADK</span></div>
+</section>
