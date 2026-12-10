@@ -1,0 +1,49 @@
+{
+  "topic": "adk/sub-agents-and-agent-tools",
+  "duration": 156.6,
+  "files": {
+    "mp4": {
+      "sha256": "7b92f2314ed295de95c80e94d6583deaf0b2067f681b71344011bbfded372073",
+      "bytes": 5283744
+    },
+    "vtt": {
+      "sha256": "d882953647f680d24e5442442943a241d1664609baecf16797093d83c1e4abb7",
+      "bytes": 3851
+    },
+    "poster": {
+      "sha256": "e53d493338d68ed1e475b94a2432c45d417bed1eb54ac7764677fa92c5fad52e",
+      "bytes": 51176
+    }
+  },
+  "loudness": {
+    "integrated": -16.26,
+    "truePeak": -2
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.34,
+    "problems": [],
+    "fit": {
+      "s1": 1.32,
+      "s2": 1.36,
+      "s3": 1.4,
+      "s4": 1.4,
+      "s5": 1.35,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.23
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "8f8c9782bfde0a9b",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}

@@ -1,0 +1,83 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 6 · Lesson 1</div>
+  <h1 data-in="s0+0.3">Sub-agents<br><span>and AgentTools</span></h1>
+  <div class="sub" data-in="s0+0.8">Transfer or call · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">sub_agents=[…]</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">transfer_to_agent</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">AgentTool</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">mode="single_turn"</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:30px">
+    <div class="card" data-in="s1.b0+5" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Sub-agent</b> · takes the conversation</div>
+    <div class="card" data-in="s1.b0+7" style="font-size:28px;border-color:var(--violet)"><b style="color:var(--violet)">AgentTool</b> · returns a result</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Build a coordinator with sub-agents</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Choose a sub-agent, an AgentTool or single-turn</div></div>
+  <div class="q" data-in="s1.b1+8"><b>3</b><div class="t">Limit what a child sees and where it transfers</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">A coordinator <span class="k">and a specialist</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s2" style="font-size:24px;line-height:1.5">coordinator = Agent(
+    name=<span class="c-s">"coordinator"</span>,
+    …
+    tools=[lookup_ticket, create_ticket],
+    <span class="hl">sub_agents=[accounts]</span>,
+)</div>
+  <div class="card mono" data-in="s2.b1+2" style="margin-top:20px;font-size:24px;line-height:1.6">coordinator  CALL <span class="hl">transfer_to_agent</span> {'agent_name': 'accounts'}<br>accounts     CALL unlock_account {'username': 'u1042'}<br>             node=<span class="hl">coordinator@1/accounts@1</span></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">A transfer <span class="k">is sticky</span></h2>
+  <div class="card" data-in="s3" style="font-size:28px;border-color:var(--gold)">“Also, the printer on floor 3 is jammed”: <b style="color:var(--gold)">who gets it?</b></div>
+  <div class="card mono" data-in="s3.b1" style="margin-top:22px;font-size:24px;line-height:1.6"><span class="hl">accounts</span>     CALL transfer_to_agent {'agent_name': 'coordinator'}<br>coordinator  CALL create_ticket {'summary': 'Printer on floor 3 is jammed', …}</div>
+  <div class="card" data-in="s3.b1+7" style="margin-top:22px;font-size:26px">Back at the coordinator only because <b>the instruction said so</b>.</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Call it <span class="k">for a result</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s4+2" style="font-size:24px;line-height:1.5">coordinator = coordinator.clone(update={
+    <span class="c-s">"tools"</span>: [lookup_ticket, create_ticket, <span class="hl">AgentTool(kb_summariser)</span>]})</div>
+  <div class="card mono" data-in="s4+5" style="margin-top:18px;font-size:24px;line-height:1.6">coordinator  CALL   kb_summariser {'request': 'My VPN keeps dropping every hour'}<br>coordinator  RESULT kb_summariser {'result': 'Update the VPN client to 5.2 …'}</div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s4+7" style="font-size:26px;border-color:var(--violet)"><b style="color:var(--violet)">AgentTool</b><div class="small">throwaway session; sees only the request</div></div>
+    <div class="card" data-in="s4.b1" style="font-size:26px;border-color:var(--gold)"><b class="mono" style="color:var(--gold)">mode="single_turn"</b><div class="small">inline; its events are in your stream</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Descriptions route; <span class="k">flags restrict</span></h2>
+  <div class="card mono bad" data-in="s5+4" style="font-size:24px;line-height:1.6">Agent name: support_a<br>Agent description: Helps employees with problems.<br>Agent name: support_b<br>Agent description: Helps employees with issues.</div>
+  <div class="card code" data-code="excerpt" data-in="s5.b1" style="margin-top:22px;font-size:24px;line-height:1.5">accounts_strict = accounts.clone(update={
+    <span class="c-s">"disallow_transfer_to_parent"</span>: <span class="hl">True</span>,
+    <span class="c-s">"disallow_transfer_to_peers"</span>: True,
+    …
+})</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">The child knows nothing</div><div class="d">pass the ticket id in the request or state</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">One parent per agent</div><div class="d">clone it for a second tree</div></div>
+  <div class="card bad mono" data-in="s6.b1+2" style="font-size:24px"><span class="err">Agent `accounts` already has a parent agent</span></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">A sub-agent <b style="color:var(--teal)">takes the conversation</b>, and keeps it.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">An AgentTool or single-turn agent <b style="color:var(--violet)">returns a result</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Descriptions route: <b style="color:var(--gold)">distinct, in employees' words</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Step through a transfer and a call: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 1</b> of the chapter 6 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/graph-workflows">Graph workflows</span></div>
+</section>

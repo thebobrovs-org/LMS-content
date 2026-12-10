@@ -147,7 +147,7 @@ const m = measure(raw.replace(".mp4", ".mov"), filter);
 const media = path.join(ROOT, "media");
 const mp4 = path.join(media, `${name}.mp4`), vtt = path.join(media, `${name}.vtt`), jpg = path.join(media, `${name}.jpg`);
 run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw.replace(".mp4", ".mov"),
-  "-af", `${filter}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`,
+  "-af", `${filter}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,alimiter=limit=${(10 ** ((L.maxTruePeak - 1) / 20)).toFixed(3)}:level=disabled`, // the limiter keeps AAC overshoot under the true-peak bar
   "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-tune", "animation", "-pix_fmt", "yuv420p",
   "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "1", "-movflags", "+faststart", mp4]);
 const final = measure(mp4, filter);

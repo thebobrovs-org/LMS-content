@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.987
+Graph workflows. In about three minutes,
+
+00:00:02.987 --> 00:00:08.679
+you'll rebuild helpdesk triage as a workflow of agent and function nodes, route in code,
+
+00:00:08.679 --> 00:00:12.560
+run lookups in parallel, and migrate a 1.x sequential agent.
+
+00:00:13.060 --> 00:00:17.840
+Triage has the same shape on every ticket: classify it, then send it down its branch.
+
+00:00:17.840 --> 00:00:22.395
+When the steps are known, a workflow puts the order and the routing in your code,
+
+00:00:22.395 --> 00:00:25.263
+and keeps models for the steps that need judgement.
+
+00:00:25.563 --> 00:00:31.222
+By the end, you'll build a workflow with a fan-out and a join, route on structured output,
+
+00:00:31.222 --> 00:00:35.120
+say what each node receives, and migrate a 1.x workflow agent.
+
+00:00:35.620 --> 00:00:39.860
+A node is one step: an agent, a function, or a whole workflow.
+
+00:00:39.860 --> 00:00:44.921
+Edges are chains from START, and a node's output is the next node's input.
+
+00:00:45.221 --> 00:00:48.010
+Here, the classifier returns a Triage object.
+
+00:00:48.010 --> 00:00:51.914
+A router is a plain function: it returns an event with a route,
+
+00:00:51.914 --> 00:00:56.933
+and a dict maps each route to the node it starts. DEFAULT_ROUTE catches the rest.
+
+00:00:57.433 --> 00:01:01.870
+One model call decides the category. Your code decides what happens next.
+
+00:01:02.171 --> 00:01:06.318
+A ticket that says send this to hardware can still fool the classifier,
+
+00:01:06.318 --> 00:01:11.050
+but the worst it can do is pick one of four categories your code already handles.
+
+00:01:11.050 --> 00:01:13.094
+It can't invent a step or skip one.
+
+00:01:13.593 --> 00:01:17.178
+A hardware ticket needs the asset record and the warranty.
+
+00:01:17.178 --> 00:01:19.217
+A tuple fans out to both at once,
+
+00:01:19.217 --> 00:01:24.409
+and a JoinNode waits for all its predecessors and emits one dict keyed by node name.
+
+00:01:24.709 --> 00:01:27.345
+Two one-second lookups took one second in all.
+
+00:01:27.345 --> 00:01:31.642
+Read the join's dict by key, because the order is whichever finished first.
+
+00:01:32.143 --> 00:01:37.295
+Before you look: what does the hardware reply agent see? One message, the summary.
+
+00:01:37.295 --> 00:01:40.436
+Not the employee's words, not the session history.
+
+00:01:40.436 --> 00:01:44.708
+ADK sets each agent node to single turn, with include contents none.
+
+00:01:45.008 --> 00:01:47.260
+And migrating is mostly mechanical.
+
+00:01:47.260 --> 00:01:52.602
+A sequential agent becomes a chain of edges, a parallel agent a fan-out and a join,
+
+00:01:52.602 --> 00:01:56.592
+and output key plus a template becomes the output on the edge.
+
+00:01:57.092 --> 00:02:01.891
+What goes wrong: a router that returns a route but forgets the output passes None,
+
+00:02:01.891 --> 00:02:03.940
+and the next node fails validation.
+
+00:02:04.240 --> 00:02:08.901
+And a route that matches nothing ends the run with no exception and no reply,
+
+00:02:08.901 --> 00:02:11.685
+just one logged warning. Add a default branch.
+
+00:02:12.185 --> 00:02:17.113
+To recap. Known steps go in a workflow: nodes, and edges from START.
+
+00:02:17.413 --> 00:02:20.189
+A function node routes on structured output,
+
+00:02:20.189 --> 00:02:23.344
+and a tuple plus a JoinNode runs work in parallel.
+
+00:02:23.644 --> 00:02:26.311
+And each node receives only the output before it.
+
+00:02:26.811 --> 00:02:31.387
+Now try it. Step a ticket through the triage graph in this lesson's simulation,
+
+00:02:31.387 --> 00:02:33.936
+then run Part 2 of the chapter six notebook.
+
+00:02:34.236 --> 00:02:36.859
+Then check yourself with the lesson's quiz.
+
+00:02:36.859 --> 00:02:39.847
+Next: dynamic workflows, retries and human input.

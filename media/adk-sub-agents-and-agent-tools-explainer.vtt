@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:01.900
+Sub-agents and AgentTools.
+
+00:00:01.900 --> 00:00:06.806
+In about three minutes, you'll split the helpdesk into a coordinator and specialists,
+
+00:00:06.806 --> 00:00:11.480
+choose between handing a specialist the conversation and calling it for a result,
+
+00:00:11.480 --> 00:00:13.904
+and keep each specialist on a short leash.
+
+00:00:14.404 --> 00:00:19.823
+After chapter five, the helpdesk is one agent with every tool and a growing instruction.
+
+00:00:19.823 --> 00:00:22.224
+Splitting it is the first scaling move,
+
+00:00:22.224 --> 00:00:25.796
+and ADK gives you two ways to attach one agent to another.
+
+00:00:26.096 --> 00:00:31.000
+By the end, you'll build a coordinator with sub-agents, choose between a sub-agent,
+
+00:00:31.000 --> 00:00:33.422
+an AgentTool and a single-turn sub-agent,
+
+00:00:33.422 --> 00:00:36.613
+and limit what a child sees and where it can transfer.
+
+00:00:37.113 --> 00:00:40.919
+List the accounts specialist in the coordinator's sub agents.
+
+00:00:40.919 --> 00:00:44.600
+ADK gives the coordinator's model a transfer to agent tool,
+
+00:00:44.600 --> 00:00:47.033
+plus each agent's name and description.
+
+00:00:47.333 --> 00:00:48.882
+Ask about a locked account.
+
+00:00:48.882 --> 00:00:53.527
+The coordinator transfers, and accounts answers, under the node path coordinator,
+
+00:00:53.527 --> 00:00:54.330
+then accounts.
+
+00:00:54.831 --> 00:00:59.204
+Now send a second message, about a jammed printer. Before you look: who gets it?
+
+00:00:59.504 --> 00:01:00.370
+Accounts does.
+
+00:01:00.370 --> 00:01:05.136
+A transfer is sticky: the next message goes to whichever agent answered last.
+
+00:01:05.136 --> 00:01:10.459
+It came back to the coordinator only because the accounts instruction said to transfer
+
+00:01:10.459 --> 00:01:10.768
+back.
+
+00:01:11.268 --> 00:01:13.960
+The knowledge-base specialist is different.
+
+00:01:13.960 --> 00:01:18.467
+The coordinator should stay the one talking, so wrap it in an AgentTool.
+
+00:01:18.467 --> 00:01:21.848
+It runs in a throwaway session, sees only the request,
+
+00:01:21.848 --> 00:01:24.665
+and returns its last text as the tool result.
+
+00:01:24.965 --> 00:01:27.759
+Or make it a sub-agent with mode single turn.
+
+00:01:27.759 --> 00:01:33.285
+ADK exposes it as a tool and runs it inline, so its search shows up in your event stream.
+
+00:01:33.785 --> 00:01:37.694
+The router picks a target from names and descriptions, and nothing else.
+
+00:01:37.694 --> 00:01:42.363
+Two descriptions that say helps with problems and helps with issues leave a real model
+
+00:01:42.363 --> 00:01:42.852
+guessing.
+
+00:01:43.152 --> 00:01:47.832
+And to stop a specialist keeping the employee, set disallow transfer to parent.
+
+00:01:47.832 --> 00:01:52.453
+Control returns after one answer, and the next turn starts at the coordinator.
+
+00:01:52.953 --> 00:01:55.637
+What goes wrong: the child knows nothing.
+
+00:01:55.637 --> 00:01:59.303
+An AgentTool or single-turn agent sees only its request,
+
+00:01:59.303 --> 00:02:02.510
+so put the ticket id in the request, or in state.
+
+00:02:02.811 --> 00:02:07.056
+And an agent can have only one parent. Clone it to use it in a second tree.
+
+00:02:07.556 --> 00:02:12.591
+To recap. A sub-agent takes the conversation, and keeps it until something transfers.
+
+00:02:12.891 --> 00:02:15.459
+An AgentTool, or a single-turn sub-agent,
+
+00:02:15.459 --> 00:02:18.779
+hands a result back to a parent that stays in charge.
+
+00:02:19.079 --> 00:02:23.068
+And descriptions route: make them distinct, in the words employees use.
+
+00:02:23.568 --> 00:02:27.965
+Now try it. Step through a transfer and a call in this lesson's simulation,
+
+00:02:27.965 --> 00:02:30.544
+then run Part 1 of the chapter six notebook.
+
+00:02:30.844 --> 00:02:34.535
+Then check yourself with the lesson's quiz. Next: graph workflows.

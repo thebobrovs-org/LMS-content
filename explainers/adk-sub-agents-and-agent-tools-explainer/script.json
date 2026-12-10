@@ -1,0 +1,44 @@
+{
+  "topic": "adk/sub-agents-and-agent-tools",
+  "header": { "path": "ADK development", "text": "Chapter 6, Lesson 1 · Sub-agents and AgentTools" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "AgentTool": "Agent Tool", "AgentTools": "Agent Tools", "kb_summariser": "K-B summariser" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Sub-agents and AgentTools. In about three minutes, you'll split the helpdesk into a coordinator and specialists, choose between handing a specialist the conversation and calling it for a result, and keep each specialist on a short leash."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["build-coordinator", "transfer-or-tool", "scope-child-context"], "beats": [
+      "After chapter five, the helpdesk is one agent with every tool and a growing instruction. Splitting it is the first scaling move, and ADK gives you two ways to attach one agent to another.",
+      "By the end, you'll build a coordinator with sub-agents, choose between a sub-agent, an AgentTool and a single-turn sub-agent, and limit what a child sees and where it can transfer."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "List the accounts specialist in the coordinator's sub agents. ADK gives the coordinator's model a transfer to agent tool, plus each agent's name and description.",
+      "Ask about a locked account. The coordinator transfers, and accounts answers, under the node path coordinator, then accounts."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Now send a second message, about a jammed printer. Before you look: who gets it?",
+      "Accounts does. A transfer is sticky: the next message goes to whichever agent answered last. It came back to the coordinator only because the accounts instruction said to transfer back."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "The knowledge-base specialist is different. The coordinator should stay the one talking, so wrap it in an AgentTool. It runs in a throwaway session, sees only the request, and returns its last text as the tool result.",
+      "Or make it a sub-agent with mode single turn. ADK exposes it as a tool and runs it inline, so its search shows up in your event stream."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "The router picks a target from names and descriptions, and nothing else. Two descriptions that say helps with problems and helps with issues leave a real model guessing.",
+      "And to stop a specialist keeping the employee, set disallow transfer to parent. Control returns after one answer, and the next turn starts at the coordinator."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: the child knows nothing. An AgentTool or single-turn agent sees only its request, so put the ticket id in the request, or in state.",
+      "And an agent can have only one parent. Clone it to use it in a second tree."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. A sub-agent takes the conversation, and keeps it until something transfers.",
+      "An AgentTool, or a single-turn sub-agent, hands a result back to a parent that stays in charge.",
+      "And descriptions route: make them distinct, in the words employees use."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["transfer-vs-call-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through a transfer and a call in this lesson's simulation, then run Part 1 of the chapter six notebook.",
+      "Then check yourself with the lesson's quiz. Next: graph workflows."
+    ]}
+  ]
+}

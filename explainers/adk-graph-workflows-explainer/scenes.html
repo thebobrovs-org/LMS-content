@@ -1,0 +1,82 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 6 · Lesson 2</div>
+  <h1 data-in="s0+0.3">Graph<br><span>workflows</span></h1>
+  <div class="sub" data-in="s0+0.8">Steps and routes in code · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">Workflow(edges=…)</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">Event(route=…)</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">JoinNode</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">DEFAULT_ROUTE</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="gap:14px;font-size:26px;margin-bottom:26px">
+    <span class="chip" data-in="s1.b0+3" style="border-color:var(--violet)">classify</span><span class="arrow" data-in="s1.b0+4">→</span><span class="chip" data-in="s1.b0+5" style="border-color:var(--teal)">route in code</span><span class="arrow" data-in="s1.b0+6">→</span><span class="chip" data-in="s1.b0+7">the branch</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Build a workflow with a fan-out and a join</div></div>
+  <div class="q" data-in="s1.b1+3"><b>2</b><div class="t">Route on structured output</div></div>
+  <div class="q" data-in="s1.b1+5"><b>3</b><div class="t">Say what each node receives</div></div>
+  <div class="q" data-in="s1.b1+7"><b>4</b><div class="t">Migrate a 1.x workflow agent</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Nodes, edges, <span class="k">routes</span></h2>
+  <div class="card code" data-code="runnable" data-in="s2.b1" style="font-size:24px;line-height:1.5">def route_ticket(node_input: Triage):
+    return Event(<span class="hl">route=node_input.category</span>, output=node_input)</div>
+  <div class="card code" data-code="excerpt" data-in="s2.b1+6" style="margin-top:20px;font-size:24px;line-height:1.5">triage_flow = Workflow(name=<span class="c-s">"triage_flow"</span>, edges=[
+    (<span class="c-s">"START"</span>, classify, route_ticket),
+    (route_ticket, {<span class="c-s">"access"</span>: access_reply, <span class="c-s">"hardware"</span>: hardware_reply,
+                   <span class="hl">DEFAULT_ROUTE</span>: general_reply}),
+])</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">The model classifies; <span class="k">code routes</span></h2>
+  <div class="card mono" data-in="s3+2" style="font-size:24px;line-height:1.6">classify       triage_flow@1/classify@1      {'category': 'software', …}<br>triage_flow    triage_flow@1/route_ticket@1  <span class="hl">route='software'</span><br>general_reply  triage_flow@1/general_reply@1</div>
+  <div class="card" data-in="s3.b1" style="margin-top:22px;font-size:26px;border-color:var(--gold)">“Send this to hardware” can still fool the classifier, <b style="color:var(--gold)">but only into one of four branches</b>.</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Fan out, <span class="k">then join</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s4+3" style="font-size:24px;line-height:1.5">(route_ticket, {…, <span class="c-s">"hardware"</span>: <span class="hl">(lookup_asset, check_warranty)</span>, …}),
+((lookup_asset, check_warranty), <span class="hl">gather</span>, summarize_hardware, hardware_reply),</div>
+  <div class="row" style="gap:14px;font-size:26px;margin-top:24px">
+    <span class="chip" data-in="s4+8">lookup_asset 1 s</span><span class="chip" data-in="s4+8.5">check_warranty 1 s</span><span class="arrow" data-in="s4+10">→</span><span class="chip mono" data-in="s4+11" style="border-color:var(--violet)">JoinNode</span>
+  </div>
+  <div class="card" data-in="s4.b1" style="margin-top:22px;font-size:28px;border-color:var(--teal)">took <b style="color:var(--teal)">1.0 s</b> · read the dict by key</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Each node sees <span class="k">its input</span></h2>
+  <div class="card mono" data-in="s5+3" style="font-size:23px;border-color:var(--teal)">[hardware_reply sees 1 message(s)] ['Asset LT-0042 (ThinkPad X1 Carbon (2023)), warranty …']</div>
+  <table data-in="s5.b1" style="margin-top:24px;font-size:24px">
+    <tr><th>1.x</th><th>ADK 2.0</th></tr>
+    <tr><td class="mono">SequentialAgent</td><td class="mono">("START", a, b, c)</td></tr>
+    <tr><td class="mono">ParallelAgent</td><td class="mono">(a, b) → JoinNode</td></tr>
+    <tr><td class="mono">output_key + {key}</td><td>the output on the edge</td></tr>
+  </table>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">The router forgets the output</div><div class="d">return Event(route=…, output=node_input)</div></div>
+  <div class="card bad mono" data-in="s6+4" style="font-size:24px;margin-bottom:18px"><span class="err">ValidationError: Input should be a valid dictionary or instance of Triage</span></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">A route matches nothing</div><div class="d">no reply, one warning: add a default</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">Known steps: a <b style="color:var(--teal)">workflow</b> of nodes and edges.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">Route in code; <b style="color:var(--violet)">fan out and join</b> in parallel.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Each node gets <b style="color:var(--gold)">only the output before it</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Step a ticket through the graph: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 2</b> of the chapter 6 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/dynamic-workflows">Dynamic workflows, retries and human input</span></div>
+</section>
