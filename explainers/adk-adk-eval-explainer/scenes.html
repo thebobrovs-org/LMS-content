@@ -1,0 +1,81 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 7 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Evaluating agents<br><span>with adk eval</span></h1>
+  <div class="sub" data-in="s0+0.8">From "it seemed fine" to a gate · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">.evalset.json</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">test_config.json</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">AgentEvaluator</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">exit status 1</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:26px">
+    <div class="card" data-in="s1.b0" style="font-size:26px;border-color:var(--blue)"><b style="color:var(--blue)">Unit tests</b> · the code around the model</div>
+    <div class="card" data-in="s1.b0+6" style="font-size:26px;border-color:var(--gold)"><b style="color:var(--gold)">Evals</b> · what the model decides</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Write evalsets with trajectories and answers</div></div>
+  <div class="q" data-in="s1.b1+5"><b>2</b><div class="t">Choose criteria for an agent's risks</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Fail a CI build on a regression</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">An eval case: <span class="k">a session plus expectations</span></h2>
+  <div class="card mono" data-in="s2" style="font-size:22px;line-height:1.55">{"eval_id": "reset_after_lookup",<br> "conversation": [{<br>   "user_content": … "What's the status of T-1042?",<br>   "intermediate_data": {"tool_uses": [<span class="hl">{"name": "lookup_ticket", "args": {"ticket_id": "T-1042"}}</span>]},<br>   "final_response": … <span class="hl">"Ticket T-1042 is open: VPN drops every hour."</span>}, …]}</div>
+  <div class="row mono" style="gap:12px;font-size:22px;margin-top:22px">
+    <span class="chip" data-in="s2.b1+3">status_open</span><span class="chip" data-in="s2.b1+4">status_unknown</span><span class="chip" data-in="s2.b1+5">reset_after_lookup</span><span class="chip" data-in="s2.b1+7">reset_without_ticket</span><span class="chip" data-in="s2.b1+9">greeting</span>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Criteria <span class="k">and thresholds</span></h2>
+  <div class="card mono" data-in="s3+2" style="font-size:24px;line-height:1.6">{"criteria": {<br>  "tool_trajectory_avg_score": <span class="hl">1.0</span>,<br>  "response_match_score": <span class="hl">0.8</span>}}</div>
+  <div class="card mono" data-in="s3.b1+3" style="margin-top:20px;font-size:23px;border-color:var(--teal)">"tool_trajectory_avg_score": {"threshold": 1.0, <span class="hl">"match_type": "ANY_ORDER"</span>}</div>
+  <div class="card" data-in="s3.b1+10" style="margin-top:20px;font-size:26px;border-color:var(--violet)">For meaning: <span class="mono" style="color:var(--violet)">final_response_match_v2</span>, a judge model</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Break it, <span class="k">and the eval sees it</span></h2>
+  <div class="card mono" data-in="s4" style="font-size:24px">$ adk eval helpdesk tests/eval/helpdesk.evalset.json</div>
+  <div class="card bad" data-in="s4.b0+5" style="margin-top:18px;font-size:24px"><s>When the user gives a ticket id (like T-1042), call lookup_ticket before answering.</s></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card" data-in="s4.b1+2" style="font-size:25px;border-color:var(--teal)"><b style="color:var(--teal)">Unit tests</b><div class="small">all pass</div></div>
+    <div class="card bad mono" data-in="s4.b1+5" style="font-size:24px">Tests passed: 2<br><span class="err">Tests failed: 3</span></div>
+  </div>
+  <div class="card mono" data-in="s4.b1+8" style="margin-top:18px;font-size:23px">"Ticket T-1042 is probably still open." · trajectory <span class="err">0.0</span></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">From pytest, <span class="k">in CI</span></h2>
+  <div class="card mono" data-in="s5+3" style="font-size:23px;border-color:var(--red)">tool_trajectory_avg_score for helpdesk Failed. Expected 1.0, but got 0.0.</div>
+  <div class="row" style="gap:14px;font-size:26px;margin-top:24px">
+    <span class="chip" data-in="s5.b1+1">unit tests</span><span class="arrow" data-in="s5.b1+2">→</span><span class="chip" data-in="s5.b1+3" style="border-color:var(--gold)">adk eval --num_runs 3</span><span class="arrow" data-in="s5.b1+4">→</span><span class="chip" data-in="s5.b1+5">deploy</span>
+  </div>
+  <div class="card mono" data-in="s5.b1+9" style="margin-top:22px;font-size:23px">{"multi_run_config": {"cross_run_criteria": [{"method": "pass_rate", "threshold": 1.0}]}}</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card bad" data-in="s6+2" style="font-size:24px">“Ticket T-1042 is <b>closed</b>: VPN drops every hour.” <div class="small err">0.89 · passes</div></div>
+    <div class="card" data-in="s6+4" style="font-size:24px;border-color:var(--teal)">“Your VPN ticket, T-1042, is still open. …” <div class="small">0.64 · fails</div></div>
+  </div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">Cases share a user_id</div><div class="d">user: state leaks; one user per case</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">An evalset: conversations, <b style="color:var(--teal)">expected calls and answers</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">A match type, <b style="color:var(--violet)">not a lower threshold</b>; a judge for meaning.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">The exit status <b style="color:var(--gold)">is the CI gate</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Compare match types, score one run, follow CI: <b>the simulations</b></div></div>
+  <div class="card cta" data-in="s8.b0+8" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 2</b> of the chapter 7 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/user-simulation-and-rubrics">User simulation and rubric evaluation</span></div>
+</section>

@@ -1,0 +1,44 @@
+{
+  "topic": "adk/tracing-adk-agents",
+  "header": { "path": "ADK development", "text": "Chapter 8, Lesson 3 · Tracing ADK agents" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "OpenTelemetry": "Open Telemetry", "adk web": "A-D-K web" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Tracing ADK agents. In about three minutes, you'll switch on traces, metrics and logs, map an invocation's spans to its model and tool steps, and find a slow tool and a loop from the trace."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["enable-tracing", "read-span-tree", "diagnose-from-trace"], "beats": [
+      "In production, nobody is watching adk web. When an employee says the helpdesk was slow and then said something wrong, the record of what happened is the trace. ADK writes one for every invocation, through OpenTelemetry.",
+      "By the end, you'll enable traces, metrics and logs for a deployed agent, map spans to agent, model and tool steps, and find a slow span, a repeated call or a failure."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A trace is one invocation. A span is one operation inside it, nested under the operation that started it.",
+      "ADK emits spans as soon as OpenTelemetry has a provider. Deployed, one flag, otel to cloud, sends traces, metrics and logs to Cloud Trace, Monitoring and Logging."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The tree for one turn: the workflow, the agent, then a model call, the tool, and a second model call. Only the leaves produce events: each model call yields a function call or the text, each tool call its response.",
+      "By default, no span carries the prompt, the tool arguments or the reply."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Now ask about a closed ticket. Before you look: two spans each claim about one point two seconds. Which one did the work?",
+      "The tool. A model span stays open while the tool it asked for runs, so read start offsets, not durations. The tool span starts one millisecond in, then holds twelve hundred. Fix the archive lookup, not the prompt."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "With no printer article, the model keeps searching. Cap the run with max LLM calls, and the trace shows repeated search spans, each followed by a model call whose input grows, ending in an error. That's a loop.",
+      "Metrics show the same without opening a trace: tool duration per tool, and tool calls per turn. Alert on both."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: blaming the wrong span. A model span's duration includes the tools it requested. Compare start offsets.",
+      "And user data in your logs. Leave content capture off in production, and log decisions and ids, never prompts or arguments."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. One flag exports traces, metrics and logs.",
+      "Each model and tool call is a span, under the agent and the workflow.",
+      "And start offsets find the slow step; repeated tool spans find the loop."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["adk-span-tree-flow", "trace-waterfall-explorer"], "quiz": true }, "beats": [
+      "Now try it. Step through a turn span by span, then read a longer waterfall, in this lesson's simulations. Run Part 2 of the chapter eight notebook, offline.",
+      "Then check yourself with the lesson's quiz. Next: operating ADK agents in production."
+    ]}
+  ]
+}

@@ -1,0 +1,89 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 7 · Lesson 4</div>
+  <h1 data-in="s0+0.3">User simulation<br><span>and rubric evaluation</span></h1>
+  <div class="sub" data-in="s0+0.8">Judging conversations you didn't script · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">conversation_plan</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">rubrics</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">custom metric</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">token_usage_v1</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="grid2" style="margin-bottom:26px">
+    <div class="card" data-in="s1.b0" style="font-size:26px;border-color:var(--blue)"><b style="color:var(--blue)">Scripted</b> · every turn written</div>
+    <div class="card" data-in="s1.b0+7" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">Simulated</b> · a model plays the user</div>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Write a scenario for user simulation</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Write rubrics for response and tool use</div></div>
+  <div class="q" data-in="s1.b1+8"><b>3</b><div class="t">Spot a costly agent from efficiency metrics</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">A scenario: <span class="k">goal and manner</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s2+2" style="font-size:25px"><span class="mono" style="color:var(--teal)">starting_prompt</span><div class="small">the fixed first message</div></div>
+    <div class="card" data-in="s2+4" style="font-size:25px"><span class="mono" style="color:var(--blue)">conversation_plan</span><div class="small">what the user wants and reveals</div></div>
+  </div>
+  <div class="card" data-in="s2+7" style="margin-top:18px;font-size:25px"><span class="mono" style="color:var(--violet)">user_persona</span><div class="small">EXPERT volunteers details · NOVICE waits to be asked</div></div>
+  <div class="card mono" data-in="s2.b1" style="margin-top:18px;font-size:23px;line-height:1.55">user:     Password reset. Now.<br>helpdesk: What is your username?<br>user:     My username is dana.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">No expected turns: <span class="k">which criteria judge?</span></h2>
+  <table data-in="s3.b1" style="font-size:24px">
+    <tr><th>Criterion</th><th>Simulated case</th></tr>
+    <tr><td class="mono">tool_trajectory_avg_score</td><td class="err">not evaluated</td></tr>
+    <tr><td class="mono">response_match_score</td><td class="err">not evaluated</td></tr>
+    <tr><td class="mono">rubric_based_*</td><td style="color:var(--teal)">judges</td></tr>
+    <tr><td class="mono">a custom metric</td><td style="color:var(--teal)">judges</td></tr>
+    <tr><td class="mono">multi_turn_task_success_v1</td><td style="color:var(--teal)">judges</td></tr>
+  </table>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Rubrics, <span class="k">and code for exact rules</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s4.b0+7" style="font-size:24px;line-height:1.5">def <span class="hl">reset_only_after_open_ticket</span>(eval_metric, actual_invocations,
+                                 expected_invocations, conversation_scenario):
+    <span class="c-c"># 1.0 if every successful reset came after a lookup that found an open ticket</span>
+    …
+    return EvaluationResult(overall_score=score, overall_eval_status=status, …)</div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card" data-in="s4.b1+5" style="font-size:25px;border-color:var(--teal)"><b style="color:var(--teal)">With the guard</b><div class="small">3 of 3 pass</div></div>
+    <div class="card bad" data-in="s4.b1+7" style="font-size:25px"><b class="err">Guard deleted</b><div class="small">2 of 3 fail</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">What the pass <span class="k">hides</span></h2>
+  <table data-in="s5.b1" style="font-size:24px">
+    <tr><th>Impatient user, per turn</th><th>Before</th><th>After</th></tr>
+    <tr><td>tool calls</td><td>0.75</td><td class="hl">1.0</td></tr>
+    <tr><td>model calls</td><td>1.75</td><td class="hl">2.0</td></tr>
+    <tr><td>tokens</td><td>637</td><td class="hl">883</td></tr>
+  </table>
+  <div class="card" data-in="s5.b1+8" style="margin-top:22px;font-size:26px;border-color:var(--gold)">Always <span class="mono">INFORMATIONAL</span>: <b style="color:var(--gold)">compare against a baseline</b></div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">The simulated user goes off-script</div><div class="d">read the turns first</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">Defaults you didn't choose</div><div class="d">set the simulator and judge models</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">A scenario: <b style="color:var(--teal)">goal and manner</b>; a model plays the user.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">Rubrics and code <b style="color:var(--violet)">judge what happened</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Efficiency metrics <b style="color:var(--gold)">show the hidden cost</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Compare cases and follow a simulated user: <b>the simulations</b></div></div>
+  <div class="card cta" data-in="s8.b0+8" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 3</b> of the chapter 7 Colab notebook</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next chapter</span><span class="card next" data-next-chapter="adk-development:8">Ship and operate</span></div>
+</section>

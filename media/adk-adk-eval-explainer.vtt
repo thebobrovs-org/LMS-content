@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.501
+Evaluating agents with adk eval.
+
+00:00:02.501 --> 00:00:07.753
+In about three minutes, you'll write an evalset, choose criteria and thresholds,
+
+00:00:07.753 --> 00:00:12.283
+and fail a CI build when a prompt edit makes the agent skip a lookup.
+
+00:00:12.783 --> 00:00:15.364
+Unit tests check the code around the model.
+
+00:00:15.364 --> 00:00:19.626
+Nothing there notices when a prompt edit makes the agent skip a lookup.
+
+00:00:19.626 --> 00:00:25.028
+Catching that takes an eval: real conversations, the behaviour you expect, and thresholds.
+
+00:00:25.328 --> 00:00:30.514
+By the end, you'll write evalsets with expected trajectories and responses,
+
+00:00:30.514 --> 00:00:33.072
+choose criteria for an agent's risks,
+
+00:00:33.072 --> 00:00:37.083
+and run evals with adk eval and pytest to fail a CI build.
+
+00:00:37.583 --> 00:00:43.033
+An eval case is a session plus what you expect: the tool calls for the trajectory check,
+
+00:00:43.033 --> 00:00:45.882
+and a reference answer for the response check.
+
+00:00:45.882 --> 00:00:49.722
+Save real conversations from adk web, then read and trim them.
+
+00:00:50.021 --> 00:00:55.748
+The helpdesk evalset has five cases, one per behaviour: an open ticket, an unknown ticket,
+
+00:00:55.748 --> 00:01:01.093
+a reset after a lookup, a reset without a ticket, and a greeting that needs no tool.
+
+00:01:01.593 --> 00:01:07.107
+With no configuration, ADK applies two criteria: tool trajectory at one point oh,
+
+00:01:07.107 --> 00:01:09.762
+and response match at zero point eight.
+
+00:01:09.762 --> 00:01:13.710
+Write them down anyway, so the gate is a visible decision.
+
+00:01:14.011 --> 00:01:15.907
+Trajectory is exact by default.
+
+00:01:15.907 --> 00:01:21.412
+When order doesn't matter, set a match type, any order, instead of lowering the threshold.
+
+00:01:21.412 --> 00:01:26.000
+And response match is word overlap, so for meaning, add a judged criterion.
+
+00:01:26.500 --> 00:01:29.033
+Run adk eval, and all five cases pass.
+
+00:01:29.033 --> 00:01:34.500
+Now delete one sentence from the instruction: call lookup ticket before answering.
+
+00:01:34.800 --> 00:01:40.328
+Before you look: every unit test still passes. Does the eval? No. Three cases fail.
+
+00:01:40.328 --> 00:01:44.190
+The agent answered probably still open, with no tool call,
+
+00:01:44.190 --> 00:01:47.920
+and the exit status fails the CI step before the deploy.
+
+00:01:48.420 --> 00:01:51.825
+The same evalset runs from pytest with AgentEvaluator,
+
+00:01:51.825 --> 00:01:55.609
+which raises an assertion error listing the failed criteria.
+
+00:01:55.909 --> 00:02:00.174
+In CI, run the cheap tests on every push and the eval after them.
+
+00:02:00.174 --> 00:02:02.996
+Answers vary, so run each case three times,
+
+00:02:02.996 --> 00:02:06.145
+and add a pass-rate rule if every run must pass.
+
+00:02:06.145 --> 00:02:09.754
+A case that flips between runs is a finding, not noise.
+
+00:02:10.255 --> 00:02:13.030
+What goes wrong: ROUGE rewards the wrong answer.
+
+00:02:13.030 --> 00:02:18.234
+Ticket closed scores higher than a correct paraphrase. Use it only where wording is fixed.
+
+00:02:18.533 --> 00:02:20.844
+And cases leak state through the user.
+
+00:02:20.844 --> 00:02:25.466
+Two cases with the same user id share user state, so give each case its own.
+
+00:02:25.967 --> 00:02:31.087
+To recap. An evalset is conversations plus the trajectory and answer you expect.
+
+00:02:31.387 --> 00:02:36.528
+Choose criteria for the risk: a match type, not a lower threshold; a judge for meaning.
+
+00:02:36.828 --> 00:02:40.220
+And adk eval's exit status is the CI gate.
+
+00:02:40.720 --> 00:02:45.078
+Now try it. Compare match types, score one run on every criterion,
+
+00:02:45.078 --> 00:02:49.502
+and follow a failing eval through CI, in this lesson's simulations.
+
+00:02:49.502 --> 00:02:52.539
+Then run Part 2 of the chapter seven notebook.
+
+00:02:52.839 --> 00:02:58.151
+Then check yourself with the lesson's quiz. Next: user simulation and rubric evaluation.

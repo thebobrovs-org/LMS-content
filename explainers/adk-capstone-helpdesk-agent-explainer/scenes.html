@@ -1,0 +1,87 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 9 · Capstone</div>
+  <h1 data-in="s0+0.3">Ship the<br><span>helpdesk agent</span></h1>
+  <div class="sub" data-in="s0+0.8">Laptop replacement requests · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">brief R1–R8</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">workflow + 2 agents</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">tests + evals</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">design note</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Build, evaluate and deploy an agent that meets a written brief</div></div>
+  <div class="q" data-in="s1.b1+4.5"><b>2</b><div class="t">Justify each design choice in a design note</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">The brief: <span class="k">eight requirements</span></h2>
+  <div class="row mono" style="gap:12px;font-size:23px;flex-wrap:wrap">
+    <span class="chip" data-in="s2+1">R1 triage</span><span class="chip" data-in="s2+3">R2 MCP + API key</span><span class="chip" data-in="s2+6">R3 state + memory</span>
+  </div>
+  <div class="row mono" style="gap:12px;font-size:23px;margin-top:18px;flex-wrap:wrap">
+    <span class="chip" data-in="s2.b1" style="border-color:var(--gold)">R4 policy + manager pause</span><span class="chip" data-in="s2.b1+4" style="border-color:var(--gold)">R5 exactly one ticket</span>
+  </div>
+  <div class="row mono" style="gap:12px;font-size:23px;margin-top:18px;flex-wrap:wrap">
+    <span class="chip" data-in="s2.b1+7" style="border-color:var(--violet)">R6 tests + evals</span><span class="chip" data-in="s2.b1+9" style="border-color:var(--violet)">R7 deploy + traces</span><span class="chip" data-in="s2.b1+11" style="border-color:var(--red)">R8 KB can't start it</span>
+  </div>
+  <div class="card" data-in="s2.b1+13" style="margin-top:26px;font-size:26px;border-color:var(--teal)">One feature, <b style="color:var(--teal)">every chapter</b> of the path: checked by the notebook, line by line</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Map the process <span class="k">first</span></h2>
+  <div class="q" data-in="s3.b1"><b style="background:var(--violet)">?</b><div class="t">Is it a replacement request?</div><div class="d">judgement · classify agent</div></div>
+  <div class="q" data-in="s3.b1+2"><b>✓</b><div class="t">Look up the laptop and warranty</div><div class="d">right answer · code</div></div>
+  <div class="q" data-in="s3.b1+3"><b>✓</b><div class="t">Apply the policy</div><div class="d">right answer · code</div></div>
+  <div class="q" data-in="s3.b1+4"><b>✓</b><div class="t">Ask the manager, wait</div><div class="d">a person · a pause</div></div>
+  <div class="q" data-in="s3.b1+5"><b>✓</b><div class="t">File the ticket</div><div class="d">right answer · code</div></div>
+  <div class="q" data-in="s3.b1+7"><b style="background:var(--violet)">?</b><div class="t">Write to the employee</div><div class="d">judgement · write_reply agent</div></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">A spine of code, <span class="k">two small agents</span></h2>
+  <div class="row mono" style="gap:10px;font-size:21px">
+    <span class="chip" data-in="s4+1" style="border-color:var(--violet)">classify</span><span class="arrow" data-in="s4+1.5">→</span><span class="chip" data-in="s4+2">lookups</span><span class="arrow" data-in="s4+2.5">→</span><span class="chip" data-in="s4+3">decide</span><span class="arrow" data-in="s4+3.5">→</span><span class="chip" data-in="s4.b1+1" style="border-color:var(--gold)">ask_manager</span><span class="arrow" data-in="s4.b1+2">→</span><span class="chip" data-in="s4.b1+4" style="border-color:var(--gold)">file_ticket ×3</span><span class="arrow" data-in="s4.b1+5">→</span><span class="chip" data-in="s4+4" style="border-color:var(--violet)">write_reply</span>
+  </div>
+  <div class="card code" data-code="excerpt" data-in="s4+6" style="font-size:21px;line-height:1.5;margin-top:24px">def decide(device: dict, warranty: dict, user_id: str, today: date) -> Decision:
+    if device.get("owner") != user_id:
+        return Decision(action="refuse", …)</div>
+  <div class="card code" data-code="excerpt" data-in="s4.b1+5" style="font-size:21px;line-height:1.5;margin-top:18px">@node(retry_config=RetryConfig(max_attempts=3, …), timeout=5.0)
+async def file_ticket(ctx: Context, node_input: dict) -> dict:</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Prove it, <span class="k">then defend it</span></h2>
+  <div class="row" style="gap:12px;font-size:24px">
+    <span class="chip" data-in="s5+1">pytest: the code</span><span class="chip" data-in="s5+3">evalset: the models</span><span class="arrow" data-in="s5+5">→</span><span class="chip" data-in="s5+6" style="border-color:var(--teal)">gate → deploy</span>
+  </div>
+  <div class="card" data-in="s5.b1+1" style="margin-top:26px;font-size:22px;line-height:1.5">
+    <div class="mono" style="color:var(--gold)">R4 · chose · rejected · why · lesson</div>
+    <div data-in="s5.b1+3" style="margin-top:8px"><span class="mono">decide()</span> in code; approval as a pause</div>
+    <div data-in="s5.b1+5" style="margin-top:6px;color:var(--muted)">not the rule in an instruction: <b style="color:var(--red)">a request, not a control</b></div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">The front desk answers the triage JSON</div><div class="d">route with no output; it reads the conversation</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">A refusal plants another's asset tag</div><div class="d">write state after the ownership check</div></div>
+  <div class="q" data-in="s6.b1+4"><b style="background:var(--red)">3</b><div class="t">The ticket is filed twice</div><div class="d">retry only the ticket call</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)"><b style="color:var(--teal)">Map the process</b> before any prompt.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">A right answer is <b style="color:var(--violet)">code</b>; agents for judgement.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Gate on tests and evals; <b style="color:var(--gold)">defend every choice</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">build it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">▶</span><div>Work through the <b>capstone Colab notebook</b> until every check prints PASS</div></div>
+  <div class="card cta" data-in="s8.b0+6" style="margin-top:18px"><span class="ic">◇</span><div>Step through the reference flow: <b>the simulation</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">The end of the ADK development path</span></div>
+</section>

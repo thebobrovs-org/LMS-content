@@ -1,0 +1,44 @@
+{
+  "topic": "adk/adk-eval",
+  "header": { "path": "ADK development", "text": "Chapter 7, Lesson 3 · Evaluating agents with adk eval" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "adk eval": "A-D-K eval", "adk web": "A-D-K web", "evalset": "eval-set", "evalsets": "eval-sets", "ROUGE": "rouge", "pytest": "pie-test", "user_id": "user I-D", "CI": "C-I" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Evaluating agents with adk eval. In about three minutes, you'll write an evalset, choose criteria and thresholds, and fail a CI build when a prompt edit makes the agent skip a lookup."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["write-evalset", "choose-criteria", "run-eval-ci"], "beats": [
+      "Unit tests check the code around the model. Nothing there notices when a prompt edit makes the agent skip a lookup. Catching that takes an eval: real conversations, the behaviour you expect, and thresholds.",
+      "By the end, you'll write evalsets with expected trajectories and responses, choose criteria for an agent's risks, and run evals with adk eval and pytest to fail a CI build."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "An eval case is a session plus what you expect: the tool calls for the trajectory check, and a reference answer for the response check. Save real conversations from adk web, then read and trim them.",
+      "The helpdesk evalset has five cases, one per behaviour: an open ticket, an unknown ticket, a reset after a lookup, a reset without a ticket, and a greeting that needs no tool."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "With no configuration, ADK applies two criteria: tool trajectory at one point oh, and response match at zero point eight. Write them down anyway, so the gate is a visible decision.",
+      "Trajectory is exact by default. When order doesn't matter, set a match type, any order, instead of lowering the threshold. And response match is word overlap, so for meaning, add a judged criterion."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Run adk eval, and all five cases pass. Now delete one sentence from the instruction: call lookup ticket before answering.",
+      "Before you look: every unit test still passes. Does the eval? No. Three cases fail. The agent answered probably still open, with no tool call, and the exit status fails the CI step before the deploy."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "The same evalset runs from pytest with AgentEvaluator, which raises an assertion error listing the failed criteria.",
+      "In CI, run the cheap tests on every push and the eval after them. Answers vary, so run each case three times, and add a pass-rate rule if every run must pass. A case that flips between runs is a finding, not noise."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: ROUGE rewards the wrong answer. Ticket closed scores higher than a correct paraphrase. Use it only where wording is fixed.",
+      "And cases leak state through the user. Two cases with the same user id share user state, so give each case its own."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. An evalset is conversations plus the trajectory and answer you expect.",
+      "Choose criteria for the risk: a match type, not a lower threshold; a judge for meaning.",
+      "And adk eval's exit status is the CI gate."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["trajectory-match-explorer", "eval-bench", "eval-gate-flow"], "quiz": true }, "beats": [
+      "Now try it. Compare match types, score one run on every criterion, and follow a failing eval through CI, in this lesson's simulations. Then run Part 2 of the chapter seven notebook.",
+      "Then check yourself with the lesson's quiz. Next: user simulation and rubric evaluation."
+    ]}
+  ]
+}

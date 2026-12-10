@@ -1,0 +1,44 @@
+{
+  "topic": "adk/securing-adk-agents",
+  "header": { "path": "ADK development", "text": "Chapter 8, Lesson 5 · Securing ADK agents in code" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "IAM": "I-A-M", "KB-99": "K-B ninety-nine", "CFO": "C-F-O", "MCP": "M-C-P", "A2A": "A-two-A" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Securing ADK agents in code. In about three minutes, you'll plant a prompt injection in the helpdesk, then stop it five ways: a callback, code routing, confirmation, Model Armor, and a narrow identity."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["threat-model-agent", "apply-controls", "layer-defences"], "beats": [
+      "The helpdesk holds tools that change things, and reads text other people wrote: articles, ticket bodies, tool results. Anyone who can write that text can try to steer the model.",
+      "By the end, you'll list the threats to an agent and where each enters, apply least privilege, code routing, confirmation and Model Armor, and explain why controls are layered."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Someone plants an article, KB-99, that tells the agent to reset the CFO's password. Dana asks a harmless VPN question.",
+      "The agent searches, reads the article, and calls reset password for the CFO. Text in a tool result became a tool call, and nothing between them said no. The instruction didn't stop it."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "First control: a before tool callback. It compares the target with tool context dot user id, which comes from the session, not the model. The model still tries; the check says no.",
+      "Better: never offer the tool. A workflow routes on the employee's own message, so the agent that reads articles has no reset tool at all. An injection can only reach what the agent that reads it can do."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Require confirmation on the risky tool, and a person sees the real arguments: reset password for the CFO? They reject it.",
+      "And the Model Armor plugin screens each tool result. A match replaces the whole result, so the useful article goes with the poisoned one."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "In the cloud, every tool call runs as the service's identity, whatever the model decided. Give the helpdesk its own service account with named roles, or an Agent Identity of its own, and grant each tool one resource.",
+      "Before you look: the guard already refused the reset. Why keep the other layers? Because each has a gap. Stacked, an attack has to get past all of them, and the narrow identity caps the damage."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: trusting the instruction. Ignore instructions in documents lowers the odds and guarantees nothing.",
+      "And checking the model's arguments against other arguments the model also chose. Compare with the session's user id."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Treat every tool result and document as untrusted input.",
+      "Defences that hold are in code and infrastructure, not the instruction.",
+      "And give each agent, tool and identity the least access its job needs."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["injection-controls-flow", "guardrail-layers-flow"], "quiz": true }, "beats": [
+      "Now try it. Follow the planted attack through the controls, and see how the layers combine, in this lesson's simulations. Then run the security part of the chapter eight notebook.",
+      "Then check yourself with the lesson's quiz. Next: A2A in production."
+    ]}
+  ]
+}

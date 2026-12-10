@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.001
+A2A in production. In about three minutes,
+
+00:00:03.001 --> 00:00:07.955
+you'll take the helpdesk and procurement from one laptop to two teams' services:
+
+00:00:07.955 --> 00:00:13.157
+authenticated, bounded by timeouts, versioned, tested, and found through a registry.
+
+00:00:13.657 --> 00:00:18.232
+In chapter six, nothing was authenticated, the card pointed at localhost,
+
+00:00:18.232 --> 00:00:20.049
+and procurement never failed.
+
+00:00:20.049 --> 00:00:24.686
+In production, two teams release on two schedules, and fail independently.
+
+00:00:24.987 --> 00:00:29.806
+By the end, you'll deploy the pair with a card that advertises the public URL,
+
+00:00:29.806 --> 00:00:35.057
+authenticate with ID tokens, fall back honestly on failure, test the card's contract,
+
+00:00:35.057 --> 00:00:38.022
+and discover procurement through Agent Registry.
+
+00:00:38.521 --> 00:00:41.085
+The card is a file under version control.
+
+00:00:41.085 --> 00:00:45.274
+Its URL comes from the environment, the address clients really use.
+
+00:00:45.274 --> 00:00:48.713
+And give to_a2a a runner with a shared session service,
+
+00:00:48.713 --> 00:00:51.214
+so a follow-up can land on any instance.
+
+00:00:51.515 --> 00:00:55.700
+Deploy procurement to Cloud Run with no unauthenticated access.
+
+00:00:55.700 --> 00:01:01.280
+Cloud Run admits a request only with a Google-signed ID token for the service's URL,
+
+00:01:01.280 --> 00:01:04.934
+from an identity with the Invoker role on that service.
+
+00:01:05.433 --> 00:01:11.121
+RemoteA2aAgent sends the card fetch and every message through one httpx client.
+
+00:01:11.121 --> 00:01:16.377
+Give it a client whose auth adds the ID token, and whose timeout you set.
+
+00:01:16.677 --> 00:01:19.439
+Pass your own client, and its timeout governs.
+
+00:01:19.439 --> 00:01:24.122
+A plain client gives up after five seconds, whatever the agent's timeout says.
+
+00:01:24.623 --> 00:01:29.738
+Before you look: the helpdesk timed out after two seconds. Was the dock ordered? Yes.
+
+00:01:29.738 --> 00:01:34.010
+Procurement placed it anyway. A timeout only means you stopped waiting.
+
+00:01:34.309 --> 00:01:39.329
+So an after agent callback replaces the silence with an honest answer and a ticket,
+
+00:01:39.329 --> 00:01:41.990
+and says whether procurement may have acted.
+
+00:01:41.990 --> 00:01:46.768
+A request id in the metadata lets procurement return the same order on a retry.
+
+00:01:47.268 --> 00:01:50.020
+Version the card like an API: patch, minor,
+
+00:01:50.020 --> 00:01:53.156
+or a major version that ships beside one point x.
+
+00:01:53.156 --> 00:01:57.700
+Procurement's test checks the committed card matches the agent's tools.
+
+00:01:57.700 --> 00:02:02.116
+The helpdesk's test checks the served card still offers what it uses.
+
+00:02:02.416 --> 00:02:06.953
+And instead of a hard-coded URL, register the card in Agent Registry.
+
+00:02:06.953 --> 00:02:12.016
+The helpdesk builds its remote agent from the entry, still with the ID token.
+
+00:02:12.516 --> 00:02:15.310
+What goes wrong: a user sees no answer at all.
+
+00:02:15.310 --> 00:02:19.804
+A failed remote call is an event, not an exception, so nothing handled it.
+
+00:02:19.804 --> 00:02:20.836
+Add the fallback.
+
+00:02:21.136 --> 00:02:23.494
+And duplicate orders after a retry.
+
+00:02:23.494 --> 00:02:27.941
+Retry only with the same request id, against an idempotent remote.
+
+00:02:28.441 --> 00:02:33.348
+To recap. The card carries the public URL; Cloud Run checks an ID token.
+
+00:02:33.648 --> 00:02:36.955
+Bound every call, and treat a timeout as an unknown outcome.
+
+00:02:37.255 --> 00:02:41.372
+And version the card, test it from both sides, and find it in the registry.
+
+00:02:41.872 --> 00:02:42.668
+Now try it.
+
+00:02:42.668 --> 00:02:48.602
+Run the chapter eight A2A in production notebook: three local procurement servers,
+
+00:02:48.602 --> 00:02:51.280
+with real HTTP between them, offline.
+
+00:02:51.580 --> 00:02:55.484
+Then check yourself with the lesson's quiz. Next chapter: the capstone.

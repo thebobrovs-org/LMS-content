@@ -1,0 +1,49 @@
+{
+  "topic": "adk/ci-cd-and-releases",
+  "duration": 176.5,
+  "files": {
+    "mp4": {
+      "sha256": "50173d51c35ca544e4c06509ca1408aa0bd6918b78f337648eebdf2a31431a8c",
+      "bytes": 5583488
+    },
+    "vtt": {
+      "sha256": "68a66325ef47cd6777f757d52a60fa49218b2880956d95cf5ff6822d2cd19977",
+      "bytes": 4026
+    },
+    "poster": {
+      "sha256": "eaef9f5db42cda5fe189cf7ad4fd81ce3fff37adc74d17f7e12023d31482606d",
+      "bytes": 55419
+    }
+  },
+  "loudness": {
+    "integrated": -16.13,
+    "truePeak": -1.82
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.34,
+    "problems": [],
+    "fit": {
+      "s1": 1.17,
+      "s2": 1.4,
+      "s3": 1.4,
+      "s4": 1.4,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.4
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "782278fe9afa0c13",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}

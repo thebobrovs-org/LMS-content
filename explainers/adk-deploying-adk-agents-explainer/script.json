@@ -1,0 +1,44 @@
+{
+  "topic": "adk/deploying-adk-agents",
+  "header": { "path": "ADK development", "text": "Chapter 8, Lesson 1 · Deploying ADK agents" },
+  "versions": { "google-adk": "2.16.0" },
+  "say": { "adk deploy": "A-D-K deploy", "adk eval": "A-D-K eval", "MCP": "M-C-P", "CI": "C-I" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Deploying ADK agents. In about three minutes, you'll deploy the same helpdesk to Agent Runtime and to Cloud Run, see what each runtime gives you, and run the checklist that catches the failures you only see after deploying."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["deploy-agent-runtime", "deploy-cloud-run", "production-checklist"], "beats": [
+      "The agent definition doesn't change. What changes is who provides sessions, memory, artifacts, credentials, identity and scaling.",
+      "By the end, you'll deploy to Agent Runtime with managed sessions and memory, deploy to Cloud Run and say what you now manage, and apply the pre-deploy checklist."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Five checks, each a failure that only appears in production. Sessions in a persistent service. No API key at all: the deployed agent calls Gemini as its own identity. MCP servers the container can start, or remote over HTTP.",
+      "A service account with only the roles it needs. And an eval gate that passes before every deploy."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "adk deploy is a packager. For Cloud Run, it copies the folder, writes a Dockerfile, and runs gcloud.",
+      "Before you look: with no session flag, where do sessions live? In one container's memory. The command line says memory colon slash slash. When Cloud Run starts a second instance, the user's second message is: session not found."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Agent Runtime is the managed option. adk deploy agent engine wires Agent Platform Sessions and Memory Bank in for you, and sends dot env as the agent's environment, which is why the key had to go.",
+      "To ship a new version, update the same instance with its id, instead of creating another one."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "On Cloud Run you choose the services: reuse the Agent Runtime instance for sessions, and a bucket for artifacts. Callers need an identity token.",
+      "And neither deploy command evaluates anything. Run adk eval first. Drop one tool, and one case fails, the exit code goes to one, and the deploy step never runs."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: the service fails to start with an import error. The image installs only your requirements, so list the gcp extra for managed sessions and buckets.",
+      "And a stdio MCP server that worked locally fails in the cloud, because the slim image has no Node for npx."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Same code; the runtime provides sessions, identity and scaling.",
+      "Agent Runtime wires in managed sessions and memory. On Cloud Run, you pass them yourself.",
+      "And an eval gate runs before every deploy."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "notebook": true, "sims": ["adk-deploy-pipeline-flow"], "quiz": true }, "beats": [
+      "Now try it. Follow one release from the eval gate to a user's second message in this lesson's simulation, then run Part 1 of the chapter eight notebook, offline.",
+      "Then check yourself with the lesson's quiz. Next: CI/CD and releases for ADK agents."
+    ]}
+  ]
+}

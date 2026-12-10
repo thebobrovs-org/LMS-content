@@ -1,0 +1,77 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 8 · Lesson 6</div>
+  <h1 data-in="s0+0.3">A2A<br><span>in production</span></h1>
+  <div class="sub" data-in="s0+0.8">Two teams, two services · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">ID token</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">timeout + fallback</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">card version</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">Agent Registry</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Deploy the pair; the card has the public URL</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Authenticate with ID tokens</div></div>
+  <div class="q" data-in="s1.b1+6"><b>3</b><div class="t">Time out and fall back honestly</div></div>
+  <div class="q" data-in="s1.b1+8"><b>4</b><div class="t">Version and test the card</div></div>
+  <div class="q" data-in="s1.b1+10"><b>5</b><div class="t">Discover through Agent Registry</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Serve it <span class="k">for production</span></h2>
+  <div class="row" style="gap:12px;font-size:24px">
+    <span class="chip" data-in="s2+1">card in git, 1.0.0</span><span class="chip" data-in="s2+4">URL from PUBLIC_URL</span><span class="chip" data-in="s2+7">shared sessions</span>
+  </div>
+  <div class="row" style="gap:14px;font-size:25px;margin-top:26px">
+    <span class="chip" data-in="s2.b1+2" style="border-color:var(--blue)">helpdesk · Agent Runtime</span><span class="arrow" data-in="s2.b1+4">→ ID token →</span><span class="chip" data-in="s2.b1+6" style="border-color:var(--violet)">procurement · Cloud Run</span>
+  </div>
+  <div class="card mono" data-in="s2.b1+10" style="margin-top:24px;font-size:23px">--no-allow-unauthenticated · <span class="hl">roles/run.invoker</span> on the service</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">The client <span class="k">carries the token</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s3" style="font-size:22px;line-height:1.5;margin-bottom:20px">class GoogleIdToken(httpx.Auth):
+    <span class="c-s">"""Adds a Google-signed ID token for one Cloud Run service to every request."""</span>
+    …</div>
+  <div class="card code" data-code="runnable" data-in="s3+3" style="font-size:22px;line-height:1.5">http = httpx.AsyncClient(<span class="hl">auth=GoogleIdToken(url)</span>, timeout=httpx.Timeout(timeout, connect=5.0))</div>
+  <div class="card mono bad" data-in="s3.b1+2" style="margin-top:22px;font-size:22px">plain httpx.AsyncClient(), timeout=2 on the agent → <span class="err">timed out · turn took 5.1 s</span></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">A timeout <span class="k">is an unknown outcome</span></h2>
+  <div class="card mono" data-in="s4+2" style="font-size:22px;line-height:1.55">hardware_orders ERROR  A2A request failed: Client Request timed out<br>--- turn took 2.0 s</div>
+  <div class="card" data-in="s4+6" style="margin-top:18px;font-size:26px;border-color:var(--gold)">Was the dock ordered? <b style="color:var(--gold)">Yes, anyway.</b></div>
+  <div class="card mono" data-in="s4.b1+4" style="margin-top:18px;font-size:22px;border-color:var(--teal)">TEXT I couldn't confirm your order. Procurement may already have placed it, …</div>
+  <div class="card mono" data-in="s4.b1+11" style="margin-top:14px;font-size:22px">{"request_id": f"helpdesk:{ctx.session.id}:{ctx.invocation_id}"}</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Version, test, <span class="k">register</span></h2>
+  <div class="row mono" style="gap:12px;font-size:23px">
+    <span class="chip" data-in="s5+2">1.0.1 fix</span><span class="chip" data-in="s5+3">1.1.0 additive</span><span class="chip" data-in="s5+4" style="border-color:var(--red)">2.0.0 beside 1.x</span>
+  </div>
+  <div class="card mono bad" data-in="s5+10" style="margin-top:20px;font-size:21px">tool renamed: ['missing from card: hardware_orders-place_order', …]</div>
+  <div class="card mono" data-in="s5.b1+2" style="margin-top:20px;font-size:22px;border-color:var(--gold)">hardware_orders = registry.get_remote_a2a_agent(AGENT_NAME, httpx_client=http)</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">The user sees no answer</div><div class="d">an error event; add the fallback</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">Duplicate orders after a retry</div><div class="d">the same request id, idempotent</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)">Public URL in the card; <b style="color:var(--teal)">an ID token</b> at the door.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">Bound every call; <b style="color:var(--violet)">a timeout is unknown</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Version, test both sides, <b style="color:var(--gold)">register</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">▶</span><div>Run the chapter 8 <b>A2A in production Colab notebook</b>, offline</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next chapter</span><span class="card next" data-next-chapter="adk-development:9">Capstone</span></div>
+</section>

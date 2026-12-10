@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.555
+The capstone: ship the helpdesk agent.
+
+00:00:02.555 --> 00:00:07.319
+In about three minutes, you'll see how one new feature, laptop replacement requests,
+
+00:00:07.319 --> 00:00:11.856
+draws on every chapter of the path, and how to build it in the order that works.
+
+00:00:12.356 --> 00:00:15.519
+This lesson hands you a written brief instead of a walkthrough.
+
+00:00:15.519 --> 00:00:19.183
+You build the feature yourself, then check it against eight requirements.
+
+00:00:19.483 --> 00:00:24.046
+By the end, you'll build, evaluate and deploy an agent that meets the brief,
+
+00:00:24.046 --> 00:00:26.928
+and justify each design choice in a design note.
+
+00:00:27.428 --> 00:00:30.968
+The brief has eight requirements. Triage every message.
+
+00:00:30.968 --> 00:00:36.569
+Look laptops up through an authenticated API and answer policy from the knowledge base.
+
+00:00:36.569 --> 00:00:38.564
+Remember the employee's laptop.
+
+00:00:38.864 --> 00:00:42.897
+Apply the policy, with the manager's approval surviving a restart.
+
+00:00:42.897 --> 00:00:47.052
+End with exactly one ticket, even when the ticket service times out.
+
+00:00:47.052 --> 00:00:50.229
+Gate it with tests and evals, deploy it with traces,
+
+00:00:50.229 --> 00:00:53.712
+and keep knowledge base text from starting a replacement.
+
+00:00:54.212 --> 00:00:57.035
+Don't start with a long instruction for one agent.
+
+00:00:57.035 --> 00:01:01.043
+Map the process first, and mark each step: does it have a right answer,
+
+00:01:01.043 --> 00:01:02.511
+or does it need judgement?
+
+00:01:02.811 --> 00:01:07.998
+Four of the six steps have a right answer: the lookups, the policy, the manager's pause,
+
+00:01:07.998 --> 00:01:10.238
+and the ticket call. They become code.
+
+00:01:10.238 --> 00:01:14.011
+Only classifying the request and writing the reply need a model.
+
+00:01:14.511 --> 00:01:20.013
+So the capstone is a workflow with two small agents in it, not one agent with every tool.
+
+00:01:20.013 --> 00:01:25.392
+The policy is a pure function that compares the device's owner with the signed in user.
+
+00:01:25.392 --> 00:01:26.628
+A unit test pins it.
+
+00:01:26.928 --> 00:01:29.956
+The manager's approval is a pause in the workflow.
+
+00:01:29.956 --> 00:01:33.227
+The ticket call is its own node, retried on a timeout,
+
+00:01:33.227 --> 00:01:35.952
+so a retry never repeats the steps before it.
+
+00:01:36.452 --> 00:01:37.405
+Then prove it.
+
+00:01:37.405 --> 00:01:42.916
+pytest pins the code; an evalset measures what the models decide; both run in CI,
+
+00:01:42.916 --> 00:01:45.433
+and nothing deploys unless they pass.
+
+00:01:45.733 --> 00:01:49.911
+Last, the design note: one row per requirement, with what you chose,
+
+00:01:49.911 --> 00:01:53.106
+what you rejected and why, and the lesson behind it.
+
+00:01:53.106 --> 00:01:55.994
+A rule in a prompt is a request, not a control.
+
+00:01:56.495 --> 00:02:01.498
+What goes wrong: the front desk answers the triage JSON, or forgets the last turn.
+
+00:02:01.498 --> 00:02:05.220
+Route to it with no output, and let it read the conversation.
+
+00:02:05.520 --> 00:02:08.642
+A refused request plants someone else's asset tag:
+
+00:02:08.642 --> 00:02:11.327
+write state only after the ownership check.
+
+00:02:11.327 --> 00:02:14.949
+And the ticket is filed twice: retry only the ticket call.
+
+00:02:15.449 --> 00:02:18.350
+To recap. Map the process before you write a prompt.
+
+00:02:18.651 --> 00:02:22.896
+Steps with a right answer are code; agents only where judgement is needed.
+
+00:02:23.196 --> 00:02:28.017
+And gate the deploy on tests and evals, then defend every choice in the design note.
+
+00:02:28.517 --> 00:02:29.217
+Now build it.
+
+00:02:29.217 --> 00:02:33.467
+Work through the chapter eight capstone notebook until every check prints pass,
+
+00:02:33.467 --> 00:02:36.965
+then step through the reference flow in this lesson's simulation.
+
+00:02:37.265 --> 00:02:42.193
+Then check yourself with the lesson's quiz. That's the end of the ADK development path.

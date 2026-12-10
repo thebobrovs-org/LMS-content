@@ -1,0 +1,71 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">ADK development · Chapter 8 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Tracing<br><span>ADK agents</span></h1>
+  <div class="sub" data-in="s0+0.8">Traces, metrics and logs · ADK Python 2.16.0</div>
+  <div class="stack mono">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">OpenTelemetry</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">--otel_to_cloud</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">execute_tool</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">max_llm_calls</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="card" data-in="s1.b0+3" style="font-size:27px;border-color:var(--gold);margin-bottom:26px">“It was slow, and then it said something wrong.”</div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Enable traces, metrics and logs</div></div>
+  <div class="q" data-in="s1.b1+5"><b>2</b><div class="t">Map spans to agent, model and tool steps</div></div>
+  <div class="q" data-in="s1.b1+8"><b>3</b><div class="t">Find a slow span, a loop or a failure</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Traces <span class="k">and spans</span></h2>
+  <div class="grid2">
+    <div class="card" data-in="s2" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">Trace</b><div class="small">one invocation</div></div>
+    <div class="card" data-in="s2+2" style="font-size:26px;border-color:var(--blue)"><b style="color:var(--blue)">Span</b><div class="small">one operation, nested</div></div>
+  </div>
+  <div class="card mono" data-in="s2.b1+3" style="margin-top:22px;font-size:23px;line-height:1.55">adk deploy cloud_run --project=your-project-id --region=us-central1 \<br>  --service_name=helpdesk --session_service_uri=agentengine://RESOURCE_ID \<br>  <span class="hl">--otel_to_cloud</span> helpdesk</div>
+  <div class="row" style="gap:12px;font-size:24px;margin-top:20px">
+    <span class="chip" data-in="s2.b1+8">Cloud Trace</span><span class="chip" data-in="s2.b1+8.5">Cloud Monitoring</span><span class="chip" data-in="s2.b1+9">Cloud Logging</span>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">One turn, <span class="k">as a span tree</span></h2>
+  <div class="card mono" data-in="s3" style="white-space:pre;font-size:24px;line-height:1.6">invoke_workflow helpdesk               +    0 ms     56 ms<br>  invoke_agent helpdesk                +    2 ms     53 ms<br>    <span class="hl">generate_content</span> scripted-helpdesk +   32 ms     21 ms<br>    <span class="hl">execute_tool lookup_ticket</span>         +   51 ms      1 ms<br>    <span class="hl">generate_content</span> scripted-helpdesk +   54 ms      1 ms</div>
+  <div class="card" data-in="s3.b0+9" style="margin-top:20px;font-size:26px">Leaves yield events: <b style="color:var(--teal)">a call, a response, the text</b></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Find <span class="k">the slow span</span></h2>
+  <div class="card mono" data-in="s4+2" style="white-space:pre;font-size:24px;line-height:1.6">    generate_content scripted-helpdesk +    4 ms   <span class="err">1202 ms</span><br>    execute_tool lookup_ticket         +    <span class="hl">5 ms</span>   <span class="err">1201 ms</span><br>    generate_content scripted-helpdesk + 1208 ms      1 ms</div>
+  <div class="card" data-in="s4+6" style="margin-top:20px;font-size:26px;border-color:var(--gold)">Two spans claim 1.2 s: <b style="color:var(--gold)">which did the work?</b></div>
+  <div class="card" data-in="s4.b1+4" style="margin-top:20px;font-size:26px;border-color:var(--teal)">Read <b style="color:var(--teal)">start offsets</b>, not durations: the archive lookup</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Find <span class="k">the loop</span></h2>
+  <div class="card mono" data-in="s5+3" style="white-space:pre;font-size:22px;line-height:1.55">invoke_agent helpdesk  <span class="err">ERROR LlmCallsLimitExceededError</span><br>  generate_content  tokens in=89<br>  <span class="hl">execute_tool search_kb</span><br>  generate_content  tokens in=103<br>  <span class="hl">execute_tool search_kb</span><br>  generate_content  tokens in=118 …</div>
+  <div class="card mono" data-in="s5.b1+2" style="margin-top:20px;font-size:22px">gen_ai.invoke_agent.tool_calls  {'gen_ai.agent.name': 'helpdesk'}  count=3  sum=7.000  <span class="hl">max=5.000</span></div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong</h2>
+  <div class="q" data-in="s6"><b style="background:var(--red)">1</b><div class="t">Blaming the wrong span</div><div class="d">compare start offsets</div></div>
+  <div class="q" data-in="s6.b1"><b style="background:var(--red)">2</b><div class="t">User data in your logs</div><div class="d">capture off; log decisions and ids</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:30px;border-color:var(--teal)"><span class="mono">--otel_to_cloud</span>: <b style="color:var(--teal)">traces, metrics, logs</b>.</div>
+  <div class="card" data-in="s7.b1" style="margin-top:20px;font-size:30px;border-color:var(--violet)">Each model and tool call <b style="color:var(--violet)">is a span</b>.</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:30px;border-color:var(--gold)">Offsets find the slow step; <b style="color:var(--gold)">repeats find the loop</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>A turn span by span, then a longer waterfall: <b>the simulations</b></div></div>
+  <div class="card cta" data-in="s8.b0+6" style="margin-top:18px"><span class="ic">▶</span><div>Run <b>Part 2</b> of the chapter 8 Colab notebook, offline</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="adk/operating-agents-in-production">Operating ADK agents in production</span></div>
+</section>
