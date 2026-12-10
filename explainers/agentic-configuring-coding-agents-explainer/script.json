@@ -1,0 +1,54 @@
+{
+  "topic": "agentic-ai/configuring-coding-agents",
+  "header": { "path": "Agentic Architect", "text": "Chapter 3, Lesson 1 · Configuring coding agents with MCP and skills" },
+  "versions": {},
+  "say": { "SKILL.md": "skill dot M-D", "AGENTS.md": "agents dot M-D", "CLAUDE.md": "Claude dot M-D", "enabledTools": "enabled tools", "execute_sql": "execute S-Q-L", "execute_sql_readonly": "execute S-Q-L read-only", "get_table_info": "get table info", ".mcp.json": "dot M-C-P dot J-SON", "IAM": "I-A-M" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Configuring coding agents with MCP and skills. In under five minutes, you'll give a coding agent the right tools and know-how, and nothing more, and run it in your own Google Cloud project."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["configure-mcp", "author-skill", "run-on-gcp"], "beats": [
+      "A coding agent reads your code, plans a change, edits the files, and verifies the result by running tests, in a loop. How useful and how safe it is depends on two things: its context and its tools.",
+      "By the end, you'll choose between an MCP server, a skill, and the instructions file, add an MCP server with only the tools it needs, structure a skill that loads only when relevant, and run Claude Code or Antigravity in an enterprise project."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Antigravity, Google's agentic development environment, and Claude Code handle both the same way. Three mechanisms, three jobs.",
+      "To call a live system, like looking up a BigQuery table's schema, use an MCP server. To follow a procedure for one kind of task, like a cost review with the team's checklist, use a skill.",
+      "And for a short fact the agent needs on every task, like how to run the tests, use the project instructions file: AGENTS.md in Antigravity, CLAUDE.md in Claude Code."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Google runs remote MCP servers for its own services. BigQuery's includes tools to list datasets, get table info, run read-only SQL, and execute SQL, the one tool that can change data.",
+      "In Antigravity, a workspace's servers go in this config file. The enabledTools list is an allowlist: every other tool, including execute_sql, is hidden from the agent. In Claude Code, servers go in .mcp.json, and you hide a tool with a deny rule in its settings.",
+      "But hiding a tool in the agent is a convenience. IAM is what the server enforces: with only BigQuery Data Viewer and Job User, even execute_sql can't change data. Expose the fewest tools the task needs, because every tool is a way in for an attacker."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "A skill is a folder with a SKILL.md file: a name and a description in its frontmatter, and instructions in its body. Other files, like long references and scripts, sit beside it.",
+      "Predict: when the agent runs this cost review, how much of the dry-run script enters its context?",
+      "Normally only its output. That's progressive disclosure. Every turn, the agent sees only each skill's name and description. When a task matches, it reads SKILL.md. And it opens other files only when the body points to them.",
+      "So a team can keep dozens of skills at little cost, as long as each description says plainly what the skill does and when to use it."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Where a file lives decides whether it loads. For one workspace, shared with the team, Antigravity reads skills from dot agents slash skills, and Claude Code from dot claude slash skills. For every project, the folder under your home directory.",
+      "A skill in the wrong folder is simply never loaded. And a skill isn't a safety control: whether a risky command waits for a person is set by the agent's permission mode, so don't run a deploy skill with an auto-approve flag."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Enterprises want coding-agent traffic under their own cloud account, terms, and billing.",
+      "For Claude Code through Agent Platform: enable the Agent Platform API, request access to the Claude models in Model Garden, give developers the Agent Platform user role, and point Claude Code at the project with its Vertex settings.",
+      "For Antigravity, developers sign in with a business account and choose Continue with Google Cloud, so sessions run under the Google Cloud terms and model interactions are logged to that project."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong first: a skill that never gets used.",
+      "It's almost always one of two things. The skill sits in the wrong folder, so the agent never sees its description. Or the description is vague, so no task ever matches it.",
+      "The fix: put it in the folder for the scope you mean, and write a description that names what the skill does and when to use it."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. MCP servers give tools, skills give know-how, and the instructions file holds the few facts needed every time.",
+      "Expose only the tools the task needs, with an allowlist or a deny rule, and IAM roles that the server enforces.",
+      "A skill loads in steps, and a clear description in the right folder is what gets it used."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["context-loading-flow"], "quiz": true }, "beats": [
+      "Now try it. Follow one cost review through a skill in this lesson's simulation, and predict what of its script enters the agent's context.",
+      "Then check yourself with the lesson's quiz. Next: customising coding agents, with rules, hooks, skills, subagents, and plugins."
+    ]}
+  ]
+}

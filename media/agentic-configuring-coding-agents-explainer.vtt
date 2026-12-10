@@ -1,0 +1,211 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.166
+Configuring coding agents with MCP and skills.
+
+00:00:03.166 --> 00:00:07.915
+In under five minutes, you'll give a coding agent the right tools and know-how,
+
+00:00:07.915 --> 00:00:11.643
+and nothing more, and run it in your own Google Cloud project.
+
+00:00:12.143 --> 00:00:16.204
+A coding agent reads your code, plans a change, edits the files,
+
+00:00:16.204 --> 00:00:19.503
+and verifies the result by running tests, in a loop.
+
+00:00:19.503 --> 00:00:24.516
+How useful and how safe it is depends on two things: its context and its tools.
+
+00:00:24.816 --> 00:00:30.267
+By the end, you'll choose between an MCP server, a skill, and the instructions file,
+
+00:00:30.267 --> 00:00:33.317
+add an MCP server with only the tools it needs,
+
+00:00:33.317 --> 00:00:36.432
+structure a skill that loads only when relevant,
+
+00:00:36.432 --> 00:00:40.325
+and run Claude Code or Antigravity in an enterprise project.
+
+00:00:40.825 --> 00:00:44.345
+Antigravity, Google's agentic development environment,
+
+00:00:44.345 --> 00:00:48.974
+and Claude Code handle both the same way. Three mechanisms, three jobs.
+
+00:00:49.275 --> 00:00:54.593
+To call a live system, like looking up a BigQuery table's schema, use an MCP server.
+
+00:00:54.593 --> 00:01:00.227
+To follow a procedure for one kind of task, like a cost review with the team's checklist,
+
+00:01:00.227 --> 00:01:00.987
+use a skill.
+
+00:01:01.287 --> 00:01:06.665
+And for a short fact the agent needs on every task, like how to run the tests,
+
+00:01:06.665 --> 00:01:12.594
+use the project instructions file: AGENTS.md in Antigravity, CLAUDE.md in Claude Code.
+
+00:01:13.093 --> 00:01:16.917
+Google runs remote MCP servers for its own services.
+
+00:01:16.917 --> 00:01:22.654
+BigQuery's includes tools to list datasets, get table info, run read-only SQL,
+
+00:01:22.654 --> 00:01:26.405
+and execute SQL, the one tool that can change data.
+
+00:01:26.705 --> 00:01:30.961
+In Antigravity, a workspace's servers go in this config file.
+
+00:01:30.961 --> 00:01:36.472
+The enabledTools list is an allowlist: every other tool, including execute_sql,
+
+00:01:36.472 --> 00:01:41.076
+is hidden from the agent. In Claude Code, servers go in .mcp.json,
+
+00:01:41.076 --> 00:01:44.774
+and you hide a tool with a deny rule in its settings.
+
+00:01:45.075 --> 00:01:48.305
+But hiding a tool in the agent is a convenience.
+
+00:01:48.305 --> 00:01:53.485
+IAM is what the server enforces: with only BigQuery Data Viewer and Job User,
+
+00:01:53.485 --> 00:01:55.840
+even execute_sql can't change data.
+
+00:01:55.840 --> 00:02:01.694
+Expose the fewest tools the task needs, because every tool is a way in for an attacker.
+
+00:02:02.193 --> 00:02:07.634
+A skill is a folder with a SKILL.md file: a name and a description in its frontmatter,
+
+00:02:07.634 --> 00:02:09.469
+and instructions in its body.
+
+00:02:09.469 --> 00:02:13.329
+Other files, like long references and scripts, sit beside it.
+
+00:02:13.629 --> 00:02:16.328
+Predict: when the agent runs this cost review,
+
+00:02:16.328 --> 00:02:19.261
+how much of the dry-run script enters its context?
+
+00:02:19.561 --> 00:02:23.167
+Normally only its output. That's progressive disclosure.
+
+00:02:23.167 --> 00:02:27.416
+Every turn, the agent sees only each skill's name and description.
+
+00:02:27.416 --> 00:02:29.927
+When a task matches, it reads SKILL.md.
+
+00:02:29.927 --> 00:02:33.726
+And it opens other files only when the body points to them.
+
+00:02:34.027 --> 00:02:36.934
+So a team can keep dozens of skills at little cost,
+
+00:02:36.934 --> 00:02:41.494
+as long as each description says plainly what the skill does and when to use it.
+
+00:02:41.993 --> 00:02:47.108
+Where a file lives decides whether it loads. For one workspace, shared with the team,
+
+00:02:47.108 --> 00:02:50.358
+Antigravity reads skills from dot agents slash skills,
+
+00:02:50.358 --> 00:02:53.066
+and Claude Code from dot claude slash skills.
+
+00:02:53.066 --> 00:02:56.436
+For every project, the folder under your home directory.
+
+00:02:56.736 --> 00:03:01.752
+A skill in the wrong folder is simply never loaded. And a skill isn't a safety control:
+
+00:03:01.752 --> 00:03:06.422
+whether a risky command waits for a person is set by the agent's permission mode,
+
+00:03:06.422 --> 00:03:09.536
+so don't run a deploy skill with an auto-approve flag.
+
+00:03:10.036 --> 00:03:14.943
+Enterprises want coding-agent traffic under their own cloud account, terms, and billing.
+
+00:03:15.243 --> 00:03:19.606
+For Claude Code through Agent Platform: enable the Agent Platform API,
+
+00:03:19.606 --> 00:03:22.846
+request access to the Claude models in Model Garden,
+
+00:03:22.846 --> 00:03:25.651
+give developers the Agent Platform user role,
+
+00:03:25.651 --> 00:03:29.515
+and point Claude Code at the project with its Vertex settings.
+
+00:03:29.815 --> 00:03:30.775
+For Antigravity,
+
+00:03:30.775 --> 00:03:35.813
+developers sign in with a business account and choose Continue with Google Cloud, so
+
+00:03:35.813 --> 00:03:40.791
+sessions run under the Google Cloud terms and model interactions are logged to that
+
+00:03:40.791 --> 00:03:41.271
+project.
+
+00:03:41.771 --> 00:03:44.587
+What goes wrong first: a skill that never gets used.
+
+00:03:44.887 --> 00:03:47.063
+It's almost always one of two things.
+
+00:03:47.063 --> 00:03:51.534
+The skill sits in the wrong folder, so the agent never sees its description.
+
+00:03:51.534 --> 00:03:54.828
+Or the description is vague, so no task ever matches it.
+
+00:03:55.128 --> 00:03:57.808
+The fix: put it in the folder for the scope you mean,
+
+00:03:57.808 --> 00:04:01.549
+and write a description that names what the skill does and when to use it.
+
+00:04:02.049 --> 00:04:05.658
+To recap. MCP servers give tools, skills give know-how,
+
+00:04:05.658 --> 00:04:09.857
+and the instructions file holds the few facts needed every time.
+
+00:04:10.157 --> 00:04:14.784
+Expose only the tools the task needs, with an allowlist or a deny rule,
+
+00:04:14.784 --> 00:04:17.325
+and IAM roles that the server enforces.
+
+00:04:17.625 --> 00:04:22.532
+A skill loads in steps, and a clear description in the right folder is what gets it used.
+
+00:04:23.032 --> 00:04:27.719
+Now try it. Follow one cost review through a skill in this lesson's simulation,
+
+00:04:27.719 --> 00:04:31.160
+and predict what of its script enters the agent's context.
+
+00:04:31.460 --> 00:04:34.117
+Then check yourself with the lesson's quiz.
+
+00:04:34.117 --> 00:04:39.247
+Next: customising coding agents, with rules, hooks, skills, subagents, and plugins.

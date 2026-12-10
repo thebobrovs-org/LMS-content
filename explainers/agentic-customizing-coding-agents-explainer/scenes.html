@@ -1,0 +1,95 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 3 · Lesson 2</div>
+  <h1 data-in="s0+0.3">Customising<br><span>coding agents</span></h1>
+  <div class="sub" data-in="s0+0.8">Rules, hooks, skills, subagents and plugins, by what each guarantees</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--blue);color:var(--blue)">Rule · guides</div>
+    <div data-in="s0+1.4" style="border-color:var(--teal);color:var(--teal)">Hook · enforces</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">Skill · Subagent</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">Plugin · shares</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Choose a rule, hook, skill, subagent or plugin</div></div>
+  <div class="q" data-in="s1.b1+6"><b>2</b><div class="t">Why a hook enforces and a rule only guides</div></div>
+  <div class="q" data-in="s1.b1+10"><b>3</b><div class="t">Share as a plugin or through Skill Registry</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Rules and skills <span class="k">guide</span></h2>
+  <table>
+    <thead><tr data-in="s2"><th>Antigravity trigger</th><th>When the rule is in context</th></tr></thead>
+    <tbody>
+      <tr data-in="s2+5"><td class="mono">always_on</td><td>every turn</td></tr>
+      <tr data-in="s2+6"><td class="mono">glob</td><td>working on matching files</td></tr>
+      <tr data-in="s2+7"><td class="mono">model_decision</td><td>the model judges it relevant</td></tr>
+      <tr data-in="s2+8"><td class="mono">manual</td><td>you @-mention it</td></tr>
+    </tbody>
+  </table>
+  <div class="card warn" data-in="s2.b2" style="margin-top:14px;font-size:28px">The model reads a rule <b>and decides</b>. A loaded skill is the same.</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Hooks <span class="k">run every time</span></h2>
+  <div class="row" data-in="s3.b1" style="gap:14px;margin-bottom:26px"><span class="chip">SessionStart</span><span class="chip" style="border-color:var(--teal)">PreToolUse · can block</span><span class="chip" style="border-color:var(--gold)">PostToolUse · reacts</span><span class="chip">Stop</span></div>
+  <div class="card code" data-code="excerpt" data-in="s3.b2" style="font-size:26px;line-height:1.5">"PostToolUse": [{
+  "matcher": "Edit|Write",
+  "hooks": [{ "type": "command",
+<span class="ln hl">    "command": "… npx eslint \"$f\" &gt;&amp;2 || exit 2 …"</span>  }]
+}]</div>
+  <div class="card" data-in="s3.b3" style="margin-top:22px;font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">PreToolUse</b> sees a read of <span class="mono">.env</span> → deny → the read never happens</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Subagents: <span class="k">their own context</span></h2>
+  <div style="display:flex;gap:26px">
+    <div class="card code" data-code="excerpt" data-in="s4.b1" style="flex:1;font-size:26px;line-height:1.5">name: security-reviewer
+<span class="ln hl">tools: Read, Grep, Glob</span>model: inherit
+…
+Do not change any files.</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:16px">
+      <div class="card" data-in="s4" style="font-size:28px">Starts fresh, returns <b>only a result</b></div>
+      <div class="card" data-in="s4.b1+3" style="font-size:28px;border-color:var(--teal)">The <b style="color:var(--teal)">tool list</b> enforces; the last line only guides</div>
+      <div class="card" data-in="s4.b2" style="font-size:28px">In parallel: <b>one Git worktree each</b> (<span class="mono">branch</span>)</div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">One requirement, <span class="k">five ways</span></h2>
+  <div class="card warn" data-in="s5" data-out="s5.b1" style="margin-bottom:22px">The model ignores “lint every edit”. Does the linter still run?</div>
+  <table>
+    <thead><tr data-in="s5.b1"><th>Mechanism</th><th>Guarantees</th></tr></thead>
+    <tbody>
+      <tr data-in="s5.b1"><td style="color:var(--teal)">Hook</td><td>It runs, whatever the model decides</td></tr>
+      <tr data-in="s5.b1+3"><td>Rule · Skill</td><td>The agent sees it, not that it obeys</td></tr>
+      <tr data-in="s5.b2"><td>Plugin</td><td>Everyone gets the same versioned set</td></tr>
+      <tr data-in="s5.b2+11"><td>Skill Registry</td><td>Skills for the agents you deploy · Preview</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">a hook as the last line</span></h2>
+  <div class="grid2">
+    <div class="card bad" data-in="s6.b1" style="font-size:28px;line-height:1.45">Matches <span class="mono">git push --force</span><div class="err" style="margin-top:8px">misses <span class="mono">-f</span>, a <span class="mono">+</span> refspec, an alias</div></div>
+    <div class="card bad" data-in="s6.b1+6" style="font-size:28px;line-height:1.45">Hook crashes or times out<div class="err" style="margin-top:8px">the call goes through by default</div></div>
+  </div>
+  <div class="card" data-in="s6.b2" style="margin-top:28px;font-size:30px;border-color:var(--teal)">Deny explicitly · add a permission deny rule or protected branch · <b style="color:var(--teal)">keep the check in CI</b></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Rules and skills guide; the model decides.</div>
+  <div class="card" data-in="s7.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Hooks run every time; CI stays the final gate.</div>
+  <div class="card" data-in="s7.b2" style="font-size:36px;line-height:1.45">Subagents: own context, tool list as the limit. Plugins share.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Step one edit through all five: <b>the customisation guarantees simulation</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/agents-cli">Agents CLI: the agent lifecycle from a coding agent</span></div>
+</section>

@@ -1,0 +1,93 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 3 · Lesson 4</div>
+  <h1 data-in="s0+0.3">Coding agents,<br><span>safely sandboxed</span></h1>
+  <div class="sub" data-in="s0+0.8">Isolation, permission presets and review gates</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--violet);color:var(--violet)">GKE Agent Sandbox</div>
+    <div data-in="s0+1.4" style="border-color:var(--blue);color:var(--blue)">Cloud Workstations</div>
+    <div data-in="s0+1.6" style="border-color:var(--teal);color:var(--teal)">Terminal sandbox</div>
+    <div data-in="s0+1.8" style="border-color:var(--red);color:var(--red)">Laptop, no sandbox</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:30px"><span class="chip" data-in="s1+9" style="border-color:var(--red)">SSH keys</span><span class="chip" data-in="s1+10" style="border-color:var(--red)">cloud credentials</span><span class="chip" data-in="s1+11" style="border-color:var(--red)">the home folder</span></div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Choose an isolation option</div></div>
+  <div class="q" data-in="s1.b1+3.5"><b>2</b><div class="t">Set permission presets for risky commands</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Ship patches through tests and human review</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Three rules</h2>
+  <div class="q" data-in="s2"><b>1</b><div class="t">Agent-generated code is <span style="font-weight:700;color:var(--teal)">untrusted</span> until reviewed and tested</div></div>
+  <div class="q" data-in="s2+4.5"><b>2</b><div class="t"><span style="font-weight:700;color:var(--teal)">Isolate</span> where it runs; production credentials out of reach</div></div>
+  <div class="q" data-in="s2+9"><b>3</b><div class="t">A <span style="font-weight:700;color:var(--teal)">person reviews</span> every patch that ships</div></div>
+  <div class="grid2" data-in="s2.b1" style="margin-top:10px">
+    <div class="card" style="font-size:28px">Hooks, tool lists: <b>what it tries</b></div>
+    <div class="card" style="font-size:28px;border-color:var(--teal)">Isolation: <b style="color:var(--teal)">the damage</b></div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Terminal sandbox and <span class="k">presets</span></h2>
+  <table>
+    <thead><tr data-in="s3.b1"><th>Preset</th><th>Terminal commands</th></tr></thead>
+    <tbody>
+      <tr data-in="s3.b1+2"><td style="width:420px">Request Review</td><td>always ask</td></tr>
+      <tr data-in="s3.b1+4"><td style="color:var(--teal)">Default</td><td>sandboxed: allowed · outside: ask</td></tr>
+      <tr data-in="s3.b1+8"><td>Auto</td><td>sandboxed: allowed · outside: decided automatically</td></tr>
+      <tr data-in="s3.b1+12"><td style="color:var(--red)">Turbo</td><td>sandbox off, unrestricted</td></tr>
+    </tbody>
+  </table>
+  <div class="row" data-in="s3.b2" style="margin-top:16px;gap:14px"><span class="chip mono">ask: command(git push)</span><span class="chip mono" style="border-color:var(--red)">deny: command(rm -rf)</span><span class="small" data-in="s3.b2+10" style="font-size:26px">literal prefix: <span class="mono">rm -fr</span> slips by</span></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Cloud Workstations: <span class="k">off the laptop</span></h2>
+  <div class="grid2" style="margin-bottom:24px">
+    <div class="card" data-in="s4.b1" style="font-size:28px"><b style="color:var(--blue)">Private gateway</b><div class="small" style="margin-top:8px">internal address only</div></div>
+    <div class="card" data-in="s4.b1+4" style="font-size:28px"><b style="color:var(--blue)">No public VM IPs</b><div class="small" style="margin-top:8px">set in the configuration</div></div>
+    <div class="card" data-in="s4.b1+8" style="font-size:28px"><b>VPC Service Controls</b><div class="small" style="margin-top:8px">a perimeter around Google APIs</div></div>
+    <div class="card" data-in="s4.b1+11" style="font-size:28px"><b>Single-user</b><div class="small" style="margin-top:8px">one developer per workstation</div></div>
+  </div>
+  <div class="card warn" data-in="s4.b2">A dedicated service account; add <b>one role</b> per failing task, never Owner or Editor</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">GKE Agent Sandbox: <span class="k">one Pod per run</span></h2>
+  <div class="grid3" style="margin-bottom:22px">
+    <div class="card" data-in="s5" style="font-size:28px"><b style="color:var(--violet)">Kernel boundary</b><div class="small" style="margin-top:8px">gVisor or a microVM</div></div>
+    <div class="card" data-in="s5+8" style="font-size:28px"><b style="color:var(--violet)">Warm pool</b><div class="small" style="margin-top:8px">a sandbox in under a second</div></div>
+    <div class="card" data-in="s5.b1" style="font-size:28px"><b style="color:var(--violet)">Default deny</b><div class="small" style="margin-top:8px">no metadata server</div></div>
+  </div>
+  <div class="card bad" data-in="s5.b1+6" style="font-size:28px;margin-bottom:20px">Public internet egress is <b class="err">allowed by default</b>: restrict it</div>
+  <div class="card warn" data-in="s5.b2" data-out="s5.b3">Lowest rung that keeps company credentials off laptops?</div>
+  <div class="card" data-in="s5.b3" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Cloud Workstations.</b> The terminal sandbox still runs on the laptop.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">self-approved patches</span></h2>
+  <div class="row" style="gap:14px;font-size:28px">
+    <div class="card" data-in="s6.b2" style="flex:1;font-size:26px">Failing repro test → fix on a branch</div><div class="arrow" data-in="s6.b2+5">→</div>
+    <div class="card" data-in="s6.b2+5" style="flex:1;font-size:26px">Tests in the sandbox</div><div class="arrow" data-in="s6.b2+8">→</div>
+    <div class="card" data-in="s6.b2+8" style="flex:1;font-size:26px"><b>CI</b>: full tests, scans</div><div class="arrow" data-in="s6.b2+11">→</div>
+    <div class="card" data-in="s6.b2+11" style="flex:1;font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">A person</b> reviews, merges</div>
+  </div>
+  <div class="card bad" data-in="s6.b1" data-out="s6.b2" style="margin-top:26px;font-size:28px">Agent pushes to main, or marks its own tests passing: <b class="err">one bad suggestion ships</b></div>
+  <div class="card warn" data-in="s6.b2+15" style="margin-top:26px">Protect main on the server: no agent credential skips the gates.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Untrusted until reviewed: isolate it, hide production credentials.</div>
+  <div class="card" data-in="s7.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Laptop: sandbox + Default. Team: Workstations. Product: Agent Sandbox.</div>
+  <div class="card" data-in="s7.b2" style="font-size:36px;line-height:1.45">The agent proposes, checks verify, a person decides.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Climb <b>the isolation ladder</b>: what each rung blocks and leaves open</div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next chapter</span><span class="card next" data-next-chapter="gcp-agentic-architect:4">Custom agents</span></div>
+</section>

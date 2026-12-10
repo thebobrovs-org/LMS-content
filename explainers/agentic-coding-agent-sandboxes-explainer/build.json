@@ -1,0 +1,49 @@
+{
+  "topic": "agentic-ai/coding-agent-sandboxes",
+  "duration": 258,
+  "files": {
+    "mp4": {
+      "sha256": "b4e3ea90bffd6b4a4ee14dc9872faba57328e6b2dc1091214a1cd0e11f15c51c",
+      "bytes": 7939816
+    },
+    "vtt": {
+      "sha256": "773b281b1610db122d7771f22732a044011819dda02184858db4da3f201abbfa",
+      "bytes": 6043
+    },
+    "poster": {
+      "sha256": "bd220341eefde147508c4282a113af389c13df71ac72f54e4e66cb111cdc94c4",
+      "bytes": 56209
+    }
+  },
+  "loudness": {
+    "integrated": -16.14,
+    "truePeak": -1.76
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.05,
+    "problems": [],
+    "fit": {
+      "s1": 1.4,
+      "s2": 1.39,
+      "s3": 1.25,
+      "s4": 1.4,
+      "s5": 1.31,
+      "s6": 1.4,
+      "s7": 1.4,
+      "s8": 1.4
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "e3b0c44298fc1c14",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "d3eecb27ff27"
+  }
+}

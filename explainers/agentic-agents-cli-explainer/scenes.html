@@ -1,0 +1,84 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 3 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Agents CLI:<br><span>the agent lifecycle</span></h1>
+  <div class="sub" data-in="s0+0.8">A tool for coding agents, not a coding agent itself</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--blue);color:var(--blue)">Spec · Scaffold</div>
+    <div data-in="s0+1.4" style="border-color:var(--teal);color:var(--teal)">Build · Evaluate</div>
+    <div data-in="s0+1.6" style="border-color:var(--violet);color:var(--violet)">Deploy · Publish</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">Observe</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:30px"><span class="chip" data-in="s1+3" style="border-color:var(--gold)">project layout?</span><span class="chip" data-in="s1+4" style="border-color:var(--gold)">eval format?</span><span class="chip" data-in="s1+5" style="border-color:var(--gold)">deploy steps?</span></div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">What Agents CLI adds to a coding agent</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Run the lifecycle with its skills and commands</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Choose who drives each step</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">A CLI <span class="k">plus seven skills</span></h2>
+  <div data-code="runnable" class="card term" data-in="s2.b1" style="margin-bottom:24px"><span class="p">$</span> uvx google-agents-cli setup</div>
+  <div class="grid2">
+    <div class="card" data-in="s2.b1+5" style="font-size:28px"><b style="color:var(--violet)">Skills</b><div class="small" style="margin-top:8px">what to do at each phase, which command to run</div></div>
+    <div class="card" data-in="s2.b1+11" style="font-size:28px"><b style="color:var(--teal)">Commands</b><div class="small" style="margin-top:8px">do the work</div></div>
+  </div>
+  <div class="row" data-in="s2.b2" style="margin-top:24px;gap:14px"><span class="chip" style="border-color:var(--teal)">ADK (default)</span><span class="chip">LangChain</span><span class="chip">Claude Agent SDK</span></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Phase by phase</h2>
+  <table>
+    <thead><tr data-in="s3"><th>Phase</th><th>Command</th></tr></thead>
+    <tbody>
+      <tr data-in="s3"><td style="width:420px">Spec</td><td>none: a spec file first</td></tr>
+      <tr data-in="s3+8"><td>Scaffold</td><td class="mono">agents-cli create</td></tr>
+      <tr data-in="s3.b1"><td>Build</td><td class="mono">agents-cli run · playground</td></tr>
+      <tr data-in="s3.b1+6"><td>Evaluate</td><td class="mono">agents-cli eval run</td></tr>
+      <tr data-in="s3.b2"><td>Deploy · Publish</td><td class="mono">agents-cli deploy · publish gemini</td></tr>
+      <tr data-in="s3.b2+4"><td>Observe</td><td>Cloud Trace, built in</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">A loop, <span class="k">not a line</span></h2>
+  <div class="row" style="gap:14px;margin-bottom:26px;font-size:28px">
+    <span class="chip" data-in="s4">Spec</span><span class="arrow" data-in="s4">→</span><span class="chip" data-in="s4">Scaffold</span><span class="arrow" data-in="s4">→</span><span class="chip" data-in="s4" style="border-color:var(--teal)">Build</span><span class="arrow" data-in="s4">→</span><span class="chip" data-in="s4" style="border-color:var(--red)">Evaluate ✗</span><span class="arrow" data-in="s4">→</span><span class="chip" data-in="s4">Deploy</span><span class="arrow" data-in="s4">→</span><span class="chip" data-in="s4">Observe</span>
+  </div>
+  <div class="card warn" data-in="s4+3" data-out="s4.b1">The evaluation fails. Where does the coding agent go?</div>
+  <div class="card" data-in="s4.b1" style="font-size:28px;border-color:var(--teal)">Back to <b style="color:var(--teal)">Build</b>, then evaluate again · production findings loop back too</div>
+  <div class="card" data-in="s4.b2" style="margin-top:22px;font-size:28px">Local work: a Gemini API key is enough · deploying needs a project with billing</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Who <span class="k">drives each step</span></h2>
+  <div class="grid3" style="margin-bottom:24px">
+    <div class="card" data-in="s5" style="font-size:28px"><b style="color:var(--teal)">Coding agent</b><div class="small" style="margin-top:8px">through the skills; asks what it needs</div><div data-in="s5.b2+4" style="margin-top:10px;font-size:26px">cheap inner loop, dev project</div></div>
+    <div class="card" data-in="s5+8" style="font-size:28px"><b style="color:var(--blue)">Person</b><div class="small mono" style="margin-top:8px">create -i</div><div data-in="s5.b2+12" style="margin-top:10px;font-size:26px">approves prod deploys and publishing</div></div>
+    <div class="card" data-in="s5.b1" style="font-size:28px"><b style="color:var(--violet)">Pipeline</b><div class="small mono" style="margin-top:8px">--yes · --project · exit codes</div><div data-in="s5.b2+8" style="margin-top:10px;font-size:26px">repeatable steps</div></div>
+  </div>
+  <div class="card warn" data-in="s5.b2">Choose by <b>what a mistake would cost</b> · <span class="mono">deploy --dry-run</span> as evidence</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">deploying after a failed eval</span></h2>
+  <div class="card code" data-code="excerpt" data-in="s6" style="font-size:28px;line-height:1.6"><span class="ln" data-dim="s6.b2">…</span><span class="ln hl" data-in="s6.b2">set -euo pipefail</span><span class="ln">agents-cli eval run        <span class="err" data-in="s6.b1+3"># exits 1</span></span><span class="ln">agents-cli deploy --project my-staging-project  <span class="err" data-in="s6.b1+5" data-out="s6.b2"># runs anyway</span></span></div>
+  <div class="card" data-in="s6.b2" style="margin-top:26px;font-size:30px;border-color:var(--teal)"><span class="mono">set -e</span> or <span class="mono">&amp;&amp;</span>: the first failure <b style="color:var(--teal)">stops the run</b> before the deploy.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">A CLI plus seven skills, for coding agents.</div>
+  <div class="card" data-in="s7.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Create, run, eval run, deploy, publish; tracing built in.</div>
+  <div class="card" data-in="s7.b2" style="font-size:36px;line-height:1.45">Agent for cheap steps, pipeline on exit codes, person for shared changes.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Step the order-support agent round <b>the Agents CLI loop</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/coding-agent-sandboxes">Running coding agents safely in sandboxes</span></div>
+</section>
