@@ -1,0 +1,50 @@
+{
+  "topic": "agentic-ai/sessions-state-memory",
+  "header": { "path": "Agentic Architect", "text": "Chapter 4, Lesson 3 · Sessions, state and Memory Bank" },
+  "versions": {},
+  "say": { "InMemorySessionService": "In Memory Session Service", "DatabaseSessionService": "Database Session Service", "VertexAiSessionService": "Vertex A-I Session Service", "VertexAiMemoryBankService": "Vertex A-I Memory Bank Service", "set_language": "set language", "preload_memory": "preload memory", "load_memory": "load memory", "add_events_to_memory": "add events to memory", "add_session_to_memory": "add session to memory", "temp:": "temp", "user:": "user", "app:": "app" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Sessions, state, and Memory Bank. In under five minutes, you'll put each piece of an agent's data in the right place: the conversation, a state scope, or long-term memory."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["session-vs-memory", "state-scopes", "memory-bank"], "beats": [
+      "A customer orders a lamp on Monday, asks to ship it to their Lyon office, and picks French as their reply language. On Thursday they come back. Forget too much and the agent feels broken. Keep too much and it costs tokens and holds personal data it never needed.",
+      "By the end, you'll tell a session's history and state from long-term memory, choose the right scope for a value, and configure Memory Bank to keep and recall facts across sessions."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "A session is one conversation thread. It holds events, the history of every message, model response, and tool call, and state, a key-value scratchpad like order id equals B-77.",
+      "A session service stores them. InMemorySessionService lives in the process's memory and is lost on restart: fine for tests. DatabaseSessionService uses a database you run, like Cloud SQL. And VertexAiSessionService uses Agent Platform Sessions, managed by Google Cloud.",
+      "In production, use a persistent service. On Cloud Run, which runs several copies of your app, an in-memory service loses the conversation whenever a request lands on another copy."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The prefix on a state key sets how far it reaches. No prefix: this session only, like the order being discussed. user colon: every session of this user, like a language preference.",
+      "app colon: every user and session of the app, like support hours. And temp colon: this invocation only, never persisted.",
+      "Predict: a tool writes language equals fr once with no prefix, and once with user colon. In a new session for the same user, which does the agent still read?",
+      "Only the user colon key. The unprefixed one stayed in Monday's session. And scope decides who reads a key, but only a persistent session service keeps it across a restart."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Some of what the user said is worth keeping after the session ends: where they work, what they bought. That's long-term memory. Memory Bank is Agent Platform's managed memory, and it doesn't store transcripts.",
+      "It extracts the meaningful facts from a conversation with an LLM, and consolidates them with what it already holds, so a changed fact updates a memory instead of piling up duplicates. It isolates memories per user, so every session needs a user id. And it retrieves either all memories for a scope, or the most relevant ones.",
+      "So on Thursday, the new conversation starts empty, yet replies in French from a user key, and offers the Lyon office from a recalled memory. Monday's order id isn't there, as it should be."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Wiring it takes three choices. The service: pass a VertexAiMemoryBankService to the Runner, either the Memory Bank built into an Agent Runtime instance, or a standalone one that outlives any deployment.",
+      "When to save: send the latest events with add_events_to_memory, in an after-agent callback, after each turn.",
+      "And how to recall: preload_memory retrieves relevant memories at the start of every turn, predictable but a lookup every time. load_memory is a tool the model calls only when it decides memory would help."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: saving the whole session on every turn.",
+      "add_session_to_memory sends the entire session. Call it after every turn, and the same events are processed again and again.",
+      "Send only the latest events each turn with add_events_to_memory, or call add_session_to_memory once, when the session ends."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. A session holds one conversation's events and state. Store it in a persistent service in production.",
+      "The key's prefix sets its reach: the session, the user, the app, or just this turn.",
+      "Memory Bank extracts, consolidates, and recalls facts per user across sessions. Save the latest events each turn."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["state-scope-explorer", "memory-timeline-flow"], "quiz": true }, "beats": [
+      "Now try it. Stick notes at each scope in the state building, then follow the customer from Monday to Thursday in the memory timeline.",
+      "Then check yourself with the lesson's quiz. Next: RAG pipelines, retrieve, rerank, and ground."
+    ]}
+  ]
+}

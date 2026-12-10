@@ -1,0 +1,94 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 4 · Lesson 4</div>
+  <h1 data-in="s0+0.3">RAG pipelines:<br><span>retrieve, rerank, ground</span></h1>
+  <div class="sub" data-in="s0+0.8">The model can only be as right as what it reads</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--blue);color:var(--blue)">Ingest · Chunk</div>
+    <div data-in="s0+1.4" style="border-color:var(--violet);color:var(--violet)">Embed · Index</div>
+    <div data-in="s0+1.6" style="border-color:var(--teal);color:var(--teal)">Retrieve · Rerank</div>
+    <div data-in="s0+1.8" style="border-color:var(--gold);color:var(--gold)">Generate, grounded</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Name the stages and the decision at each</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Predict chunk size, top-k and reranking effects</div></div>
+  <div class="q" data-in="s1.b1+9"><b>3</b><div class="t">Choose Agent Search, RAG Engine or Vector Search</div></div>
+  <div class="q" data-in="s1.b1+13"><b>4</b><div class="t">Diagnose a grounded but wrong answer</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Six stages</h2>
+  <div class="small" data-in="s2.b1" style="margin-bottom:10px">Ahead of time</div>
+  <div class="grid4" style="margin-bottom:24px">
+    <div class="card" data-in="s2.b1+1" style="font-size:28px"><b style="color:var(--blue)">Ingest</b><div class="small" style="margin-top:6px">sources, parsing</div></div>
+    <div class="card" data-in="s2.b1+2.5" style="font-size:28px"><b style="color:var(--blue)">Chunk</b><div class="small" style="margin-top:6px">size, overlap</div></div>
+    <div class="card" data-in="s2.b1+4" style="font-size:28px"><b style="color:var(--violet)">Embed</b><div class="small" style="margin-top:6px">which model</div></div>
+    <div class="card" data-in="s2.b1+5.5" style="font-size:28px"><b style="color:var(--violet)">Index</b><div class="small" style="margin-top:6px">vectors + metadata</div></div>
+  </div>
+  <div class="small" data-in="s2.b2" style="margin-bottom:10px">On every question</div>
+  <div class="grid2">
+    <div class="card" data-in="s2.b2+2" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Retrieve</b><div class="small" style="margin-top:6px">closest chunks, rerank, keep top-k</div></div>
+    <div class="card" data-in="s2.b2+8" style="font-size:28px;border-color:var(--gold)"><b style="color:var(--gold)">Generate</b><div class="small" style="margin-top:6px">answer from the chunks, with citations</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">The knobs</h2>
+  <div class="grid2">
+    <div class="card" data-in="s3" style="font-size:28px"><b style="color:var(--teal)">Chunk size</b><div class="small" style="margin-top:8px">small: precise, may split a rule · large: context, diluted · default 1,024 tokens, 256 overlap</div></div>
+    <div class="card" data-in="s3.b1" style="font-size:28px"><b style="color:var(--teal)">Top-k</b><div class="small" style="margin-top:8px">too few: misses · too many: near-misses and tokens</div></div>
+    <div class="card" data-in="s3.b2" style="font-size:28px"><b style="color:var(--teal)">Reranking</b><div class="small" style="margin-top:8px">rescore ~20 candidates with a stronger model</div></div>
+    <div class="card" data-in="s3.b2+7" style="font-size:28px"><b style="color:var(--teal)">Hybrid search</b><div class="small" style="margin-top:8px">meaning + keywords, merged by RRF</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Grounded, <span class="k">but right?</span></h2>
+  <div class="row" data-in="s4" style="gap:14px;margin-bottom:22px"><span class="chip">Precision@k: how clean</span><span class="chip">Recall@k: how complete</span></div>
+  <div class="card" data-in="s4.b1" style="font-size:28px;margin-bottom:18px">“How many days do I have to return an item?” · top 3:</div>
+  <div class="q" data-in="s4.b1+6" style="padding:14px 26px;margin-bottom:10px;font-size:28px"><b>1</b><div class="t">2024 FAQ: 60 days</div><div class="d" style="color:var(--red)">superseded</div></div>
+  <div class="q" data-in="s4.b1+9" style="padding:14px 26px;margin-bottom:10px;font-size:28px"><b>2</b><div class="t">2026 policy: 30 days, except final sale</div><div class="d" style="color:var(--teal)">current</div></div>
+  <div class="q" data-in="s4.b1+12" style="padding:14px 26px;margin-bottom:10px;font-size:28px"><b>3</b><div class="t">Another chunk</div><div class="d">off-topic</div></div>
+  <div class="card bad" data-in="s4.b2" style="font-size:28px">Answer: <b class="err">60 days</b>. Recall 1 of 1, precision 1 of 3, the old FAQ read first.</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Three backends</h2>
+  <table>
+    <thead><tr data-in="s5"><th>Backend</th><th>You control</th></tr></thead>
+    <tbody>
+      <tr data-in="s5.b1"><td style="color:var(--teal)">Agent Search</td><td>sources; Google runs the pipeline, with citations</td></tr>
+      <tr data-in="s5.b1+9"><td>RAG Engine</td><td>chunking, embedding model, vector DB, top-k, reranking</td></tr>
+      <tr data-in="s5.b2"><td>Vector Search · Agent Retrieval</td><td>vectors and queries; you build the rest</td></tr>
+    </tbody>
+  </table>
+  <div class="card warn" data-in="s5.b2+11" style="margin-top:14px">Each lane down buys control and costs engineering. Move down only for a real need.</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">grounded but wrong</span></h2>
+  <div class="grid2" style="margin-bottom:24px">
+    <div class="card bad" data-in="s6.b1+6" style="font-size:28px">Rerank? <b class="err">Old FAQ stays first</b></div>
+    <div class="card bad" data-in="s6.b1+11" style="font-size:28px">Bigger top-k? <b class="err">Old FAQ stays first</b></div>
+  </div>
+  <div class="q" data-in="s6.b2" style="padding:14px 26px;margin-bottom:10px;font-size:28px"><b>1</b><div class="t">Archive superseded documents; re-ingest on publish</div></div>
+  <div class="q" data-in="s6.b2+5" style="padding:14px 26px;margin-bottom:10px;font-size:28px"><b>2</b><div class="t">Add metadata</div><div class="d mono" style="font-size:24px">status · effective_date</div></div>
+  <div class="q" data-in="s6.b2+8" style="padding:14px 26px;margin-bottom:10px;font-size:28px;border-color:var(--teal)"><b>3</b><div class="t">Filter retrieval on it</div><div class="d" style="color:var(--teal)">→ 30 days, except final sale</div></div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Four stages ahead of time; retrieve and generate per question.</div>
+  <div class="card" data-in="s7.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">The knobs decide what the model reads; measure precision and recall.</div>
+  <div class="card" data-in="s7.b2" style="font-size:36px;line-height:1.45">Start with Agent Search; fix stale answers with metadata.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Cast the net on the returns question: <b>the retrieval tuner</b></div></div>
+  <div class="card cta" data-in="s8.b0+5" style="margin-top:18px"><span class="ic">◇</span><div>Run each backend through the stages: <b>the backend lanes</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/mcp-tools-and-integrations">Tools and integrations through MCP</span></div>
+</section>

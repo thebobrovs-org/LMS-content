@@ -1,0 +1,90 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 4 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Sessions, state<br><span>and Memory Bank</span></h1>
+  <div class="sub" data-in="s0+0.8">Where each piece of an agent's data belongs</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--gold);color:var(--gold)">Memory · across sessions</div>
+    <div data-in="s0+1.5" style="border-color:var(--teal);color:var(--teal)">State · scoped by prefix</div>
+    <div data-in="s0+1.8" style="border-color:var(--blue);color:var(--blue)">Session · one conversation</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:28px"><span class="chip" data-in="s1+2">Monday: a lamp</span><span class="chip" data-in="s1+4">ship to the Lyon office</span><span class="chip" data-in="s1+6">reply in French</span><span class="arrow" data-in="s1+8">→</span><span class="chip" data-in="s1+8" style="border-color:var(--teal)">Thursday: back again</span></div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Session history and state vs long-term memory</div></div>
+  <div class="q" data-in="s1.b1+5"><b>2</b><div class="t">Choose the right state scope</div></div>
+  <div class="q" data-in="s1.b1+7"><b>3</b><div class="t">Keep and recall facts with Memory Bank</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Sessions: <span class="k">one conversation</span></h2>
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card" data-in="s2" style="font-size:28px"><b style="color:var(--blue)">Events</b><div class="small" style="margin-top:8px">every message, response, tool call</div></div>
+    <div class="card" data-in="s2+5" style="font-size:28px"><b style="color:var(--teal)">State</b><div class="small mono" style="margin-top:8px">order_id = "B-77"</div></div>
+  </div>
+  <table>
+    <tbody>
+      <tr data-in="s2.b1+2"><td class="mono" style="width:560px;font-size:26px">InMemorySessionService</td><td>lost on restart · tests</td></tr>
+      <tr data-in="s2.b1+7"><td class="mono" style="font-size:26px">DatabaseSessionService</td><td>your database, such as Cloud SQL</td></tr>
+      <tr data-in="s2.b1+12"><td class="mono" style="font-size:26px">VertexAiSessionService</td><td>Agent Platform Sessions, managed</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">State scopes: <span class="k">the prefix</span></h2>
+  <table>
+    <thead><tr data-in="s3"><th>Key</th><th>Reaches</th></tr></thead>
+    <tbody>
+      <tr data-in="s3+1"><td class="mono">order_id</td><td>this session only</td></tr>
+      <tr data-in="s3+6"><td class="mono" style="color:var(--teal)">user:language</td><td>every session of this user</td></tr>
+      <tr data-in="s3.b1"><td class="mono">app:support_hours</td><td>every user and session</td></tr>
+      <tr data-in="s3.b1+4"><td class="mono">temp:api_raw</td><td>this invocation; never persisted</td></tr>
+    </tbody>
+  </table>
+  <div class="card warn" data-in="s3.b2" data-out="s3.b3" style="margin-top:12px">New session, same user: <span class="mono">language</span> or <span class="mono">user:language</span>?</div>
+  <div class="card" data-in="s3.b3" style="margin-top:12px;font-size:28px;border-color:var(--teal)">Only <span class="mono" style="color:var(--teal)">user:language</span> · and only a persistent service survives a restart</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Memory Bank: <span class="k">facts, not transcripts</span></h2>
+  <div class="grid3" style="margin-bottom:24px">
+    <div class="card" data-in="s4.b1" style="font-size:28px"><b style="color:var(--gold)">Extracts and consolidates</b><div class="small" style="margin-top:8px">a changed fact updates a memory</div></div>
+    <div class="card" data-in="s4.b1+9" style="font-size:28px"><b style="color:var(--gold)">Isolates per user</b><div class="small" style="margin-top:8px">every session needs a user id</div></div>
+    <div class="card" data-in="s4.b1+14" style="font-size:28px"><b style="color:var(--gold)">Retrieves</b><div class="small" style="margin-top:8px">all, or the most relevant</div></div>
+  </div>
+  <div class="row" data-in="s4.b2" style="gap:14px"><span class="chip" style="border-color:var(--teal)">French ← <span class="mono">user:language</span></span><span class="chip" style="border-color:var(--gold)">Lyon office ← memory</span><span class="chip" style="border-color:var(--line);color:var(--muted)">order id: stays in Monday's session</span></div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Wire it in: <span class="k">three choices</span></h2>
+  <div class="q" data-in="s5"><b>1</b><div class="t">Service</div><div class="d mono" style="font-size:24px">VertexAiMemoryBankService · built-in or standalone</div></div>
+  <div class="q" data-in="s5.b1"><b>2</b><div class="t">When to save</div><div class="d mono" style="font-size:24px">add_events_to_memory · after-agent callback</div></div>
+  <div class="q" data-in="s5.b2"><b>3</b><div class="t">How to recall</div><div class="d" style="font-size:24px"><span class="mono">preload_memory</span> every turn · <span class="mono">load_memory</span> when asked</div></div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">the whole session, every turn</span></h2>
+  <div style="display:flex;gap:18px;align-items:center">
+    <div class="card" data-in="s6.b1" style="flex:1;font-size:28px"><span class="mono">add_session_to_memory</span> after <b>every turn</b></div>
+    <div class="arrow" data-in="s6.b1+4">→</div>
+    <div class="card bad" data-in="s6.b1+4" style="flex:1;font-size:28px">The same events <b class="err">processed again and again</b></div>
+  </div>
+  <div class="card" data-in="s6.b2" style="margin-top:28px;font-size:30px;border-color:var(--teal)">Each turn: <span class="mono" style="color:var(--teal)">add_events_to_memory</span> with the latest events · or the whole session <b>once</b>, at the end</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Session: events and state; persistent in production.</div>
+  <div class="card" data-in="s7.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Prefix sets reach: session, user, app or this turn.</div>
+  <div class="card" data-in="s7.b2" style="font-size:36px;line-height:1.45">Memory Bank: facts per user, saved each turn.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>Stick notes at each scope: <b>the state scope explorer</b></div></div>
+  <div class="card cta" data-in="s8.b0+4" style="margin-top:18px"><span class="ic">◇</span><div>Monday to Thursday: <b>the memory timeline</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/rag-pipelines">RAG pipelines: retrieve, rerank and ground</span></div>
+</section>

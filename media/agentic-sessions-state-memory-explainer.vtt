@@ -1,0 +1,193 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.337
+Sessions, state, and Memory Bank.
+
+00:00:02.337 --> 00:00:07.209
+In under five minutes, you'll put each piece of an agent's data in the right place:
+
+00:00:07.209 --> 00:00:10.320
+the conversation, a state scope, or long-term memory.
+
+00:00:10.820 --> 00:00:15.197
+A customer orders a lamp on Monday, asks to ship it to their Lyon office,
+
+00:00:15.197 --> 00:00:19.335
+and picks French as their reply language. On Thursday they come back.
+
+00:00:19.335 --> 00:00:21.914
+Forget too much and the agent feels broken.
+
+00:00:21.914 --> 00:00:26.351
+Keep too much and it costs tokens and holds personal data it never needed.
+
+00:00:26.651 --> 00:00:30.923
+By the end, you'll tell a session's history and state from long-term memory,
+
+00:00:30.923 --> 00:00:32.890
+choose the right scope for a value,
+
+00:00:32.890 --> 00:00:36.656
+and configure Memory Bank to keep and recall facts across sessions.
+
+00:00:37.156 --> 00:00:39.751
+A session is one conversation thread.
+
+00:00:39.751 --> 00:00:45.923
+It holds events, the history of every message, model response, and tool call, and state,
+
+00:00:45.923 --> 00:00:49.359
+a key-value scratchpad like order id equals B-77.
+
+00:00:49.659 --> 00:00:51.788
+A session service stores them.
+
+00:00:51.788 --> 00:00:57.183
+InMemorySessionService lives in the process's memory and is lost on restart:
+
+00:00:57.183 --> 00:01:02.790
+fine for tests. DatabaseSessionService uses a database you run, like Cloud SQL.
+
+00:01:02.790 --> 00:01:08.539
+And VertexAiSessionService uses Agent Platform Sessions, managed by Google Cloud.
+
+00:01:08.839 --> 00:01:11.312
+In production, use a persistent service.
+
+00:01:11.312 --> 00:01:14.527
+On Cloud Run, which runs several copies of your app,
+
+00:01:14.527 --> 00:01:19.783
+an in-memory service loses the conversation whenever a request lands on another copy.
+
+00:01:20.283 --> 00:01:23.357
+The prefix on a state key sets how far it reaches.
+
+00:01:23.357 --> 00:01:27.108
+No prefix: this session only, like the order being discussed.
+
+00:01:27.108 --> 00:01:31.227
+user colon: every session of this user, like a language preference.
+
+00:01:31.527 --> 00:01:35.676
+app colon: every user and session of the app, like support hours.
+
+00:01:35.676 --> 00:01:39.122
+And temp colon: this invocation only, never persisted.
+
+00:01:39.421 --> 00:01:44.920
+Predict: a tool writes language equals fr once with no prefix, and once with user colon.
+
+00:01:44.920 --> 00:01:49.170
+In a new session for the same user, which does the agent still read?
+
+00:01:49.471 --> 00:01:53.746
+Only the user colon key. The unprefixed one stayed in Monday's session.
+
+00:01:53.746 --> 00:01:55.793
+And scope decides who reads a key,
+
+00:01:55.793 --> 00:01:59.647
+but only a persistent session service keeps it across a restart.
+
+00:02:00.147 --> 00:02:04.934
+Some of what the user said is worth keeping after the session ends: where they work,
+
+00:02:04.934 --> 00:02:07.328
+what they bought. That's long-term memory.
+
+00:02:07.328 --> 00:02:11.944
+Memory Bank is Agent Platform's managed memory, and it doesn't store transcripts.
+
+00:02:12.244 --> 00:02:16.227
+It extracts the meaningful facts from a conversation with an LLM,
+
+00:02:16.227 --> 00:02:19.229
+and consolidates them with what it already holds,
+
+00:02:19.229 --> 00:02:23.335
+so a changed fact updates a memory instead of piling up duplicates.
+
+00:02:23.335 --> 00:02:27.256
+It isolates memories per user, so every session needs a user id.
+
+00:02:27.256 --> 00:02:31.913
+And it retrieves either all memories for a scope, or the most relevant ones.
+
+00:02:32.213 --> 00:02:37.817
+So on Thursday, the new conversation starts empty, yet replies in French from a user key,
+
+00:02:37.817 --> 00:02:40.966
+and offers the Lyon office from a recalled memory.
+
+00:02:40.966 --> 00:02:43.925
+Monday's order id isn't there, as it should be.
+
+00:02:44.425 --> 00:02:46.351
+Wiring it takes three choices.
+
+00:02:46.351 --> 00:02:50.204
+The service: pass a VertexAiMemoryBankService to the Runner,
+
+00:02:50.204 --> 00:02:54.057
+either the Memory Bank built into an Agent Runtime instance,
+
+00:02:54.057 --> 00:02:57.204
+or a standalone one that outlives any deployment.
+
+00:02:57.504 --> 00:03:01.235
+When to save: send the latest events with add_events_to_memory,
+
+00:03:01.235 --> 00:03:03.840
+in an after-agent callback, after each turn.
+
+00:03:04.140 --> 00:03:09.648
+And how to recall: preload_memory retrieves relevant memories at the start of every turn,
+
+00:03:09.648 --> 00:03:11.876
+predictable but a lookup every time.
+
+00:03:11.876 --> 00:03:16.641
+load_memory is a tool the model calls only when it decides memory would help.
+
+00:03:17.141 --> 00:03:20.128
+What goes wrong: saving the whole session on every turn.
+
+00:03:20.428 --> 00:03:23.216
+add_session_to_memory sends the entire session.
+
+00:03:23.216 --> 00:03:27.724
+Call it after every turn, and the same events are processed again and again.
+
+00:03:28.024 --> 00:03:31.784
+Send only the latest events each turn with add_events_to_memory,
+
+00:03:31.784 --> 00:03:35.192
+or call add_session_to_memory once, when the session ends.
+
+00:03:35.692 --> 00:03:39.490
+To recap. A session holds one conversation's events and state.
+
+00:03:39.490 --> 00:03:42.369
+Store it in a persistent service in production.
+
+00:03:42.669 --> 00:03:47.298
+The key's prefix sets its reach: the session, the user, the app, or just this turn.
+
+00:03:47.599 --> 00:03:52.520
+Memory Bank extracts, consolidates, and recalls facts per user across sessions.
+
+00:03:52.520 --> 00:03:54.575
+Save the latest events each turn.
+
+00:03:55.075 --> 00:03:58.440
+Now try it. Stick notes at each scope in the state building,
+
+00:03:58.440 --> 00:04:02.478
+then follow the customer from Monday to Thursday in the memory timeline.
+
+00:04:02.777 --> 00:04:05.559
+Then check yourself with the lesson's quiz.
+
+00:04:05.559 --> 00:04:08.793
+Next: RAG pipelines, retrieve, rerank, and ground.

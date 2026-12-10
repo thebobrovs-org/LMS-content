@@ -1,0 +1,99 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 4 · Lesson 6</div>
+  <h1 data-in="s0+0.3">A2A and MCP<br><span>agents meet agents</span></h1>
+  <div class="sub" data-in="s0+0.8">Two protocols for two boundaries</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">MCP: agent to tool</div>
+    <div data-in="s0+1.5" style="border-color:var(--violet);color:var(--violet)">A2A: agent to agent</div>
+    <div data-in="s0+1.8" style="border-color:var(--blue);color:var(--blue)">The agent card</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Choose A2A or MCP for an integration</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">What an agent card advertises; discovery</div></div>
+  <div class="q" data-in="s1.b1+8"><b>3</b><div class="t">Sub-agent, AgentTool or remote A2A agent</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Two <span class="k">boundaries</span></h2>
+  <div class="grid2" style="margin-bottom:26px">
+    <div class="card" data-in="s2" style="font-size:28px;border-color:var(--teal)"><b style="color:var(--teal)">Agent → tool</b><div class="small" style="margin-top:8px">typed arguments, a result</div><div style="margin-top:14px"><b>MCP</b> <span class="small">vertical: deepens one agent</span></div></div>
+    <div class="card" data-in="s2.b1" style="font-size:28px;border-color:var(--violet)"><b style="color:var(--violet)">Agent → agent</b><div class="small" style="margin-top:8px">its own model, tools, state; minutes; follow-ups</div><div style="margin-top:14px"><b>A2A</b> <span class="small">horizontal: across a boundary</span></div></div>
+  </div>
+  <div class="card" data-in="s2.b2+5" style="font-size:28px">The line is <b style="color:var(--teal)">what you're calling</b>: an agent someone else owns and publishes → <b style="color:var(--violet)">A2A</b></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Messages, <span class="k">tasks</span>, artifacts</h2>
+  <div class="row" data-in="s3" style="gap:16px;margin-bottom:24px;font-size:28px">
+    <div class="card" style="flex:1"><b style="color:var(--blue)">Message</b> <span class="small">parts: text · file · data</span></div>
+    <div class="arrow">→</div>
+    <div class="card" style="flex:1"><b style="color:var(--violet)">Task</b> <span class="small">the remote agent's work</span></div>
+  </div>
+  <div class="row" data-in="s3.b1" style="gap:12px;flex-wrap:wrap;margin-bottom:24px;font-size:26px">
+    <span class="card mono" style="padding:10px 16px">submitted</span><span class="arrow">→</span>
+    <span class="card mono" style="padding:10px 16px">working</span><span class="arrow">→</span>
+    <span class="card mono" style="padding:10px 16px;border-color:var(--gold);color:var(--gold)">input-required</span>
+    <span class="card mono" style="padding:10px 16px;border-color:var(--gold);color:var(--gold)">auth-required</span>
+    <span class="arrow">→</span>
+    <span class="card mono" style="padding:10px 16px;border-color:var(--teal);color:var(--teal)">completed</span>
+    <span class="card mono" style="padding:10px 16px">failed · canceled · rejected</span>
+  </div>
+  <div class="grid2" data-in="s3.b2">
+    <div class="card" style="font-size:26px"><b>Streaming</b> <span class="small">server-sent events or push notifications</span></div>
+    <div class="card" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">Opaque</b> <span class="small">skills visible; prompts, tools, reasoning not</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">The <span class="k">agent card</span></h2>
+  <div class="grid2" style="align-items:start">
+    <div class="card code" data-code="excerpt" data-in="s4" style="font-size:24px;line-height:1.45">/.well-known/agent-card.json
+{
+<span class="ln hl" data-in="s4.b1">  "name": "Fraud review agent",</span><span class="ln hl" data-in="s4.b1">  "version": "1.2.0",</span><span class="ln hl" data-in="s4.b1+4">  "supportedInterfaces": [{ "url": …,</span><span class="ln hl" data-in="s4.b1+4">    "protocolBinding": "JSONRPC" }],</span><span class="ln hl" data-in="s4.b1+9">  "skills": [{ "id": "review-refund" }],</span><span class="ln hl" data-in="s4.b1+15">  "securitySchemes": { … OpenID … }</span>}</div>
+    <div>
+      <div class="card" data-in="s4.b1" style="font-size:26px;margin-bottom:14px"><b style="color:var(--teal)">Identity</b> <span class="small">name, description, version</span></div>
+      <div class="card" data-in="s4.b1+4" style="font-size:26px;margin-bottom:14px"><b style="color:var(--teal)">Endpoint</b> <span class="small">URL, binding, A2A version</span></div>
+      <div class="card" data-in="s4.b1+9" style="font-size:26px;margin-bottom:14px"><b style="color:var(--teal)">Skills</b> <span class="small">written for the calling model</span></div>
+      <div class="card" data-in="s4.b2" style="font-size:26px;border-color:var(--blue)"><b style="color:var(--blue)">Discovery</b> <span class="small">Agent Registry · Gemini Enterprise</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Local or <span class="k">remote</span></h2>
+  <table>
+    <thead><tr data-in="s5"><th>Need</th><th>Design · why</th></tr></thead>
+    <tbody>
+      <tr data-in="s5.b1"><td>Returns specialist that takes over</td><td><b style="color:var(--teal)">Sub-agent</b> · same release; control passes</td></tr>
+      <tr data-in="s5.b2"><td>Summariser; result comes back</td><td><b style="color:var(--blue)">AgentTool</b> · the caller keeps control</td></tr>
+      <tr data-in="s5.b3"><td>Finance's fraud-review agent</td><td><b style="color:var(--violet)">Remote A2A agent</b> · another team owns it</td></tr>
+    </tbody>
+  </table>
+  <div class="card warn" data-in="s5.b3+6" style="margin-top:22px;font-size:26px">Every remote hop: latency, a deployment, an auth path</div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What goes wrong: <span class="k">the card as the lock</span></h2>
+  <div class="grid2">
+    <div class="card bad" data-in="s6.b1" style="font-size:28px"><b class="err">Declares, never enforces</b><div class="small" style="margin-top:8px">no secrets in the card</div></div>
+    <div class="card bad" data-in="s6.b1+5" style="font-size:28px"><b class="err">Server doesn't check</b><div class="small" style="margin-top:8px">anyone who reads the card can call it</div></div>
+  </div>
+  <div class="card" data-in="s6.b2" style="margin-top:28px;font-size:30px;border-color:var(--teal)">Client sends a token with <b style="color:var(--teal)">every request</b>; the server authenticates each one.</div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">Recap</h2>
+  <div class="card" data-in="s7.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">MCP: agent to tools. A2A: agent to agents.</div>
+  <div class="card" data-in="s7.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Tasks with states; the card advertises the agent.</div>
+  <div class="card" data-in="s7.b2" style="font-size:36px;line-height:1.45">Remote for ownership; the server enforces auth.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s8.b0+1"><span class="ic">◇</span><div>What crosses each boundary: <b>the A2A and MCP flow</b></div></div>
+  <div class="card cta" data-in="s8.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s8.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/multi-agent-orchestration">Orchestrating multiple agents</span></div>
+</section>

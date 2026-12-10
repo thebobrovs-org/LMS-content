@@ -1,0 +1,196 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.980
+RAG pipelines: retrieve, rerank, and ground.
+
+00:00:02.980 --> 00:00:07.202
+In under five minutes, you'll tune what a model reads before it answers,
+
+00:00:07.202 --> 00:00:12.069
+choose the right Google Cloud backend, and fix an answer that's grounded but wrong.
+
+00:00:12.569 --> 00:00:18.008
+Retrieval-augmented generation finds the most relevant passages in your documents and puts
+
+00:00:18.008 --> 00:00:22.661
+them in the model's context. The model can only be as right as what it reads,
+
+00:00:22.661 --> 00:00:26.649
+so most RAG problems are fixed in the pipeline, not in the prompt.
+
+00:00:26.949 --> 00:00:32.085
+By the end, you'll name the stages and the decision at each, predict how chunk size,
+
+00:00:32.085 --> 00:00:37.038
+top-k, and reranking change what the model sees, choose Agent Search, RAG Engine,
+
+00:00:37.038 --> 00:00:40.645
+or Vector Search, and diagnose a grounded but wrong answer.
+
+00:00:41.145 --> 00:00:43.387
+Retrieval finds passages by meaning.
+
+00:00:43.387 --> 00:00:47.123
+Each chunk and each question becomes a vector, an embedding,
+
+00:00:47.123 --> 00:00:50.361
+and closeness between vectors is a similarity score.
+
+00:00:50.661 --> 00:00:56.229
+There are six stages. Ingest the documents. Chunk them into passages. Embed each chunk.
+
+00:00:56.229 --> 00:01:01.605
+Index the vectors with metadata, like source and date. Those four run ahead of time.
+
+00:01:01.905 --> 00:01:04.100
+The last two run on every question.
+
+00:01:04.100 --> 00:01:08.677
+Retrieve: embed the question, find the closest chunks, optionally rerank,
+
+00:01:08.677 --> 00:01:09.869
+and keep the top-k.
+
+00:01:09.869 --> 00:01:14.321
+And generate: the model answers from those chunks, ideally citing them.
+
+00:01:14.821 --> 00:01:17.638
+Three knobs decide what the model sees.
+
+00:01:17.638 --> 00:01:23.632
+Chunk size: small chunks match precisely but can cut a rule off from its exception.
+
+00:01:23.632 --> 00:01:27.027
+Large chunks keep context but dilute the match.
+
+00:01:27.027 --> 00:01:31.866
+RAG Engine defaults to 1,024-token chunks with a 256-token overlap.
+
+00:01:32.167 --> 00:01:36.028
+Top-k: too few, and the answer misses a second relevant chunk.
+
+00:01:36.028 --> 00:01:40.636
+Too many, and near-misses crowd the context and cost tokens on every call.
+
+00:01:40.936 --> 00:01:44.782
+Reranking: a stronger model rescores a wider set of candidates,
+
+00:01:44.782 --> 00:01:48.078
+so the few that reach the model are the most relevant.
+
+00:01:48.078 --> 00:01:50.519
+And hybrid search adds keyword matching,
+
+00:01:50.519 --> 00:01:55.891
+so an exact product code or error number isn't missed, merged by reciprocal rank fusion.
+
+00:01:56.391 --> 00:01:59.043
+Two numbers tell you whether retrieval worked.
+
+00:01:59.043 --> 00:02:02.907
+Precision at k: the share of the chunks you kept that are relevant.
+
+00:02:02.907 --> 00:02:06.482
+Recall at k: the share of all relevant chunks that made it in.
+
+00:02:06.781 --> 00:02:10.998
+Now a question: how many days do I have to return an item?
+
+00:02:10.998 --> 00:02:15.506
+The corpus holds a 2024 FAQ that says 60 days, now superseded,
+
+00:02:15.506 --> 00:02:20.305
+and the current 2026 policy: 30 days, with a final-sale exception.
+
+00:02:20.305 --> 00:02:26.194
+The top 3 chunks include the current policy. Predict: what does the agent answer?
+
+00:02:26.495 --> 00:02:27.018
+60 days.
+
+00:02:27.018 --> 00:02:32.509
+Recall is perfect, but the old FAQ ranks first, because similarity measures meaning,
+
+00:02:32.509 --> 00:02:37.674
+not which version is current. The model reads it first and cites it faithfully.
+
+00:02:38.173 --> 00:02:42.205
+Google Cloud offers three backends, from most managed to most control.
+
+00:02:42.505 --> 00:02:47.125
+Agent Search is an out-of-the-box RAG system: it parses, chunks, embeds,
+
+00:02:47.125 --> 00:02:52.001
+and indexes your documents, and its answers come with citations. Start here.
+
+00:02:52.001 --> 00:02:56.878
+RAG Engine is a managed pipeline you configure: chunk size, embedding model,
+
+00:02:56.878 --> 00:02:59.316
+vector database, top-k, and reranking.
+
+00:02:59.616 --> 00:03:04.386
+Vector Search is a vector database you query directly, and you build the rest.
+
+00:03:04.386 --> 00:03:09.401
+Agent Retrieval sits a little closer to managed, with hybrid search and reranking.
+
+00:03:09.401 --> 00:03:12.764
+Each lane down buys control and costs engineering time,
+
+00:03:12.764 --> 00:03:16.128
+so move down only for a need the lane above can't meet.
+
+00:03:16.628 --> 00:03:19.295
+What goes wrong: an answer that's grounded but wrong.
+
+00:03:19.595 --> 00:03:23.453
+The answer quotes a passage that really exists in your corpus,
+
+00:03:23.453 --> 00:03:25.444
+and that passage is out of date.
+
+00:03:25.444 --> 00:03:30.796
+Reranking doesn't save you, because the old FAQ answers the question just as directly.
+
+00:03:30.796 --> 00:03:34.592
+A bigger top-k doesn't either: the old FAQ still ranks first.
+
+00:03:34.892 --> 00:03:36.104
+Fix it in the data.
+
+00:03:36.104 --> 00:03:40.633
+Archive superseded documents, and make re-ingestion part of publishing.
+
+00:03:40.633 --> 00:03:43.439
+Add metadata like status and effective date.
+
+00:03:43.439 --> 00:03:47.777
+Then filter retrieval on it, so only current documents can be found.
+
+00:03:48.277 --> 00:03:52.010
+To recap. Ingest, chunk, embed, and index ahead of time.
+
+00:03:52.010 --> 00:03:54.677
+Retrieve and generate on every question.
+
+00:03:54.977 --> 00:03:59.702
+Chunk size, top-k, reranking, and hybrid search decide what the model reads.
+
+00:03:59.702 --> 00:04:01.505
+Measure precision and recall.
+
+00:04:01.805 --> 00:04:04.916
+Start with Agent Search, move down for a real need,
+
+00:04:04.916 --> 00:04:09.186
+and fix grounded but wrong answers with metadata filters, not prompts.
+
+00:04:09.687 --> 00:04:14.475
+Now try it. Cast the net on the returns question in this lesson's retrieval tuner,
+
+00:04:14.475 --> 00:04:17.687
+then run each backend lane through the pipeline stages.
+
+00:04:17.987 --> 00:04:23.278
+Then check yourself with the lesson's quiz. Next: tools and integrations through MCP.

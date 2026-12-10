@@ -1,0 +1,193 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:05.463
+Building agents with ADK. In under five minutes, you'll define an agent with tools,
+
+00:00:05.463 --> 00:00:07.843
+attach specialist agents the right way,
+
+00:00:07.843 --> 00:00:11.259
+and put the checks that must always happen in callbacks.
+
+00:00:11.759 --> 00:00:14.244
+Your online store wants a support agent.
+
+00:00:14.244 --> 00:00:17.537
+It must look up orders, hand returns to a specialist,
+
+00:00:17.537 --> 00:00:22.943
+refuse returns over 100 dollars without a person, and never show a full account number.
+
+00:00:22.943 --> 00:00:28.100
+Building it takes a few lines. The design question is where each behaviour belongs.
+
+00:00:28.400 --> 00:00:34.100
+By the end, you'll define an LlmAgent with a model, an instruction, and function tools,
+
+00:00:34.100 --> 00:00:37.244
+add sub-agents or wrap an agent as an AgentTool,
+
+00:00:37.244 --> 00:00:40.389
+and use a callback to validate or modify a call.
+
+00:00:40.889 --> 00:00:43.376
+There are four places a behaviour can live.
+
+00:00:43.376 --> 00:00:46.616
+The instruction holds goals, tone, and when to use what.
+
+00:00:46.616 --> 00:00:49.913
+The model reads it, so it guides, but it doesn't enforce.
+
+00:00:50.213 --> 00:00:54.141
+A tool does anything that reads live data or changes a system.
+
+00:00:54.141 --> 00:00:56.486
+Another agent takes a specialist job.
+
+00:00:56.486 --> 00:01:00.604
+And a callback, a function ADK runs at a fixed point in the loop,
+
+00:01:00.604 --> 00:01:05.547
+holds the checks that must happen every time, because callbacks are your code,
+
+00:01:05.547 --> 00:01:07.194
+not the model's judgement.
+
+00:01:07.695 --> 00:01:09.257
+An LlmAgent needs a name.
+
+00:01:09.257 --> 00:01:13.817
+In practice, you also give it a model, an instruction, and a description,
+
+00:01:13.817 --> 00:01:18.440
+which is what other agents read when deciding whether to route work to it.
+
+00:01:18.440 --> 00:01:22.500
+ADK looks for the agent it starts from under the name root agent.
+
+00:01:22.800 --> 00:01:27.435
+Pass a plain Python function in tools, and ADK wraps it as a function tool,
+
+00:01:27.435 --> 00:01:31.514
+building the declaration from its name, docstring, and type hints.
+
+00:01:31.514 --> 00:01:36.581
+Return a dictionary with a status key, so the model can tell success from failure.
+
+00:01:36.881 --> 00:01:42.679
+Then run adk web, chat with the agent, and inspect every event: model calls, tool calls,
+
+00:01:42.679 --> 00:01:44.326
+transfers, and callbacks.
+
+00:01:44.827 --> 00:01:50.352
+Both a sub-agent and an AgentTool attach one agent to another. The difference is control.
+
+00:01:50.652 --> 00:01:52.378
+A sub-agent receives control.
+
+00:01:52.378 --> 00:01:57.020
+The parent transfers to it, and it answers the user until control moves again.
+
+00:01:57.020 --> 00:02:02.257
+Use it when the specialist should own the conversation for a while, like a returns flow.
+
+00:02:02.557 --> 00:02:07.875
+An AgentTool wraps an agent so the parent calls it like a function, gets the answer back,
+
+00:02:07.875 --> 00:02:12.953
+and stays in charge. Use it when the parent needs a result to fold into its own work,
+
+00:02:12.953 --> 00:02:17.554
+like a currency conversion. It costs one more model call to relay the answer.
+
+00:02:18.055 --> 00:02:21.153
+The other half of the choice is what each agent sees.
+
+00:02:21.153 --> 00:02:26.354
+A sub-agent shares the session, so a busy specialist can flood the coordinator's context.
+
+00:02:26.653 --> 00:02:28.857
+Three settings keep contexts apart.
+
+00:02:28.857 --> 00:02:33.580
+An AgentTool runs in its own session, and only its final answer comes back.
+
+00:02:33.580 --> 00:02:36.981
+include_contents none sends an agent no earlier turns.
+
+00:02:36.981 --> 00:02:40.508
+And output_key saves an agent's answer to session state,
+
+00:02:40.508 --> 00:02:45.042
+so the next agent reads one clean value instead of the whole transcript.
+
+00:02:45.543 --> 00:02:49.993
+Callbacks run in before and after pairs: around the agent's whole run,
+
+00:02:49.993 --> 00:02:55.587
+around each model call, and around each tool call. Returning None lets the step proceed.
+
+00:02:55.587 --> 00:02:58.066
+Returning a value skips or replaces it.
+
+00:02:58.365 --> 00:03:03.229
+Predict: returns over 100 dollars need a person. Which callback enforces that?
+
+00:03:03.529 --> 00:03:04.999
+A before_tool_callback.
+
+00:03:04.999 --> 00:03:09.791
+It runs after the model proposes start_return and before the tool executes.
+
+00:03:09.791 --> 00:03:14.584
+If the amount is over 100, it returns an error result, the tool never runs,
+
+00:03:14.584 --> 00:03:17.076
+and the model offers a handoff instead.
+
+00:03:17.576 --> 00:03:20.584
+What goes wrong: putting a must-hold rule in the instruction.
+
+00:03:20.884 --> 00:03:25.114
+Never show a full account number, written in the instruction, is guidance.
+
+00:03:25.114 --> 00:03:28.543
+The model can slip, or be talked out of it by text it reads.
+
+00:03:28.843 --> 00:03:30.120
+Put it in a callback:
+
+00:03:30.120 --> 00:03:34.561
+an after-model callback masks 16-digit account numbers in every response,
+
+00:03:34.561 --> 00:03:36.203
+whatever the model decided.
+
+00:03:36.703 --> 00:03:41.738
+To recap. An LlmAgent is a name, a model, an instruction, a description,
+
+00:03:41.738 --> 00:03:44.255
+and plain Python functions as tools.
+
+00:03:44.555 --> 00:03:46.920
+A sub-agent takes over the conversation,
+
+00:03:46.920 --> 00:03:50.763
+and an AgentTool returns a result to a parent that keeps control.
+
+00:03:51.063 --> 00:03:52.254
+Instructions guide.
+
+00:03:52.254 --> 00:03:57.143
+Callbacks enforce, at fixed points around agents, model calls, and tool calls.
+
+00:03:57.643 --> 00:04:02.203
+Now try it. Open each part of the support agent in this lesson's simulation,
+
+00:04:02.203 --> 00:04:06.944
+and guess first which one guarantees a reply never shows a full account number.
+
+00:04:07.244 --> 00:04:12.129
+Then check yourself with the lesson's quiz. Next: sessions, state, and Memory Bank.

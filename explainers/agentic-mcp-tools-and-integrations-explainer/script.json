@@ -1,0 +1,49 @@
+{
+  "topic": "agentic-ai/mcp-tools-and-integrations",
+  "header": { "path": "Agentic Architect", "text": "Chapter 4, Lesson 5 · Tools and integrations through MCP" },
+  "versions": {},
+  "say": { "stdio": "standard I-O", "customer_id": "customer I-D", "SELECT": "select", "UPDATE": "update", "OIDC": "O-I-D-C", "McpToolset": "M-C-P Toolset" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Tools and integrations through MCP. In under five minutes, you'll pick the right route to connect an agent to a system, expose database queries safely, and register what agents may use."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["choose-integration", "database-tools", "register-tools"], "beats": [
+      "An agent is useful only when it acts on real systems. Write every tool inside each agent, and every team rewrites the same database and API wrappers, each with its own credentials and its own bugs.",
+      "By the end, you'll choose a Google Cloud MCP server, MCP Toolbox, or a custom MCP server for a system, expose safe, parameterised database queries, and register MCP servers in Agent Registry."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "The Model Context Protocol is an open standard for offering tools to agents. An MCP server publishes tools, each with a name, a description, and a parameter schema. An MCP client, such as an ADK agent, lists them and calls them when the model proposes one.",
+      "The loop doesn't change: the model proposes, and execution now happens in the MCP server. Write the server once, and any MCP-capable agent can use it. Locally a server can run over stdio, but agents in production use remote servers over streamable HTTP."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Give the support agent three new capabilities, and you get three routes, with three owners.",
+      "Sales analytics in BigQuery: a Google Cloud MCP server. Google hosts and updates it, and you grant IAM roles: MCP Tool User plus the product's own roles. When a server exists for the service, use it.",
+      "One customer's order from your orders database: MCP Toolbox for Databases, an open-source server you run, with queries you write.",
+      "And booking a pickup through an internal carrier API: a custom MCP server you build, host, and patch, for example on Cloud Run, which requires an IAM identity on every request by default."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "In Toolbox, give the agent named, parameterised queries. Each tool has a fixed statement, and the model only supplies typed values, bound as parameters and never spliced into the SQL.",
+      "Predict: a user types someone else's customer id into the chat. Which orders come back?",
+      "Only their own. customer_id is an authenticated parameter, filled from the caller's verified Google token, not by the model. Add secrets from the environment, and a database account with read access to only the tables the tools need."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Once several teams build MCP servers, nobody can see which agents use what. Agent Registry is the catalogue of agents, MCP servers, and their tools.",
+      "Google Cloud's servers register automatically, and so does a Cloud Run service deployed as an MCP server. Access policies bind agent identities to the servers they may use, and Agent Gateway enforces them at runtime.",
+      "And search fights tool bloat. Too many tool definitions dilute the model's attention and add tokens to every request. With the search tool pattern, the agent gets one search tool and loads only the tools a task needs."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: one tool that runs any SQL the model writes.",
+      "It's the fastest way to connect a database, and the most dangerous. The model can read every table the account can, run an UPDATE that a prompt injection talked it into, or return another customer's rows. Toolbox's own execute-SQL tools warn they're for developer workflows with a human in the loop.",
+      "Give production agents one named query per action, with a fixed statement and an authenticated customer id."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. MCP lets you write a tool server once and use it from any MCP-capable agent.",
+      "Use Google's server when one exists, Toolbox for your own database queries, and a custom server for an API nothing else covers.",
+      "Named, parameterised queries, never free-form SQL, and register servers so they're findable and governed."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["mcp-routes-explorer"], "quiz": true }, "beats": [
+      "Now try it. Click each server on this lesson's map to see who hosts it, who updates it, and who secures it.",
+      "Then check yourself with the lesson's quiz. Next: A2A and MCP, agents talking to agents and to tools."
+    ]}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "topic": "agentic-ai/context-engineering",
+  "header": { "path": "Agentic Architect", "text": "Chapter 4, Lesson 8 · Context engineering at scale" },
+  "versions": {},
+  "say": { "evalset": "eval set", "McpToolset": "M-C-P Toolset", "tool_filter": "tool filter", "load_memory": "load memory", "preload_memory": "preload memory", "adk eval": "A-D-K eval", "token_usage_v1": "token usage V1" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Context engineering at scale. In under five minutes, you'll break a turn's context into its parts, cut each one with the right technique, and prove the change with an evaluation."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["context-budget", "reduce-context", "measure-effect"], "beats": [
+      "Your support agent now runs at ten times its launch traffic. It has forty tools, and its conversations run long. Every call is slower and costs more, and it picks the wrong tool more often.",
+      "By the end, you'll break a turn's context into components and find the largest, choose a technique to reduce each one without losing quality, and verify the change with evaluation, not intuition."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Context is everything the model sees in one call. At scale it decides cost, because input tokens are billed on every call. Latency, because more tokens take longer before the first output. And quality, because material the model doesn't need still competes for its attention.",
+      "So measure the parts. A turn late in a long session, with illustrative numbers: instructions, three thousand tokens. Tool declarations, ten thousand. History, eighteen thousand. Preloaded memory, six thousand. Retrieved chunks, ten thousand.",
+      "That's forty-seven thousand tokens before the user's message, and history is the largest part. Usage metadata on each response gives the totals, and count tokens measures any piece on its own. Measure on real long sessions: history is small at turn two and dominant at turn twenty."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Tool declarations: expose only what the step needs. Give each McpToolset a tool_filter list, or split tools across sub-agents. Eight tools instead of forty drops declarations to about two thousand tokens.",
+      "History: compact it. Set an events compaction config on the App, and ADK summarises older events once a call's prompt reaches a threshold, keeping the last few as they were.",
+      "But a summary can drop a detail. Facts the agent will need again, such as an order id, belong in session state, which compaction doesn't summarise. A placeholder at the end of the instruction puts the value back in front of the model."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Memory: recall it on demand. preload_memory adds results before every call. With load_memory, the model searches only on the turns that need it. If one turn in four recalls memory, that's about fifteen hundred tokens instead of six thousand: an assumption to check by measuring.",
+      "Retrieved content: pass fewer, better chunks. A reranker rescores the candidates, so a smaller top-k keeps the right evidence in fewer tokens.",
+      "Then cache the prefix. Instructions and tool declarations repeat on every call, and context caching reuses their processing. It's cheaper, not smaller: cached tokens still count in the context window, and are still in front of the model."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "A context change can save tokens and quietly break an answer. Token counts show the saving; only evaluation shows the cost.",
+      "An evalset is a fixed set of cases, each with the user's input, the expected tool calls, and a reference reply. ADK scores the tool trajectory and the response match, and token_usage_v1 reports the tokens, so one run measures both.",
+      "The loop: run the evalset and record the scores, make one change, run it again with adk eval, and ship only if the scores hold and the tokens fell. A case like a warranty question catches a filter that dropped the warranty tool."
+    ]},
+    { "id": "s6", "role": "pitfall", "beats": [
+      "What goes wrong: reaching for a bigger context window.",
+      "It fits all forty tool declarations and the whole history, so the errors seem to go away. But all forty choices are still in front of the model, and every call still pays for every token.",
+      "The fix is always less in front of the model: fewer tools, compacted history, fewer chunks, then a cached prefix."
+    ]},
+    { "id": "s7", "role": "recap", "beats": [
+      "To recap. Context is a budget: measure each part, and find the largest on long sessions.",
+      "Filter tools, compact history with key facts in state, recall memory on demand, rerank chunks, and cache a stable prefix.",
+      "And prove every change with an evalset: the scores hold and the tokens fall."
+    ]},
+    { "id": "s8", "role": "practice", "practice": { "sims": ["context-budget-explorer"], "quiz": true }, "beats": [
+      "Now try it. Step through the same late turn in the context budget explorer, and watch each cut shrink one part.",
+      "Then check yourself with the lesson's quiz. That completes chapter four. Next: Evaluate and deploy."
+    ]}
+  ]
+}
