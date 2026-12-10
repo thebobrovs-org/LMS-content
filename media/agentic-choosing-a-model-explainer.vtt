@@ -1,0 +1,217 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.460
+Choosing a model and how to serve it.
+
+00:00:02.460 --> 00:00:06.858
+In under five minutes, you'll split model choice into three separate decisions,
+
+00:00:06.858 --> 00:00:09.808
+and match each one to the requirement that drives it.
+
+00:00:10.308 --> 00:00:15.212
+The model fixes much of an agent's cost, its latency, where its data is processed,
+
+00:00:15.212 --> 00:00:17.186
+and how far you can customise it.
+
+00:00:17.186 --> 00:00:21.133
+And it's hard to change later, because prompts, tool descriptions,
+
+00:00:21.133 --> 00:00:24.303
+and evaluation thresholds all get tuned to one model.
+
+00:00:24.603 --> 00:00:27.950
+By the end, you'll separate the three axes of model choice,
+
+00:00:27.950 --> 00:00:31.183
+choose a model and serving option for a scenario's needs,
+
+00:00:31.183 --> 00:00:34.587
+and explain when to route between a large and a small model.
+
+00:00:35.087 --> 00:00:37.549
+Model choice is three separate decisions,
+
+00:00:37.549 --> 00:00:42.234
+and the most common mistake is to treat two of them as one. The first is size.
+
+00:00:42.533 --> 00:00:46.483
+A large model reasons better over long, multi-step problems.
+
+00:00:46.483 --> 00:00:50.761
+A small language model answers faster and costs less per request,
+
+00:00:50.761 --> 00:00:53.592
+but handles a narrower range of tasks well.
+
+00:00:53.592 --> 00:00:58.068
+Gemini's Pro, Flash, and Flash-Lite tiers are steps along this axis:
+
+00:00:58.068 --> 00:01:00.240
+the same family and the same API.
+
+00:01:00.740 --> 00:01:06.093
+The second is openness. A proprietary model, like Gemini or a partner model like Claude,
+
+00:01:06.093 --> 00:01:10.169
+is used through its provider's service. You never hold the weights.
+
+00:01:10.469 --> 00:01:14.419
+An open-weights model, like Google's Gemma, publishes its weights,
+
+00:01:14.419 --> 00:01:18.668
+so you can fine-tune it, inspect it, and run it on hardware you choose.
+
+00:01:18.668 --> 00:01:21.062
+Tuning alone doesn't force open weights:
+
+00:01:21.062 --> 00:01:24.653
+Gemini can be tuned through Agent Platform's managed tuning,
+
+00:01:24.653 --> 00:01:26.448
+but you never hold the result.
+
+00:01:26.948 --> 00:01:28.203
+The third is serving.
+
+00:01:28.203 --> 00:01:32.447
+With model as a service, you call a managed endpoint and pay as you go,
+
+00:01:32.447 --> 00:01:33.881
+with nothing to operate.
+
+00:01:34.181 --> 00:01:39.459
+With a self-deployed model, you deploy the weights to an endpoint or cluster you control,
+
+00:01:39.459 --> 00:01:43.077
+such as GKE, and pay for that compute while it's provisioned,
+
+00:01:43.077 --> 00:01:45.390
+usually whether or not requests arrive.
+
+00:01:45.390 --> 00:01:49.541
+Model Garden is the catalogue that shows each model's serving options.
+
+00:01:49.841 --> 00:01:50.378
+Predict:
+
+00:01:50.378 --> 00:01:56.213
+a team moves from Gemma on a managed endpoint to the same Gemma on its own GKE cluster.
+
+00:01:56.213 --> 00:01:57.756
+Which decision changed?
+
+00:01:58.056 --> 00:02:02.500
+Only serving. Same model, so the same size and the same open weights.
+
+00:02:02.500 --> 00:02:08.104
+And open doesn't mean self-hosted: Model Garden offers Gemma as a managed endpoint too.
+
+00:02:08.604 --> 00:02:12.231
+So read the requirement, find the axis it acts on, then choose.
+
+00:02:12.531 --> 00:02:17.369
+Data must be processed in the EU: a managed model on an EU regional endpoint,
+
+00:02:17.369 --> 00:02:22.835
+never the global one, once you've checked the model's documented processing commitment.
+
+00:02:23.135 --> 00:02:27.318
+Millions of reviews to tag, and no one waiting: batch inference,
+
+00:02:27.318 --> 00:02:32.415
+at 50% less than real-time calls, with the smallest model that holds accuracy.
+
+00:02:32.715 --> 00:02:36.125
+Regulated data, no public endpoints, your own keys:
+
+00:02:36.125 --> 00:02:41.341
+managed Gemini with customer-managed encryption keys, Private Service Connect,
+
+00:02:41.341 --> 00:02:47.025
+and VPC Service Controls. Only when the model must run on infrastructure you operate,
+
+00:02:47.025 --> 00:02:51.104
+an open model like Gemma on GKE, in your own private network.
+
+00:02:51.604 --> 00:02:55.166
+Inside one agent, you don't need one model for everything.
+
+00:02:55.166 --> 00:02:59.956
+Most steps are simple: deciding what kind of request it is, extracting fields,
+
+00:02:59.956 --> 00:03:02.719
+writing a short confirmation. A few are hard.
+
+00:03:03.019 --> 00:03:08.258
+Send the simple steps to a small, fast model, and keep the large one for the hard steps.
+
+00:03:08.258 --> 00:03:10.520
+ADK lets each agent set its own model,
+
+00:03:10.520 --> 00:03:15.819
+so the router and the simple steps get a small model, and the reasoning step a large one.
+
+00:03:16.119 --> 00:03:19.158
+Routing has a cost of its own: two models to evaluate,
+
+00:03:19.158 --> 00:03:23.153
+and a wrong route sends a hard request to a model that can't handle it.
+
+00:03:23.153 --> 00:03:27.148
+Use it when simple steps are frequent enough for the savings to matter.
+
+00:03:27.648 --> 00:03:30.144
+What goes wrong: self-hosting to save money.
+
+00:03:30.444 --> 00:03:33.888
+A self-deployed endpoint costs money every hour it runs.
+
+00:03:33.888 --> 00:03:39.116
+It beats per-use pricing only when traffic is steady and high enough to keep it busy.
+
+00:03:39.116 --> 00:03:42.007
+With bursty traffic, you pay for idle hardware.
+
+00:03:42.307 --> 00:03:44.785
+Cost at scale is a measurement, not a rule.
+
+00:03:44.785 --> 00:03:48.647
+Start with a managed model, and self-deploy only for a stated need:
+
+00:03:48.647 --> 00:03:53.315
+running on infrastructure you operate, holding the weights, or a measured saving.
+
+00:03:53.815 --> 00:03:57.833
+To recap. Size, openness, and serving are three separate decisions,
+
+00:03:57.833 --> 00:04:00.172
+each pushed by a different requirement.
+
+00:04:00.472 --> 00:04:06.098
+Start managed: residency, batch work, and most compliance needs have a managed answer.
+
+00:04:06.098 --> 00:04:08.387
+Self-deploy only for a stated need.
+
+00:04:08.687 --> 00:04:10.674
+Route easy steps to a small model,
+
+00:04:10.674 --> 00:04:14.298
+and evaluate the router as carefully as the rest of the agent.
+
+00:04:14.797 --> 00:04:17.286
+Now try it. In this lesson's simulation,
+
+00:04:17.286 --> 00:04:21.268
+tick a scenario's requirements and watch each one pull its axis,
+
+00:04:21.268 --> 00:04:24.504
+then tick two that pull the same axis opposite ways.
+
+00:04:24.804 --> 00:04:27.465
+Then check yourself with the lesson's quiz.
+
+00:04:27.465 --> 00:04:30.436
+Next: low-code or code, designing hybrid agents.

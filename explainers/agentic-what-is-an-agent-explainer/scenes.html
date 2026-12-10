@@ -1,0 +1,132 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 1 · Lesson 1</div>
+  <h1 data-in="s0+0.3">What makes<br><span>something an agent</span></h1>
+  <div class="sub" data-in="s0+0.8">Chatbot, workflow or agent, and how much autonomy a task needs</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--line);color:var(--muted)">Chatbot · user decides</div>
+    <div data-in="s0+1.5" style="border-color:var(--line);color:var(--muted)">Workflow · designer decides</div>
+    <div data-in="s0+1.8" style="border-color:var(--teal);color:var(--teal)">Agent · model decides</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="row" style="margin-bottom:34px">
+    <span class="chip" data-in="s1.b0+1.5" style="border-color:var(--gold)">“it uses an LLM, so it's an agent”</span>
+  </div>
+  <div class="row" style="margin-bottom:34px">
+    <span class="chip" data-in="s1.b0+6">checks on the path</span>
+    <span class="chip" data-in="s1.b0+8">permissions for actions</span>
+    <span class="chip" data-in="s1.b0+10">guards against compounding errors</span>
+  </div>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">Name the parts of an agent</div></div>
+  <div class="q" data-in="s1.b1+3"><b>2</b><div class="t">Classify: chatbot, workflow or agent</div></div>
+  <div class="q" data-in="s1.b1+6"><b>3</b><div class="t">Explain what autonomy costs</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">The parts of <span class="k">an agent</span></h2>
+  <div class="grid4">
+    <div class="card" data-in="s2.b1" style="font-size:30px"><b style="color:var(--teal)">Model</b><div class="small" style="margin-top:10px">reasons about what to do</div></div>
+    <div class="card" data-in="s2.b1+2.5" style="font-size:30px"><b style="color:var(--blue)">Instructions</b><div class="small" style="margin-top:10px">goal, persona, limits</div></div>
+    <div class="card" data-in="s2.b1+5.5" style="font-size:30px"><b style="color:var(--violet)">Tools</b><div class="small" style="margin-top:10px">read data or act</div></div>
+    <div class="card" data-in="s2.b1+8" style="font-size:30px"><b style="color:var(--orange)">Loop</b><div class="small" style="margin-top:10px">pick a call → see the result → decide again</div></div>
+  </div>
+  <div class="card" data-in="s2.b2" style="margin-top:28px;font-size:30px;border-style:dashed"><b style="color:var(--gold)">State</b> around all four: the conversation so far, longer-term memory</div>
+  <div class="card warn" data-in="s2.b2+6" style="margin-top:22px">In ADK only the model and instructions are required. <b>No tools: text only.</b></div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Who <span class="k">runs the tool</span>?</h2>
+  <div style="display:flex;gap:22px;align-items:center">
+    <div class="card" data-in="s3.b1" style="flex:1;font-size:30px;border-color:var(--teal)"><b style="color:var(--teal)">Model</b><div class="small" style="margin-top:10px">proposes a call</div><div class="mono" style="margin-top:14px;font-size:26px">get_order_status(order_id)</div></div>
+    <div class="arrow" data-in="s3.b1+2.5">→</div>
+    <div class="card" data-in="s3.b1+3" style="flex:1;font-size:30px;border-color:var(--blue)"><b style="color:var(--blue)">Your code or the runtime</b><div class="small" style="margin-top:10px">or the provider's tool service: executes it</div></div>
+    <div class="arrow" data-in="s3.b1+6.5">→</div>
+    <div class="card" data-in="s3.b1+6.5" style="flex:1;font-size:30px"><b>Result</b><div class="small" style="margin-top:10px">fed back to the model, which decides again</div></div>
+  </div>
+  <div class="card warn" data-in="s3.b0+1" style="margin-top:34px">The model <b>never</b> runs a tool itself.</div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">Who <span class="k">controls the path</span>?</h2>
+  <div class="grid3">
+    <div class="card" data-in="s4.b1" style="font-size:30px;line-height:1.4"><b>Chatbot</b><div style="color:var(--blue);margin-top:10px">the user decides</div><div class="small" style="margin-top:12px">answers each message</div></div>
+    <div class="card" data-in="s4.b1+3.5" style="font-size:30px;line-height:1.4"><b>Workflow</b><div style="color:var(--gold);margin-top:10px">the designer decides</div><div class="small" style="margin-top:12px">paths laid out in advance; a model may fill a step or pick a wired branch</div></div>
+    <div class="card" data-in="s4.b2" style="font-size:30px;line-height:1.4;border-color:var(--teal)"><b>Agent</b><div style="color:var(--teal);margin-top:10px">the model decides</div><div class="small" style="margin-top:12px">chooses again and again in a loop, each choice from the last result</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Classify it</h2>
+  <div class="card" data-in="s5" style="font-size:30px;line-height:1.45">
+    <div class="row" style="gap:14px"><span class="chip">extract with Gemini</span><span class="arrow">→</span><span class="chip">check against the purchase order</span><span class="arrow">→</span><span class="chip">a person approves</span></div>
+    <div data-in="s5.b1" style="margin-top:20px"><b style="color:var(--gold)">Workflow.</b> The designer fixed every step. Calling an LLM doesn't make it an agent.</div>
+  </div>
+  <div class="card" data-in="s5.b2" style="margin-top:26px;font-size:30px;line-height:1.45;border-color:var(--teal)">
+    <div><b>IT helper:</b> new problems every time</div>
+    <div class="row" style="gap:14px;margin-top:14px"><span class="chip">read logs</span><span class="chip">look up the device</span><span class="chip">search runbooks</span><span class="chip">open a ticket</span><span class="small">any order</span></div>
+    <div data-in="s5.b2+8" style="margin-top:18px"><b style="color:var(--teal)">Agent.</b> No one can lay that path out in advance.</div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">What <span class="k">autonomy</span> costs</h2>
+  <div class="row" data-in="s6" style="margin-bottom:34px;font-size:30px;gap:14px">
+    <span class="chip">Chatbot</span><span class="arrow">→</span><span class="chip">Workflow</span><span class="arrow">→</span><span class="chip" style="border-color:var(--teal)">Agent</span>
+    <span class="small" style="margin-left:20px">more flexibility, more cost</span>
+  </div>
+  <div class="grid2">
+    <div class="card" data-in="s6.b1" style="font-size:30px"><b style="color:var(--gold)">Predictability</b><div class="small" style="margin-top:10px">same input, a different path another day</div></div>
+    <div class="card" data-in="s6.b1+4" style="font-size:30px"><b style="color:var(--gold)">Testing effort</b><div class="small" style="margin-top:10px">check the path, not just the answer</div></div>
+    <div class="card" data-in="s6.b2" style="font-size:30px"><b style="color:var(--gold)">Latency and cost</b><div class="small" style="margin-top:10px">more model turns, more time and tokens</div></div>
+    <div class="card" data-in="s6.b2+4" style="font-size:30px"><b style="color:var(--red)">Risk</b><div class="small" style="margin-top:10px">it can act wrongly; errors compound</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">The rule: <span class="k">least autonomy</span> that solves the task</h2>
+  <div class="row" style="gap:18px;margin-bottom:30px">
+    <div class="card" data-in="s7.b1" style="flex:1;font-size:30px">Single model call</div>
+    <div class="arrow" data-in="s7.b1">→</div>
+    <div class="card" data-in="s7.b1+1.5" style="flex:1;font-size:30px">Workflow</div>
+    <div class="arrow" data-in="s7.b1+4">→</div>
+    <div class="card" data-in="s7.b1+4" style="flex:1.4;font-size:30px;border-color:var(--teal)">Agent, only where the path <b>can't be known</b> in advance</div>
+  </div>
+  <div class="grid2">
+    <div class="card" data-in="s7.b2+1" style="font-size:28px"><b>Mix:</b> a workflow with one agentic step</div>
+    <div class="card" data-in="s7.b2+3" style="font-size:28px"><b>Mix:</b> an agent whose risky actions pass a fixed approval step</div>
+  </div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">What goes wrong: <span class="k">a limit in the prompt</span></h2>
+  <div class="grid2">
+    <div class="card bad" data-in="s8.b1" style="font-size:30px;line-height:1.45">
+      <div class="small">System prompt</div>
+      <div style="margin-top:12px">“Never refund over $100 without a manager.”</div>
+      <div class="err" data-in="s8.b1+6" style="margin-top:16px">Guidance: the model can get it wrong, or be manipulated past it</div>
+    </div>
+    <div class="card" data-in="s8.b2" style="font-size:30px;line-height:1.45;border-color:var(--teal)">
+      <div class="small">Refund tool</div>
+      <div style="margin-top:12px">Rejects amounts over $100 unless a manager approved</div>
+      <div style="margin-top:16px;color:var(--teal)">Enforced outside the model</div>
+    </div>
+  </div>
+  <div class="card warn" data-in="s8.b2+6" style="margin-top:26px">An eval measures behaviour in testing. It doesn't block anything at run time.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Recap</h2>
+  <div class="card" data-in="s9.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">Model, instructions, tools and a loop, with state; your runtime runs the tools.</div>
+  <div class="card" data-in="s9.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">Who controls the path: chatbot, workflow or agent.</div>
+  <div class="card" data-in="s9.b2" style="font-size:36px;line-height:1.45">Least autonomy that solves the task; limits in tools, not prompts.</div>
+</section>
+
+<section class="scene" id="s10">
+  <h2 data-in="s10">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s10.b0+1"><span class="ic">◇</span><div>Send order A1234 through <b>a workflow and an agent</b>, side by side</div></div>
+  <div class="card cta" data-in="s10.b0+5" style="margin-top:18px"><span class="ic">◇</span><div>Compare what each step right buys and costs: <b>the autonomy radar</b></div></div>
+  <div class="card cta" data-in="s10.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s10.b1+2.5" style="margin-top:40px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/google-agent-platform-map">The Google Cloud agent platform map</span></div>
+</section>

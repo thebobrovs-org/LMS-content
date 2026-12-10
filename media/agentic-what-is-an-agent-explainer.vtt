@@ -1,0 +1,196 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.116
+What makes something an agent.
+
+00:00:02.116 --> 00:00:07.262
+In under five minutes, you'll be able to tell an agent from a chatbot or a fixed workflow,
+
+00:00:07.262 --> 00:00:10.064
+and decide how much autonomy a task really needs.
+
+00:00:10.564 --> 00:00:14.926
+Teams call almost any feature that uses a large language model an agent.
+
+00:00:14.926 --> 00:00:18.683
+That label matters: an agent needs checks on the path it took,
+
+00:00:18.683 --> 00:00:23.833
+permissions for its actions, and guards against errors that compound over many turns.
+
+00:00:24.133 --> 00:00:28.979
+By the end, you'll name the parts of an agent, classify a use case as a chatbot,
+
+00:00:28.979 --> 00:00:32.432
+a workflow, or an agent, and explain what autonomy costs.
+
+00:00:32.932 --> 00:00:36.196
+The tool-using agents this path studies have four core parts.
+
+00:00:36.496 --> 00:00:38.775
+A model that reasons about what to do.
+
+00:00:38.775 --> 00:00:42.373
+Instructions that set the goal, the persona, and the limits.
+
+00:00:42.373 --> 00:00:44.472
+Tools that let it read data or act.
+
+00:00:44.472 --> 00:00:49.450
+And a loop: the model picks the next tool call, sees the result, and decides again,
+
+00:00:49.450 --> 00:00:52.688
+until it can answer or a stop condition ends the loop.
+
+00:00:52.988 --> 00:00:57.623
+Around these four, state, the conversation so far and longer-term memory,
+
+00:00:57.623 --> 00:01:03.146
+lets each turn build on the last. In ADK, only the model and instructions are required,
+
+00:01:03.146 --> 00:01:06.257
+but without tools an agent can only produce text.
+
+00:01:06.757 --> 00:01:11.472
+One detail matters for everything that follows: the model never runs a tool itself.
+
+00:01:11.772 --> 00:01:15.334
+It only proposes the call, a tool name and its arguments.
+
+00:01:15.334 --> 00:01:19.895
+Your code, the agent runtime, or the provider's tool service executes it,
+
+00:01:19.895 --> 00:01:22.332
+and feeds the result back to the model.
+
+00:01:22.832 --> 00:01:27.269
+The defining question is who controls the path: who decides what happens next.
+
+00:01:27.569 --> 00:01:31.814
+A chatbot answers each message, and the user decides every next step.
+
+00:01:31.814 --> 00:01:35.198
+A workflow runs steps the designer laid out in advance.
+
+00:01:35.198 --> 00:01:40.550
+A step can call a model, and a model may even pick between branches the designer wired,
+
+00:01:40.550 --> 00:01:42.396
+but it never invents the path.
+
+00:01:42.696 --> 00:01:46.097
+An agent lets the model direct its own steps at run time,
+
+00:01:46.097 --> 00:01:50.632
+choosing again and again in a loop, each choice informed by the last result.
+
+00:01:51.132 --> 00:01:51.653
+Try one.
+
+00:01:51.653 --> 00:01:57.055
+Every invoice is extracted with Gemini, checked against the purchase order in code,
+
+00:01:57.055 --> 00:02:01.351
+then routed to a person for approval. Chatbot, workflow, or agent?
+
+00:02:01.651 --> 00:02:06.912
+A workflow. The designer fixed every step, and no model chooses what happens next.
+
+00:02:06.912 --> 00:02:09.864
+Calling an LLM doesn't make a system an agent.
+
+00:02:10.164 --> 00:02:13.403
+Now an IT helper whose problems are new every time.
+
+00:02:13.403 --> 00:02:17.977
+It may read logs, look up the device, search runbooks, or open a ticket,
+
+00:02:17.977 --> 00:02:19.946
+in a different order each case.
+
+00:02:19.946 --> 00:02:24.265
+Only an agent fits, because no one can lay that path out in advance.
+
+00:02:24.765 --> 00:02:29.703
+Each step to the right on this determinism spectrum hands the system more control.
+
+00:02:29.703 --> 00:02:32.594
+That buys flexibility, and it costs four things.
+
+00:02:32.895 --> 00:02:37.338
+Predictability: the same input can take a different path on a different day.
+
+00:02:37.338 --> 00:02:42.132
+Testing effort: you must check the path the agent took, not just its final answer.
+
+00:02:42.432 --> 00:02:46.783
+Latency and cost: more model turns mean more time and more tokens.
+
+00:02:46.783 --> 00:02:52.651
+And risk: an agent that can act can act wrongly, and errors can compound over many turns.
+
+00:02:53.151 --> 00:02:56.948
+So the rule is simple: use the least autonomy that solves the task.
+
+00:02:57.248 --> 00:02:59.857
+Start with a single model call or a workflow.
+
+00:02:59.857 --> 00:03:04.784
+Give the model control of the next step only where the path really cannot be known in
+
+00:03:04.784 --> 00:03:05.248
+advance.
+
+00:03:05.548 --> 00:03:09.142
+Real systems mix them: a workflow with one agentic step,
+
+00:03:09.142 --> 00:03:13.441
+or an agent whose risky actions pass through a fixed approval step.
+
+00:03:13.941 --> 00:03:17.461
+What goes wrong: putting a limit in the prompt and calling it a guardrail.
+
+00:03:17.761 --> 00:03:22.821
+Say an agent may issue refunds, but never more than 100 dollars without a manager.
+
+00:03:22.821 --> 00:03:27.819
+Written only in the system prompt, that rule is guidance the model can get wrong,
+
+00:03:27.819 --> 00:03:29.793
+or be manipulated into ignoring.
+
+00:03:30.093 --> 00:03:31.932
+Enforce it outside the model:
+
+00:03:31.932 --> 00:03:36.689
+the refund tool rejects amounts over 100 dollars unless a manager approved.
+
+00:03:36.689 --> 00:03:41.826
+An eval measures behaviour in testing, but it doesn't block anything at run time.
+
+00:03:42.327 --> 00:03:47.702
+To recap. An agent is a model, instructions, tools, and a loop, with state around them,
+
+00:03:47.702 --> 00:03:50.050
+and your runtime runs every tool call.
+
+00:03:50.349 --> 00:03:54.317
+Who controls the path tells a chatbot, a workflow, and an agent apart.
+
+00:03:54.617 --> 00:03:58.329
+Autonomy costs predictability, testing, latency, and risk.
+
+00:03:58.329 --> 00:04:03.449
+So use the least that solves the task, and enforce limits in tools, not prompts.
+
+00:04:03.949 --> 00:04:06.705
+Now try it. In this lesson's simulations,
+
+00:04:06.705 --> 00:04:10.873
+send order A1234 through a workflow and an agent side by side,
+
+00:04:10.873 --> 00:04:14.637
+then compare what each step to the right buys and costs.
+
+00:04:14.937 --> 00:04:19.993
+Then check yourself with the lesson's quiz. Next: the Google Cloud agent platform map.

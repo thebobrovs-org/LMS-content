@@ -1,0 +1,56 @@
+{
+  "topic": "agentic-ai/low-code-or-code",
+  "header": { "path": "Agentic Architect", "text": "Chapter 1, Lesson 4 · Low-code or code: designing hybrid agents" },
+  "versions": {},
+  "say": { "OAuth": "oh-auth", "ServiceNow": "Service Now" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Low-code or code: designing hybrid agents. In under five minutes, you'll decide when an agent should stay low-code, when it should move to code, and how to join the two."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["choose-build-approach", "hybrid-design", "migration-signals", "migration-risks"], "beats": [
+      "Production agent systems often mix both: a low-code experience people use every day, in front of code-built agents and tools that do the hard parts. Scenario questions test the judgement behind that split.",
+      "By the end, you'll choose low-code, code, or a hybrid and defend it, design a low-code front end that calls code, name the signals to move to code, and plan where evaluation, identity, and governance live before a migration."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Low-code here means Gemini Enterprise's Workflow Builder, for chat agents and workflows built visually, and CX Agent Studio, for customer-facing conversational agents, with flows for fixed conversation paths.",
+      "Code means the Agent Development Kit, ADK, deployed to Agent Runtime, Cloud Run, or GKE.",
+      "Start low-code when the platform covers the need: its steps, connectors, and tools do the job, the people who own the process can maintain it, and you get Gemini Enterprise's sharing and governance without building them."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Move to code when you need control the platform can't give. There are five signals.",
+      "Logic the steps can't express. Orchestration beyond the platform's limits: Workflow Builder runs a chat agent's sub-agents one at a time, and only one level deep.",
+      "Evaluation that must run in CI on every change: Workflow Builder is tested by running simulations by hand. Control of deployment or networking. And an integration no connector or tool covers.",
+      "A wish for better instructions is not one of them."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Try two. An IT helpdesk answers from the knowledge base and files ServiceNow tickets through a connector. And three specialist agents check an insurance claim at the same time, and every release must pass evaluation sets in CI. Which one stays low-code?",
+      "The helpdesk: the platform covers every part, and the IT team can maintain it. Claims triage is code, because parallel specialists and CI-gated evaluation are both beyond the low-code limits.",
+      "And sales quotes are a hybrid. Sales staff live in Gemini Enterprise, but pricing is a complex, tested calculation the finance engineers own."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "A hybrid keeps the experience low-code and puts the hard logic in code. Google documents three main joins.",
+      "A low-code agent calls code-built tools: Workflow Builder's MCP steps, or CX Agent Studio's OpenAPI and MCP tools, with your logic behind a server, on Cloud Run for example.",
+      "A low-code agent calls a code-built agent: Workflow Builder's existing-agent step runs a registered ADK or A2A agent, and CX Agent Studio delegates through an A2A tool.",
+      "And a code-built agent appears in Gemini Enterprise: deploy an ADK agent to Agent Runtime and register it, or register an A2A agent by its agent card, which is still in preview."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Migrations rarely break the prompt. They break what was wrapped around it.",
+      "Evaluation: test cases written for a low-code agent don't run against an ADK agent. Rebuild them as evaluation sets, and score the old and new agents on the same cases until the switch.",
+      "Identity: a low-code agent acts inside the platform's sign-in and sharing. A code-built agent needs its own: whose permissions it uses, and an OAuth setup if it acts for the user."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: assuming the console's governance settings still apply.",
+      "Google documents that Model Armor settings in the Gemini Enterprise console don't automatically protect registered ADK or A2A agents. Those configure screening in their own code.",
+      "And traffic to an A2A agent registered directly by its agent card bypasses Agent Gateway. So decide at the start where identity, evaluation, and screening live, for every part of the system."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Start low-code when the platform covers the need, and move a part to code when one of the five signals bites.",
+      "Hybrids are normal: the experience stays low-code, and the hard logic sits in code-built tools and agents it calls.",
+      "Before a migration, decide where evaluation, identity, and governance will live, and score old and new agents on the same cases."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["hybrid-agent-flow"], "quiz": true }, "beats": [
+      "Now try it. Step through the sales-quote design in this lesson's simulation, one path at a time, and decide first what happens on the last path.",
+      "Then check yourself with the lesson's quiz. Next chapter: Low-code agents."
+    ]}
+  ]
+}

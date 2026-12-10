@@ -1,0 +1,205 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:04.639
+The Google Cloud agent platform map. In under five minutes,
+
+00:00:04.639 --> 00:00:09.811
+you'll place each Google Cloud agent product on one map by what it does,
+
+00:00:09.811 --> 00:00:13.691
+and translate the names that changed in 2025 and 2026.
+
+00:00:14.191 --> 00:00:20.012
+Google renamed most of its agent products in 2025 and 2026. Docs, console screens,
+
+00:00:20.012 --> 00:00:24.981
+and old practice questions now use different names for the same thing,
+
+00:00:24.981 --> 00:00:30.660
+and a scenario question is only answerable if you know what each product is for.
+
+00:00:30.960 --> 00:00:34.313
+By the end, you'll place each product on the map by what it does,
+
+00:00:34.313 --> 00:00:36.635
+and match current names to their former ones.
+
+00:00:37.135 --> 00:00:42.649
+Most of the map lives in Gemini Enterprise Agent Platform, Agent Platform for short,
+
+00:00:42.649 --> 00:00:46.129
+which Google describes as the evolution of Vertex AI.
+
+00:00:46.129 --> 00:00:50.396
+Despite the shared name, Gemini Enterprise is a separate product:
+
+00:00:50.396 --> 00:00:53.284
+the app where employees find and use agents.
+
+00:00:53.584 --> 00:00:58.800
+Read the map top to bottom, from the people who use agents down to where agents run.
+
+00:00:58.800 --> 00:01:02.463
+Low-code on top. Code, models, and knowledge in the middle.
+
+00:01:02.463 --> 00:01:05.009
+The runtime and evaluation at the bottom.
+
+00:01:05.009 --> 00:01:08.176
+And governance isn't a layer: it wraps all of them.
+
+00:01:08.676 --> 00:01:10.949
+At the top, the experience layer.
+
+00:01:10.949 --> 00:01:15.771
+Gemini Enterprise is where employees discover, create, and run agents.
+
+00:01:15.771 --> 00:01:20.387
+Its Workflow Builder builds agent workflows visually, without code.
+
+00:01:20.387 --> 00:01:24.589
+CX Agent Studio builds customer-facing conversational agents,
+
+00:01:24.589 --> 00:01:26.724
+the evolution of Dialogflow CX.
+
+00:01:27.024 --> 00:01:32.681
+Below it, build, in code. ADK is Google's open-source, code-first agent framework.
+
+00:01:32.681 --> 00:01:38.684
+Agents CLI gives a coding agent Google's packaged instructions and scripts for building
+
+00:01:38.684 --> 00:01:39.305
+with ADK.
+
+00:01:39.305 --> 00:01:45.307
+Antigravity is Google's agent-first development environment for steering coding agents.
+
+00:01:45.807 --> 00:01:51.140
+Gemini models do the reasoning, and Model Garden offers Google, partner, and open models.
+
+00:01:51.440 --> 00:01:55.600
+For knowledge, Agent Search is managed search over your documents,
+
+00:01:55.600 --> 00:01:58.752
+and RAG Engine builds your own retrieval pipeline.
+
+00:01:58.752 --> 00:02:03.480
+Agent Retrieval and the original Vector Search store and search embeddings.
+
+00:02:03.480 --> 00:02:08.208
+And MCP servers expose Google Cloud services and your own systems as tools.
+
+00:02:08.708 --> 00:02:12.156
+To run agents, Agent Runtime is the managed runtime,
+
+00:02:12.156 --> 00:02:15.472
+with Sessions and Memory Bank keeping their state.
+
+00:02:15.472 --> 00:02:18.787
+Cloud Run runs an agent as a serverless container,
+
+00:02:18.787 --> 00:02:22.169
+and GKE gives full control of a Kubernetes cluster.
+
+00:02:22.469 --> 00:02:23.240
+To evaluate,
+
+00:02:23.240 --> 00:02:28.638
+the Gen AI evaluation service scores answers and tool-call paths against a test set,
+
+00:02:28.638 --> 00:02:33.200
+and Cloud Logging and Cloud Trace show what an agent did in production.
+
+00:02:33.700 --> 00:02:39.093
+Now predict. Agent Gateway is where policy on agent traffic is enforced and observed.
+
+00:02:39.093 --> 00:02:40.996
+Which layer does it belong to?
+
+00:02:41.296 --> 00:02:44.753
+None of them. It sits in the governance band around every layer,
+
+00:02:44.753 --> 00:02:48.805
+because an agent needs governing however it was built and wherever it runs.
+
+00:02:49.105 --> 00:02:52.480
+Agent Identity gives each agent its own identity.
+
+00:02:52.480 --> 00:02:56.406
+Agent Registry catalogues agents, MCP servers, and tools.
+
+00:02:56.406 --> 00:03:01.159
+Model Armor screens prompts and responses for attacks and data leaks,
+
+00:03:01.159 --> 00:03:05.361
+and Sensitive Data Protection finds and masks sensitive data.
+
+00:03:05.661 --> 00:03:08.478
+MCP and A2A are protocols, not products,
+
+00:03:08.478 --> 00:03:12.210
+so they connect the boxes rather than sitting in one.
+
+00:03:12.711 --> 00:03:16.423
+When a source uses an old name, translate it before you reason about it.
+
+00:03:16.723 --> 00:03:21.397
+Vertex AI for agents is now Gemini Enterprise Agent Platform.
+
+00:03:21.397 --> 00:03:27.987
+Vertex AI Agent Engine is now Agent Runtime, and Vertex AI Search is now Agent Search.
+
+00:03:28.287 --> 00:03:34.131
+Agent Designer became Workflow Builder, generally available in September 2026.
+
+00:03:34.131 --> 00:03:37.503
+And Vector Search 2.0 is now Agent Retrieval.
+
+00:03:38.003 --> 00:03:40.435
+What goes wrong: trusting the name on the screen.
+
+00:03:40.735 --> 00:03:43.428
+Renames don't reach every surface at once.
+
+00:03:43.428 --> 00:03:48.622
+When Vertex AI Search became Agent Search, the console still showed the old name,
+
+00:03:48.622 --> 00:03:51.892
+and the APIs kept their Discovery Engine endpoints.
+
+00:03:52.192 --> 00:03:55.487
+So expect old names in code, URLs, and screenshots,
+
+00:03:55.487 --> 00:04:01.237
+and trust the product's current documentation and the exam guide over an older blog post.
+
+00:04:01.737 --> 00:04:02.275
+To recap.
+
+00:04:02.275 --> 00:04:07.113
+Low-code tools sit on top, for people who configure agents rather than code them.
+
+00:04:07.413 --> 00:04:12.163
+ADK, the models, and the runtime sit underneath, for developers, and identity,
+
+00:04:12.163 --> 00:04:14.965
+the gateway, and the registry wrap everything.
+
+00:04:15.265 --> 00:04:17.784
+Translate an old name before you reason about it,
+
+00:04:17.784 --> 00:04:20.406
+and trust the current docs when a screen disagrees.
+
+00:04:20.907 --> 00:04:25.392
+Now try it. Click any box on this lesson's map for what it does, its former name,
+
+00:04:25.392 --> 00:04:27.053
+and the lesson that covers it,
+
+00:04:27.053 --> 00:04:30.486
+then answer the three placement questions to complete the map.
+
+00:04:30.785 --> 00:04:35.414
+Then check yourself with the lesson's quiz. Next: choosing a model and how to serve it.

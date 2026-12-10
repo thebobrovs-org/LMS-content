@@ -1,0 +1,54 @@
+{
+  "topic": "agentic-ai/choosing-a-model",
+  "header": { "path": "Agentic Architect", "text": "Chapter 1, Lesson 3 · Choosing a model and how to serve it" },
+  "versions": {},
+  "say": { "50%": "fifty percent", "Flash-Lite": "Flash Lite" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Choosing a model and how to serve it. In under five minutes, you'll split model choice into three separate decisions, and match each one to the requirement that drives it."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["model-axes", "match-requirement", "route-models"], "beats": [
+      "The model fixes much of an agent's cost, its latency, where its data is processed, and how far you can customise it. And it's hard to change later, because prompts, tool descriptions, and evaluation thresholds all get tuned to one model.",
+      "By the end, you'll separate the three axes of model choice, choose a model and serving option for a scenario's needs, and explain when to route between a large and a small model."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Model choice is three separate decisions, and the most common mistake is to treat two of them as one. The first is size.",
+      "A large model reasons better over long, multi-step problems. A small language model answers faster and costs less per request, but handles a narrower range of tasks well. Gemini's Pro, Flash, and Flash-Lite tiers are steps along this axis: the same family and the same API."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "The second is openness. A proprietary model, like Gemini or a partner model like Claude, is used through its provider's service. You never hold the weights.",
+      "An open-weights model, like Google's Gemma, publishes its weights, so you can fine-tune it, inspect it, and run it on hardware you choose. Tuning alone doesn't force open weights: Gemini can be tuned through Agent Platform's managed tuning, but you never hold the result."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "The third is serving. With model as a service, you call a managed endpoint and pay as you go, with nothing to operate.",
+      "With a self-deployed model, you deploy the weights to an endpoint or cluster you control, such as GKE, and pay for that compute while it's provisioned, usually whether or not requests arrive. Model Garden is the catalogue that shows each model's serving options.",
+      "Predict: a team moves from Gemma on a managed endpoint to the same Gemma on its own GKE cluster. Which decision changed?",
+      "Only serving. Same model, so the same size and the same open weights. And open doesn't mean self-hosted: Model Garden offers Gemma as a managed endpoint too."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "So read the requirement, find the axis it acts on, then choose.",
+      "Data must be processed in the EU: a managed model on an EU regional endpoint, never the global one, once you've checked the model's documented processing commitment.",
+      "Millions of reviews to tag, and no one waiting: batch inference, at 50% less than real-time calls, with the smallest model that holds accuracy.",
+      "Regulated data, no public endpoints, your own keys: managed Gemini with customer-managed encryption keys, Private Service Connect, and VPC Service Controls. Only when the model must run on infrastructure you operate, an open model like Gemma on GKE, in your own private network."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Inside one agent, you don't need one model for everything. Most steps are simple: deciding what kind of request it is, extracting fields, writing a short confirmation. A few are hard.",
+      "Send the simple steps to a small, fast model, and keep the large one for the hard steps. ADK lets each agent set its own model, so the router and the simple steps get a small model, and the reasoning step a large one.",
+      "Routing has a cost of its own: two models to evaluate, and a wrong route sends a hard request to a model that can't handle it. Use it when simple steps are frequent enough for the savings to matter."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: self-hosting to save money.",
+      "A self-deployed endpoint costs money every hour it runs. It beats per-use pricing only when traffic is steady and high enough to keep it busy. With bursty traffic, you pay for idle hardware.",
+      "Cost at scale is a measurement, not a rule. Start with a managed model, and self-deploy only for a stated need: running on infrastructure you operate, holding the weights, or a measured saving."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. Size, openness, and serving are three separate decisions, each pushed by a different requirement.",
+      "Start managed: residency, batch work, and most compliance needs have a managed answer. Self-deploy only for a stated need.",
+      "Route easy steps to a small model, and evaluate the router as carefully as the rest of the agent."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["model-requirement-picker"], "quiz": true }, "beats": [
+      "Now try it. In this lesson's simulation, tick a scenario's requirements and watch each one pull its axis, then tick two that pull the same axis opposite ways.",
+      "Then check yourself with the lesson's quiz. Next: low-code or code, designing hybrid agents."
+    ]}
+  ]
+}
