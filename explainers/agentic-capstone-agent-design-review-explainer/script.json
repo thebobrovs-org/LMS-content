@@ -1,0 +1,124 @@
+{
+  "topic": "agentic-ai/capstone-agent-design-review",
+  "header": {
+    "path": "Agentic Architect",
+    "text": "Chapter 7 · Capstone: design and review an agentic system"
+  },
+  "versions": {},
+  "say": {
+    "R1": "R one",
+    "R2": "R two",
+    "R3": "R three",
+    "R4": "R four",
+    "R5": "R five",
+    "R6": "R six",
+    "R7": "R seven",
+    "R8": "R eight",
+    "SQL": "sequel",
+    "IN_ORDER": "in order",
+    "issue_refund": "issue refund",
+    "execute_sql": "execute sequel",
+    "VertexAiSessionService": "Vertex A-I Session Service",
+    "InMemorySessionService": "In Memory Session Service",
+    "$200": "two hundred dollars"
+  },
+  "scenes": [
+    {
+      "id": "s0",
+      "role": "open",
+      "beats": [
+        "Capstone: design and review an agentic system. In under five minutes, you'll design one agent from a written brief, tie every choice to a requirement, and find the defects in a weaker design of the same agent."
+      ]
+    },
+    {
+      "id": "s1",
+      "role": "objectives",
+      "objectives": [
+        "end-to-end-design",
+        "design-review"
+      ],
+      "beats": [
+        "The exam asks you to combine choices, not recite them. Two rules: every choice traces to a requirement, and evaluation, identity, and guardrails are designed in from the start.",
+        "By the end, you'll produce an end-to-end design that names and justifies each choice, and find the defects in a flawed agent design and fix each one."
+      ]
+    },
+    {
+      "id": "s2",
+      "role": "concept",
+      "concept": 1,
+      "beats": [
+        "The brief. Northwind Outdoor wants a website agent. R1: answer policy questions from two thousand pages, edited weekly. R2: a signed-in customer sees only their own orders. R3: refunds, with a lead's approval over two hundred dollars.",
+        "R4: card numbers never repeated or logged. R5: every weekly change tested. R6: quiet nights, ten times traffic on sale days. R7: security controls what the agent reaches. R8: the least to build, operate, and pay."
+      ]
+    },
+    {
+      "id": "s3",
+      "role": "concept",
+      "concept": 2,
+      "beats": [
+        "Build it with ADK in code, for R5, R3, and R2. A managed Gemini model, for R8. Agent Search for R1, filtering out superseded pages.",
+        "For R2, one parameterised query through MCP Toolbox, with the customer id bound from session state, never from the model. For R3, an issue_refund tool. And one agent with three tools: a team would only add routing failures and cost."
+      ]
+    },
+    {
+      "id": "s4",
+      "role": "concept",
+      "concept": 3,
+      "beats": [
+        "Persistent sessions for R6, and no Memory Bank, since nothing needs remembering across conversations. A golden evalset in CI for R5, with adversarial cases asserting no refund. Agent Runtime for scale with the least to operate.",
+        "For R7, the agent's own narrow identity inside a Principal Access Boundary, registered in Agent Registry, with all outbound traffic through Agent Gateway.",
+        "For R4, screen where customers' text enters and leaves, with an inbound gateway or Model Armor on the Gemini calls, and use advanced Sensitive Data Protection to remove card numbers, blocking from day one."
+      ]
+    },
+    {
+      "id": "s5",
+      "role": "concept",
+      "concept": 4,
+      "beats": [
+        "R3 most often goes wrong. A refund limit written in the instruction isn't enforcement: the model can skip it, and an injection can talk it out of it.",
+        "Tool confirmation is the first thing to reach for, but ADK lists the session service Agent Runtime uses as unsupported. So the rule lives in issue_refund: at two hundred or less it pays, and above that it files the refund for a support lead. Two good choices conflicted, and the review caught it early."
+      ]
+    },
+    {
+      "id": "s6",
+      "role": "concept",
+      "concept": 5,
+      "beats": [
+        "Now review a second team's design: Cloud Run with in-memory sessions, the default compute account with Editor, an execute_sql tool, and the customer and refund rules only in the instruction.",
+        "Five wrong choices. A broad, shared identity. Free-form SQL. The refund limit only in the instruction. Sessions lost as instances come and go. And one reviewer reading fifty final answers once, which can't see the path or test weekly changes.",
+        "And requirements nothing covers: R1, R4, and R7."
+      ]
+    },
+    {
+      "id": "s7",
+      "role": "pitfall",
+      "beats": [
+        "What goes wrong: a requirement with nothing behind it.",
+        "A wrong choice is on the page, where a reviewer can question it. A missing one isn't, so it's easier to overlook, and just as much a defect.",
+        "Walk the numbered requirements one by one, and make sure each has a design element that answers it."
+      ]
+    },
+    {
+      "id": "s8",
+      "role": "recap",
+      "beats": [
+        "To recap. Make every choice cite a requirement, and choose the least you must build and operate.",
+        "Enforce rules in code, never only in the instruction, and design evaluation, identity, and guardrails in from the start.",
+        "Read your choices' constraints together, and look for wrong choices and for requirements with nothing behind them."
+      ]
+    },
+    {
+      "id": "s9",
+      "role": "practice",
+      "practice": {
+        "sims": [
+          "capstone-architecture-explorer"
+        ]
+      },
+      "beats": [
+        "Now try it. Predict which box holds a big refund for a support lead, then open every box on the architecture map.",
+        "That completes the Agentic Architect path. To build an agent like this in code, try the ADK development path."
+      ]
+    }
+  ]
+}

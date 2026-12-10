@@ -1,0 +1,178 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.097
+Orchestrating multiple agents.
+
+00:00:02.097 --> 00:00:06.115
+In under five minutes, you'll pick an orchestration pattern for a task,
+
+00:00:06.115 --> 00:00:10.981
+keep parallel branches from overwriting each other, and give every loop a way to stop.
+
+00:00:11.481 --> 00:00:15.453
+Splitting a task across agents helps when the parts are distinct.
+
+00:00:15.453 --> 00:00:18.814
+It hurts when the split only adds model calls, latency,
+
+00:00:18.814 --> 00:00:20.953
+and places for results to get lost.
+
+00:00:21.253 --> 00:00:26.854
+By the end, you'll choose sequential, parallel, loop, graph, or LLM-routed orchestration,
+
+00:00:26.854 --> 00:00:29.938
+avoid parallel branches overwriting shared state,
+
+00:00:29.938 --> 00:00:33.840
+and design a loop with an exit condition and an iteration cap.
+
+00:00:34.340 --> 00:00:37.519
+Ask one question first: do you know the order of the steps?
+
+00:00:37.819 --> 00:00:40.285
+If you do, wire it up deterministically.
+
+00:00:40.285 --> 00:00:43.430
+The workflow runs the steps in the order you wrote,
+
+00:00:43.430 --> 00:00:48.486
+with no model deciding what comes next: cheaper, faster, testable, and repeatable.
+
+00:00:48.785 --> 00:00:52.674
+If you don't, because the next step depends on what the user says,
+
+00:00:52.674 --> 00:00:56.622
+let a coordinator agent route to specialists by their descriptions.
+
+00:00:56.622 --> 00:01:01.690
+A common failure is an LLM router in front of steps that always run in the same order.
+
+00:01:01.690 --> 00:01:05.638
+Every request pays for routing, and sometimes takes the wrong path.
+
+00:01:06.139 --> 00:01:11.503
+Five shapes. Sequential: A, then B, then C, when each step needs the previous result.
+
+00:01:11.503 --> 00:01:16.614
+Parallel: a fan-out of independent steps, then a join that waits for all of them.
+
+00:01:16.913 --> 00:01:20.907
+Loop: repeat until done or capped, such as draft and review.
+
+00:01:20.907 --> 00:01:25.435
+Graph: nodes and edges, with routed branches, joins, and back-edges.
+
+00:01:25.435 --> 00:01:28.497
+And LLM-routed, when the order can't be known.
+
+00:01:28.797 --> 00:01:32.934
+Sequential, parallel, and loop are special cases of a graph.
+
+00:01:32.934 --> 00:01:36.657
+In ADK 2.0 you express all of them as graph workflows,
+
+00:01:36.657 --> 00:01:40.104
+and the old template agent classes are deprecated.
+
+00:01:40.604 --> 00:01:45.434
+Take a refund decision. A fraud check and a policy check don't depend on each other,
+
+00:01:45.434 --> 00:01:49.287
+so running them in parallel cuts the run from eight seconds to six.
+
+00:01:49.587 --> 00:01:53.866
+Predict: both checks write their result to the same state key, check_result.
+
+00:01:53.866 --> 00:01:55.667
+What does the summary agent see?
+
+00:01:55.967 --> 00:01:56.957
+Only one of them.
+
+00:01:56.957 --> 00:02:01.730
+The policy check finishes first, and the fraud check overwrites it a second later.
+
+00:02:01.730 --> 00:02:06.271
+The summary can't confirm the return window, and hands the refund to a person.
+
+00:02:06.571 --> 00:02:11.795
+Two rules. Each branch writes its own key, such as fraud result and policy result,
+
+00:02:11.795 --> 00:02:14.152
+or returns its output to a join node.
+
+00:02:14.152 --> 00:02:18.930
+And no branch reads a key another branch is writing: if B needs A's result,
+
+00:02:18.930 --> 00:02:20.459
+they belong in sequence.
+
+00:02:20.959 --> 00:02:25.396
+A loop, such as a writer and a reviewer taking turns, needs two ways to stop.
+
+00:02:25.696 --> 00:02:27.687
+An exit condition, for success.
+
+00:02:27.687 --> 00:02:33.403
+In a LoopAgent, a sub-agent escalates, and the built-in exit_loop tool does exactly that.
+
+00:02:33.403 --> 00:02:38.091
+In a graph, a router returns DONE instead of the back-edge's RETRY route.
+
+00:02:38.391 --> 00:02:43.393
+And a cap, for failure. A LoopAgent's max_iterations defaults to none in Python,
+
+00:02:43.393 --> 00:02:45.832
+and a graph cycle isn't bounded either,
+
+00:02:45.832 --> 00:02:49.084
+so count attempts in state and route out at the cap.
+
+00:02:49.084 --> 00:02:53.836
+The run-level model call limit is a last-resort backstop, not a loop design.
+
+00:02:54.336 --> 00:02:57.088
+What goes wrong: a router that tests for a substring.
+
+00:02:57.388 --> 00:02:58.657
+The reviewer replies,
+
+00:02:58.657 --> 00:03:02.825
+and the router checks whether the word APPROVED appears in the reply.
+
+00:03:02.825 --> 00:03:05.422
+But the reply NOT APPROVED contains it too,
+
+00:03:05.422 --> 00:03:08.503
+so a rejected refund note goes out to the customer.
+
+00:03:08.803 --> 00:03:12.997
+Ask the reviewer for exactly APPROVED, or REJECTED with a reason.
+
+00:03:12.997 --> 00:03:18.224
+Accept only an exact match, and treat anything else, including a malformed reply,
+
+00:03:18.224 --> 00:03:19.192
+as a rejection.
+
+00:03:19.692 --> 00:03:24.983
+To recap. Known order: a deterministic workflow. Unknown order: let a model route.
+
+00:03:25.283 --> 00:03:27.648
+Parallel branches each write their own key,
+
+00:03:27.648 --> 00:03:30.232
+and never read a key another branch is writing.
+
+00:03:30.532 --> 00:03:35.716
+Every loop has an exit condition and a cap, and the router accepts only an exact verdict.
+
+00:03:36.216 --> 00:03:40.847
+Now try it. Run the refund task sequentially, in parallel, with a shared key,
+
+00:03:40.847 --> 00:03:43.192
+and as a loop with its exit turned off.
+
+00:03:43.492 --> 00:03:48.057
+Then check yourself with the lesson's quiz. Next: context engineering at scale.

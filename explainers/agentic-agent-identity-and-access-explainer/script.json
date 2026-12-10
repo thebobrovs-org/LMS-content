@@ -1,0 +1,44 @@
+{
+  "topic": "agentic-ai/agent-identity-and-access",
+  "header": { "path": "Agentic Architect", "text": "Chapter 6, Lesson 2 · Agent Identity and least-privilege access" },
+  "versions": {},
+  "say": { "SPIFFE": "spiffy", "IAM": "I-am", "PAB": "P-A-B", "403": "four oh three", "HR": "H-R", "mTLS": "M-T-L-S" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Agent Identity and least-privilege access. In under five minutes, you'll give an agent its own identity, grant it only what its tools need, and cap its reach with a boundary."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["agent-identity", "least-privilege", "pab"], "beats": [
+      "Many first agents run as a service account another workload already uses, with a broad role on the project. Then the agent reads a document with an injected instruction, and it can do anything that account can: read the HR database, change production. And the logs can't say which agent did it.",
+      "By the end, you'll explain what Agent Identity provides over a shared service account, grant an agent the narrowest roles its tools need, and use a Principal Access Boundary policy to cap its reach."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "Step one: give the agent its own identity. Agent Identity gives each agent a dedicated principal, based on SPIFFE, the open standard for workload identity, with a certificate Google Cloud provisions and manages. Agent Runtime, Gemini Enterprise, Cloud Run, and GKE support it.",
+      "Compared with a shared service account, it belongs to one agent, so a grant reaches only that agent. You grant roles straight to its identifier. Audit logs record the agent, and the user it acts for. And it's harder to steal: no impersonation, no long-lived keys, and access tokens bound to its certificate, so a copied token is useless elsewhere.",
+      "One lifecycle rule: the identity comes from the hosting resource. Redeploy an agent, even with the same name, and it's a new principal, so grant the roles again, and remove the old agent's grants."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "Step two: grant only what the tools need. List what each tool touches. The invoice tool reads one bucket, and the lookup tool reads one dataset. Nothing writes.",
+      "Grant a read-only role on that bucket, and one on that dataset, to the agent's principal. Then assume the injection succeeds: a hijacked agent can read invoices and one dataset, and nothing else.",
+      "When you hit a four oh three, read the permission it names, find the narrowest role that contains it, and grant that role on the resource in the error. Accessor or viewer on one resource is the right shape. A permission error is a cheap, visible failure; broad access fails silently, on the day someone exploits it."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "Step three: cap the reach. Grants drift. Another team adds a role, or someone grants a broad one to debug and forgets it. A Principal Access Boundary policy defines the resources its principals are eligible to access. Outside the boundary, they can't reach a resource, whatever roles they hold.",
+      "Roles grant; a boundary caps. It never grants anything. So with a finance boundary, a broad organization-wide read grant opens finance exports, but HR payroll stays closed. Remove all grants, and even the invoices close, though they're still inside the boundary.",
+      "Know the limits. With no policy, every resource is eligible. A boundary blocks only the permissions it supports. And several boundaries on one principal combine by union, so the finance-only cap holds only if every applicable policy allows only finance."
+    ]},
+    { "id": "s5", "role": "pitfall", "beats": [
+      "What goes wrong: broad basic roles, to avoid permission errors.",
+      "Owner or Editor reaches most resources in the project. A single injected instruction can then read, change, or delete any of it, and nothing caps how far it goes.",
+      "Grant the narrowest roles the tools need, on the narrowest resources, and add a boundary as the backstop."
+    ]},
+    { "id": "s6", "role": "recap", "beats": [
+      "To recap. Give each agent its own identity: grantable, auditable, and hard to steal.",
+      "Grant the narrowest role on the narrowest resource, from what the tools touch.",
+      "And cap the reach with a Principal Access Boundary: roles grant, the boundary caps."
+    ]},
+    { "id": "s7", "role": "practice", "practice": { "sims": ["agent-credential-flow", "access-boundary-explorer"], "quiz": true }, "beats": [
+      "Now try it. Follow the invoice agent's credentials inside and outside Google Cloud, then see which doors a broad grant opens with the boundary on and off.",
+      "Then check yourself with the lesson's quiz. Next: authenticating agent tool calls with OAuth two point oh."
+    ]}
+  ]
+}

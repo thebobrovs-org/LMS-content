@@ -1,0 +1,48 @@
+{
+  "topic": "agentic-ai/agent-identity-and-access",
+  "duration": 242,
+  "files": {
+    "mp4": {
+      "sha256": "cfd858428a61a1548eabbce191bd98b1edffd385757d9a16aab5b65c400404c7",
+      "bytes": 7061329
+    },
+    "vtt": {
+      "sha256": "5701ef8533e6116f67c608d34d622702755fcec6c093af9d5c3a40c793d1e68c",
+      "bytes": 5686
+    },
+    "poster": {
+      "sha256": "b98edb2b28299fb23e6b210216b00e8da0d083d5d1ecba0b49c490c2237995ba",
+      "bytes": 49907
+    }
+  },
+  "loudness": {
+    "integrated": -16.21,
+    "truePeak": -2.32
+  },
+  "layout": {
+    "minTextPx": 28,
+    "minContrast": 7.05,
+    "problems": [],
+    "fit": {
+      "s1": 1.4,
+      "s2": 1.4,
+      "s3": 1.37,
+      "s4": 1.36,
+      "s5": 1.4,
+      "s6": 1.4,
+      "s7": 1.24
+    }
+  },
+  "captions": {
+    "embedded": true
+  },
+  "aiBadge": true,
+  "disclosure": "Narrated with a synthetic voice (Kokoro).",
+  "lessonCodeHash": "8c7858749b4518e6",
+  "tools": {
+    "narrate.py": "4e532146de45",
+    "pronunciations.json": "8b9a5d306bde",
+    "template.html": "308086dc8f15",
+    "build.mjs": "6569718a01d5"
+  }
+}

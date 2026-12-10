@@ -1,0 +1,211 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.256
+Authenticating agent tool calls with OAuth 2.0.
+
+00:00:03.256 --> 00:00:07.509
+In under five minutes, you'll decide whose authority a tool call uses,
+
+00:00:07.509 --> 00:00:09.940
+choose two-legged or three-legged OAuth,
+
+00:00:09.940 --> 00:00:14.011
+and handle the user's consent without ever touching their password.
+
+00:00:14.511 --> 00:00:19.961
+Many tools call APIs outside your project, or reach a user's own data: their calendar,
+
+00:00:19.961 --> 00:00:25.284
+their mailbox, their files. For every such call, you decide whose authority it uses.
+
+00:00:25.584 --> 00:00:30.233
+By the end, you'll tell OAuth from OpenID Connect, choose 2LO or 3LO,
+
+00:00:30.233 --> 00:00:34.006
+configure ADK tool authentication and its consent pause,
+
+00:00:34.006 --> 00:00:36.835
+choose among Agent Identity's auth models,
+
+00:00:36.835 --> 00:00:40.069
+and trace a credential through the auth manager.
+
+00:00:40.569 --> 00:00:45.660
+OAuth 2.0 authorises. It lets an application get limited access to an API,
+
+00:00:45.660 --> 00:00:51.783
+for a user who approves it or on its own behalf, as an access token with specific scopes.
+
+00:00:51.783 --> 00:00:54.329
+The user's password isn't part of it.
+
+00:00:54.629 --> 00:00:56.479
+OpenID Connect identifies.
+
+00:00:56.479 --> 00:01:02.883
+It's a layer on OAuth that adds an ID token, carrying claims about how the user signed in.
+
+00:01:02.883 --> 00:01:08.149
+OAuth answers, what may this client access? OIDC answers, who is the user?
+
+00:01:08.149 --> 00:01:13.415
+One exception: a private Cloud Run service behind IAM expects an ID token,
+
+00:01:13.415 --> 00:01:16.048
+with the service URL as its audience.
+
+00:01:16.548 --> 00:01:22.139
+2LO uses the client credentials grant: the agent authenticates as itself, with no user,
+
+00:01:22.139 --> 00:01:25.353
+for resources it controls, such as its own bucket.
+
+00:01:25.353 --> 00:01:29.209
+On Google Cloud it usually does this as its service account,
+
+00:01:29.209 --> 00:01:31.780
+through Application Default Credentials.
+
+00:01:32.080 --> 00:01:36.172
+3LO uses the authorisation code grant. The third leg is the user,
+
+00:01:36.172 --> 00:01:40.578
+who signs in at the authorisation server and approves specific scopes.
+
+00:01:40.578 --> 00:01:44.543
+The app exchanges the code for a token that acts for that user,
+
+00:01:44.543 --> 00:01:48.635
+and their credentials are never shared with the app or the agent.
+
+00:01:48.935 --> 00:01:53.528
+The rule: 3LO when the agent acts on a user's data with their consent,
+
+00:01:53.528 --> 00:01:55.300
+2LO when it acts as itself.
+
+00:01:55.300 --> 00:01:59.958
+A data agent querying BigQuery with the user's token runs as that user,
+
+00:01:59.958 --> 00:02:04.551
+so their row-level and column-level policies apply with no extra code.
+
+00:02:05.051 --> 00:02:08.970
+In ADK, an AuthScheme says how the API expects credentials,
+
+00:02:08.970 --> 00:02:14.484
+and an AuthCredential gives the starting information, such as your app's client ID,
+
+00:02:14.484 --> 00:02:19.067
+secret, and scopes. An AuthConfig pairs them for a tool or a toolset.
+
+00:02:19.367 --> 00:02:22.109
+With 3LO, the first call finds no token,
+
+00:02:22.109 --> 00:02:27.181
+so ADK pauses the run and emits adk_request_credential to your client app.
+
+00:02:27.181 --> 00:02:32.185
+The app sends the user to consent, captures the callback, and returns it.
+
+00:02:32.185 --> 00:02:36.092
+ADK exchanges the code for a token, and retries the tool.
+
+00:02:36.392 --> 00:02:40.944
+So the agent never sees the password, and the client app owns the consent step:
+
+00:02:40.944 --> 00:02:43.133
+a chat window alone can't complete it.
+
+00:02:43.633 --> 00:02:47.939
+Agent Identity sorts every call by two questions: whose authority,
+
+00:02:47.939 --> 00:02:49.765
+and what the target accepts.
+
+00:02:49.765 --> 00:02:54.854
+User-delegated: three-legged OAuth to external tools, such as a user's GitHub.
+
+00:02:55.155 --> 00:02:59.061
+The agent's own: Agent Identity for Google Cloud APIs,
+
+00:02:59.061 --> 00:03:04.485
+OIDC ID tokens for backends that trust Google's identity, two-legged OAuth,
+
+00:03:04.485 --> 00:03:07.812
+which Google recommends for external services,
+
+00:03:07.812 --> 00:03:11.139
+then an API key if that's all a service takes.
+
+00:03:11.139 --> 00:03:14.611
+HTTP basic auth only if nothing else is offered.
+
+00:03:15.111 --> 00:03:18.102
+Third-party secrets belong in the auth manager.
+
+00:03:18.102 --> 00:03:23.002
+You configure an auth provider per app: three-legged, two-legged, or API key.
+
+00:03:23.002 --> 00:03:28.665
+It keeps keys, client secrets, and users' tokens in a Google-managed vault, runs consent,
+
+00:03:28.665 --> 00:03:33.820
+code exchange, and refreshes, and shows who granted access, so you can revoke it.
+
+00:03:34.120 --> 00:03:38.745
+Grant the Agent Identity User role on the provider to the agent's identity,
+
+00:03:38.745 --> 00:03:43.307
+not to end users. For a three-legged provider, Ana's first request pauses,
+
+00:03:43.307 --> 00:03:47.624
+she consents on GitHub's own page, and the callback finishes the flow.
+
+00:03:47.624 --> 00:03:52.125
+Neither the app nor the agent ever holds her tokens or the client secret.
+
+00:03:52.625 --> 00:03:56.358
+What goes wrong: one powerful credential for every user's data.
+
+00:03:56.659 --> 00:04:02.144
+Connect Looker with a single API key, and every user gets that API user's access,
+
+00:04:02.144 --> 00:04:05.530
+whatever their own row and column permissions say.
+
+00:04:05.530 --> 00:04:10.270
+That's excessive agency, one prompt injection away from anyone's data.
+
+00:04:10.569 --> 00:04:14.513
+Send each user's own access token, through three-legged OAuth,
+
+00:04:14.513 --> 00:04:17.694
+so the agent can only do what each user agreed to.
+
+00:04:18.195 --> 00:04:22.526
+To recap. OAuth authorises, and OpenID Connect identifies.
+
+00:04:22.825 --> 00:04:26.008
+Three-legged for a user's data, with their consent;
+
+00:04:26.008 --> 00:04:28.567
+two-legged when the agent acts as itself.
+
+00:04:28.567 --> 00:04:32.062
+ADK pauses for consent, and the client app completes it.
+
+00:04:32.363 --> 00:04:36.080
+Pick the auth model from whose authority and what the target accepts,
+
+00:04:36.080 --> 00:04:38.720
+and keep third-party secrets in the auth manager.
+
+00:04:39.220 --> 00:04:43.404
+Now try it. Watch what crosses the credential boundary in three flows,
+
+00:04:43.404 --> 00:04:46.751
+then follow Ana's GitHub token through the auth manager.
+
+00:04:47.051 --> 00:04:52.043
+Then check yourself with the lesson's quiz. Next: Agent Gateway and Agent Registry.

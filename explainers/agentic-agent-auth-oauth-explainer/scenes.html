@@ -1,0 +1,109 @@
+<section class="scene open" id="s0">
+  <div class="eyebrow" data-in="s0">Agentic Architect · Chapter 6 · Lesson 3</div>
+  <h1 data-in="s0+0.3">Authenticating<br><span>agent tool calls</span></h1>
+  <div class="sub" data-in="s0+0.8">Whose authority does this call use?</div>
+  <div class="stack">
+    <div data-in="s0+1.2" style="border-color:var(--teal);color:var(--teal)">OAuth or OIDC</div>
+    <div data-in="s0+1.5" style="border-color:var(--blue);color:var(--blue)">Two legs or three</div>
+    <div data-in="s0+1.8" style="border-color:var(--violet);color:var(--violet)">The auth manager</div>
+  </div>
+</section>
+
+<section class="scene" id="s1">
+  <h2 data-in="s1">By the end of this video</h2>
+  <div class="q" data-in="s1.b1+1"><b>1</b><div class="t">OAuth 2.0 or OpenID Connect</div></div>
+  <div class="q" data-in="s1.b1+4"><b>2</b><div class="t">Two-legged or three-legged</div></div>
+  <div class="q" data-in="s1.b1+6"><b>3</b><div class="t">ADK tool auth and the consent pause</div></div>
+  <div class="q" data-in="s1.b1+10"><b>4</b><div class="t">Agent Identity's auth models</div></div>
+  <div class="q" data-in="s1.b1+12.5"><b>5</b><div class="t">A credential through the auth manager</div></div>
+</section>
+
+<section class="scene" id="s2">
+  <h2 data-in="s2">Authorise or <span class="k">identify</span></h2>
+  <table>
+    <thead><tr data-in="s2"><th></th><th>OAuth 2.0</th><th>OpenID Connect</th></tr></thead>
+    <tbody>
+      <tr data-in="s2"><td>Answers</td><td>What may this client access?</td><td data-in="s2.b1">Who is the user?</td></tr>
+      <tr data-in="s2+6"><td>Token</td><td>access token, to the API</td><td data-in="s2.b1">ID token, read by the client</td></tr>
+    </tbody>
+  </table>
+  <div class="card warn" data-in="s2.b1+11" style="margin-top:22px;font-size:25px">Private Cloud Run behind IAM: <b>an ID token</b>, audience = the service URL</div>
+</section>
+
+<section class="scene" id="s3">
+  <h2 data-in="s3">Two legs <span class="k">or three</span></h2>
+  <div class="grid2" style="margin-bottom:22px">
+    <div class="card" data-in="s3" style="font-size:26px;border-color:var(--teal)"><b style="color:var(--teal)">2LO · client credentials</b><div class="small" style="margin-top:8px">the agent as itself · its own bucket</div></div>
+    <div class="card" data-in="s3.b1" style="font-size:26px;border-color:var(--blue)"><b style="color:var(--blue)">3LO · authorisation code</b><div class="small" style="margin-top:8px">the user consents · scoped token · no password shared</div></div>
+  </div>
+  <div class="card" data-in="s3.b2" style="font-size:26px">A user's data → <b style="color:var(--blue)">3LO</b> · acting as itself → <b style="color:var(--teal)">2LO</b></div>
+  <div class="card" data-in="s3.b2+7" style="margin-top:18px;font-size:25px">BigQuery with the user's token: <b>their row and column policies apply</b></div>
+</section>
+
+<section class="scene" id="s4">
+  <h2 data-in="s4">The consent <span class="k">pause and resume</span></h2>
+  <div class="row" data-in="s4" style="gap:10px;font-size:24px;margin-bottom:20px">
+    <span class="card" style="padding:10px 14px">AuthScheme</span><span>+</span>
+    <span class="card" style="padding:10px 14px">AuthCredential</span><span>=</span>
+    <span class="card" style="padding:10px 14px;border-color:var(--teal);color:var(--teal)">AuthConfig</span>
+  </div>
+  <div class="row" data-in="s4.b1" style="gap:10px;flex-wrap:wrap;font-size:23px">
+    <span class="card" style="padding:10px 14px">No token</span><span class="arrow">→</span>
+    <span class="card mono" style="padding:10px 14px;border-color:var(--gold);color:var(--gold)">adk_request_credential</span><span class="arrow">→</span>
+    <span class="card" style="padding:10px 14px">User consents</span><span class="arrow">→</span>
+    <span class="card" style="padding:10px 14px">Callback returned</span><span class="arrow">→</span>
+    <span class="card" style="padding:10px 14px;border-color:var(--teal);color:var(--teal)">Token; tool retried</span>
+  </div>
+  <div class="card" data-in="s4.b2" style="margin-top:20px;font-size:26px">The <b style="color:var(--teal)">client app</b> owns consent; the agent never sees the password</div>
+</section>
+
+<section class="scene" id="s5">
+  <h2 data-in="s5">Six <span class="k">auth models</span></h2>
+  <table>
+    <thead><tr data-in="s5"><th>Authority</th><th>Method → target</th></tr></thead>
+    <tbody>
+      <tr data-in="s5+5"><td style="color:var(--blue)">User-delegated</td><td>3-legged OAuth → external tools</td></tr>
+      <tr data-in="s5.b1"><td style="color:var(--teal)">Agent's own</td><td>Agent Identity → Google Cloud APIs</td></tr>
+      <tr data-in="s5.b1+4"><td style="color:var(--teal)">Agent's own</td><td>OIDC ID tokens → federated backends</td></tr>
+      <tr data-in="s5.b1+9"><td style="color:var(--teal)">Agent's own</td><td><b>2-legged OAuth</b> → external (recommended)</td></tr>
+      <tr data-in="s5.b1+14"><td style="color:var(--teal)">Agent's own</td><td>API key → external</td></tr>
+      <tr data-in="s5.b1+17"><td class="err">Agent's own</td><td class="err">HTTP basic: last resort</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="scene" id="s6">
+  <h2 data-in="s6">The <span class="k">auth manager</span></h2>
+  <div class="grid3" style="margin-bottom:22px">
+    <div class="card" data-in="s6+8" style="font-size:25px"><b style="color:var(--teal)">Vault</b><div class="small" style="margin-top:8px">keys, secrets, tokens</div></div>
+    <div class="card" data-in="s6+13" style="font-size:25px"><b style="color:var(--teal)">Runs OAuth</b><div class="small" style="margin-top:8px">consent, exchange, refresh</div></div>
+    <div class="card" data-in="s6+18" style="font-size:25px"><b style="color:var(--teal)">Revoke</b><div class="small" style="margin-top:8px">who granted access</div></div>
+  </div>
+  <div class="row" data-in="s6.b1+5" style="gap:12px;font-size:24px">
+    <span class="card" style="padding:12px 14px">Ana's request pauses</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 14px">Consent on GitHub</span><span class="arrow">→</span>
+    <span class="card" style="padding:12px 14px;border-color:var(--teal);color:var(--teal)">Tokens stay in the vault</span>
+  </div>
+</section>
+
+<section class="scene" id="s7">
+  <h2 data-in="s7">What goes wrong: <span class="k">one key for everyone</span></h2>
+  <div class="card bad" data-in="s7.b1" style="font-size:28px"><b class="err">One Looker API key</b><div class="small" style="margin-top:8px">every user gets the API user's access</div></div>
+  <div class="card warn" data-in="s7.b1+9" style="margin-top:20px;font-size:26px">Excessive agency: one injection from anyone's data</div>
+  <div class="card" data-in="s7.b2" style="margin-top:20px;font-size:28px;border-color:var(--teal)">Each user's own token, through <b style="color:var(--teal)">3-legged OAuth</b>.</div>
+</section>
+
+<section class="scene" id="s8">
+  <h2 data-in="s8">Recap</h2>
+  <div class="card" data-in="s8.b0" style="font-size:36px;line-height:1.45;margin-bottom:24px;border-color:var(--teal)">OAuth authorises; OIDC identifies.</div>
+  <div class="card" data-in="s8.b1" style="font-size:36px;line-height:1.45;margin-bottom:24px">3LO for a user's data; 2LO as itself.</div>
+  <div class="card" data-in="s8.b2" style="font-size:36px;line-height:1.45">Pick the model; vault the secrets.</div>
+</section>
+
+<section class="scene" id="s9">
+  <h2 data-in="s9">Now <span class="k">try it</span></h2>
+  <div class="card cta" data-in="s9.b0+1"><span class="ic">◇</span><div>What crosses the boundary: <b>Ana's mailbox and two other flows</b></div></div>
+  <div class="card cta" data-in="s9.b0+5" style="margin-top:18px"><span class="ic">◇</span><div>Follow the token: <b>Ana's GitHub token through the auth manager</b></div></div>
+  <div class="card cta" data-in="s9.b1" style="margin-top:18px"><span class="ic">✓</span><div>Check yourself with the lesson's <b>quiz</b></div></div>
+  <div class="row" data-in="s9.b1+2.5" style="margin-top:36px;gap:26px"><span class="small" style="font-size:30px">Next lesson</span><span class="card next" data-next-topic="agentic-ai/agent-gateway-and-registry">Agent Gateway and Agent Registry</span></div>
+</section>

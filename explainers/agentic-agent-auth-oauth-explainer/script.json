@@ -1,0 +1,51 @@
+{
+  "topic": "agentic-ai/agent-auth-oauth",
+  "header": { "path": "Agentic Architect", "text": "Chapter 6, Lesson 3 · Authenticating agent tool calls with OAuth 2.0" },
+  "versions": {},
+  "say": { "OAuth": "oh-auth", "OAuth 2.0": "oh-auth two point oh", "2LO": "two-legged", "3LO": "three-legged", "AuthScheme": "Auth Scheme", "AuthCredential": "Auth Credential", "AuthConfig": "Auth Config", "adk_request_credential": "A-D-K request credential", "LookML": "Look M-L", "OIDC": "O-I-D-C" },
+  "scenes": [
+    { "id": "s0", "role": "open", "beats": [
+      "Authenticating agent tool calls with OAuth 2.0. In under five minutes, you'll decide whose authority a tool call uses, choose two-legged or three-legged OAuth, and handle the user's consent without ever touching their password."
+    ]},
+    { "id": "s1", "role": "objectives", "objectives": ["oauth-vs-oidc", "2lo-vs-3lo", "adk-auth", "auth-models", "auth-manager"], "beats": [
+      "Many tools call APIs outside your project, or reach a user's own data: their calendar, their mailbox, their files. For every such call, you decide whose authority it uses.",
+      "By the end, you'll tell OAuth from OpenID Connect, choose 2LO or 3LO, configure ADK tool authentication and its consent pause, choose among Agent Identity's auth models, and trace a credential through the auth manager."
+    ]},
+    { "id": "s2", "role": "concept", "concept": 1, "beats": [
+      "OAuth 2.0 authorises. It lets an application get limited access to an API, for a user who approves it or on its own behalf, as an access token with specific scopes. The user's password isn't part of it.",
+      "OpenID Connect identifies. It's a layer on OAuth that adds an ID token, carrying claims about how the user signed in. OAuth answers, what may this client access? OIDC answers, who is the user? One exception: a private Cloud Run service behind IAM expects an ID token, with the service URL as its audience."
+    ]},
+    { "id": "s3", "role": "concept", "concept": 2, "beats": [
+      "2LO uses the client credentials grant: the agent authenticates as itself, with no user, for resources it controls, such as its own bucket. On Google Cloud it usually does this as its service account, through Application Default Credentials.",
+      "3LO uses the authorisation code grant. The third leg is the user, who signs in at the authorisation server and approves specific scopes. The app exchanges the code for a token that acts for that user, and their credentials are never shared with the app or the agent.",
+      "The rule: 3LO when the agent acts on a user's data with their consent, 2LO when it acts as itself. A data agent querying BigQuery with the user's token runs as that user, so their row-level and column-level policies apply with no extra code."
+    ]},
+    { "id": "s4", "role": "concept", "concept": 3, "beats": [
+      "In ADK, an AuthScheme says how the API expects credentials, and an AuthCredential gives the starting information, such as your app's client ID, secret, and scopes. An AuthConfig pairs them for a tool or a toolset.",
+      "With 3LO, the first call finds no token, so ADK pauses the run and emits adk_request_credential to your client app. The app sends the user to consent, captures the callback, and returns it. ADK exchanges the code for a token, and retries the tool.",
+      "So the agent never sees the password, and the client app owns the consent step: a chat window alone can't complete it."
+    ]},
+    { "id": "s5", "role": "concept", "concept": 4, "beats": [
+      "Agent Identity sorts every call by two questions: whose authority, and what the target accepts. User-delegated: three-legged OAuth to external tools, such as a user's GitHub.",
+      "The agent's own: Agent Identity for Google Cloud APIs, OIDC ID tokens for backends that trust Google's identity, two-legged OAuth, which Google recommends for external services, then an API key if that's all a service takes. HTTP basic auth only if nothing else is offered."
+    ]},
+    { "id": "s6", "role": "concept", "concept": 5, "beats": [
+      "Third-party secrets belong in the auth manager. You configure an auth provider per app: three-legged, two-legged, or API key. It keeps keys, client secrets, and users' tokens in a Google-managed vault, runs consent, code exchange, and refreshes, and shows who granted access, so you can revoke it.",
+      "Grant the Agent Identity User role on the provider to the agent's identity, not to end users. For a three-legged provider, Ana's first request pauses, she consents on GitHub's own page, and the callback finishes the flow. Neither the app nor the agent ever holds her tokens or the client secret."
+    ]},
+    { "id": "s7", "role": "pitfall", "beats": [
+      "What goes wrong: one powerful credential for every user's data.",
+      "Connect Looker with a single API key, and every user gets that API user's access, whatever their own row and column permissions say. That's excessive agency, one prompt injection away from anyone's data.",
+      "Send each user's own access token, through three-legged OAuth, so the agent can only do what each user agreed to."
+    ]},
+    { "id": "s8", "role": "recap", "beats": [
+      "To recap. OAuth authorises, and OpenID Connect identifies.",
+      "Three-legged for a user's data, with their consent; two-legged when the agent acts as itself. ADK pauses for consent, and the client app completes it.",
+      "Pick the auth model from whose authority and what the target accepts, and keep third-party secrets in the auth manager."
+    ]},
+    { "id": "s9", "role": "practice", "practice": { "sims": ["oauth-consent-pause", "auth-manager-flow"], "quiz": true }, "beats": [
+      "Now try it. Watch what crosses the credential boundary in three flows, then follow Ana's GitHub token through the auth manager.",
+      "Then check yourself with the lesson's quiz. Next: Agent Gateway and Agent Registry."
+    ]}
+  ]
+}
